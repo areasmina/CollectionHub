@@ -27,18 +27,18 @@ const go = async (page: import('@playwright/test').Page, tab: 'discover' | 'coll
   await page.reload();
 };
 
-test('Discover (overhaul): loud title + eye + tagline, one toolbar (sort and colours behind ⋮), flat commander grid', async ({ page }, info) => {
+test('Discover (overhaul): loud title + eye + tagline, the one bar (colours in FILTER, size and sort in DISPLAY), flat commander grid', async ({ page }, info) => {
   await expect(page.locator('.discohero .titlewrap')).toBeVisible();
   await expect(page.locator('.eyedoodle')).toBeVisible();
   await expect(page.locator('.discohero .tagline')).toHaveText('Your collection. Real decks. No guesswork.');
   // the title answers itself: how many decks this binder can build
   await expect(page.locator('.titlewrap > .tanswer')).toHaveAttribute('aria-label', '1 commander decks you can build');
-  // one slim toolbar at every width: search + ⋮ (no FILTERS tag, no taped panel)
-  const bar = page.locator('.disc .dfind > .tbar');
+  // the one bar at every width: FILTER · search · DISPLAY (no FILTERS tag, no taped panel)
+  const bar = page.locator('.disc .dfind > .onebar');
   await expect(bar.getByRole('searchbox', { name: 'Search commander' })).toBeVisible();
   await expect(page.locator('.ftag, .fpanel')).toHaveCount(0);
   expect(Math.round((await bar.boundingBox())!.height)).toBeLessThanOrEqual(52);
-  await expect(bar.locator('.fnow')).toHaveText(/% OWNED/);
+  await expect(bar.getByRole('button', { name: /^Display:/ })).toHaveText(/SIZE M/);
   // flat tiles: no tilt, no tape; name, colour pips, match % with the green meter, decks · price, state
   const card = page.locator('.ccard').first();
   await expect(card).toBeVisible();
@@ -56,22 +56,24 @@ test('Discover (overhaul): loud title + eye + tagline, one toolbar (sort and col
     expect(cols).toBe(2);
   }
   await fits(page, ['.discohero', '.dfind', '.ccard']);
-  // ⋮ holds SORT and COLOUR; picking a colour the commander lacks filters it out, the title answer says so
-  await bar.locator('summary').click();
-  await expect(bar.getByRole('radiogroup', { name: 'Sort' })).toBeVisible();
-  await expect(bar.locator('.colours button')).toHaveCount(5);
-  await fits(page, ['.tbar .fbody']);
-  await bar.getByRole('button', { name: 'Red' }).click();
+  // FILTER holds COLOUR; picking a colour the commander lacks filters it out, the title answer says so
+  await bar.getByRole('button', { name: 'Filter commanders' }).click();
+  const filter = page.getByRole('dialog', { name: 'Filter commanders' });
+  await expect(filter.locator('.colours button')).toHaveCount(5);
+  await fits(page, ['.fsheet2']);
+  await filter.getByRole('button', { name: 'Red' }).click();
   await expect(page.locator('.ccard')).toHaveCount(0);
   await expect(page.locator('.tanswer')).toHaveAttribute('aria-label', '0 of 1 commanders shown');
-  await expect(bar.locator('.fnow')).toContainText('R');
-  await bar.getByRole('button', { name: 'Red' }).click();
-  // picking a sort does not open a commander (the toolbar sits in the search form)
-  await bar.getByRole('radio', { name: 'NAME A→Z' }).click();
-  await expect(page.locator('.ccard')).toHaveCount(1);
-  await expect(bar.locator('.fnow')).toContainText('NAME A→Z');
-  // Enter in the search opens the first match
+  await expect(filter.getByRole('button', { name: 'SHOW 0 COMMANDERS' })).toBeVisible();
+  await filter.getByRole('button', { name: 'RESET' }).click();
   await page.keyboard.press('Escape');
+  // DISPLAY holds the sort; picking one does not open a commander (the bar sits in the search form)
+  await bar.getByRole('button', { name: /^Display:/ }).click();
+  await page.getByRole('dialog', { name: 'Display' }).getByRole('group', { name: 'Sort' }).getByRole('button', { name: 'NAME A→Z' }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.ccard')).toHaveCount(1);
+  await expect(bar.getByRole('button', { name: /^Display:/ })).toHaveAttribute('aria-label', /sorted name a→z/);
+  // Enter in the search opens the first match
   await bar.getByRole('searchbox').fill('taty');
   await bar.getByRole('searchbox').press('Enter');
   await expect(page.locator('.vhero h1')).toBeVisible();

@@ -173,7 +173,7 @@ test.describe('Collection & Decks Workbench Features', () => {
     // Nov 28 (journey step 4): Discover only finds the commander; Guided and the tag graph are stops on the journey bar,
     // so the three-tab row is gone and the commander search bar is the first thing under the hero
     await expect(page.locator('.disc-tabs')).toHaveCount(0);
-    await expect(page.locator('.dfind > .dtools.tbar')).toBeVisible();
+    await expect(page.locator('.dfind > .dtools.tbar.onebar')).toBeVisible();
 
     // Saved Deck: dock island on top + COMPACT HEADER -> SHOW HEADER, verify .dstrip clears island and stays inline
     await page.evaluate(() => localStorage.setItem('ch:island_dock', 'top'));

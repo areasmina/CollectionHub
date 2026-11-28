@@ -400,6 +400,8 @@ Status: **decided** · **rejected** · **parked**. Deck-building engine decision
   goes back to the button. FILTER ends with RESET · SHOW N; DISPLAY with DONE. Sort and group always live in DISPLAY, never in FILTER;
   DISPLAY shows a small dot when either is not the page's usual one (Guillermo, Nov 28).
 - My Decks moved in step 2: its status chips, tags and folders are in FILTER; size and sort in DISPLAY ("SIZE S").
-- Still to move onto it: Discover (colour and sort out of ⋮), the commander page,
+- Discover moved in step 3: colour identity in FILTER; card size and sort in DISPLAY ("SIZE M", dot when the sort is
+  not % OWNED, most first); the duplicate sort list left the bar.
+- Still to move onto it: the commander page,
   saved deck and Forge (⋮ OPTIONS into FILTER with an EDHREC section; + MY CARDS becomes a DECK | MINE switch in the
   search), the tag graph. Proposal and mockups: https://claude.ai/artifact/6u8UKmLXHcATCtZhCmZ9mm

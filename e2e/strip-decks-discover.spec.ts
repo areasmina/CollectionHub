@@ -7,33 +7,38 @@ test.beforeEach(async ({ page }) => {
   await seed(page);
 });
 
-test('Discover: sort in the bar; a colour filter shows as a chip and Clear all brings the commanders back', async ({ page }, info) => {
+test('Discover on the one bar: FILTER · search · DISPLAY; sort in DISPLAY with a dot; a colour shows as a chip and Clear all brings the commanders back', async ({ page }, info) => {
   await page.evaluate(() => localStorage.setItem('ch:tab', 'discover'));
   await page.reload();
   await expect(page.locator('.ccard').first()).toBeVisible();
-  const bar = page.locator('.dfind .tbar');
-  if (info.project.name === 'phone') {
-    // phones keep one slim bar: the sort sits behind ⋮ and the ⋮ names it
-    await fits(page, ['.dfind .tbar']);
-    await expect(page.getByLabel('Sort commanders')).toBeHidden();
-    await expect(bar.locator('.fnow')).toHaveText(/% OWNED/);
-    await bar.locator('summary').click();
-    await bar.getByRole('radio', { name: 'NAME A→Z' }).click();
-    await expect(bar.locator('.fnow')).toHaveText(/NAME A→Z/);
-    await expect(page.getByLabel('Sort commanders')).toHaveValue('name'); // the ⋮ options and the (hidden) sort box agree
-    await page.keyboard.press('Escape');
-  } else {
-    await fits(page, ['.dfind .tbar', '.dfind .sortsel']);
-    await expect(page.getByLabel('Sort commanders')).toHaveValue('match');
-    // the chosen sort reads in full ("% OWNED: MOST FIRST", it was cut to "%…") and the ⋮ doesn't say it a second time
-    expect(await page.getByLabel('Sort commanders').evaluate((s) => s.clientWidth)).toBeGreaterThanOrEqual(180);
-    await expect(bar.locator('.fnow')).toBeHidden();
-    await page.getByLabel('Sort commanders').selectOption('name');
-  }
-  await bar.locator('summary').click();
-  await expect(bar.getByRole('radio', { name: 'NAME A→Z' })).toHaveAttribute('aria-checked', 'true'); // the bar and the ⋮ options agree
-  await bar.getByRole('button', { name: 'Red' }).click();
-  await page.keyboard.press('Escape');
+  const bar = page.locator('.dfind .onebar');
+  const kids = await bar.evaluate((el) => [...el.children].map((c) => (c.classList.contains('ob-filter') ? 'filter' : c.classList.contains('tsearch') ? 'search' : c.classList.contains('ob-display') ? 'display' : c.className)));
+  expect(kids).toEqual(['filter', 'search', 'display']);
+  await fits(page, ['.dfind .onebar', '.dfind .onebar > *']);
+  for (const b of await bar.locator('> *').evaluateAll((els) => els.map((e) => e.getBoundingClientRect()))) expect(Math.min(b.width, b.height)).toBeGreaterThanOrEqual(44);
+  // the old bar's ⋮, sort list and SIZE button are gone
+  await expect(page.locator('.dfind .tbmore, .dfind .sortsel, .dfind .qzoom-btn')).toHaveCount(0);
+  await page.screenshot({ path: `test-results/discover-onebar-${info.project.name}.png` });
+
+  // DISPLAY: size and sort; a sort other than % OWNED, most first, shows the dot
+  const disp = bar.getByRole('button', { name: /^Display:/ });
+  await expect(disp.locator('.ob-dot')).toHaveCount(0);
+  await disp.click();
+  const display = page.getByRole('dialog', { name: 'Display' });
+  await display.getByRole('group', { name: 'Card size' }).getByRole('button', { name: 'L', exact: true }).click();
+  await expect(page.locator('.cgrid')).toHaveAttribute('data-zoom', 'l');
+  await display.getByRole('group', { name: 'Sort' }).getByRole('button', { name: 'NAME A→Z' }).click();
+  await display.getByRole('button', { name: 'DONE' }).click();
+  await expect(disp).toHaveText(/SIZE L/);
+  await expect(disp.locator('.ob-dot')).toBeVisible();
+
+  // FILTER: colour, counted on the button, a chip with N of M under the bar
+  await bar.getByRole('button', { name: 'Filter commanders' }).click();
+  const filter = page.getByRole('dialog', { name: 'Filter commanders' });
+  await fits(page, ['.fsheet2']);
+  await filter.getByRole('button', { name: 'Red' }).click();
+  await filter.getByRole('button', { name: /^SHOW/ }).click();
+  await expect(bar.getByRole('button', { name: 'Filter commanders, 1 active' })).toBeVisible();
   const chips = page.getByRole('group', { name: 'Active filters' });
   await expect(chips.getByRole('button', { name: 'Remove filter Red' })).toBeVisible();
   await expect(chips.getByRole('status')).toHaveText('0 of 1 commanders shown');
