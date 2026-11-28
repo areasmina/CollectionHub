@@ -25,10 +25,16 @@ test('Deck page sits at TUNE; EXPLORE opens the tag graph in the deck’s colour
 
   await stepBtn(page, 'EXPLORE').click();
   await expect(bar(page).locator('[aria-current="step"]')).toHaveText(/EXPLORE/);
-  // Tatyova is blue-green: the graph's colour filter opens on exactly U and G
-  await expect(page.locator('[aria-label^="Filter colour"][aria-pressed="true"]')).toHaveCount(2);
-  await expect(page.getByRole('button', { name: 'Filter colour U' })).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByRole('button', { name: 'Filter colour G' })).toHaveAttribute('aria-pressed', 'true');
+  // Tatyova is blue-green: the graph's colour filter opens on exactly U and G (chips under the bar, pips in FILTER)
+  const chips = page.getByRole('group', { name: 'Active filters' });
+  await expect(chips).toContainText('COLOUR U');
+  await expect(chips).toContainText('COLOUR G');
+  await page.getByRole('button', { name: 'Filter cards, 2 active' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Filter cards' });
+  await expect(sheet.locator('[aria-label^="Filter colour"][aria-pressed="true"]')).toHaveCount(2);
+  await expect(sheet.getByRole('button', { name: 'Filter colour U' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(sheet.getByRole('button', { name: 'Filter colour G' })).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Escape');
 
   await stepBtn(page, 'START').click();
   await expect(bar(page).locator('[aria-current="step"]')).toHaveText(/START/);

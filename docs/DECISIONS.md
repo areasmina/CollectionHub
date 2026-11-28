@@ -409,4 +409,7 @@ Status: **decided** · **rejected** · **parked**. Deck-building engine decision
   search with the words typed so far. On narrow phones (≤420px), while you type, DECK and DISPLAY's name step aside, so
   the field keeps its room and MINE stays one tap away (Guillermo's note, Nov 28). The FILTER sheet stays open while
   the commander page reloads EDHREC's deck for a new theme or gear.
-- Still to move onto it: the tag graph. Proposal and mockups: https://claude.ai/artifact/6u8UKmLXHcATCtZhCmZ9mm
+- The tag graph moved in step 5, the last page: FILTER holds SHOW, FORMAT (PAPER / ONLINE, with its one-line note) and
+  the colour pips (RESET · SHOW N CARDS); the tag search with its dropdown is the bar's search; DISPLAY holds GRAPH |
+  BROWSE. BUILD WITH THESE TAGS and the card-name filter stay with the results. Every list screen is now on the one bar.
+  Proposal and mockups: https://claude.ai/artifact/6u8UKmLXHcATCtZhCmZ9mm
