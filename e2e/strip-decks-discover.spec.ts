@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { fits, mockWorld, seed } from './mock';
+import { closeOpts, display, fits, mockWorld, seed } from './mock';
 
 /** The same control bar on Discover and on a deck page: sort sits in the bar, active filters show as chips with a reset. */
 test.beforeEach(async ({ page }) => {
@@ -48,14 +48,17 @@ test('Discover on the one bar: FILTER · search · DISPLAY; sort in DISPLAY with
   await expect(page.locator('.ccard')).toHaveCount(1);
 });
 
-test('Deck page: sort sits in the bar and fits the screen (tablet and desktop; phones keep it in ⋮)', async ({ page }, info) => {
-  test.skip(info.project.name === 'phone', 'phones keep the slim bar: sort stays in the ⋮ options');
+test('Deck page: sort is in DISPLAY at every width, and a sort that is not the usual one shows the dot', async ({ page }) => {
   await page.evaluate(() => localStorage.setItem('ch:tab', 'decks'));
   await page.reload();
   await page.locator('.dcard', { hasText: 'Tatyova Lands' }).click();
-  const sel = page.locator('.lists .tbar').getByLabel('Sort cards');
-  await expect(sel).toBeVisible();
-  await fits(page, ['.lists .tbar', '.lists .tbar .sortsel']);
-  await sel.selectOption({ index: 1 });
-  await expect(sel).not.toHaveValue('');
+  await expect(page.locator('.lists .onebar select, .lists .onebar .sortsel')).toHaveCount(0);
+  const btn = page.locator('.lists .onebar .ob-display');
+  await expect(btn.locator('.ob-dot')).toHaveCount(0);
+  const d = await display(page, '.lists');
+  await fits(page, ['.ob-sheet']);
+  await d.getByRole('group', { name: 'Sort' }).getByRole('button', { name: 'NAME A→Z' }).click();
+  await closeOpts(page);
+  await expect(btn.locator('.ob-dot')).toBeVisible();
+  await expect(btn).toHaveAttribute('aria-label', /sorted name a→z/);
 });

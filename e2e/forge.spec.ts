@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { addSignet, closeOpts, edhJson, mockWorld, opts, seed } from './mock';
+import { addSignet, closeOpts, display, edhJson, mockWorld, opts, seed } from './mock';
 
 test.beforeEach(async ({ page }) => {
   await mockWorld(page);
@@ -106,33 +106,34 @@ test('Pins drive EDHREC: suggestions come from decks with your 📌 cards and wi
 
 test('ONLY: price bands and Game Changers filter the deck', async ({ page }) => {
   await openDeck(page);
-  // Nov 16: ONLY is one stepping button on the bar (the whole list stays in ⋮, which is what we pick from here)
+  // the one bar (Nov 28): ONLY lives in FILTER, and shows as a chip under the bar while it is on
   const only = async (_v: string, label: RegExp) => {
     const d = await opts(page);
-    await d.getByRole('radio', { name: label }).click();
+    await d.getByRole('group', { name: 'Only', exact: true }).getByRole('button', { name: label }).click();
     await closeOpts(page);
   };
   await only('over20', /CA\$20 AND UP/);
   await expect(page.locator('.lists [data-card]')).toHaveCount(1);
   await expect(page.locator('.lists [data-card="Rhystic Study"]')).toHaveCount(1);
-  await expect(page.locator('.lists > .tbar .fnow')).toContainText('CA$20 AND UP');
+  await expect(page.getByRole('group', { name: 'Active filters' })).toContainText('CA$20 AND UP');
   await only('all', /EVERY CARD/);
   await expect(page.locator('.lists [data-card="Sol Ring"]')).toHaveCount(1);
 });
 
-test('Every screen starts on the card grid; list and compact stay one tap away on the bar', async ({ page }) => {
+test('Every screen starts on the card grid; list and compact are in DISPLAY, which names the view', async ({ page }) => {
   await page.locator('.ccard').first().click();
   await expect(page.locator('ul.zgrid').first()).toBeVisible();
   await expect(page.locator('ul.zcompact')).toHaveCount(0);
-  // one stepping button: grid → list → compact → grid (Nov 16)
-  const step = page.locator('.dpage .qview-btn').first();
-  await expect(step).toHaveText('GRID');
-  await step.click();
-  await step.click();
+  const btn = page.locator('.dpage .lists .onebar .ob-display');
+  await expect(btn).toHaveText(/GRID · M/);
+  const d = await display(page, '.dpage .lists');
+  await d.getByRole('group', { name: 'View' }).getByRole('button', { name: /COMPACT/ }).click();
   await expect(page.locator('ul.zcompact').first()).toBeVisible();
-  await step.click();
+  await d.getByRole('group', { name: 'View' }).getByRole('button', { name: /GRID/ }).click();
   await expect(page.locator('ul.zcompact')).toHaveCount(0);
   await expect(page.locator('ul.zgrid').first()).toBeVisible();
+  await closeOpts(page);
+  await expect(btn).toHaveText(/GRID/);
 });
 
 test('TO BUY groups by EDHREC play rate, cheapest first, with subtotals', async ({ page }, info) => {

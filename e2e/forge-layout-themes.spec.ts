@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { addSignet, mockWorld, seed } from './mock';
+import { addSignet, closeOpts, mockWorld, opts, seed } from './mock';
 
 test.beforeEach(async ({ page }) => {
   await mockWorld(page);
@@ -12,22 +12,16 @@ test('Forge bar below commander hero, JUST BUILD IT on suggestions panel, and ho
   await page.locator('.ccard').first().click();
   await expect(page.locator('.vhero')).toBeVisible();
 
-  // 1. Check themes in filter menu are scrollable sideways (global rule)
-  const filterSummary = page.locator('.tbmore summary').first();
-  await expect(filterSummary).toBeVisible();
-  await filterSummary.click();
-  await page.waitForTimeout(300);
-
-  const filterThemes = page.locator('.dtools .fbody .themes, .themes').first();
+  // 1. Check the Theme Chips in FILTER (the one bar, Nov 28) scroll sideways (global rule)
+  const filter = await opts(page, '.dpage .lists');
+  const filterThemes = filter.locator('.themes').first();
   await expect(filterThemes).toBeVisible();
   const flexWrap = await filterThemes.evaluate((el) => window.getComputedStyle(el).flexWrap);
   const overflowX = await filterThemes.evaluate((el) => window.getComputedStyle(el).overflowX);
   expect(flexWrap).toBe('nowrap');
   expect(overflowX).toMatch(/auto|scroll/);
   await page.screenshot({ path: `test-results/filter-themes-${info.project.name}.png` });
-
-  // Close filter
-  await filterSummary.click();
+  await closeOpts(page);
 
   // 2. Trigger Forge mode via swap or forge button
   const forgeBtn = page.locator('.dstrip .forge, button:has-text("FORGE")').first();

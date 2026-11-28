@@ -402,6 +402,11 @@ Status: **decided** · **rejected** · **parked**. Deck-building engine decision
 - My Decks moved in step 2: its status chips, tags and folders are in FILTER; size and sort in DISPLAY ("SIZE S").
 - Discover moved in step 3: colour identity in FILTER; card size and sort in DISPLAY ("SIZE M", dot when the sort is
   not % OWNED, most first); the duplicate sort list left the bar.
-- Still to move onto it: the commander page,
-  saved deck and Forge (⋮ OPTIONS into FILTER with an EDHREC section; + MY CARDS becomes a DECK | MINE switch in the
-  search), the tag graph. Proposal and mockups: https://claude.ai/artifact/6u8UKmLXHcATCtZhCmZ9mm
+- The commander page, a saved deck and the Forge moved in step 4 (shared `features/shared/DeckBar.tsx`): FILTER holds
+  SHOW and ONLY, and on the commander page an "EDHREC deck" section (PIN / WITHOUT, the Theme Chips in their sideways
+  row, GEAR, PRICE CAP), with APPLY PINS on the footer between RESET and SHOW N. DISPLAY holds view, size, sort and (on
+  a saved deck) grouping. + MY CARDS became the DECK | MINE switch inside the search: MINE opens the Forge's MY CARDS
+  search with the words typed so far. On narrow phones (≤420px), while you type, DECK and DISPLAY's name step aside, so
+  the field keeps its room and MINE stays one tap away (Guillermo's note, Nov 28). The FILTER sheet stays open while
+  the commander page reloads EDHREC's deck for a new theme or gear.
+- Still to move onto it: the tag graph. Proposal and mockups: https://claude.ai/artifact/6u8UKmLXHcATCtZhCmZ9mm

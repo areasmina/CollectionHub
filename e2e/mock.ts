@@ -111,18 +111,25 @@ export const addSignet = async (page: Page) => {
 
 /** Opens the one tool bar's ⋮ options (power, budget, sort, show, view, size). */
 export const opts = async (page: Page, scope = '') => {
-  const d = page.locator(`${scope} .tbmore`.trim()).first();
-  if (!(await d.evaluate((e) => (e as HTMLDetailsElement).open))) await d.locator('summary').click();
+  const sheet = page.locator('.ob-sheet').filter({ has: page.locator('.fs-body') });
+  if (!(await sheet.count())) await page.locator(`${scope} .onebar .ob-filter`.trim()).first().click();
+  await sheet.first().waitFor();
+  return sheet.first();
+};
+/** THE ONE BAR (Nov 28): opens DISPLAY (view, size, sort, group) and returns its sheet. */
+export const display = async (page: Page, scope = '') => {
+  if (!(await page.getByRole('dialog', { name: 'Display' }).count())) await page.locator(`${scope} .onebar .ob-display`.trim()).first().click();
+  const d = page.getByRole('dialog', { name: 'Display' });
+  await d.waitFor();
   return d;
 };
 
-/** Closes the ⋮ options if they are open. On phones they are a bottom sheet over a dimmed page, so the page behind
- *  can't be tapped until the sheet is closed (its ✕); on wider screens the popover closes the same way via Escape. */
+/** Closes whichever one-bar sheet is open (its ✕), and waits for it to go. */
 export const closeOpts = async (page: Page) => {
-  const x = page.locator('.tbmore[open] .sheethead .close');
-  if (await x.isVisible()) await x.click();
+  const x = page.locator('.ob-sheet .ob-grab .close');
+  if (await x.count()) await x.first().click();
   else await page.keyboard.press('Escape');
-  await page.locator('.tbmore[open]').waitFor({ state: 'detached' });
+  await page.locator('.ob-sheet').first().waitFor({ state: 'detached' });
 };
 
 /** Opens Collection's import pop-up (IMPORT on the appraisal slip; it opens by itself on an empty binder) and returns it. */

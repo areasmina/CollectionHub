@@ -61,8 +61,8 @@ test('A card\'s ⋮ is faint until you point at it', async ({ page }) => {
 });
 
 // Nov 16 rule ("⋮ first on every tool bar"), updated by the one bar (Nov 28): the first thing on a bar is the button
-// that opens its settings, FILTER on a screen that has moved onto the one bar (Collection, Discover), ⋮ on the others.
-test('The settings button is the first thing on a tool bar: FILTER on the one bar, ⋮ on the older bars', async ({ page }) => {
+// that opens its settings, FILTER, now that every list screen is on the one bar.
+test('The settings button is the first thing on every tool bar: FILTER on the one bar', async ({ page }) => {
   await page.evaluate(() => localStorage.setItem('ch:tab', 'collection'));
   await page.reload();
   const one = page.locator('.coll .onebar');
@@ -79,7 +79,16 @@ test('The settings button is the first thing on a tool bar: FILTER on the one ba
   await page.evaluate(() => localStorage.setItem('ch:tab', 'decks'));
   await page.reload();
   await page.locator('.dcard', { hasText: 'Tatyova Lands' }).click();
-  const bar = page.locator('.lists > .dtools.tbar').first();
+  const bar = page.locator('.lists > .onebar').first();
   await expect(bar).toBeVisible();
-  expect(await bar.evaluate((b) => b.firstElementChild?.classList.contains('tbmore'))).toBe(true);
+  expect(await bar.evaluate((b) => b.firstElementChild?.classList.contains('ob-filter'))).toBe(true);
+  // and the commander page's
+  await page.evaluate(() => localStorage.setItem('ch:tab', 'discover'));
+  await page.reload();
+  await page.locator('.ccard').first().click();
+  const cbar = page.locator('.dpage .lists > .onebar').first();
+  await expect(cbar).toBeVisible();
+  expect(await cbar.evaluate((b) => b.firstElementChild?.classList.contains('ob-filter'))).toBe(true);
+  // no ⋮ is left on any bar
+  await expect(page.locator('.tbmore')).toHaveCount(0);
 });

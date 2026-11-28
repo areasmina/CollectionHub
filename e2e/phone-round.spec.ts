@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { fits, mockWorld, opts, seed } from './mock';
+import { closeOpts, fits, mockWorld, opts, seed } from './mock';
 
 test.beforeEach(async ({ page }) => {
   await mockWorld(page);
@@ -17,14 +17,12 @@ test('Phone round: card is its own swap button, % in the burst, one FILTERS butt
   await page.screenshot({ path: `test-results/round-top-${info.project.name}.png` });
   await page.locator('.dstrip').scrollIntoViewIfNeeded();
   await page.screenshot({ path: `test-results/round-strip-${info.project.name}.png` });
-  // FILTERS opens a sheet holding sort and show
-  const sheet = page.locator('.fsheet');
-  await expect(sheet.locator('.sbox').first()).toBeHidden();
-  await sheet.locator('summary').click();
-  await expect(sheet.locator('.sbox')).toHaveCount(2); // PIN and WITHOUT; sort and show are chip rows (Nov 15 round 5)
+  // FILTER opens a sheet holding PIN and WITHOUT (and SHOW, ONLY); sort lives in DISPLAY (the one bar, Nov 28)
+  const sheet = await opts(page, '.lists');
+  await expect(sheet.locator('.sbox')).toHaveCount(2);
   await expect(sheet.locator('.sbox').first()).toBeVisible();
-  await fits(page, ['.fsheet']);
-  await sheet.locator('summary').click();
+  await fits(page, ['.ob-sheet']);
+  await closeOpts(page);
   // no visible SWAP / ⇄ text under cards: tapping the card swaps
   const tile = page.locator('.ztile').nth(1);
   await tile.scrollIntoViewIfNeeded();
@@ -54,23 +52,23 @@ test('Title answer: deck count tucked behind the title letters', async ({ page }
   await page.locator('.discohero').screenshot({ path: `test-results/title-answer-${info.project.name}.png` });
 });
 
-test('One slim bar: search + ⋮ (GEAR inside, POWER in Bracket Fit), groups stacked full width, quiet totals, nav hides on scroll', async ({ page }, info) => {
+test('One slim bar: FILTER · search · DISPLAY (GEAR in FILTER, POWER in Bracket Fit), groups stacked full width, quiet totals, nav hides on scroll', async ({ page }, info) => {
   await page.locator('.ccard').first().click();
-  const bar = page.locator('.lists > .tbar');
+  const bar = page.locator('.lists > .onebar');
   await expect(page.locator('.slimbar')).toHaveCount(0);
   await expect(bar.locator('.tsearch input')).toBeVisible();
-  // one slim row; on phones a second row under it holds the view pills and SIZE (owner's call, Nov 13)
-  expect(Math.round((await bar.boundingBox())!.height)).toBeLessThanOrEqual(info.project.name === 'phone' ? 108 : 52);
+  // one slim row at every width (the one bar, Nov 28)
+  expect(Math.round((await bar.boundingBox())!.height)).toBeLessThanOrEqual(52);
   expect(await bar.evaluate((e) => getComputedStyle(e).position)).toBe('sticky');
   await expect(page.locator('.dstrip .power')).toHaveCount(0); // POWER is said once: inside the Bracket Fit tile (Nov 7)
   await expect(page.locator('.vtile.fit summary')).toContainText(/FITS|TARGET/i);
-  await expect(bar.locator('.fnow')).not.toContainText(/MED|B4/);
-  const o = await opts(page);
+  await expect(bar).not.toContainText(/MED|B4/);
+  const o = await opts(page, '.lists');
   await expect(o.getByRole('radiogroup', { name: 'Power' })).toHaveCount(0);
   await expect(o.getByRole('radiogroup', { name: 'Gear' })).toBeVisible();
-  await fits(page, ['.tbar', '.tbar .fbody']);
+  await fits(page, ['.lists > .onebar', '.ob-sheet']);
   await page.screenshot({ path: `test-results/bar-open-${info.project.name}.png` });
-  await o.locator('summary').click();
+  await closeOpts(page);
   await expect(page.locator('.vhero .vmeta')).toContainText('decks');
   expect(await page.locator('.vhero .vtile.vnote').evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
   expect(await page.locator('.cat > summary .gval').first().evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgba(0, 0, 0, 0)');

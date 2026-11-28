@@ -70,6 +70,7 @@ export function ForgeSuggest({
   onJustBuild,
   building,
   openSearch = 0,
+  openSearchQ,
   whyNot,
 }: {
   aggression?: Aggression;
@@ -103,6 +104,8 @@ export function ForgeSuggest({
   onJustBuild?: () => void;
   building?: boolean;
   openSearch?: number;
+  /** what was typed in the page bar when MINE was picked: it carries over into MY CARDS */
+  openSearchQ?: string;
   whyNot?: (q: string) => NotOffered;
 }) {
   const [localExpanded, setLocalExpanded] = useState(() => {
@@ -143,6 +146,7 @@ export function ForgeSuggest({
   const qBox = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (!openSearch) return;
+    if (openSearchQ?.trim()) setQ(openSearchQ.trim());
     setPane('sugg');
     setSheet(true);
     if (!expanded) toggle();
