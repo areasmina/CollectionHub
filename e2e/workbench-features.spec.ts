@@ -50,12 +50,13 @@ test.describe('Collection & Decks Workbench Features', () => {
     await expect(page.locator('.dlist .decksactions .slip-btn.deck').first()).toBeVisible();
     await expect(page.locator('.dribbon')).toHaveCount(0); // the tiles wait on the STATS tab
 
-    // Decks toolbar is visible with search, sort, and filters
+    // Decks toolbar is the one bar (Nov 28): FILTER · search · DISPLAY; sort and status live in their sheets
     const toolbar = page.locator('.decktoolbar');
     await expect(toolbar).toBeVisible();
     await expect(toolbar.locator('input[type="search"]')).toBeVisible();
-    await expect(toolbar.locator('select')).toBeVisible();
-    await expect(toolbar.locator('.dstatuspick .u-chip')).toHaveCount(4);
+    await expect(toolbar.getByRole('button', { name: 'Filter decks' })).toBeVisible();
+    await expect(toolbar.getByRole('button', { name: /^Display:/ })).toBeVisible();
+    await expect(toolbar.locator('select, .dstatuspick')).toHaveCount(0);
 
     // Open deck menu on first deck
     const firstDeck = page.locator('.dtile .dcard').first();

@@ -24,14 +24,17 @@ test('Decks: IMPORT DECK turns a pasted list into a deck and opens it', async ({
   await expect(page.locator('.dhero h1')).toHaveAttribute('aria-label', 'Pasted deck');
 });
 
-test('Decks: SIZE button cycles the deck grid', async ({ page }) => {
+test('Decks: DISPLAY changes the deck grid size (the one bar, Nov 28: SIZE moved into DISPLAY)', async ({ page }) => {
   await mockWorld(page);
   await seed(page);
   await page.evaluate(() => localStorage.setItem('ch:tab', 'decks'));
   await page.reload();
-  const size = page.locator('.qzoom-btn').first();
-  await expect(size).toBeVisible();
-  const before = await size.textContent();
-  await size.click();
-  await expect(size).not.toHaveText(before ?? '');
+  const disp = page.getByRole('button', { name: /^Display:/ });
+  await expect(disp).toBeVisible();
+  const before = (await disp.textContent()) ?? '';
+  const next = before.includes('SIZE L') ? 'S' : 'L';
+  await disp.click();
+  await page.getByRole('dialog', { name: 'Display' }).getByRole('group', { name: 'Deck size' }).getByRole('button', { name: next, exact: true }).click();
+  await page.keyboard.press('Escape');
+  await expect(disp).toHaveText(new RegExp(`SIZE ${next}`));
 });

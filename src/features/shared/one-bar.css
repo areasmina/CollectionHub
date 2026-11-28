@@ -5,7 +5,12 @@
   display: flex;
   flex-wrap: nowrap !important;
   align-items: stretch;
+  /* one frame on every page: a hairline, no red offset shadow (Collection's bar already had this look) */
+  border: 1px solid var(--edge2, #2c2c34) !important;
+  box-shadow: none !important;
 }
+/* the chip row under the bar starts at its left edge on every page */
+.onebar + .fchips { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 8px; width: 100%; margin: 0; }
 .dtools.tbar.onebar > .tsearch {
   flex: 1 1 0 !important;
   min-width: 0 !important;

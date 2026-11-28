@@ -74,10 +74,12 @@ for (const [tab, sel] of [
       await fits(page, ['.coll .collbar']);
     }
     if (tab === 'decks') {
-      await expect(page.locator('.decktoolbar .dstatuspick .u-chip').first()).toBeInViewport();
+      // FILTER and DISPLAY ride along with the search on My Decks too (the one bar, step 2)
+      await expect(page.locator('.decktoolbar .ob-filter')).toBeInViewport();
+      await expect(page.locator('.decktoolbar .ob-display')).toBeInViewport();
       await page.locator(sel).fill('number 13');
       await expect(page.locator('.dtile')).toHaveCount(1);
-      await fits(page, ['.decktoolbar', '.decktoolbar .dsearchrow', '.decktoolbar select']);
+      await fits(page, ['.decktoolbar', '.decktoolbar .onebar', '.decktoolbar .onebar > *']);
     }
     if (tab === 'discover') await fits(page, ['.dfind']);
   });
