@@ -37,7 +37,7 @@ const isSheet = async (page: Page) => {
 test('Options: a bottom sheet on phones, a popover under ⋮ on wider screens, on every page', async ({ page }, info) => {
   const phone = info.project.name === 'phone';
   const pages: [string, () => Promise<unknown>][] = [
-    ['discover', async () => {}],
+    // Discover left this list too (one bar, step 3: e2e/strip-decks-discover.spec.ts)
     ['commander', () => page.locator('.ccard').first().click()],
     // Collection left this list on Nov 28: it is on the one bar (FILTER and DISPLAY sheets, e2e/one-bar.spec.ts)
     ['deck', async () => (await go(page, 'decks'), await page.locator('.dcard').first().click())],
@@ -59,6 +59,7 @@ test('Options: a bottom sheet on phones, a popover under ⋮ on wider screens, o
 
 test('Options sheet closes four ways: ✕, Escape, a tap on the dimmed page, and ⋮ again', async ({ page }, info) => {
   test.skip(info.project.name !== 'phone', 'the sheet is the phone shape');
+  await page.locator('.ccard').first().click(); // Discover is on the one bar now; the commander page still has ⋮
   const open = page.locator('.tbmore[open]');
   const d = await opts(page);
   await d.locator('.sheethead .close').click();
@@ -67,14 +68,14 @@ test('Options sheet closes four ways: ✕, Escape, a tap on the dimmed page, and
   await page.keyboard.press('Escape');
   await expect(open).toHaveCount(0);
   await opts(page);
-  await page.mouse.click(200, 150); // the dimmed page above the sheet
+  await page.mouse.click(200, 20); // the dimmed page above the sheet (the commander page's sheet is tall)
   await expect(open).toHaveCount(0);
   await opts(page);
   await d.locator('summary').click();
   await expect(open).toHaveCount(0);
   // closed: the island is back and the page can be used again
+  await page.evaluate(() => scrollTo(0, 0)); // the commander page's island waits off-screen while scrolled down
   await expect.poll(() => page.locator('.pillnav').first().evaluate((e) => e.getBoundingClientRect().top < innerHeight)).toBe(true);
-  await page.locator('.ccard').first().click();
   await expect(page.locator('.vhero')).toBeVisible();
 });
 
