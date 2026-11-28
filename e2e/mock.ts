@@ -126,10 +126,14 @@ export const display = async (page: Page, scope = '') => {
 
 /** Closes whichever one-bar sheet is open (its ✕), and waits for it to go. */
 export const closeOpts = async (page: Page) => {
-  const x = page.locator('.ob-sheet .ob-grab .close');
-  if (await x.count()) await x.first().click();
-  else await page.keyboard.press('Escape');
-  await page.locator('.ob-sheet').first().waitFor({ state: 'detached' });
+  // The commander page reloads EDHREC's deck after a theme or gear pick and the FILTER sheet comes back with it, so a
+  // close that lands on the sheet being replaced is tried again on the one that took its place.
+  await expect(async () => {
+    const x = page.locator('.ob-sheet .ob-grab .close');
+    if (await x.count()) await x.first().click({ timeout: 2000 });
+    else await page.keyboard.press('Escape');
+    await page.locator('.ob-sheet').first().waitFor({ state: 'detached', timeout: 1500 });
+  }).toPass({ timeout: 15000 });
 };
 
 /** Opens Collection's import pop-up (IMPORT on the appraisal slip; it opens by itself on an empty binder) and returns it. */
