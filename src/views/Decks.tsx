@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { commanderThemes, themeOf, type Theme } from '../brain/themes';
 import { deckRules, rulesLabel } from '../brain/validate';
 import { pairIdentity } from '../lib/commander';
@@ -18,9 +18,10 @@ import { cad, PRICE_METHOD, toCad } from '../lib/prices';
 import { cheapest, gameChangers, warmMemCards, warmMemCheap, withCheapest } from '../lib/scryfall';
 import { DeckCompare } from './DeckCompare';
 import { Meter } from './parts';
-import { DeckLight, SearchIcon, ShortAlert, priced as atFinish, priceSum, type Shared } from './shared';
+import { DeckLight, SearchBox, ShortAlert, priced as atFinish, priceSum, type Shared } from './shared';
 import { PageDecor, Title } from './zine';
-import { DeckFilterButton } from '../features/decks/DeckFilterSheet';
+import { DeckFilterButton, STATUS_LABEL } from '../features/decks/DeckFilterSheet';
+import { BarChips, Choice, DisplayBtn, OneBar, Sheet } from '../features/shared/OneBar';
 import { DeckMenu, type MenuAt } from '../features/decks/DeckMenu';
 import { DeckView } from '../features/decks/DeckView';
 import { HistoryDrawer } from '../features/decks/HistoryDrawer';
@@ -127,6 +128,18 @@ function DeckStack3D({ img, totalCards }: { img?: string; totalCards: number }) 
   );
 }
 
+/** My Decks' DISPLAY (one bar, Nov 28): tile size and sort. */
+const DECK_SIZES = [['s', 'S'], ['m', 'M'], ['l', 'L']] as const;
+const DECK_SORTS = [
+  ['updated-desc', 'RECENTLY UPDATED'],
+  ['name-asc', 'NAME A–Z'],
+  ['name-desc', 'NAME Z–A'],
+  ['match-desc', 'MATCH %, HIGH FIRST'],
+  ['power-desc', 'POWER, HIGH FIRST'],
+  ['power-asc', 'POWER, LOW FIRST'],
+  ['cards-desc', 'CARD COUNT'],
+] as const;
+
 export function Decks(s: Shared) {
   const decks = useLiveQuery(() => db.decks.where('profile').equals(s.profile).reverse().sortBy('updated'), [s.profile]) ?? [];
   const cmdrs =
@@ -220,6 +233,8 @@ export function Decks(s: Shared) {
 
   // Decks Workbench: Search, Sorting, Status and Tag filtering
   const [dq, setDq] = useState('');
+  const [ddisp, setDdisp] = useState(false);
+  const closeDdisp = useCallback(() => setDdisp(false), []);
   const [dsort, setDsort] = useState<'updated-desc' | 'name-asc' | 'name-desc' | 'match-desc' | 'power-desc' | 'power-asc' | 'cards-desc'>('updated-desc');
   const [dstatus, setDstatus] = useState<'all' | 'ready' | 'in-progress' | 'active'>('all');
   const [dtag, setDtag] = useState<string>('all');
@@ -468,88 +483,47 @@ export function Decks(s: Shared) {
         )}
         {dtab === 'decks' && (
         <>
-        {/* Decks Workbench Toolbar (ManaBox-style, Nov 14): row 1 is the search and the sort, row 2 one sliding row of
-            status and tag chips. Two slim rows that stay pinned while the deck tiles scroll under them. */}
-        <div className="decktoolbar" role="search" aria-label="Deck filters and tools">
-          <div className="dsearchrow">
-            <label className="dsearchbox">
-              <SearchIcon />
-              <input
-                type="search"
-                placeholder="search decks_"
-                title="Search decks by name, commander, or tag"
-                value={dq}
-                onChange={(e) => setDq(e.target.value)}
-                aria-label="Search decks"
-                enterKeyHint="search"
-                autoComplete="off"
+        {/* The one bar (Nov 28): FILTER (status, tags, folders) · search · DISPLAY (size, sort). Chips only while a
+            filter is on. The wrapper keeps its name, so it stays pinned while the deck tiles scroll under it. */}
+        <div className="decktoolbar" aria-label="Deck filters and tools">
+          <OneBar
+            label="Decks: filter, search and display"
+            filter={
+              <DeckFilterButton
+                status={dstatus}
+                setStatus={setDstatus}
+                tags={allTags}
+                tag={dtag}
+                setTag={setDtag}
+                decks={decks}
+                folderStore={folderStore}
+                folder={folderFilter}
+                setFolder={setFolderFilter}
+                onChangeFolders={updateFolderStore}
+                shown={filteredDecks.length}
               />
-            </label>
-            <label className="dsortpick">
-              <span>SORT:</span>
-              <select value={dsort} onChange={(e) => setDsort(e.target.value as any)} aria-label="Sort decks">
-                <option value="updated-desc">RECENTLY UPDATED</option>
-                <option value="name-asc">NAME (A → Z)</option>
-                <option value="name-desc">NAME (Z → A)</option>
-                <option value="match-desc">MATCH % (HIGH → LOW)</option>
-                <option value="power-desc">POWER (HIGH → LOW)</option>
-                <option value="power-asc">POWER (LOW → HIGH)</option>
-                <option value="cards-desc">CARD COUNT</option>
-              </select>
-            </label>
-            <DeckFilterButton
-              tags={allTags}
-              tag={dtag}
-              setTag={setDtag}
-              decks={decks}
-              folderStore={folderStore}
-              folder={folderFilter}
-              setFolder={setFolderFilter}
-              onChangeFolders={updateFolderStore}
-            />
-          </div>
-          <div className="dfilters">
-            <div className="dstatuspick" role="group" aria-label="Show decks">
-              {(['all', 'ready', 'in-progress', 'active'] as const).map((st) => (
-                <button
-                  key={st}
-                  type="button"
-                  className={`u-chip ${dstatus === st ? 'active' : ''}`}
-                  aria-pressed={dstatus === st}
-                  onClick={() => setDstatus(st)}
-                >
-                  {st === 'all' ? 'ALL' : st === 'ready' ? 'ALL OWNED' : st === 'in-progress' ? 'IN PROGRESS' : 'ACTIVE'}
-                </button>
-              ))}
-            </div>
-            {/* SIZE joins the filters row (Guillermo, Nov 15): it used to float alone over the decks */}
-            {decks.length > 0 && (
-              <button
-                type="button"
-                className="u-btn ghost qzoom-btn dsize"
-                title={dzoom === 's' ? 'Size: Small (3 across on phones). Tap for Medium' : dzoom === 'm' ? 'Size: Medium. Tap for Large' : 'Size: Large. Tap for Small'}
-                aria-label={`Deck size ${dzoom.toUpperCase()}: tap to cycle size`}
-                onClick={() => (haptic('select'), setDzoom(dzoom === 's' ? 'm' : dzoom === 'm' ? 'l' : 's'))}
-              >
-                SIZE {dzoom.toUpperCase()}
-              </button>
-            )}
-          </div>
-          {(dtag !== 'all' || folderFilter !== 'all') && (
-            <div className="dactive-chips" role="group" aria-label="Active deck filters">
-              {dtag !== 'all' && (
-                <button type="button" className="u-chip active" onClick={() => (haptic('select'), setDtag('all'))} title={`Clear #${dtag} filter`}>
-                  #{dtag} ×
-                </button>
-              )}
-              {folderFilter !== 'all' && (
-                <button type="button" className="u-chip active" onClick={() => (haptic('select'), setFolderFilter('all'))} title="Clear folder filter">
-                  Folder: {folderFilter === 'unfiled' ? 'Unfiled' : folderFilter} ×
-                </button>
-              )}
-            </div>
-          )}
+            }
+            search={<SearchBox q={dq} setQ={setDq} placeholder="search decks_" ariaLabel="Search decks" />}
+            display={<DisplayBtn now={`SIZE ${dzoom.toUpperCase()}`} open={ddisp} onClick={() => setDdisp(true)} changed={dsort === 'updated-desc' ? undefined : `sorted ${DECK_SORTS.find(([v]) => v === dsort)?.[1].toLowerCase()}`} />}
+          />
+          <BarChips
+            noun="decks"
+            chips={[
+              ...(dstatus !== 'all' ? [{ key: 'status', label: STATUS_LABEL[dstatus], off: () => setDstatus('all') }] : []),
+              ...(dtag !== 'all' ? [{ key: 'tag', label: `#${dtag}`, off: () => setDtag('all') }] : []),
+              ...(folderFilter !== 'all' ? [{ key: 'folder', label: `FOLDER: ${folderFilter === 'unfiled' ? 'UNFILED' : folderFilter.toUpperCase()}`, off: () => setFolderFilter('all') }] : []),
+            ]}
+            clear={() => (setDstatus('all'), setDtag('all'), setFolderFilter('all'))}
+            shown={filteredDecks.length}
+            total={decks.length}
+          />
         </div>
+        {ddisp && (
+          <Sheet title="DISPLAY" seed={47} label="Display" onClose={closeDdisp} foot={<button type="button" className="u-btn primary" onClick={closeDdisp}>DONE</button>}>
+            <Choice label="Deck size" now={dzoom.toUpperCase()} value={dzoom} options={DECK_SIZES} onChange={setDzoom} />
+            <Choice label="Sort" now={DECK_SORTS.find(([v]) => v === dsort)?.[1]} value={dsort} options={DECK_SORTS} onChange={setDsort} />
+          </Sheet>
+        )}
         {menuDeck && listMenu && (
           <DeckMenu
             deck={menuDeck}
