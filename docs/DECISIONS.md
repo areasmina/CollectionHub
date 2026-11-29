@@ -415,7 +415,8 @@ Status: **decided** · **rejected** · **parked**. Deck-building engine decision
 - Nov 29 (Guillermo: "filter and options clean all over the app"): the Forge's suggestions panel is on the one bar
   too. FILTER holds Job (NEEDS … for what the deck is short of), Theme and With / without a card; the MY CARDS search
   is the bar's search; DISPLAY holds the sort (OUR PICK, EDHREC LIFT, POPULAR). Every search box reads "search …_":
-  search cards_, search decks_, search commanders_, search deck_, search tags_, my cards_.
+  search cards_, search decks_, search commanders_, search tags_, my cards_, and on deck pages search_ (the DECK | MINE
+  switch beside it already says where).
   The written rule (references: Linear's Filter / Display options, Material bottom sheets, Baymard filter research):
   one row FILTER · search · DISPLAY; FILTER hides things, DISPLAY sets view, size, sort and group; both open the same
   sheet (RESET · SHOW N / DONE); chips only while a filter is on; one search box per screen; page actions and per-card
