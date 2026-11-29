@@ -371,23 +371,6 @@ export function ForgeSuggest({
               );
             })}
           </div>
-          <div className="fsugg-mini-roles" onClick={(e) => e.stopPropagation()}>
-            {(['draw', 'ramp', 'removal', 'wipes'] as Role[]).map((r) => (
-              <button
-                key={r}
-                type="button"
-                className={`mini-role-pill${role === r ? ' active' : ''}`}
-                title={`Filter by ${ROLE_WORD[r]}`}
-                onClick={() => {
-                  haptic('select');
-                  setRole(role === r ? '' : r);
-                  if (!expanded) toggle();
-                }}
-              >
-                {ROLE_WORD[r]}
-              </button>
-            ))}
-          </div>
         </div>
       ) : pane === 'upgrades' && onSwap ? (
         <div className="fupgrades">

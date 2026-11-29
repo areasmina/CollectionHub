@@ -416,4 +416,9 @@ Status: **decided** · **rejected** · **parked**. Deck-building engine decision
   too. FILTER holds Job (NEEDS … for what the deck is short of), Theme and With / without a card; the MY CARDS search
   is the bar's search; DISPLAY holds the sort (OUR PICK, EDHREC LIFT, POPULAR). Every search box reads "search …_":
   search cards_, search decks_, search commanders_, search deck_, search tags_, my cards_.
+  The written rule (references: Linear's Filter / Display options, Material bottom sheets, Baymard filter research):
+  one row FILTER · search · DISPLAY; FILTER hides things, DISPLAY sets view, size, sort and group; both open the same
+  sheet (RESET · SHOW N / DONE); chips only while a filter is on; one search box per screen; page actions and per-card
+  ⋮ menus never on the bar. So the tag graph's card-name filter moved into its FILTER, and the Forge's collapsed strip
+  lost its own draw / ramp / removal pills (Job is in FILTER).
   Proposal and mockups: https://claude.ai/artifact/6u8UKmLXHcATCtZhCmZ9mm

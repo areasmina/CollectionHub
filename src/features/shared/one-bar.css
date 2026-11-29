@@ -120,6 +120,7 @@
    MY CARDS tab stays, and while the phone sheet only peeks the bar and its chips wait out of sight. */
 .fsugg .onebar { margin: 0 0 var(--sp2, 8px); }
 .fsugg .onebar .flabel { display: none; }
+.fsugg .onebar > * { min-height: 44px; min-width: 44px; }
 .fsugg .onebar > .tsearch { flex: 1 1 auto; min-width: 0; }
 @media (max-width: 700px) { html.forging .fsugg:not(.up) :is(.onebar, .onebar + .fchips) { display: none; } }
 .ob-note { margin: 0; color: var(--u-muted, #a8a8a8); }

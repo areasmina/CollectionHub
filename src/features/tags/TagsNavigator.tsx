@@ -261,18 +261,20 @@ export function TagsNavigator({
   };
 
   // FILTER counts what narrows the cards: SHOW other than OWNED ONLY, ONLINE, each colour
-  const nFilters = (show !== 'owned' ? 1 : 0) + (formatMode !== 'paper' ? 1 : 0) + colours.length;
+  const nFilters = (show !== 'owned' ? 1 : 0) + (formatMode !== 'paper' ? 1 : 0) + colours.length + (cardFilter.trim() ? 1 : 0);
   const resetFilters = () => {
     haptic('select');
     setShow('owned');
     if (formatMode !== 'paper') toggleFormatMode();
     setColours([]);
+    setCardFilter('');
     setLimit(PAGE_SIZE);
   };
   const filterChips = [
     ...(show !== 'owned' ? [{ key: 'show', label: SHOWS.find(([v]) => v === show)?.[1] ?? show, off: () => setShow('owned') }] : []),
     ...(formatMode !== 'paper' ? [{ key: 'format', label: 'ONLINE', off: toggleFormatMode }] : []),
     ...colours.map((p) => ({ key: p, label: `COLOUR ${p}`, off: () => togglePip(p) })),
+    ...(cardFilter.trim() ? [{ key: 'name', label: `NAME “${cardFilter.trim()}”`, off: () => setCardFilter('') }] : []),
   ];
 
   const activeTag = index.data.tags[focusTag];
@@ -390,6 +392,21 @@ export function TagsNavigator({
               ))}
             </div>
           </div>
+          <label className="fs-group">
+            <span className="lbl">Card name</span>
+            <span className="sbox dark">
+              <input
+                type="search"
+                placeholder="part of a card name_"
+                aria-label="Filter matching cards by name"
+                value={cardFilter}
+                onChange={(e) => {
+                  setCardFilter(e.target.value);
+                  setLimit(PAGE_SIZE);
+                }}
+              />
+            </span>
+          </label>
         </Sheet>
       )}
       {sheet === 'display' && (
@@ -589,17 +606,6 @@ export function TagsNavigator({
                 </button>
               )}
             </div>
-            <input
-              type="search"
-              className={styles.cardSearch}
-              placeholder="Filter cards…"
-              aria-label="Filter matching cards by name"
-              value={cardFilter}
-              onChange={(e) => {
-                setCardFilter(e.target.value);
-                setLimit(PAGE_SIZE);
-              }}
-            />
           </div>
 
           <p className={styles.resultMeta} role="status">

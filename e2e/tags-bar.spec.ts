@@ -2,8 +2,8 @@ import { expect, test, type Page } from '@playwright/test';
 import { fits, mockWorld, seed } from './mock';
 
 // THE ONE BAR on the tag graph (Guillermo, Nov 28, last page of the rollout): FILTER first (SHOW, FORMAT, the colour pips),
-// the same tag search with its dropdown, then DISPLAY (GRAPH or BROWSE). BUILD WITH THESE TAGS and the card-name filter
-// stay with the results.
+// the same tag search with its dropdown, then DISPLAY (GRAPH or BROWSE). BUILD WITH THESE TAGS stays with the results;
+// the card-name filter moved into FILTER (Nov 29).
 
 test.beforeEach(async ({ page }) => {
   await mockWorld(page);
@@ -67,6 +67,13 @@ test('Tag graph: FILTER · tag search · DISPLAY on one row; GRAPH | BROWSE in D
   await filter.getByRole('button', { name: /^SHOW [\d,]+ CARDS?$/ }).click();
   await expect(chips).toHaveCount(0);
 
-  // the results keep their own card-name filter
-  await expect(page.getByRole('searchbox', { name: 'Filter matching cards by name' })).toBeVisible();
+  // one search box on the screen: the card-name filter lives in FILTER (Nov 29), and shows as a chip while on
+  await expect(page.getByRole('searchbox')).toHaveCount(1);
+  await bar(page).getByRole('button', { name: 'Filter cards', exact: true }).click();
+  await page.getByRole('dialog', { name: 'Filter cards' }).getByRole('searchbox', { name: 'Filter matching cards by name' }).fill('sol');
+  await expect(bar(page).getByRole('button', { name: 'Filter cards, 1 active' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(chips).toContainText('NAME “sol”');
+  await chips.getByRole('button', { name: 'Clear all' }).click();
+  await expect(chips).toHaveCount(0);
 });
