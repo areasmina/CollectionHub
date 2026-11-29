@@ -236,7 +236,7 @@ test('Deck page: Delete is in the DECK menu, asks first, and removes the deck', 
 test('Deck page: Rename and Duplicate', async ({ page }, info) => {
   await go(page, 'decks');
   await page.locator('.dcard').first().click();
-  await page.locator('.dtools').scrollIntoViewIfNeeded();
+  await page.locator('.lists > .dtools').scrollIntoViewIfNeeded();
   await page.screenshot({ path: `test-results/deck-tools-${info.project.name}.png` });
   await deckMenu(page);
   await page.screenshot({ path: `test-results/deck-menu-${info.project.name}.png` });
