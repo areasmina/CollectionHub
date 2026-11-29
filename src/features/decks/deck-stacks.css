@@ -302,12 +302,6 @@
 .dgrid > li > .dlight:hover > i {
   transform: scaleY(1.16);
 }
-.dactive-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding-top: 2px;
-}
 @media (max-width: 700px) {
   .dgrid .dtile .cart.dstack-stage {
     padding: 10px 10px 18px;

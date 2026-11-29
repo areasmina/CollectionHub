@@ -763,20 +763,6 @@
   min-height: 24px;
 }
 
-.coll-sort-wrap {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-left: auto;
-}
-
-.coll-sort-label {
-  font-family: var(--u-mono, monospace);
-  font-size: 11px;
-  color: #777788;
-  letter-spacing: 0.05em;
-}
-
 .coll-sort-select {
   font-family: var(--u-mono, monospace);
   font-size: 11px;

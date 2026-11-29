@@ -125,35 +125,6 @@
   max-width: none;
 }
 /* sort and own/missing: one segmented row each, the active one red */
-.fsorts,
-.ftabs {
-  display: flex;
-  margin-bottom: var(--s3);
-  border: 1px solid var(--u-line2);
-}
-.fsorts button,
-.ftabs button {
-  flex: 1 1 0;
-  min-height: 36px;
-  padding: 0 var(--s1);
-  background: none;
-  border: 0;
-  border-left: 1px solid var(--u-line2);
-  font: 400 13px/1 var(--u-display);
-  letter-spacing: 0.04em;
-  color: var(--u-muted);
-  white-space: nowrap;
-  cursor: pointer;
-}
-.fsorts button:first-child,
-.ftabs button:first-child {
-  border-left: 0;
-}
-.fsorts [aria-checked='true'],
-.ftabs [aria-selected='true'] {
-  background: var(--u-red);
-  color: #fff;
-}
 .fsugg .fq {
   display: flex;
   margin-bottom: var(--s3);
@@ -422,12 +393,10 @@
   }
   html.forging .fsugg:not(.up) .fchips,
   html.forging .fsugg:not(.up) .fcf,
-  html.forging .fsugg:not(.up) .ftabs,
   html.forging .fsugg:not(.up) .fsrc,
   html.forging .fsugg:not(.up) .frows {
     display: none;
   }
-  .ftabs button,
   .fpanes button {
     min-height: 44px;
   }
@@ -461,9 +430,6 @@
     min-height: 44px;
     font-size: 15px;
   }
-  html.forging .fsugg .fsorts button {
-    min-height: 28px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   html.forging .fsugg {
@@ -472,31 +438,4 @@
 }
 
 /* Forge Suggestions Panel - Themes bar */
-.fsugg .fthemes {
-  margin-bottom: var(--s3, 12px) !important;
-  padding: 0 0 6px 0 !important;
-}
-.fsugg .fthemes button.theme {
-  border: 1px dashed var(--u-line2, #3d3d3d) !important;
-  background: transparent !important;
-  color: var(--u-muted, #9a9a9a) !important;
-  height: 28px !important;
-  padding: 0 10px !important;
-  font: 400 12px/1 var(--u-mono, monospace) !important;
-  border-radius: 4px !important;
-  cursor: pointer !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  transition: all 0.12s ease !important;
-}
-.fsugg .fthemes button.theme:hover {
-  border-color: #fff !important;
-  color: #fff !important;
-}
-.fsugg .fthemes button.theme[aria-pressed='true'] {
-  background: var(--u-red, #e60012) !important;
-  border-color: var(--u-red, #e60012) !important;
-  border-style: solid !important;
-  color: #ffffff !important;
-}
 }

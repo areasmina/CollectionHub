@@ -279,28 +279,6 @@
     }
 
   }
-  .dpage .tquick .qsegs:not(.qviews) button:first-child {
-    border-radius: 6px 0 0 6px;
-  }
-  .dpage .tquick .qsegs:not(.qviews) button:last-child {
-    border-radius: 0 6px 6px 0;
-  }
-  .dpage .tquick .qsegs:not(.qviews) button[aria-pressed='true'] {
-    background: var(--u-text);
-    color: var(--u-ink);
-    border-color: var(--u-text);
-  }
-  .dpage .tquick .qsegs.qviews button:first-child {
-    border-radius: 6px 0 0 6px;
-  }
-  .dpage .tquick .qsegs.qviews button:last-child {
-    border-radius: 0 6px 6px 0;
-  }
-  .dpage .tquick .qsegs.qviews button[aria-pressed='true'] {
-    background: var(--u-text);
-    color: var(--u-ink);
-    border-color: var(--u-text);
-  }
 
   .coll .slip-top {
     display: flex !important;
@@ -339,12 +317,6 @@
       top: 8px;
       white-space: nowrap;
     }
-    .coll .dtools.tbar > .tquick:has(> .qzoom-btn) {
-      display: inline-flex !important;
-    }
-    .coll .dtools.tbar > .tquick:has(> .qzoom-btn) > .qsegs {
-      display: none !important;
-    }
   }
   .coll .stats {
     margin-bottom: var(--s3) !important;
@@ -369,14 +341,6 @@
     .bindermenu button { min-height: 44px !important; }
   }
   @media (max-width: 700px) {
-    .dpage .lists > .dtools.tbar > .tquick > .qsegs:not(.qviews),
-    .coll .dtools.tbar > .tquick > .qsegs:not(.qviews) { display: none !important; }
-    .dpage .lists > .dtools.tbar > .tquick > .qsegs.qviews,
-    .dpage .lists > .dtools.tbar > .tquick:has(> .qzoom-btn) > .qsegs.qviews,
-    .coll .dtools.tbar > .tquick > .qsegs.qviews,
-    .coll .dtools.tbar > .tquick:has(> .qzoom-btn) > .qsegs.qviews { display: inline-flex !important; height: 48px !important; box-sizing: border-box !important; }
-    .coll .dtools.tbar > .tquick { display: inline-flex !important; }
-    .coll .dtools.tbar > .tquick > .qzoom-btn { padding: 0 8px !important; }
     .collbar[data-zoom='s'] ~ * .cgrid2, .collbar[data-zoom='s'] ~ .cgrid2 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 6px; }
     .collbar[data-zoom='m'] ~ * .cgrid2, .collbar[data-zoom='m'] ~ .cgrid2 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 8px; }
     .collbar[data-zoom='l'] ~ * .cgrid2, .collbar[data-zoom='l'] ~ .cgrid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -595,8 +559,6 @@
     .dpage.coll .collbar { padding-top: 2px !important; padding-bottom: 2px !important; }
     .dpage.coll .collbar > .dtools.tbar { gap: 2px !important; }
     .coll .dtools.tbar > .tsearch { min-height: 44px !important; }
-    .coll .dtools.tbar > .tquick { padding: 0 2px !important; gap: 6px !important; }
-    .coll .dtools.tbar > .sortsel { flex: 1 1 0 !important; min-width: 88px !important; }
   }
   .coll.swipehint .ctabs { padding-bottom: 24px !important; }
   :is(.coll, .dlist) .ctab-hint { left: 10px; right: auto; bottom: 4px; }
@@ -629,9 +591,6 @@
   .apanel .acard,
   .acard {
     border-color: var(--edge2) !important;
-  }
-  .qsegs.qviews > button {
-    border-color: var(--edge) !important;
   }
   @media (min-width: 701px) {
     .coll .slip {

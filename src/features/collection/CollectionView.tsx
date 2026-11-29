@@ -87,7 +87,7 @@ export function Collection({
     let x0 = 0;
     let y0 = 0;
     let id = -1;
-    const skip = (t: EventTarget | null) => !!(t as Element)?.closest?.('input, select, textarea, button, a, details, .list-tabs, .tquick, .agrid, .cwheel, [role="dialog"]');
+    const skip = (t: EventTarget | null) => !!(t as Element)?.closest?.('input, select, textarea, button, a, details, .list-tabs, .agrid, .cwheel, [role="dialog"]');
     const down = (e: PointerEvent) => {
       if (e.pointerType === 'mouse' || skip(e.target)) return;
       x0 = e.clientX;
