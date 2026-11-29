@@ -115,3 +115,13 @@
 /* every choice is a full thumb target, the one-letter sizes too */
 .ob-choice .u-chip { min-width: 44px; justify-content: center; }
 .ob-sheet .fs-foot .u-btn { min-height: 44px; }
+
+/* The Forge's suggestions panel (Nov 29): the same bar in a narrow column. FILTER keeps to its icon and count, the
+   MY CARDS tab stays, and while the phone sheet only peeks the bar and its chips wait out of sight. */
+.fsugg .onebar { margin: 0 0 var(--sp2, 8px); }
+.fsugg .onebar .flabel { display: none; }
+.fsugg .onebar > .tsearch { flex: 1 1 auto; min-width: 0; }
+@media (max-width: 700px) { html.forging .fsugg:not(.up) :is(.onebar, .onebar + .fchips) { display: none; } }
+.ob-note { margin: 0; color: var(--u-muted, #a8a8a8); }
+.ob-sheet form.fcf { display: grid; gap: var(--sp2, 8px); }
+.ob-sheet form.fcf .sbox { min-height: 44px; }

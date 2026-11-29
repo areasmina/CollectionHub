@@ -350,7 +350,7 @@ export function Discover(s: Shared) {
         <OneBar
           label="Commanders: filter, search and display"
           filter={<FilterBtn what="commanders" count={colours.length} open={sheet === 'filter'} onClick={() => setSheet('filter')} />}
-          search={<SearchBox q={q} setQ={setQ} placeholder="commander_" ariaLabel="Search commander" />}
+          search={<SearchBox q={q} setQ={setQ} placeholder="search commanders_" ariaLabel="Search commander" />}
           display={<DisplayBtn now={`SIZE ${zoom.toUpperCase()}`} open={sheet === 'display'} onClick={() => setSheet('display')} changed={sort === 'match' ? undefined : `sorted ${sortName.toLowerCase()}`} />}
         />
       </form>

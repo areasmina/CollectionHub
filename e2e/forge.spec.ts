@@ -24,7 +24,13 @@ test('Forge on a saved deck: focus mode, sorts, theme chips, own-card search, ta
   const sugg = page.locator('.fsugg');
   // on phones the sheet peeks as one row; pull it up so sorts, radios and chips are visible
   if (await sugg.locator('.fgrab').isVisible()) await sugg.locator('.fgrab').click();
-  await expect(sugg.getByRole('radio')).toHaveText(['OUR PICK', 'EDHREC LIFT', 'POPULAR']);
+  // the same one bar as every list (Nov 29): FILTER · MY CARDS search · DISPLAY, which names the sort
+  const sbar = sugg.getByRole('toolbar', { name: 'Suggestions: filter, search and sort' });
+  await expect(sbar.getByRole('button', { name: /^Display:/ })).toHaveText(/OUR PICK/);
+  const parts = await sbar.locator('> *').evaluateAll((els) => els.map((e) => ({ k: e.classList.contains('ob-filter') ? 'filter' : e.classList.contains('tsearch') ? 'search' : 'display', ...(({ left, top, width, height }) => ({ left, top, width, height }))(e.getBoundingClientRect()) })));
+  expect(parts.map((p) => p.k)).toEqual(['filter', 'search', 'display']);
+  for (const p of parts) expect(Math.abs(p.top - parts[0].top), 'one row').toBeLessThan(2), expect(Math.min(p.width, p.height)).toBeGreaterThanOrEqual(44);
+  expect(parts[0].left).toBeLessThan(parts[1].left), expect(parts[1].left).toBeLessThan(parts[2].left);
   await expect(page.locator('.fmeters')).toBeVisible();
 
   // Nov 15: the suggestions are cards you own, full stop — no ALL / OWNED / NOT OWNED tabs, and nothing missing in the
@@ -39,14 +45,25 @@ test('Forge on a saved deck: focus mode, sorts, theme chips, own-card search, ta
   await expect(row.locator('.whys')).not.toContainText('owned');
   await expect(row.locator('.fprice')).toHaveCount(0);
   // themes are EDHREC's tags read as rules-text tests: Landfall filters the list to cards whose text fits
-  await sugg.getByRole('button', { name: '#landfall' }).click();
-  await expect(sugg.getByRole('button', { name: '#landfall' })).toHaveAttribute('aria-pressed', 'true');
+  // (they sit in FILTER now, still one sideways row; a theme that is on shows as a chip under the bar)
+  await sbar.getByRole('button', { name: 'Filter suggestions' }).click();
+  const fs = page.getByRole('dialog', { name: 'Filter suggestions' });
+  await fs.getByRole('button', { name: '#landfall' }).click();
+  await expect(fs.getByRole('button', { name: '#landfall' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(sbar.getByRole('button', { name: 'Filter suggestions, 1 active' })).toBeVisible();
   await expect(row).toHaveCount(0);
-  await sugg.getByRole('button', { name: '#landfall' }).click();
+  await closeOpts(page);
+  await expect(sugg.getByRole('group', { name: 'Active filters' })).toContainText('THEME LANDFALL');
+  await sugg.getByRole('group', { name: 'Active filters' }).getByRole('button', { name: 'Clear all' }).click();
   await expect(row).toHaveCount(1);
-  // sorts switch
-  await sugg.getByRole('radio', { name: 'EDHREC LIFT' }).click();
-  await expect(sugg.getByRole('radio', { name: 'EDHREC LIFT' })).toHaveAttribute('aria-checked', 'true');
+  // sorts switch in DISPLAY, and the bar says which one is on
+  await sbar.getByRole('button', { name: /^Display:/ }).click();
+  const ds = page.getByRole('dialog', { name: 'Display' });
+  await expect(ds.getByRole('group', { name: 'Sort' }).getByRole('button')).toHaveText(['OUR PICK', 'EDHREC LIFT', 'POPULAR']);
+  await ds.getByRole('group', { name: 'Sort' }).getByRole('button', { name: 'EDHREC LIFT' }).click();
+  await ds.getByRole('button', { name: 'DONE' }).click();
+  await expect(sbar.getByRole('button', { name: /^Display:/ })).toHaveText(/EDHREC LIFT/);
+  await expect(sbar.locator('.ob-dot')).toBeVisible();
   // search covers your own cards' text
   await sugg.getByRole('searchbox').fill('signet');
   await expect(sugg.locator('.frows li')).toHaveCount(1);

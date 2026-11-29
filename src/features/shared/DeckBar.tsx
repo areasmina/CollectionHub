@@ -110,7 +110,7 @@ export function DeckBar({
       <OneBar
         label={label}
         filter={<FilterBtn what="cards" count={n} open={open === 'filter'} onClick={() => setOpen('filter')} />}
-        search={<SearchBox q={q} setQ={setQ} placeholder="search_" ariaLabel="Search this deck" after={onMine ? <Scope onMine={() => onMine(q)} /> : undefined} />}
+        search={<SearchBox q={q} setQ={setQ} placeholder="search deck_" ariaLabel="Search this deck" after={onMine ? <Scope onMine={() => onMine(q)} /> : undefined} />}
         display={<DisplayBtn now={view === 'grid' ? `GRID · ${zoom.toUpperCase()}` : view.toUpperCase()} open={open === 'display'} onClick={() => setOpen('display')} changed={changed || undefined} />}
       />
       <BarChips chips={chips} clear={reset} shown={shown} total={total} oneRow />

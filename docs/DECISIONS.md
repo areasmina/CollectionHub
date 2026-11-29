@@ -412,4 +412,8 @@ Status: **decided** · **rejected** · **parked**. Deck-building engine decision
 - The tag graph moved in step 5, the last page: FILTER holds SHOW, FORMAT (PAPER / ONLINE, with its one-line note) and
   the colour pips (RESET · SHOW N CARDS); the tag search with its dropdown is the bar's search; DISPLAY holds GRAPH |
   BROWSE. BUILD WITH THESE TAGS and the card-name filter stay with the results. Every list screen is now on the one bar.
+- Nov 29 (Guillermo: "filter and options clean all over the app"): the Forge's suggestions panel is on the one bar
+  too. FILTER holds Job (NEEDS … for what the deck is short of), Theme and With / without a card; the MY CARDS search
+  is the bar's search; DISPLAY holds the sort (OUR PICK, EDHREC LIFT, POPULAR). Every search box reads "search …_":
+  search cards_, search decks_, search commanders_, search deck_, search tags_, my cards_.
   Proposal and mockups: https://claude.ai/artifact/6u8UKmLXHcATCtZhCmZ9mm

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { addSignet, fits, mockWorld, seed } from './mock';
+import { addSignet, fits, mockWorld, seed, closeOpts } from './mock';
 
 // Owner's ask, Nov 13: while building a deck, look through your own collection and add your own cards, not only the
 // app's suggestions. MINE in the deck bar's search (it was + MY CARDS) opens the Forge's search of your cards; it looks past the suggestion
@@ -44,7 +44,9 @@ test('Saved deck: MINE finds a card of yours the app does not suggest, past the 
   const sugg = page.locator('.fsugg');
   // narrow the suggestions first: one role chip, so only the cards for that job are suggested
   if (await sugg.locator('.fgrab').isVisible()) await sugg.locator('.fgrab').click();
-  await sugg.locator('.fchips button').first().click();
+  await sugg.getByRole('button', { name: 'Filter suggestions' }).click();
+  await page.getByRole('dialog', { name: 'Filter suggestions' }).getByRole('group', { name: 'Job' }).getByRole('button').nth(1).click();
+  await closeOpts(page);
   if (await sugg.locator('.fgrab[aria-expanded="true"]').isVisible()) await sugg.locator('.fgrab').click(); // lower it again: the bar is under it
   const q = await openSearch(page);
   await q.fill('opt thou');

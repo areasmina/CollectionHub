@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { deckNeeds, scoreCard, type DeckContext, type Part } from '../../brain/score';
 import { readDeck, upgradeLine } from '../../brain/session';
 import { themeOf } from '../../brain/themes';
@@ -17,6 +17,8 @@ import { searchByText } from '../../lib/search';
 import type { SubCard } from '../../lib/subs';
 import { usd } from '../../views/shared';
 import { ROLE_WORD, shortOf } from './ForgeMeters';
+import { SearchIcon } from '../shared/ToolBar';
+import { BarChips, Choice, DisplayBtn, FilterBtn, OneBar, Sheet } from '../shared/OneBar';
 
 export type ForgeSort = 'ours' | 'lift' | 'pop';
 const SORTS: [ForgeSort, string, string][] = [
@@ -135,7 +137,6 @@ export function ForgeSuggest({
   const [q, setQ] = useState('');
   const [role, setRole] = useState<Role | ''>('');
   const [more, setMore] = useState(false);
-  const [allThemes, setAllThemes] = useState(false);
   const [sheet, setSheet] = useState(false);
   const [pane, setPane] = useState<'sugg' | 'upgrades' | 'buy'>('sugg');
   const [theme, setTheme] = useState(pageTheme);
@@ -200,6 +201,26 @@ export function ForgeSuggest({
   const shown = list.slice(0, searching ? SEARCH_MAX : more ? 60 : 20);
   const narrowed = !!role || !!focus;
   const not = searching && whyNot ? whyNot(q) : undefined;
+
+  // the one bar's FILTER: job, theme, and EDHREC's with / without a card
+  const [barSheet, setBarSheet] = useState<'filter' | 'display' | null>(null);
+  const closeBar = useCallback(() => setBarSheet(null), []);
+  const cfOn = !!cf && (cf.inc.length > 0 || cf.exc.length > 0);
+  const nOn = (role ? 1 : 0) + (theme ? 1 : 0) + (cfOn ? 1 : 0);
+  const ownedCount = rows.filter((r) => r.owned > 0).length;
+  const sortWord = SORTS.find(([v]) => v === sort)?.[1] ?? 'OUR PICK';
+  const jobOptions: [string, string][] = [
+    ['any', 'ANY'],
+    ...(['draw', 'ramp', 'removal', 'wipes'] as Role[]).map((r): [string, string] => [r, short.some((n) => n.role === r) ? `NEEDS ${ROLE_WORD[r].toUpperCase()}` : ROLE_WORD[r].toUpperCase()]),
+  ];
+  const clearCf = () => (setCfDraft({ inc: '', exc: '' }), onCf?.({ inc: [], exc: [] }));
+  const clearAll = () => (setRole(''), setTheme(''), cfOn && clearCf());
+  const chips = [
+    ...(role ? [{ key: 'role', label: `JOB ${ROLE_WORD[role].toUpperCase()}`, off: () => setRole('') }] : []),
+    ...(tagOf ? [{ key: 'theme', label: `THEME ${tagOf.value.toUpperCase()}`, off: () => setTheme('') }] : []),
+    ...(cf?.inc.length ? [{ key: 'with', label: `WITH ${cf.inc[0].toUpperCase()}`, off: () => (setCfDraft((d) => ({ ...d, inc: '' })), onCf?.({ inc: [], exc: cf.exc })) }] : []),
+    ...(cf?.exc.length ? [{ key: 'without', label: `WITHOUT ${cf.exc[0].toUpperCase()}`, off: () => (setCfDraft((d) => ({ ...d, exc: '' })), onCf?.({ inc: cf.inc, exc: [] })) }] : []),
+  ];
 
   const box = useRef<HTMLOListElement>(null);
   const tops = useRef(new Map<string, number>());
@@ -410,78 +431,106 @@ export function ForgeSuggest({
         <div className="fbuy">{buy}</div>
       ) : (
         <>
-          <div className="fsorts" role="radiogroup" aria-label="Sort suggestions">
-            {SORTS.map(([v, t, tip]) => (
-              <button key={v} role="radio" aria-checked={sort === v} title={tip} onClick={() => (haptic('select'), setSort(v))}>
-                {t}
-              </button>
-            ))}
-          </div>
-          <label className="sbox fq">
-            <span className="tab">MY CARDS</span>
-            <input ref={qBox} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="search my cards_" aria-label="Search my cards (name or rules text)" autoComplete="off" />
-          </label>
-          <div className="fchips" role="group" aria-label="Filter suggestions">
-            {short.map((n) => (
-              <button key={n.role} className="need" aria-pressed={role === n.role} onClick={() => (haptic('select'), setRole(role === n.role ? '' : n.role))}>
-                needs: {ROLE_WORD[n.role]}
-              </button>
-            ))}
-            {(['draw', 'ramp', 'removal', 'wipes'] as Role[])
-              .filter((r) => !short.some((n) => n.role === r))
-              .map((r) => (
-                <button key={r} aria-pressed={role === r} onClick={() => (haptic('select'), setRole(role === r ? '' : r))}>
-                  {ROLE_WORD[r]}
-                </button>
-              ))}
-          </div>
-          {themes.length > 0 && (
-            <div className="themes fthemes" role="group" aria-label="EDHREC themes">
-              {(allThemes ? themes : themes.slice(0, 8)).map((t) => (
-                <button
-                  key={t.slug}
-                  type="button"
-                  className="u-chip theme"
-                  aria-pressed={theme === t.slug}
-                  title={`Cards whose rules text fits ${t.value} (EDHREC theme, ${t.count.toLocaleString()} decks)`}
-                  onClick={() => (haptic('select'), setTheme(theme === t.slug ? '' : t.slug))}
-                >
-                  #{t.value.toLowerCase()}
-                </button>
-              ))}
-              {themes.length > 8 && (
-                <button type="button" className="u-chip theme" onClick={() => (haptic('select'), setAllThemes((v) => !v))}>
-                  {allThemes ? 'LESS' : `+${themes.length - 8} MORE`}
-                </button>
-              )}
-            </div>
-          )}
-          {onCf && (
-            <details className="fcf">
-              <summary>WITH / WITHOUT A CARD{cf && (cf.inc.length || cf.exc.length) ? ' ·  on' : ''}</summary>
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  haptic('select');
-                  onCf({ inc: cfDraft.inc.trim() ? [cfDraft.inc.trim()] : [], exc: cfDraft.exc.trim() ? [cfDraft.exc.trim()] : [] });
-                }}
-              >
-                <label className="sbox">
-                  <span className="tab">WITH</span>
-                  <input value={cfDraft.inc} onChange={(e) => setCfDraft({ ...cfDraft, inc: e.target.value })} placeholder="card in the deck_" aria-label="With card" />
-                </label>
-                <label className="sbox">
-                  <span className="tab">WITHOUT</span>
-                  <input value={cfDraft.exc} onChange={(e) => setCfDraft({ ...cfDraft, exc: e.target.value })} placeholder="card left out_" aria-label="Without card" />
-                </label>
-                <button className="u-btn">APPLY</button>
-                {cf && (cf.inc.length > 0 || cf.exc.length > 0) && (
-                  <button type="button" className="u-btn ghost" onClick={() => (haptic('undo'), setCfDraft({ inc: '', exc: '' }), onCf({ inc: [], exc: [] }))}>
-                    CLEAR
+          {/* The one bar here too (Guillermo, Nov 29: "filter and options clean all over the app"): FILTER (job, theme,
+              with / without a card) · MY CARDS search · DISPLAY (the sort). */}
+          <OneBar
+            label="Suggestions: filter, search and sort"
+            filter={<FilterBtn what="suggestions" count={nOn} open={barSheet === 'filter'} onClick={() => setBarSheet('filter')} />}
+            search={
+              <label className="sbox dark tsearch">
+                <span className="tab">SEARCH</span>
+                <SearchIcon />
+                <input ref={qBox} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="my cards_" aria-label="Search my cards (name or rules text)" autoComplete="off" enterKeyHint="search" />
+                <span aria-hidden="true" className="fade" />
+              </label>
+            }
+            display={<DisplayBtn now={sortWord} open={barSheet === 'display'} onClick={() => setBarSheet('display')} changed={sort === 'ours' ? undefined : `sorted by ${sortWord.toLowerCase()}`} />}
+          />
+          <BarChips chips={chips} clear={clearAll} shown={narrowed && !searching ? list.length : undefined} total={narrowed && !searching ? ownedCount : undefined} noun="suggestions" oneRow />
+          {barSheet === 'filter' && (
+            <Sheet
+              title="FILTER"
+              seed={61}
+              label="Filter suggestions"
+              onClose={closeBar}
+              className="ob-sugg-sheet"
+              foot={
+                <>
+                  <button type="button" className="u-btn ghost" disabled={!nOn} onClick={clearAll}>
+                    RESET
                   </button>
-                )}
-              </form>
-            </details>
+                  <button type="button" className="u-btn primary" onClick={closeBar}>
+                    SHOW {list.length} {list.length === 1 ? 'CARD' : 'CARDS'}
+                  </button>
+                </>
+              }
+            >
+              <Choice label="Job" now={role ? ROLE_WORD[role] : 'ANY'} value={role || 'any'} options={jobOptions} onChange={(v) => setRole(v === 'any' ? '' : (v as Role))} />
+              {themes.length > 0 && (
+                <div className="fs-group ob-edh">
+                  <span className="lbl">Theme</span>
+                  <div className="themes" role="group" aria-label="EDHREC themes">
+                    {themes.map((tg) => (
+                      <button
+                        key={tg.slug}
+                        type="button"
+                        className="u-chip theme"
+                        aria-pressed={theme === tg.slug}
+                        title={`Cards whose rules text fits ${tg.value} (EDHREC theme, ${tg.count.toLocaleString()} decks)`}
+                        onClick={() => (haptic('select'), setTheme(theme === tg.slug ? '' : tg.slug))}
+                      >
+                        #{tg.value.toLowerCase()}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {onCf && (
+                <form
+                  className="fs-group fcf"
+                  aria-label="With or without a card"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    haptic('select');
+                    onCf({ inc: cfDraft.inc.trim() ? [cfDraft.inc.trim()] : [], exc: cfDraft.exc.trim() ? [cfDraft.exc.trim()] : [] });
+                  }}
+                >
+                  <span className="lbl">With / without a card</span>
+                  <label className="sbox">
+                    <span className="tab">WITH</span>
+                    <input value={cfDraft.inc} onChange={(e) => setCfDraft({ ...cfDraft, inc: e.target.value })} placeholder="card in the deck_" aria-label="With card" />
+                  </label>
+                  <label className="sbox">
+                    <span className="tab">WITHOUT</span>
+                    <input value={cfDraft.exc} onChange={(e) => setCfDraft({ ...cfDraft, exc: e.target.value })} placeholder="card left out_" aria-label="Without card" />
+                  </label>
+                  <span className="fs-row">
+                    <button className="u-btn">APPLY</button>
+                    {cfOn && (
+                      <button type="button" className="u-btn ghost" onClick={() => (haptic('undo'), setCfDraft({ inc: '', exc: '' }), onCf({ inc: [], exc: [] }))}>
+                        CLEAR
+                      </button>
+                    )}
+                  </span>
+                </form>
+              )}
+            </Sheet>
+          )}
+          {barSheet === 'display' && (
+            <Sheet
+              title="DISPLAY"
+              seed={63}
+              label="Display"
+              onClose={closeBar}
+              foot={
+                <button type="button" className="u-btn primary" onClick={closeBar}>
+                  DONE
+                </button>
+              }
+            >
+              <Choice label="Sort" now={sortWord} value={sort} options={SORTS.map(([v, w]) => [v, w] as const)} onChange={setSort} />
+              <p className="small ob-note">{SORTS.find(([v]) => v === sort)?.[2]}</p>
+            </Sheet>
           )}
           {cfNote && (
             <p className="small fcfnote" role="status">

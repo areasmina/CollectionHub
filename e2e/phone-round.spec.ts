@@ -122,7 +122,7 @@ test('Nov 6 batch: rules-text search, one price tape, swap window search up top,
   // Collection: search reads rules text too
   await page.evaluate(() => localStorage.setItem('ch:tab', 'collection'));
   await page.reload();
-  await page.locator('input[placeholder="name or rules text_"]').first().fill('counter target');
+  await page.locator('input[placeholder="search cards_"]').first().fill('counter target');
   await expect(page.locator('li', { hasText: 'Counterspell' }).first()).toBeVisible();
   await expect(page.locator('li', { hasText: 'Sol Ring' })).toHaveCount(0);
   await page.screenshot({ path: `test-results/nov6-collection-${info.project.name}.png` });

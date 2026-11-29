@@ -70,26 +70,21 @@ test('Forge bar below commander hero, JUST BUILD IT on suggestions panel, and ho
   await expect(justBuild).toBeVisible();
   await expect(justBuild).toContainText('JUST BUILD IT!');
 
-  // Verify JUST BUILD IT sits above sorts and search in the suggestions panel
+  // JUST BUILD IT sits above the suggestions' one bar (FILTER · search · DISPLAY, Nov 29)
   const justBuildBox = await justBuild.boundingBox();
-  const sortsBox = await sugg.locator('.fsorts').boundingBox();
+  const barBox = await sugg.locator('.onebar').boundingBox();
   expect(justBuildBox).not.toBeNull();
-  expect(sortsBox).not.toBeNull();
-  expect(justBuildBox!.y).toBeLessThan(sortsBox!.y);
+  expect(barBox).not.toBeNull();
+  expect(justBuildBox!.y).toBeLessThan(barBox!.y);
 
-  // 5. Verify themes inside suggestions panel are horizontally scrollable with nowrap
-  const suggThemes = sugg.locator('.fthemes, .themes').first();
-  if (await suggThemes.isVisible()) {
-    const sFlexWrap = await suggThemes.evaluate((el) => window.getComputedStyle(el).flexWrap);
-    const sOverflowX = await suggThemes.evaluate((el) => window.getComputedStyle(el).overflowX);
-    expect(sFlexWrap).toBe('nowrap');
-    expect(sOverflowX).toMatch(/auto|scroll/);
-
-    // Verify themes are not cut off to only 6 - all available themes are rendered
-    const themeButtons = suggThemes.locator('button.theme');
-    const count = await themeButtons.count();
-    expect(count).toBeGreaterThan(0);
-  }
+  // 5. The suggestions' themes, now in its FILTER, scroll sideways in one row with every theme there
+  await sugg.getByRole('button', { name: 'Filter suggestions' }).click();
+  const suggThemes = page.getByRole('dialog', { name: 'Filter suggestions' }).locator('.themes').first();
+  await expect(suggThemes).toBeVisible();
+  expect(await suggThemes.evaluate((el) => window.getComputedStyle(el).flexWrap)).toBe('nowrap');
+  expect(await suggThemes.evaluate((el) => window.getComputedStyle(el).overflowX)).toMatch(/auto|scroll/);
+  expect(await suggThemes.locator('button.theme').count()).toBe(10);
+  await closeOpts(page);
 
   // Take screenshot for visual verification
   await page.screenshot({ path: `test-results/forge-layout-${info.project.name}.png` });

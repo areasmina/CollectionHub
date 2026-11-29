@@ -93,7 +93,7 @@ export function SearchIcon() {
 }
 
 /** Search segment every toolbar starts with. */
-export function SearchBox({ q, setQ, placeholder = 'name or rules text_', ariaLabel = 'Search cards by name or rules text', after }: { q: string; setQ: (v: string) => void; placeholder?: string; ariaLabel?: string; /** inside the box, after the field (the DECK | MINE switch) */ after?: ReactNode }) {
+export function SearchBox({ q, setQ, placeholder = 'search cards_', ariaLabel = 'Search cards by name or rules text', after }: { q: string; setQ: (v: string) => void; placeholder?: string; ariaLabel?: string; /** inside the box, after the field (the DECK | MINE switch) */ after?: ReactNode }) {
   return (
     <label className={`sbox dark tsearch${after ? ' ob-scoped' : ''}`}>
       <span className="tab">SEARCH</span>
