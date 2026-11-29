@@ -1,0 +1,161 @@
+import { useCallback, useState, type ReactNode } from 'react';
+import { haptic } from '../../lib/haptics';
+import { SearchBox } from './ToolBar';
+import { BarChips, Choice, DisplayBtn, FilterBtn, OneBar, Sheet } from './OneBar';
+
+/*
+ * THE ONE BAR on a deck's card list (Guillermo, Nov 28): a saved deck, the commander page and the Forge.
+ *   FILTER  · SHOW (all / owned / missing), ONLY (game changers, price bands), plus the page's own section (the commander
+ *             page's EDHREC deck: pins, themes, gear, price cap)
+ *   search  · DECK | MINE: DECK finds cards in this deck; MINE opens the search of your own cards (it was + MY CARDS),
+ *             carrying what you typed. On narrow phones the switch shrinks to MINE while you type, so the field has room.
+ *   DISPLAY · view, card size, sort and grouping; named "GRID · M" / "LIST" / "COMPACT", a dot when sort or grouping is
+ *             not the page's usual one.
+ */
+
+type Opt<T extends string> = readonly (readonly [T, string])[];
+export type DeckView = 'grid' | 'list' | 'compact';
+type Zoom = 's' | 'm' | 'l';
+type Chip = { key: string; label: string; off: () => unknown };
+export type BarSheet = 'filter' | 'display' | null;
+
+const VIEWS = [['grid', '▦ GRID'], ['list', '☰ LIST'], ['compact', '≡ COMPACT']] as const;
+const SIZES = [['s', 'S'], ['m', 'M'], ['l', 'L']] as const;
+
+/** One setting: its value, its choices, what to call it, and the page's usual value (no dot, no chip). */
+export type Setting<T extends string> = { value: T; options: Opt<T>; set: (v: T) => void; usual: T };
+
+const nameOf = <T extends string>(s: Setting<T>) => s.options.find(([v]) => v === s.value)?.[1] ?? s.value;
+
+/** DECK | MINE inside the search box (it replaces + MY CARDS). DECK is this bar's own search. */
+function Scope({ onMine }: { onMine: () => void }) {
+  return (
+    // a press here never takes focus from the field first (on a phone that would shrink the switch under the finger)
+    <span className="ob-scope" role="group" aria-label="Search in" onMouseDown={(e) => e.preventDefault()}>
+      <button type="button" aria-pressed="true" tabIndex={-1} onClick={(e) => (e.currentTarget.closest('label')?.querySelector('input')?.focus(), undefined)}>
+        DECK
+      </button>
+      <button type="button" aria-pressed="false" aria-label="Search my cards to add" title="Search your own cards and put them in this deck" onClick={() => (haptic('open'), onMine())}>
+        MINE
+      </button>
+    </span>
+  );
+}
+
+export function DeckBar({
+  label,
+  q,
+  setQ,
+  view,
+  setView,
+  zoom,
+  setZoom,
+  sort,
+  group,
+  show,
+  only,
+  shown,
+  total,
+  onMine,
+  filterExtra,
+  extraCount = 0,
+  extraChips = [],
+  extraReset,
+  sheet,
+  onSheet,
+  footExtra,
+}: {
+  label: string;
+  q: string;
+  setQ: (v: string) => void;
+  view: DeckView;
+  setView: (v: DeckView) => void;
+  zoom: Zoom;
+  setZoom: (v: Zoom) => void;
+  sort: Setting<string>;
+  group?: Setting<string>;
+  show: Setting<string>;
+  only: Setting<string>;
+  /** cards left after the filters and the search, and in the whole list */
+  shown: number;
+  total: number;
+  /** MINE: open the search of my own cards with what was typed */
+  onMine?: (typed: string) => void;
+  /** the page's own FILTER section (the commander page's EDHREC deck) */
+  filterExtra?: ReactNode;
+  extraCount?: number;
+  extraChips?: Chip[];
+  extraReset?: () => void;
+  /** which sheet is open, kept by the page when the bar can be rebuilt under it (the commander page reloads
+   *  EDHREC's deck when a theme or gear changes; the sheet stays open through it) */
+  sheet?: BarSheet;
+  onSheet?: (s: BarSheet) => void;
+  /** a commit button of the page's own FILTER section, on the footer between RESET and SHOW N (APPLY PINS) */
+  footExtra?: ReactNode;
+}) {
+  const [own, setOwn] = useState<BarSheet>(null);
+  const open = onSheet ? (sheet ?? null) : own;
+  const setOpen = onSheet ?? setOwn;
+  const close = useCallback(() => setOpen(null), [setOpen]);
+  const n = (show.value !== show.usual ? 1 : 0) + (only.value !== only.usual ? 1 : 0) + extraCount;
+  const reset = () => (haptic('select'), show.set(show.usual), only.set(only.usual), extraReset?.());
+  const changed = [sort.value !== sort.usual ? `sorted ${nameOf(sort).toLowerCase()}` : '', group && group.value !== group.usual ? `grouped by ${nameOf(group).toLowerCase()}` : ''].filter(Boolean).join(', ');
+  const chips: Chip[] = [
+    ...extraChips,
+    ...(show.value !== show.usual ? [{ key: 'show', label: nameOf(show), off: () => show.set(show.usual) }] : []),
+    ...(only.value !== only.usual ? [{ key: 'only', label: nameOf(only), off: () => only.set(only.usual) }] : []),
+  ];
+  return (
+    <>
+      <OneBar
+        label={label}
+        filter={<FilterBtn what="cards" count={n} open={open === 'filter'} onClick={() => setOpen('filter')} />}
+        search={<SearchBox q={q} setQ={setQ} placeholder="search_" ariaLabel="Search this deck" after={onMine ? <Scope onMine={() => onMine(q)} /> : undefined} />}
+        display={<DisplayBtn now={view === 'grid' ? `GRID · ${zoom.toUpperCase()}` : view.toUpperCase()} open={open === 'display'} onClick={() => setOpen('display')} changed={changed || undefined} />}
+      />
+      <BarChips chips={chips} clear={reset} shown={shown} total={total} oneRow />
+      {open === 'filter' && (
+        <Sheet
+          title="FILTER CARDS"
+          seed={53}
+          label="Filter cards"
+          className="dkfsheet"
+          onClose={close}
+          foot={
+            <>
+              <button type="button" className="u-btn ghost" disabled={!n} onClick={reset}>
+                RESET
+              </button>
+              {footExtra}
+              <button type="button" className="u-btn primary" onClick={close}>
+                SHOW {shown.toLocaleString()} {shown === 1 ? 'CARD' : 'CARDS'}
+              </button>
+            </>
+          }
+        >
+          <Choice label="Show" now={nameOf(show)} value={show.value} options={show.options} onChange={show.set} />
+          <Choice label="Only" now={nameOf(only)} value={only.value} options={only.options} onChange={only.set} />
+          {filterExtra}
+        </Sheet>
+      )}
+      {open === 'display' && (
+        <Sheet
+          title="DISPLAY"
+          seed={55}
+          label="Display"
+          onClose={close}
+          foot={
+            <button type="button" className="u-btn primary" onClick={close}>
+              DONE
+            </button>
+          }
+        >
+          <Choice label="View" now={view.toUpperCase()} value={view} options={VIEWS} onChange={setView} />
+          {view === 'grid' && <Choice label="Card size" now={zoom.toUpperCase()} value={zoom} options={SIZES} onChange={setZoom} />}
+          <Choice label="Sort" now={nameOf(sort)} value={sort.value} options={sort.options} onChange={sort.set} />
+          {group && <Choice label="Group" now={nameOf(group)} value={group.value} options={group.options} onChange={group.set} />}
+        </Sheet>
+      )}
+    </>
+  );
+}

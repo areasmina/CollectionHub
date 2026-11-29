@@ -26,9 +26,8 @@ test('Discover: a colour no commander has shows a note and a reset', async ({ pa
   await page.evaluate(() => localStorage.setItem('ch:tab', 'discover'));
   await page.reload();
   await expect(page.locator('.ccard').first()).toBeVisible();
-  const bar = page.locator('.dfind .tbar');
-  await bar.locator('summary').click();
-  await bar.getByRole('button', { name: 'Red' }).click();
+  await page.getByRole('button', { name: 'Filter commanders' }).click();
+  await page.getByRole('dialog', { name: 'Filter commanders' }).getByRole('button', { name: 'Red' }).click();
   await page.keyboard.press('Escape');
   const note = page.locator('.estate');
   await expect(note).toHaveAttribute('aria-label', 'No commander matches');

@@ -38,16 +38,12 @@ import { Meter } from '../../views/parts';
 import {
   CardLine,
   CardTile,
-  ChipPick,
   CmdrCard,
-  CycleBtn,
   DeckLight,
   OutsideLinks,
   priced as atFinish,
   priceSum,
-  SetChips,
   ShortAlert,
-  ToolBar,
   useBinder,
   useMenuPress,
   useStored,
@@ -56,10 +52,11 @@ import {
 } from '../../views/shared';
 import { SwapNote, type SwapOption } from '../../views/SwapNote';
 import { ReadyTiles } from '../../views/Verdict';
-import { CompactIcon, GridIcon, heroRoom, ListIcon, Pips, Ransom } from '../../views/zine';
+import { heroRoom, Pips, Ransom } from '../../views/zine';
 import { DeckMenu, type MenuAt } from './DeckMenu';
 import { DeckToolsButton, type DeckTool } from './DeckToolsSheet';
-import { BracketStat, GROUPINGS, GroupPick, PickCommander, type Grouping } from './DeckMetaParts';
+import { BracketStat, GROUPINGS, PickCommander, type Grouping } from './DeckMetaParts';
+import { DeckBar } from '../shared/DeckBar';
 import { DeckPanel } from './DeckPanel';
 import { HistoryDrawer } from './HistoryDrawer';
 
@@ -130,6 +127,7 @@ export function DeckView({
   const [view, setView] = useStored<'grid' | 'list' | 'compact'>(VIEW_KEY, 'grid', ['grid', 'list', 'compact']);
   const [zoom, setZoom] = useStored<'s' | 'm' | 'l'>('ch:cmdrzoom', 'm', ['s', 'm', 'l']);
   const [openSearch, setOpenSearch] = useState(0);
+  const [mineQ, setMineQ] = useState('');
   const [grouping, setGrouping] = useStored<Grouping>('ch:dgroup', 'type', GROUPINGS.map(([v]) => v));
   const [sort, setSort] = useStored<SortKey>('ch:dsort', 'mv', SORTS.map(([v]) => v));
   const [q, setQ] = useState('');
@@ -630,65 +628,21 @@ export function DeckView({
             />
           </div>
           <div className="lists" {...drop}>
-            <ToolBar
+            <DeckBar
+              label="Deck cards: filter, search and display"
               q={q}
               setQ={setQ}
-              now={[GROUPINGS.find(([v]) => v === grouping)?.[1], SORTS.find(([v]) => v === sort)?.[1], only !== 'all' ? ONLYS.find(([v]) => v === only)?.[1] : ''].filter(Boolean).join(' · ')}
-              extra={
-                <label className="sortsel">
-                  <select aria-label="Sort cards" value={sort} onChange={(e) => (haptic('select'), setSort(e.target.value as SortKey))}>
-                    {SORTS.map(([v, t]) => (
-                      <option key={v} value={v}>
-                        {t}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              }
-              quick={
-                <>
-                  {/* phones: ONLY lives in ⋮ (its row is there already), so the bar stays one row */}
-                  {!phone && <CycleBtn name="Only" cls="qonly-btn" value={only} options={ONLYS} onChange={setOnly} />}
-                  <CycleBtn
-                    name="View"
-                    cls="qview-btn"
-                    value={view}
-                    options={[['grid', 'GRID'], ['list', 'LIST'], ['compact', 'COMPACT']] as [typeof view, string][]}
-                    onChange={setView}
-                    icons={{ grid: <GridIcon />, list: <ListIcon />, compact: <CompactIcon /> }}
-                  />
-                  {view === 'grid' && (
-                    <button
-                      type="button"
-                      className="u-btn ghost qzoom-btn"
-                      title={{ s: 'Size: Small. Tap for Medium', m: 'Size: Medium. Tap for Large', l: 'Size: Large. Tap for Small' }[zoom]}
-                      aria-label={`Card size ${zoom.toUpperCase()}: tap to cycle size`}
-                      onClick={() => {
-                        haptic('select');
-                        setZoom(zoom === 's' ? 'm' : zoom === 'm' ? 'l' : 's');
-                      }}
-                    >
-                      <span className="qz-word">SIZE </span>
-                      {zoom.toUpperCase()}
-                    </button>
-                  )}
-                  {binder.length > 0 && (
-                    <button type="button" className="u-btn ghost qadd-btn" title="Search your own cards and put them in this deck" onClick={() => (haptic('open'), setOpenSearch((n) => n + 1))}>
-                      + MY<span className="qa-word"> CARDS</span>
-                    </button>
-                  )}
-                </>
-              }
-            >
-              <GroupPick grouping={grouping} show={show} onGroup={setGrouping} onShow={setShow} />
-              <ChipPick label="SORT" value={sort} options={SORTS} onChange={setSort} />
-              <ChipPick label="ONLY" value={only} options={ONLYS} onChange={setOnly} />
-            </ToolBar>
-            <SetChips
-              chips={[
-                ...(show !== 'all' ? [{ label: show.toUpperCase() + ' ONLY', off: () => setShow('all') }] : []),
-                ...(only !== 'all' ? [{ label: ONLYS.find(([v]) => v === only)?.[1] ?? only, off: () => setOnly('all') }] : []),
-              ]}
+              view={view}
+              setView={setView}
+              zoom={zoom}
+              setZoom={setZoom}
+              sort={{ value: sort, options: SORTS, set: (v) => setSort(v as SortKey), usual: 'mv' }}
+              group={{ value: grouping, options: GROUPINGS, set: (v) => setGrouping(v as Grouping), usual: 'type' }}
+              show={{ value: show, options: SHOWS, set: (v) => setShow(v as Show), usual: 'all' }}
+              only={{ value: only, options: ONLYS, set: (v) => setOnly(v as Only), usual: 'all' }}
+              shown={sorted.filter((c) => c.name !== deck.commander).reduce((n, c) => n + c.qty, 0)}
+              total={deck.cards.filter((c) => c.name !== deck.commander).reduce((n, c) => n + c.qty, 0)}
+              onMine={binder.length > 0 ? (typed) => (setMineQ(typed), setOpenSearch((n) => n + 1)) : undefined}
             />
             <JumpRail headers={[...sections].filter(([, cs]) => cs.length).map(([h]) => h)} />
             {swapHint === 'show' && <p className="forgehint">tap a card to swap it · drag a suggestion onto a card to swap, or onto the list to add · drag a card out to cut it</p>}
@@ -791,6 +745,7 @@ export function DeckView({
               expanded={sugExpanded}
               onToggleExpand={toggleSug}
               openSearch={openSearch}
+              openSearchQ={mineQ}
               whyNot={(text) => notOffered(text, binder, cmdr ? ci : undefined, inDeck, never)}
             />
           </div>

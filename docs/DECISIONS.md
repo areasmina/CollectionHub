@@ -400,6 +400,26 @@ Status: **decided** · **rejected** · **parked**. Deck-building engine decision
   goes back to the button. FILTER ends with RESET · SHOW N; DISPLAY with DONE. Sort and group always live in DISPLAY, never in FILTER;
   DISPLAY shows a small dot when either is not the page's usual one (Guillermo, Nov 28).
 - My Decks moved in step 2: its status chips, tags and folders are in FILTER; size and sort in DISPLAY ("SIZE S").
-- Still to move onto it: Discover (colour and sort out of ⋮), the commander page,
-  saved deck and Forge (⋮ OPTIONS into FILTER with an EDHREC section; + MY CARDS becomes a DECK | MINE switch in the
-  search), the tag graph. Proposal and mockups: https://claude.ai/artifact/6u8UKmLXHcATCtZhCmZ9mm
+- Discover moved in step 3: colour identity in FILTER; card size and sort in DISPLAY ("SIZE M", dot when the sort is
+  not % OWNED, most first); the duplicate sort list left the bar.
+- The commander page, a saved deck and the Forge moved in step 4 (shared `features/shared/DeckBar.tsx`): FILTER holds
+  SHOW and ONLY, and on the commander page an "EDHREC deck" section (PIN / WITHOUT, the Theme Chips in their sideways
+  row, GEAR, PRICE CAP), with APPLY PINS on the footer between RESET and SHOW N. DISPLAY holds view, size, sort and (on
+  a saved deck) grouping. + MY CARDS became the DECK | MINE switch inside the search: MINE opens the Forge's MY CARDS
+  search with the words typed so far. On narrow phones (≤420px), while you type, DECK and DISPLAY's name step aside, so
+  the field keeps its room and MINE stays one tap away (Guillermo's note, Nov 28). The FILTER sheet stays open while
+  the commander page reloads EDHREC's deck for a new theme or gear.
+- The tag graph moved in step 5, the last page: FILTER holds SHOW, FORMAT (PAPER / ONLINE, with its one-line note) and
+  the colour pips (RESET · SHOW N CARDS); the tag search with its dropdown is the bar's search; DISPLAY holds GRAPH |
+  BROWSE. BUILD WITH THESE TAGS and the card-name filter stay with the results. Every list screen is now on the one bar.
+- Nov 29 (Guillermo: "filter and options clean all over the app"): the Forge's suggestions panel is on the one bar
+  too. FILTER holds Job (NEEDS … for what the deck is short of), Theme and With / without a card; the MY CARDS search
+  is the bar's search; DISPLAY holds the sort (OUR PICK, EDHREC LIFT, POPULAR). Every search box reads "search …_":
+  search cards_, search decks_, search commanders_, search tags_, my cards_, and on deck pages search_ (the DECK | MINE
+  switch beside it already says where).
+  The written rule (references: Linear's Filter / Display options, Material bottom sheets, Baymard filter research):
+  one row FILTER · search · DISPLAY; FILTER hides things, DISPLAY sets view, size, sort and group; both open the same
+  sheet (RESET · SHOW N / DONE); chips only while a filter is on; one search box per screen; page actions and per-card
+  ⋮ menus never on the bar. So the tag graph's card-name filter moved into its FILTER, and the Forge's collapsed strip
+  lost its own draw / ramp / removal pills (Job is in FILTER).
+  Proposal and mockups: https://claude.ai/artifact/6u8UKmLXHcATCtZhCmZ9mm

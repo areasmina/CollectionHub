@@ -156,10 +156,10 @@ export function Sheet({ title, seed, label, onClose, children, foot, className =
 }
 
 /** Under the bar while something narrows the list: one removable chip each, Clear all, and how many are left. */
-export function BarChips({ chips, clear, shown, total, noun = 'cards' }: { chips: { key: string; label: string; off: () => unknown }[]; clear: () => unknown; shown?: number; total?: number; noun?: string }) {
+export function BarChips({ chips, clear, shown, total, noun = 'cards', oneRow }: { chips: { key: string; label: string; off: () => unknown }[]; clear: () => unknown; shown?: number; total?: number; noun?: string; /** phones: one row that slides sideways, Clear all held at its end (the deck pages' strip) */ oneRow?: boolean }) {
   if (!chips.length) return null;
   return (
-    <div className="fchips" role="group" aria-label="Active filters">
+    <div className={`fchips${oneRow ? ' setchips' : ''}`} role="group" aria-label="Active filters">
       {chips.map((c) => (
         <button key={c.key} type="button" className="fchip" aria-label={`Remove filter ${c.label}`} onClick={() => (haptic('select'), void c.off())}>
           {c.label} <span aria-hidden="true">✕</span>

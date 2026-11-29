@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { closeOpts, mockWorld, openImport, opts, seed } from './mock';
+import { closeOpts, display, mockWorld, openImport, opts, seed } from './mock';
 
 /**
  * 44px tap targets inside pop-ups on phones (phase 3 leftover). Every button, picker, link and colour dot in the pop-up
@@ -28,13 +28,17 @@ test('Phone: nothing under 44px inside the pop-ups (options, card menu, swap win
   const found: Record<string, string[]> = {};
   const shot = (n: string) => page.screenshot({ path: `test-results/popup-${n}.png` });
 
-  // commander page: ⋮ options, a card's menu, the swap window
+  // commander page: its FILTER and DISPLAY sheets (the one bar, Nov 28), a card's menu, the swap window
   await page.locator('.ccard').first().click();
   await page.waitForSelector('details.cat');
-  await opts(page);
+  await opts(page, '.lists');
   await page.waitForTimeout(600); // the sheet slides up
-  found.options = await small(page, '.tbmore[open]');
+  found.options = await small(page, '.ob-sheet');
   await shot('options');
+  await closeOpts(page);
+  await display(page, '.lists');
+  await page.waitForTimeout(600);
+  found.options.push(...(await small(page, '.ob-sheet')));
   await closeOpts(page);
   await page.locator('.ztile').first().click({ button: 'right' });
   await page.waitForSelector('.cardmenu');

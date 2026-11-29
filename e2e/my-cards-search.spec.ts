@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
-import { addSignet, fits, mockWorld, seed } from './mock';
+import { addSignet, fits, mockWorld, seed, closeOpts } from './mock';
 
 // Owner's ask, Nov 13: while building a deck, look through your own collection and add your own cards, not only the
-// app's suggestions. + MY CARDS on the deck bar opens the Forge's search of your cards; it looks past the suggestion
+// app's suggestions. MINE in the deck bar's search (it was + MY CARDS) opens the Forge's search of your cards; it looks past the suggestion
 // filters, and says why a card of yours that matches can't go in (already in the deck, outside the colours).
 
 test.beforeEach(async ({ page }) => {
@@ -25,17 +25,18 @@ async function addOwned(page: Page, name: string, ci: string[], type = 'Instant'
   );
 }
 
+/** MINE, the search's second side (the one bar, Nov 28: it replaced + MY CARDS), opens the Forge's search of my cards. */
 const openSearch = async (page: Page) => {
-  const btn = page.locator('.lists > .tbar .qadd-btn');
+  const btn = page.locator('.lists > .onebar').getByRole('button', { name: 'Search my cards to add' });
   await expect(btn).toBeVisible();
-  await fits(page, ['.lists > .tbar .qadd-btn']);
+  await fits(page, ['.lists > .onebar .ob-scope']);
   await btn.click();
   const q = page.locator('.fsugg').getByRole('searchbox', { name: /Search my cards/ });
   await expect(q).toBeFocused();
   return q;
 };
 
-test('Saved deck: + MY CARDS finds a card of yours the app does not suggest, past the filters, and + ADD puts it in', async ({ page }, info) => {
+test('Saved deck: MINE finds a card of yours the app does not suggest, past the filters, and + ADD puts it in', async ({ page }, info) => {
   await addOwned(page, 'Opt Thoughts', ['U']);
   await page.evaluate(() => localStorage.setItem('ch:tab', 'decks'));
   await page.reload();
@@ -43,7 +44,9 @@ test('Saved deck: + MY CARDS finds a card of yours the app does not suggest, pas
   const sugg = page.locator('.fsugg');
   // narrow the suggestions first: one role chip, so only the cards for that job are suggested
   if (await sugg.locator('.fgrab').isVisible()) await sugg.locator('.fgrab').click();
-  await sugg.locator('.fchips button').first().click();
+  await sugg.getByRole('button', { name: 'Filter suggestions' }).click();
+  await page.getByRole('dialog', { name: 'Filter suggestions' }).getByRole('group', { name: 'Job' }).getByRole('button').nth(1).click();
+  await closeOpts(page);
   if (await sugg.locator('.fgrab[aria-expanded="true"]').isVisible()) await sugg.locator('.fgrab').click(); // lower it again: the bar is under it
   const q = await openSearch(page);
   await q.fill('opt thou');
@@ -76,7 +79,7 @@ test('A card of yours outside the commander colours is named, never offered', as
   await expect(sugg.locator('.fwhynot')).toContainText('Lightning Strike');
 });
 
-test('Commander page: + MY CARDS opens the Forge on the search; a found card swaps into a slot', async ({ page }) => {
+test('Commander page: MINE opens the Forge on the search; a found card swaps into a slot', async ({ page }) => {
   await addSignet(page);
   await page.locator('.ccard').first().click();
   await expect(page.locator('.forgetop')).toHaveCount(0);

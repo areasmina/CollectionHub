@@ -1,25 +1,20 @@
 import { expect, test } from '@playwright/test';
-import { addSignet, closeOpts, edhJson, fits, mockWorld, seed, opts, openImport, settled, showStats, steady, toFace } from './mock';
+import { addSignet, closeOpts, display, edhJson, fits, mockWorld, seed, opts, openImport, settled, showStats, steady, toFace } from './mock';
 
 test.beforeEach(async ({ page }) => {
   await mockWorld(page);
   await seed(page);
 });
 
-/** Grid / list on the bar, at every screen width (phones too, since Nov 13). Collection keeps its two pills; a deck's
- *  bar has one stepping button (Nov 16), so there we tap it until it reads the view we want. */
+/** Grid / list: in DISPLAY on every one bar (Nov 28), whose button names the view. */
 const viewTo = async (page: import('@playwright/test').Page, v: 'grid' | 'list') => {
-  const pills = page.locator('.qviews').first();
-  if (await pills.count()) {
-    await expect(pills).toBeVisible();
-    await fits(page, ['.qviews']);
-    return void (await pills.getByRole('button', { name: v === 'list' ? 'List view' : 'Grid view' }).click());
-  }
-  const step = page.locator('.qview-btn').first();
-  await expect(step).toBeVisible();
-  await fits(page, ['.qview-btn']);
-  for (let i = 0; i < 3 && (await step.innerText()).trim() !== v.toUpperCase(); i++) await step.click();
-  expect((await step.innerText()).trim()).toBe(v.toUpperCase());
+  const btn = page.locator('.onebar .ob-display').first();
+  await expect(btn).toBeVisible();
+  await fits(page, ['.onebar .ob-display']);
+  const d = await display(page);
+  await d.getByRole('group', { name: 'View' }).getByRole('button', { name: new RegExp(v.toUpperCase()) }).click();
+  await closeOpts(page);
+  await expect(btn).toContainText(v.toUpperCase());
 };
 
 const go = async (page: import('@playwright/test').Page, tab: 'discover' | 'collection' | 'decks') => {
@@ -27,18 +22,18 @@ const go = async (page: import('@playwright/test').Page, tab: 'discover' | 'coll
   await page.reload();
 };
 
-test('Discover (overhaul): loud title + eye + tagline, one toolbar (sort and colours behind ⋮), flat commander grid', async ({ page }, info) => {
+test('Discover (overhaul): loud title + eye + tagline, the one bar (colours in FILTER, size and sort in DISPLAY), flat commander grid', async ({ page }, info) => {
   await expect(page.locator('.discohero .titlewrap')).toBeVisible();
   await expect(page.locator('.eyedoodle')).toBeVisible();
   await expect(page.locator('.discohero .tagline')).toHaveText('Your collection. Real decks. No guesswork.');
   // the title answers itself: how many decks this binder can build
   await expect(page.locator('.titlewrap > .tanswer')).toHaveAttribute('aria-label', '1 commander decks you can build');
-  // one slim toolbar at every width: search + ⋮ (no FILTERS tag, no taped panel)
-  const bar = page.locator('.disc .dfind > .tbar');
+  // the one bar at every width: FILTER · search · DISPLAY (no FILTERS tag, no taped panel)
+  const bar = page.locator('.disc .dfind > .onebar');
   await expect(bar.getByRole('searchbox', { name: 'Search commander' })).toBeVisible();
   await expect(page.locator('.ftag, .fpanel')).toHaveCount(0);
   expect(Math.round((await bar.boundingBox())!.height)).toBeLessThanOrEqual(52);
-  await expect(bar.locator('.fnow')).toHaveText(/% OWNED/);
+  await expect(bar.getByRole('button', { name: /^Display:/ })).toHaveText(/SIZE M/);
   // flat tiles: no tilt, no tape; name, colour pips, match % with the green meter, decks · price, state
   const card = page.locator('.ccard').first();
   await expect(card).toBeVisible();
@@ -56,22 +51,24 @@ test('Discover (overhaul): loud title + eye + tagline, one toolbar (sort and col
     expect(cols).toBe(2);
   }
   await fits(page, ['.discohero', '.dfind', '.ccard']);
-  // ⋮ holds SORT and COLOUR; picking a colour the commander lacks filters it out, the title answer says so
-  await bar.locator('summary').click();
-  await expect(bar.getByRole('radiogroup', { name: 'Sort' })).toBeVisible();
-  await expect(bar.locator('.colours button')).toHaveCount(5);
-  await fits(page, ['.tbar .fbody']);
-  await bar.getByRole('button', { name: 'Red' }).click();
+  // FILTER holds COLOUR; picking a colour the commander lacks filters it out, the title answer says so
+  await bar.getByRole('button', { name: 'Filter commanders' }).click();
+  const filter = page.getByRole('dialog', { name: 'Filter commanders' });
+  await expect(filter.locator('.colours button')).toHaveCount(5);
+  await fits(page, ['.fsheet2']);
+  await filter.getByRole('button', { name: 'Red' }).click();
   await expect(page.locator('.ccard')).toHaveCount(0);
   await expect(page.locator('.tanswer')).toHaveAttribute('aria-label', '0 of 1 commanders shown');
-  await expect(bar.locator('.fnow')).toContainText('R');
-  await bar.getByRole('button', { name: 'Red' }).click();
-  // picking a sort does not open a commander (the toolbar sits in the search form)
-  await bar.getByRole('radio', { name: 'NAME A→Z' }).click();
-  await expect(page.locator('.ccard')).toHaveCount(1);
-  await expect(bar.locator('.fnow')).toContainText('NAME A→Z');
-  // Enter in the search opens the first match
+  await expect(filter.getByRole('button', { name: 'SHOW 0 COMMANDERS' })).toBeVisible();
+  await filter.getByRole('button', { name: 'RESET' }).click();
   await page.keyboard.press('Escape');
+  // DISPLAY holds the sort; picking one does not open a commander (the bar sits in the search form)
+  await bar.getByRole('button', { name: /^Display:/ }).click();
+  await page.getByRole('dialog', { name: 'Display' }).getByRole('group', { name: 'Sort' }).getByRole('button', { name: 'NAME A→Z' }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.ccard')).toHaveCount(1);
+  await expect(bar.getByRole('button', { name: /^Display:/ })).toHaveAttribute('aria-label', /sorted name a→z/);
+  // Enter in the search opens the first match
   await bar.getByRole('searchbox').fill('taty');
   await bar.getByRole('searchbox').press('Enter');
   await expect(page.locator('.vhero h1')).toBeVisible();
@@ -100,16 +97,18 @@ test('Deck page (overhaul): hero, one strip, one toolbar; each fact once; themes
   await fitTile.getByRole('radiogroup', { name: 'Target Bracket' }).getByRole('radio', { name: /MAX/ }).click();
   await expect(fitTile.locator('.vbpill.sel')).toContainText('MAX');
   await page.keyboard.press('Escape');
-  // themes live behind ⋮: all of EDHREC's tags in one row that scrolls sideways (no +N MORE since Nov 7)
-  const o = await opts(page);
+  // themes live in FILTER: all of EDHREC's tags in one row that scrolls sideways (no +N MORE since Nov 7)
+  const o = await opts(page, '.lists');
   const themes = o.locator('.themes[aria-label="EDHREC themes"] button');
   await expect(themes).toHaveCount(10);
   const landfall = page.waitForResponse((r) => r.url().includes('/landfall'));
   await themes.first().click();
   await landfall; // the theme's EDHREC page arrived
   await expect(page.locator('.dstrip')).toHaveAttribute('aria-busy', 'false'); // the strip stays while it loads, then says it's done
-  await expect(page.locator('.lists > .tbar .fnow')).toContainText('#LANDFALL');
-  await fits(page, ['.vhero', '.dstrip', '.tbar .fbody']);
+  await expect(page.locator('.lists .onebar').getByRole('button', { name: 'Filter cards, 1 active' })).toBeVisible();
+  await fits(page, ['.vhero', '.dstrip', '.ob-sheet']);
+  await closeOpts(page);
+  await expect(page.getByRole('group', { name: 'Active filters' })).toContainText('THEME LANDFALL');
   await page.screenshot({ path: `test-results/overhaul-deck-${info.project.name}.png` });
 });
 
@@ -117,7 +116,7 @@ test('Commander settings on a wide screen: tags stay compact (two rows at most)'
   test.skip(info.project.name !== 'desktop');
   await page.setViewportSize({ width: 2000, height: 1100 });
   await page.locator('.ccard').first().click();
-  const o = await opts(page);
+  const o = await opts(page, '.lists');
   await expect(o.locator('.tagmore')).toHaveCount(0); // every tag is in the row (it scrolls sideways)
   await expect(o.locator('.themes button')).toHaveCount(10);
   const ys = await o.locator('.themes button').evaluateAll((bs) => bs.map((b) => Math.round(b.getBoundingClientRect().top)));
@@ -237,7 +236,7 @@ test('Deck page: Delete is in the DECK menu, asks first, and removes the deck', 
 test('Deck page: Rename and Duplicate', async ({ page }, info) => {
   await go(page, 'decks');
   await page.locator('.dcard').first().click();
-  await page.locator('.dtools').scrollIntoViewIfNeeded();
+  await page.locator('.lists > .dtools').scrollIntoViewIfNeeded();
   await page.screenshot({ path: `test-results/deck-tools-${info.project.name}.png` });
   await deckMenu(page);
   await page.screenshot({ path: `test-results/deck-menu-${info.project.name}.png` });
@@ -310,18 +309,20 @@ test('Deck names open the deck: commander page and the copies warning', async ({
   await expect(page.locator('.dhero h1')).toHaveAttribute('aria-label', 'Tatyova Lands (copy)');
 });
 
-test('Deck page: GROUP and SHOW are chip rows in the options; Analysis folds on phones and tablets', async ({ page }, info) => {
+test('Deck page: SHOW is a chip row in FILTER, GROUP in DISPLAY; Analysis folds on phones and tablets', async ({ page }, info) => {
   await go(page, 'decks');
   await page.locator('.dcard').first().click();
-  await expect(page.locator('.dtools .sbox')).toHaveCount(1); // the search box; every setting is a chip row now
-  await fits(page, ['.lists > .dtools']);
-  const d = await opts(page);
-  const showRow = d.locator('.optrow:has(.chiprow)').filter({ has: page.locator('.lbl', { hasText: /^SHOW$/ }) });
-  await showRow.getByRole('radio', { name: 'MISSING ONLY', exact: true }).click(); // every seeded card is owned
+  await expect(page.locator('.lists > .onebar .sbox')).toHaveCount(1); // the search box; every setting is a chip row in a sheet
+  await fits(page, ['.lists > .onebar']);
+  const d = await opts(page, '.lists');
+  const showRow = d.getByRole('group', { name: 'Show', exact: true });
+  await showRow.getByRole('button', { name: 'MISSING ONLY', exact: true }).click(); // every seeded card is owned
   await expect(page.locator('details.cat')).toHaveCount(0);
-  await expect(showRow.getByRole('radio', { name: 'MISSING ONLY', exact: true })).toHaveAttribute('aria-checked', 'true');
-  await showRow.getByRole('radio', { name: 'ALL CARDS', exact: true }).click();
+  await expect(showRow.getByRole('button', { name: 'MISSING ONLY', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await showRow.getByRole('button', { name: 'ALL CARDS', exact: true }).click();
   await expect(page.locator('details.cat').first()).toBeVisible();
+  await closeOpts(page);
+  await expect((await display(page, '.lists')).getByRole('group', { name: 'Group' })).toBeVisible();
   await closeOpts(page);
   const curve = page.locator('.dpanel .curve, .dpanel .dsec').first();
   if (info.project.name === 'desktop') await expect(curve).toBeVisible();
@@ -392,8 +393,10 @@ test('Commander page (Discover): sections in order with count + cost, grid/list 
   await expect(page.locator('details.cat > summary .gval')).toHaveCount(6);
   await expect(page.locator('details.cat').first().locator('.gval')).toContainText('CA$');
   // two filter boxes above the cards, grid / list in the first section
-  await expect(page.locator('.lists > .dtools .sbox')).toHaveCount(3); // search first, then PIN and WITHOUT in the ⋮ options; the settings are chip rows
-  await fits(page, ['.lists > .dtools']);
+  await expect(page.locator('.lists > .onebar .sbox')).toHaveCount(1); // the search; PIN and WITHOUT are in the FILTER sheet
+  await expect((await opts(page, '.lists')).locator('.sbox')).toHaveCount(2);
+  await closeOpts(page);
+  await fits(page, ['.lists > .onebar']);
   await viewTo(page, 'list');
   await expect(page.locator('ul.zlist').first()).toBeVisible();
   await viewTo(page, 'grid');
@@ -459,9 +462,9 @@ test('Swap window: every card swaps, search your binder, undo, pins', async ({ p
   // Pin the new card in, then undo the swap from its window
   await page.getByRole('button', { name: 'Swap Arcane Signet (in place of Sol Ring)' }).click();
   await page.getByRole('dialog', { name: 'Swap Arcane Signet' }).getByRole('button', { name: /ALWAYS IN/ }).click();
-  // pins sit behind ⋮ (the bar says how many), each one tap to unpin
-  await expect(page.locator('.lists > .tbar .fnow')).toContainText('1 PINNED');
-  await (await opts(page)).locator('.pinchip', { hasText: 'Arcane Signet' }).click();
+  // pins sit in FILTER (a chip under the bar says so), each one tap to unpin
+  await expect(page.getByRole('group', { name: 'Active filters' })).toContainText('PIN Arcane Signet');
+  await (await opts(page, '.lists')).locator('.pinchip', { hasText: 'Arcane Signet' }).click();
   await expect(page.locator('.pinchip')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Swap Arcane Signet (in place of Sol Ring)' }).click();
@@ -470,7 +473,7 @@ test('Swap window: every card swaps, search your binder, undo, pins', async ({ p
   // Never use: no other card of yours fits, so Sol Ring stays, marked, and the pin can be taken off
   await page.getByRole('button', { name: 'Swap Sol Ring', exact: true }).click();
   await page.getByRole('dialog', { name: 'Swap Sol Ring' }).getByRole('button', { name: /NEVER USE/ }).click();
-  await (await opts(page)).locator('.pinchip', { hasText: 'Sol Ring' }).click();
+  await (await opts(page, '.lists')).locator('.pinchip', { hasText: 'Sol Ring' }).click();
   await expect(page.locator('.pinchip')).toHaveCount(0);
 });
 
@@ -707,17 +710,17 @@ test('My decks shelf: a long deck name never makes its tile bigger', async ({ pa
 
 test('EDHREC With / Without card: self-testing filter, honest fallback', async ({ page }) => {
   await page.locator('.ccard').first().click();
-  await page.locator('.fsheet > summary').click();
+  await opts(page, '.lists');
   // 1) EDHREC ignores the filter (same deck count): we say so and leave the card out locally
   await page.getByLabel('Card left out').fill('Sol Ring');
-  await page.getByRole('button', { name: 'APPLY' }).click();
+  await page.getByRole('button', { name: 'APPLY PINS' }).click();
   await expect(page.locator('.cfnote')).toContainText("EDHREC didn't filter");
   await expect(page.locator('.cfnote a')).toHaveAttribute('href', /edhrec\.com\/commanders\/.*\?f=out%3DSol%20Ring/);
   // 2) EDHREC filters (deck count changes): suggestions come from those decks
   await page.route(/json\.edhrec\.com\/pages\/commanders\/.*\?f=/, (r) => r.fulfill({ json: edhJson(529) }));
-  await page.getByRole('button', { name: 'CLEAR' }).click();
+  await page.getByRole('button', { name: 'CLEAR', exact: true }).click();
   await page.getByLabel('Pin card in deck').fill('Rhystic Study');
-  await page.getByRole('button', { name: 'APPLY' }).click();
+  await page.getByRole('button', { name: 'APPLY PINS' }).click();
   await expect(page.locator('.cfnote')).toContainText('Suggestions from 529 EDHREC decks with Rhystic Study');
 });
 
@@ -728,16 +731,14 @@ test('A + D: coverage line under the bar; OWNED quick filter; BUY UNDER marks, n
   await expect(page.locator('.vmatch small')).toContainText(/you own \d+ of \d+/);
   await expect(cov).not.toContainText('from your binder');
   await expect(page.locator('.vtile.fit summary')).toContainText(/FITS/); // decks open at Discover's All-brackets / Any-budget baseline
-  await expect(page.locator('.lists > .tbar .qshow-btn')).toHaveText('ALL');
-  const before = await cov.innerText();
-  // filter to OWNED cards via toolbar search bar quick segment
-  // (quick segments show above 700px; on phones the same filter is SHOW in ⋮)
-  // SHOW is one stepping button on the bar at every width now (Nov 16): ALL → OWNED
-  await page.locator('.lists > .tbar .qshow-btn').click();
-  await expect(page.locator('.lists > .tbar .qshow-btn')).toHaveText('OWNED');
-  await expect(page.locator('.lists > .tbar .fnow')).toContainText('OWNED');
-  const o = await opts(page);
+  // SHOW lives in FILTER (the one bar, Nov 28): ALL → OWNED, a chip under the bar says so
+  const o = await opts(page, '.lists');
+  const show = o.getByRole('group', { name: 'Show', exact: true });
+  await expect(show.getByRole('button', { name: 'ALL CARDS' })).toHaveAttribute('aria-pressed', 'true');
+  await show.getByRole('button', { name: 'OWNED ONLY' }).click();
   await o.getByRole('radiogroup', { name: 'Buy under' }).getByRole('radio', { name: 'ANY' }).click();
+  await closeOpts(page);
+  await expect(page.getByRole('group', { name: 'Active filters' })).toContainText('OWNED ONLY');
   await fits(page, ['.lists']);
   await page.screenshot({ path: `test-results/ad-${info.project.name}.png` });
 });
@@ -748,7 +749,7 @@ test('OWNED ONLY is gone: a device that had it saved builds with PREFER OWNED', 
   await page.locator('.ccard').first().click();
   await expect(page.locator('.dstrip .dacts')).toBeVisible();
   await expect(page.locator('.dstrip .cmode', { hasText: 'owned only' })).toHaveCount(0);
-  const o = await opts(page);
+  const o = await opts(page, '.lists');
   await expect(o.getByRole('radiogroup', { name: 'Cards' })).toHaveCount(0);
 });
 

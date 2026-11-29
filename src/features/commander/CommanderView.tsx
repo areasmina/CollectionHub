@@ -40,9 +40,9 @@ import { CardSpin } from '../../views/CardSpin';
 import { BuyList, ForgeCube, ForgeMeters, ForgeSuggest, ForgeTop, useDeckDrop, useForgeMode } from '../../views/Forge';
 import { JumpRail, jumpId } from '../../views/JumpRail';
 import { Sheet } from '../../views/parts';
-import { CardLine, CardTile, ChipPick, CycleBtn, OptRow, Segs, SetChips, ToolBar, priceSum, useBinder, useStored, VIEW_KEY, type Shared } from '../../views/shared';
+import { CardLine, CardTile, Segs, priceSum, useBinder, useStored, VIEW_KEY, type Shared } from '../../views/shared';
+import { DeckBar, type BarSheet } from '../shared/DeckBar';
 import { SwapNote } from '../../views/SwapNote';
-import { CompactIcon, GridIcon, ListIcon } from '../../views/zine';
 import { CommanderFilterForm } from './CommanderFilterForm';
 import { CommanderHero } from './CommanderHero';
 import { CommanderReceipt } from './CommanderReceipt';
@@ -368,6 +368,8 @@ export function CommanderView({ name, s, onBack: back, no }: { name: string; s: 
 
   const [manualForge, setManualForge] = useState(false);
   const [openSearch, setOpenSearch] = useState(0);
+  const [mineQ, setMineQ] = useState('');
+  const [barSheet, setBarSheet] = useState<BarSheet>(null);
   const changes = Object.keys(swapsOk).length;
   const forging = kind === 'average' && (changes > 0 || manualForge);
   const [allMine, setAllMine] = useState(false);
@@ -542,6 +544,21 @@ export function CommanderView({ name, s, onBack: back, no }: { name: string; s: 
     />
   ) : null;
 
+  // the deck's cards after SHOW, ONLY and the search, in the chosen order (the list and the bar's "N of M" agree)
+  const own = (c: EdhCard) => statusOf(nameIn(c), s.mine) === 'owned';
+  const shownGroups = listed
+    .map((l) => ({
+      l,
+      cs: sortBy(
+        searchByText(l.cards.filter((c) => shows(show, own(c)) && onlyOk(only, { gc: !!gc?.has(norm(nameIn(c))), cad: toCad(cardByName(nameIn(c))?.usd) })), q, (c) => ({ name: nameIn(c), type: cardOf(c)?.type, text: cardOf(c)?.text })),
+        sort,
+        (c) => ({ name: c.name, usd: cardOf(c)?.usd ? Number(cardOf(c)!.usd) : undefined, mv: cardOf(c)?.cmc, owned: own(c) }),
+      ),
+    }))
+    .filter((g) => g.cs.length);
+  const shownCount = shownGroups.reduce((n, g) => n + g.cs.reduce((m, c) => m + (c.qty ?? 1), 0), 0);
+  const totalCount = listed.reduce((n, l) => n + l.cards.reduce((m, c) => m + (c.qty ?? 1), 0), 0);
+
   return (
     <main className="dpage">
       <CommanderHero
@@ -678,77 +695,48 @@ export function CommanderView({ name, s, onBack: back, no }: { name: string; s: 
               </div>
             )}
             <div className="lists" {...(forging ? drop : {})}>
-              <ToolBar
+              <DeckBar
+                sheet={barSheet}
+                onSheet={setBarSheet}
+                footExtra={
+                  // on the footer, so a card list opened under PIN or WITHOUT never covers it
+                  <button type="submit" form="cfilter-form" className="u-btn cf-apply-btn" title="Apply card pins">
+                    APPLY PINS
+                  </button>
+                }
+                label="Deck cards: filter, search and display"
                 q={q}
                 setQ={setQ}
-                now={
-                  <>
-                    {tag && <span className="fnchip">{`#${tags.find((t) => t.slug === tag)?.value.toUpperCase() ?? tag} · `}</span>}
-                    {`${GEARS.find(([v]) => v === budget)?.[1]} GEAR`}
-                    {[pins.in.length + pins.out.length ? `${pins.in.length + pins.out.length} PINNED` : '', show !== 'all' ? show.toUpperCase() : '', kind === 'average' && cap ? '≤$' + cap : '', only !== 'all' ? ONLYS.find(([v]) => v === only)?.[1] : '']
-                      .filter(Boolean)
-                      .map((t) => (
-                        <span key={t} className="fnchip">{` · ${t}`}</span>
-                      ))}
-                  </>
-                }
-                foot={
-                  <>
-                    <button type="submit" form="cfilter-form" className="cf-apply-btn" title="Apply card pins">
-                      APPLY
-                    </button>
-                    {(cf.inc.length > 0 || cf.exc.length > 0) && (
-                      <button
-                        type="button"
-                        className="cf-clear-btn"
-                        onClick={() => {
-                          haptic('undo');
-                          if (cf.inc[0] && pins.in.includes(cf.inc[0])) void setPin(cf.inc[0], 'in');
-                          if (cf.exc[0] && pins.out.includes(cf.exc[0])) void setPin(cf.exc[0], 'out');
-                          setCf({ inc: [], exc: [] });
-                          setCfDraft({ inc: '', exc: '' });
-                        }}
-                        title="Clear card filters"
-                      >
-                        CLEAR
-                      </button>
-                    )}
-                  </>
-                }
-                quick={
-                  <>
-                    <CycleBtn name="Show" cls="qshow-btn" value={show} options={[['all', 'ALL'], ['owned', 'OWNED'], ['missing', 'MISSING']] as [Show, string][]} onChange={(v) => (setShow(v), setMenuFor(null))} />
-                    <CycleBtn
-                      name="View"
-                      cls="qview-btn"
-                      value={view}
-                      options={[['grid', 'GRID'], ['list', 'LIST'], ['compact', 'COMPACT']] as [typeof view, string][]}
-                      onChange={setView}
-                      icons={{ grid: <GridIcon />, list: <ListIcon />, compact: <CompactIcon /> }}
-                    />
-                    {view === 'grid' && (
-                      <button
-                        type="button"
-                        className="u-btn ghost qzoom-btn"
-                        title={{ s: 'Size: Small. Tap for Medium', m: 'Size: Medium. Tap for Large', l: 'Size: Large. Tap for Small' }[zoom]}
-                        aria-label={`Card size ${zoom.toUpperCase()}: tap to cycle size`}
-                        onClick={() => {
-                          haptic('select');
-                          setZoom(zoom === 's' ? 'm' : zoom === 'm' ? 'l' : 's');
-                        }}
-                      >
-                        <span className="qz-word">SIZE </span>
-                        {zoom.toUpperCase()}
-                      </button>
-                    )}
-                    {kind === 'average' && binder.length > 0 && (
-                      <button type="button" className="u-btn ghost qadd-btn" title="Search your own cards and put them in this deck" onClick={() => (haptic('open'), setManualForge(true), setOpenSearch((n) => n + 1))}>
-                        + MY<span className="qa-word"> CARDS</span>
-                      </button>
-                    )}
-                  </>
-                }
-              >
+                view={view}
+                setView={setView}
+                zoom={zoom}
+                setZoom={setZoom}
+                sort={{ value: sort, options: CSORTS, set: (v) => (setSort(v as SortKey), setMenuFor(null)), usual: 'list' }}
+                show={{ value: show, options: SHOWS, set: (v) => (setShow(v as Show), setMenuFor(null)), usual: 'all' }}
+                only={{ value: only, options: ONLYS, set: (v) => (setOnly(v as Only), setMenuFor(null)), usual: 'all' }}
+                shown={shownCount}
+                total={totalCount}
+                onMine={kind === 'average' && binder.length > 0 ? (typed) => (setMineQ(typed), setManualForge(true), setOpenSearch((n) => n + 1)) : undefined}
+                extraCount={(tag ? 1 : 0) + pins.in.length + pins.out.length + (kind === 'average' && cap ? 1 : 0)}
+                extraChips={[
+                  ...(tag ? [{ key: 'theme', label: 'THEME ' + (tags.find((t) => t.slug === tag)?.value ?? tag).toUpperCase(), off: () => setTag('') }] : []),
+                  ...pins.in.map((n) => ({ key: 'pin ' + n, label: 'PIN ' + n, off: () => setPin(n, 'in') })),
+                  ...pins.out.map((n) => ({ key: 'without ' + n, label: 'WITHOUT ' + n, off: () => setPin(n, 'out') })),
+                  ...(kind === 'average' && cap ? [{ key: 'cap', label: 'BUY UNDER CA$' + cap, off: () => setCap('0') }] : []),
+                ]}
+                extraReset={() => {
+                  setTag('');
+                  setCap('0');
+                  setCf({ inc: [], exc: [] });
+                  setCfDraft({ inc: '', exc: '' });
+                  void (async () => {
+                    for (const n of pins.in) await setPin(n, 'in');
+                    for (const n of pins.out) await setPin(n, 'out');
+                  })();
+                }}
+                filterExtra={
+                  <section className="ob-edh" aria-label="EDHREC deck">
+                    <h3 className="ob-sub">EDHREC deck</h3>
                 <CommanderFilterForm
                   cf={cf}
                   cfDraft={cfDraft}
@@ -771,53 +759,53 @@ export function CommanderView({ name, s, onBack: back, no }: { name: string; s: 
                     setToast({ text: `Deck auto-tuned to ${hint.card} synergies!` });
                   }}
                 />
-                {tags.length > 0 && (
-                  <OptRow label="THEME">
-                    <div className="themes" role="group" aria-label="EDHREC themes">
-                      {tags.map((t) => (
-                        <button key={t.slug} type="button" className="u-chip" aria-pressed={tag === t.slug} onClick={() => (haptic('select'), setTag(tag === t.slug ? '' : t.slug))}>
-                          {t.value.toUpperCase()} <small>{t.count.toLocaleString()}</small>
+                    {(cf.inc.length > 0 || cf.exc.length > 0) && (
+                      <div className="fs-row ob-pinbtns">
+                        <button
+                          type="button"
+                          className="u-btn ghost cf-clear-btn"
+                          onClick={() => {
+                            haptic('undo');
+                            if (cf.inc[0] && pins.in.includes(cf.inc[0])) void setPin(cf.inc[0], 'in');
+                            if (cf.exc[0] && pins.out.includes(cf.exc[0])) void setPin(cf.exc[0], 'out');
+                            setCf({ inc: [], exc: [] });
+                            setCfDraft({ inc: '', exc: '' });
+                          }}
+                          title="Clear card filters"
+                        >
+                          CLEAR
                         </button>
-                      ))}
+                      </div>
+                    )}
+                    {tags.length > 0 && (
+                      <div className="fs-group">
+                        <span className="lbl">Theme</span>
+                        <div className="fs-row themes" role="group" aria-label="EDHREC themes">
+                          {tags.map((t) => (
+                            <button key={t.slug} type="button" className="u-chip" aria-pressed={tag === t.slug} onClick={() => (haptic('select'), setTag(tag === t.slug ? '' : t.slug))}>
+                              {t.value.toUpperCase()} <small>{t.count.toLocaleString()}</small>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    <div className="fs-group">
+                      <span className="lbl">Gear</span>
+                      <Segs label="Gear" value={budget} options={GEARS} onChange={setBudget} />
                     </div>
-                  </OptRow>
-                )}
-                <OptRow label="GEAR">
-                  <Segs label="Gear" value={budget} options={GEARS} onChange={setBudget} />
-                </OptRow>
-                {kind === 'average' && (
-                  <OptRow label="PRICE CAP">
-                    <Segs label="Buy under" value={capS} options={BUY_CAPS.map(([v, t]) => [v, v === '0' ? t : `CA${t}`, v === '0' ? 'No price cap on buy suggestions' : `Mark buy suggestions over CA${t} each (the deck never changes)`])} onChange={setCap} />
-                  </OptRow>
-                )}
-                <ChipPick label="SHOW" value={show} options={SHOWS} onChange={(v) => (setShow(v), setMenuFor(null))} />
-                <ChipPick label="SORT" value={sort} options={CSORTS} onChange={(v) => (setSort(v), setMenuFor(null))} />
-                <ChipPick label="ONLY" value={only} options={ONLYS} onChange={(v) => (setOnly(v), setMenuFor(null))} />
-              </ToolBar>
-              <SetChips
-                chips={[
-                  ...(tag ? [{ label: 'THEME ' + (tags.find((t) => t.slug === tag)?.value ?? tag).toUpperCase(), off: () => setTag('') }] : []),
-                  ...pins.in.map((n) => ({ label: 'PIN ' + n, off: () => setPin(n, 'in') })),
-                  ...pins.out.map((n) => ({ label: 'WITHOUT ' + n, off: () => setPin(n, 'out') })),
-                  ...(show !== 'all' ? [{ label: show.toUpperCase() + ' ONLY', off: () => setShow('all') }] : []),
-                  ...(kind === 'average' && cap ? [{ label: 'BUY UNDER CA$' + cap, off: () => setCap('0') }] : []),
-                  ...(only !== 'all' ? [{ label: ONLYS.find(([v]) => v === only)?.[1] ?? only, off: () => setOnly('all') }] : []),
-                ]}
+                    {kind === 'average' && (
+                      <div className="fs-group">
+                        <span className="lbl">Price cap</span>
+                        <Segs label="Buy under" value={capS} options={BUY_CAPS.map(([v, t]) => [v, v === '0' ? t : `CA${t}`, v === '0' ? 'No price cap on buy suggestions' : `Mark buy suggestions over CA${t} each (the deck never changes)`])} onChange={setCap} />
+                      </div>
+                    )}
+                  </section>
+                }
               />
               {noBudget && !noBracket && <small className="bnote">No EDHREC decks in {GEARS.find(([v]) => v === budget)?.[1]} gear: showing every budget (2ND)</small>}
               {noBracket && <small className="bnote">No EDHREC decks at {BRACKETS.find(([v]) => v === bracket)?.[1].toLowerCase()} power: showing all brackets</small>}
               {(() => {
-                const own = (c: EdhCard) => statusOf(nameIn(c), s.mine) === 'owned';
-                const groups = listed
-                  .map((l) => ({
-                    l,
-                    cs: sortBy(
-                      searchByText(l.cards.filter((c) => shows(show, own(c)) && onlyOk(only, { gc: !!gc?.has(norm(nameIn(c))), cad: toCad(cardByName(nameIn(c))?.usd) })), q, (c) => ({ name: nameIn(c), type: cardOf(c)?.type, text: cardOf(c)?.text })),
-                      sort,
-                      (c) => ({ name: c.name, usd: cardOf(c)?.usd ? Number(cardOf(c)!.usd) : undefined, mv: cardOf(c)?.cmc, owned: own(c) }),
-                    ),
-                  }))
-                  .filter((g) => g.cs.length);
+                const groups = shownGroups;
                 return (
                   <>
                     <JumpRail headers={groups.map((g) => g.l.header)} />
@@ -929,6 +917,7 @@ export function CommanderView({ name, s, onBack: back, no }: { name: string; s: 
                   onToggleExpand={toggleSug}
                   onJustBuild={kind === 'average' && binder.length > 0 ? () => void forgeFromBinder() : undefined}
                   openSearch={openSearch}
+                  openSearchQ={mineQ}
                   whyNot={(text) => notOffered(text, binder, ci, new Set(deckNow.map((c) => norm(c.name))), never)}
                   building={saving}
                 />

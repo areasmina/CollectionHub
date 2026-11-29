@@ -9,6 +9,11 @@
   border: 1px solid var(--edge2, #2c2c34) !important;
   box-shadow: none !important;
 }
+/* FILTER · search · DISPLAY in the page's own order on every page, whatever an older bar's rules reorder (the Forge's
+   split view and its phone bar gave the search order 2). All three at 0, like Discover's legacy !important rule on its
+   search, so the HTML order rules. The repeated class only lifts this above those older selectors. */
+.dtools.tbar.onebar { gap: 0 !important; flex-wrap: nowrap !important; }
+.dtools.tbar.onebar.onebar.onebar > :is(.ob-filter, .tsearch, .ob-display) { order: 0; }
 /* the chip row under the bar starts at its left edge on every page */
 .onebar + .fchips { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 8px; width: 100%; margin: 0; }
 .dtools.tbar.onebar > .tsearch {
@@ -70,3 +75,54 @@
 /* a tick box inside a sheet (e.g. "Hide sets with no cards"): a 44px row and a 24px box, the old ⋮ sheet's touch rule */
 .ob-sheet label.check { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
 .ob-sheet label.check input[type='checkbox'] { width: 24px; height: 24px; flex: none; margin: 0; accent-color: var(--accent); }
+
+/* DECK | MINE inside the search on deck pages (it replaced + MY CARDS). Each half is a 44px-tall target. */
+.tsearch.ob-scoped { position: relative; }
+.ob-scope { display: flex; flex: none; align-self: stretch; margin-left: auto; border-left: 1px solid var(--edge2, #2c2c34); position: relative; z-index: 1; }
+.ob-scope button {
+  min-width: 44px; min-height: 44px; padding: 0 10px; border: 0; background: transparent; color: var(--mo-muted, #9a9aa6);
+  font: 800 12px var(--mo-display, inherit); letter-spacing: 0.06em; cursor: pointer;
+}
+.ob-scope button[aria-pressed='true'] { color: var(--text); box-shadow: inset 0 -3px 0 var(--accent); }
+.ob-scope button:hover { color: var(--text); background: var(--mo-surface-hover, #212129); }
+/* narrow phones (Guillermo's note, Nov 28): while you type, the switch shrinks to MINE alone, so the field keeps its
+   room and MINE is still one tap away */
+@media (max-width: 420px) {
+  .tsearch.ob-scoped:focus-within .ob-scope > button[aria-pressed='true'] { display: none; }
+  /* and DISPLAY keeps only its caret (its name comes back when you leave the field) */
+  .onebar:has(> .tsearch:focus-within) > .ob-display { min-width: 44px; justify-content: center; }
+  .onebar:has(> .tsearch:focus-within) > .ob-display .ob-now { display: none; }
+  .ob-scope button { padding: 0 8px; }
+}
+
+/* the commander page's own FILTER section: where EDHREC's deck comes from (pins, themes, gear, price cap) */
+.ob-edh { display: grid; gap: 12px; margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--edge2, #2c2c34); }
+.ob-sub { margin: 0; font: 800 12px var(--mo-display, inherit); letter-spacing: 0.1em; text-transform: uppercase; color: var(--mo-yellow, #fff824); }
+.ob-edh .cf-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.ob-edh .cf-row > * { flex: 1 1 220px; min-width: 0; }
+.ob-pinbtns { display: flex; gap: 8px; }
+.ob-pinbtns .u-btn { min-height: 44px; }
+/* the Theme Chips keep their one sideways-scrolling row (global rule), as in the old ⋮ */
+.ob-edh .themes { display: flex; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; gap: 8px; padding: 4px 36px 4px 2px; max-width: 100%;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
+.ob-edh .themes::-webkit-scrollbar { display: none; }
+.ob-edh .themes > button { flex-shrink: 0; white-space: nowrap; width: auto; }
+
+/* a tall sheet (the commander page's FILTER) scrolls inside, and its footer stays on screen: wider screens open it
+   18vh from the top, so it may use the rest of the screen and no more */
+.ob-sheet > .fs-body { min-height: 0; }
+@media (min-width: 700px) { .ob-sheet { max-height: calc(82dvh - 16px); } }
+/* every choice is a full thumb target, the one-letter sizes too */
+.ob-choice .u-chip { min-width: 44px; justify-content: center; }
+.ob-sheet .fs-foot .u-btn { min-height: 44px; }
+
+/* The Forge's suggestions panel (Nov 29): the same bar in a narrow column. FILTER keeps to its icon and count, the
+   MY CARDS tab stays, and while the phone sheet only peeks the bar and its chips wait out of sight. */
+.fsugg .onebar { margin: 0 0 var(--sp2, 8px); }
+.fsugg .onebar .flabel { display: none; }
+.fsugg .onebar > * { min-height: 44px; min-width: 44px; }
+.fsugg .onebar > .tsearch { flex: 1 1 auto; min-width: 0; }
+@media (max-width: 700px) { html.forging .fsugg:not(.up) :is(.onebar, .onebar + .fchips) { display: none; } }
+.ob-note { margin: 0; color: var(--u-muted, #a8a8a8); }
+.ob-sheet form.fcf { display: grid; gap: var(--sp2, 8px); }
+.ob-sheet form.fcf .sbox { min-height: 44px; }

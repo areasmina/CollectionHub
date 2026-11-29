@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { mockWorld, opts, seed } from './mock';
+import { closeOpts, display, mockWorld, opts, seed } from './mock';
 
 /**
  * Guillermo, Nov 15 (round 5): "that filter is redundant as we already have there in the buttons… the apply button is
@@ -13,54 +13,41 @@ test.beforeEach(async ({ page }) => {
   await seed(page);
 });
 
-test('The options sheet speaks one language: chips, no dropdowns, APPLY on a footer that stays on screen', async ({ page }, info) => {
+test('The FILTER sheet speaks one language: chips, no dropdowns, RESET · SHOW N on a footer that stays on screen', async ({ page }, info) => {
   await page.locator('.ccard').first().click();
   const d = await opts(page, '.lists');
-  // nothing in the panel is a dropdown any more
-  await expect(d.locator('.pickgrid')).toHaveCount(0);
-  await expect(d.locator('.sbox.pick')).toHaveCount(0);
-  // SORT and ONLY are chip rows, and each row is one line
-  for (const label of ['SORT', 'ONLY']) {
-    const row = d.locator('.optrow:has(.chiprow)').filter({ has: page.locator('.lbl', { hasText: new RegExp(`^${label.replace('$', '\\$')}$`) }) });
-    await expect(row).toBeVisible();
-    const tops = await row.locator('.chiprow .u-chip').evaluateAll((els) => [...new Set(els.map((e) => Math.round(e.getBoundingClientRect().top)))]);
-    expect(tops.length, `${label} chips wrap to more than one line`).toBe(1);
-  }
-  // Nov 16: the bar carries one stepping SHOW button (what is on now) and the sheet keeps the whole list to pick
-  // from, so both are there on purpose and they always agree
-  const barShow = page.locator('.lists .tquick .qshow-btn').first();
-  await expect(barShow).toBeVisible();
-  const sheetShow = d.locator('.optrow:has(.chiprow)').filter({ has: page.locator('.lbl', { hasText: /^SHOW$/ }) });
-  await expect(sheetShow).toBeVisible();
-  const picked = await sheetShow.locator('[aria-checked="true"]').innerText();
-  expect(picked.replace(' CARDS', '').replace(' ONLY', '')).toBe((await barShow.innerText()).trim());
-
-  // APPLY: on the footer, the width of the panel, and inside the screen without scrolling the sheet
-  const apply = d.locator('.sheetfoot .cf-apply-btn');
-  await expect(apply).toBeVisible();
-  await page.waitForTimeout(600); // a panel that would run off the screen glides into place first
-  const box = (await apply.boundingBox())!;
-  const panel = (await d.boundingBox())!;
-  expect(box.width).toBeGreaterThan(panel.width * 0.6);
+  // nothing in the panel is a dropdown
+  await expect(d.locator('select, .pickgrid, .sbox.pick')).toHaveCount(0);
+  // SHOW and ONLY are chip rows that say what is on
+  for (const label of ['Show', 'Only']) await expect(d.getByRole('group', { name: label, exact: true }).getByRole('button', { pressed: true })).toHaveCount(1);
+  // the footer: inside the screen without scrolling the sheet, full thumb targets on phones
+  const foot = d.locator('.fs-foot');
+  await expect(foot.getByRole('button', { name: 'RESET' })).toBeVisible();
+  const show = foot.getByRole('button', { name: /^SHOW \d+ CARDS?$/ });
+  await expect(show).toBeVisible();
+  await page.waitForTimeout(400);
+  const box = (await show.boundingBox())!;
   expect(box.y + box.height).toBeLessThanOrEqual(page.viewportSize()!.height + 1);
   expect(box.x).toBeGreaterThanOrEqual(0);
   if (info.project.name === 'phone') expect(box.height).toBeGreaterThanOrEqual(43.5);
   await page.screenshot({ path: `test-results/one-panel-sheet-${info.project.name}.png` });
-
-  // and it still applies a pin
+  // and APPLY PINS still applies a pin
   await d.getByLabel('Pin card in deck').fill('Sol Ring');
-  await apply.click();
+  await d.getByRole('button', { name: 'APPLY PINS' }).click();
   await expect(page.locator('.cf-pins .pinchip.in')).toContainText('Sol Ring');
 });
 
-test('Deck page: the sheet lost its dropdowns too', async ({ page }) => {
+test('Deck page: no dropdowns in either sheet; SORT and GROUP are chip rows in DISPLAY', async ({ page }) => {
   await page.evaluate(() => localStorage.setItem('ch:tab', 'decks'));
   await page.reload();
   await page.locator('.dcard').first().click();
   const d = await opts(page, '.lists');
-  await expect(d.locator('.sbox.pick')).toHaveCount(0);
-  await expect(d.locator('.optrow:has(.chiprow)').filter({ has: page.locator('.lbl', { hasText: /^SORT$/ }) })).toBeVisible();
-  await expect(d.locator('.optrow:has(.chiprow)').filter({ has: page.locator('.lbl', { hasText: /^GROUP$/ }) })).toBeVisible();
+  await expect(d.locator('select, .sbox.pick')).toHaveCount(0);
+  await closeOpts(page);
+  const v = await display(page, '.lists');
+  await expect(v.locator('select, .sbox.pick')).toHaveCount(0);
+  await expect(v.getByRole('group', { name: 'Sort' })).toBeVisible();
+  await expect(v.getByRole('group', { name: 'Group' })).toBeVisible();
 });
 
 test('Collection opens as one block: four lanes, no gaps between them, cards near the top', async ({ page }, info) => {

@@ -25,34 +25,15 @@
   text-decoration: underline;
 }
 
-.topBar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--mo-s2);
-  align-items: center;
-}
-
-.searchWrap {
+/* the tag search lives in the one bar (Nov 28); its dropdown hangs from it */
+.tagSearch {
   position: relative;
-  flex: 1 1 260px;
-  min-width: 0;
 }
 
-.searchInput {
-  width: 100%;
-  min-height: 44px;
-  padding: 0 var(--mo-s3);
-  background: var(--mo-surface);
-  border: 1px solid var(--mo-line-2);
-  border-radius: var(--mo-r-sm);
-  color: var(--mo-text);
-  font-family: var(--mo-mono);
-  font-size: 13px;
-}
-
-.searchInput:focus-visible {
-  outline: 2px solid var(--mo-red);
-  outline-offset: 1px;
+.formatNote {
+  margin: -4px 0 0;
+  color: var(--mo-muted);
+  font-size: 12px;
 }
 
 .dropdown {
@@ -98,30 +79,6 @@
   font-size: 11px;
   color: var(--mo-hazard);
   white-space: nowrap;
-}
-
-.modeSeg {
-  display: inline-flex;
-  border: 1px solid var(--mo-line-2);
-  border-radius: var(--mo-r-sm);
-  overflow: hidden;
-  background: var(--mo-surface);
-}
-
-.modeBtn {
-  min-height: 44px;
-  padding: 0 14px;
-  border: 0;
-  background: transparent;
-  color: var(--mo-muted);
-  font-family: var(--mo-display);
-  font-size: 14px;
-  letter-spacing: 0.06em;
-}
-
-.modeBtn[aria-pressed='true'] {
-  background: var(--mo-red);
-  color: #fff;
 }
 
 .starters {
@@ -411,8 +368,8 @@
 }
 
 .pipBtn {
-  min-height: 34px;
-  min-width: 34px;
+  min-height: 44px;
+  min-width: 44px;
   padding: 0 6px;
   border: 1px solid var(--mo-line-2);
   border-radius: var(--mo-r-sm);

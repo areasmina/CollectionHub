@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { SHOWS, type Show } from '../../lib/arrange';
 import { cardFromList, cardList, smallPic, type CardList } from '../../lib/cardlist';
 import { db, type Card } from '../../lib/db';
@@ -13,6 +13,8 @@ import { resolveRows } from '../../lib/scryfall';
 import { findTags } from '../../lib/tags';
 import { CardMenu, type Toast } from '../../views/CardMenu';
 import { ManaIcon } from '../../views/zine';
+import { SearchIcon } from '../shared/ToolBar';
+import { BarChips, Choice, DisplayBtn, FilterBtn, OneBar, Sheet } from '../shared/OneBar';
 import { TagGraph } from './TagGraph';
 import {
   countOwnedForTag,
@@ -27,6 +29,8 @@ import styles from './TagsNavigator.module.css';
 
 const PAGE_SIZE = 60;
 const PIPS = ['W', 'U', 'B', 'R', 'G', 'C'] as const;
+const FORMATS = [['paper', 'PAPER'], ['online', 'ONLINE']] as const;
+const MODES = [['graph', 'GRAPH'], ['browse', 'BROWSE']] as const;
 
 export function TagsNavigator({
   profile,
@@ -43,6 +47,8 @@ export function TagsNavigator({
   const [loadFailed, setLoadFailed] = useState(false);
   const [listMap, setListMap] = useState<CardList | null>(null);
   const [mode, setMode] = useState<'graph' | 'browse'>('graph');
+  const [sheet, setSheet] = useState<'filter' | 'display' | null>(null);
+  const closeSheet = useCallback(() => setSheet(null), []);
   const [query, setQuery] = useState('');
   const [dropOpen, setDropOpen] = useState(false);
   const [focusTag, setFocusTag] = useState<number>(0);
@@ -248,18 +254,28 @@ export function TagsNavigator({
     });
   };
 
-  const cycleShow = () => {
-    haptic('select');
-    const idx = SHOWS.findIndex(([v]) => v === show);
-    setShow(SHOWS[(idx + 1) % SHOWS.length][0]);
-    setLimit(PAGE_SIZE);
-  };
-
   const togglePip = (p: string) => {
     haptic('select');
     setColours((prev) => (prev.includes(p) ? prev.filter((x) => x !== p) : [...prev, p]));
     setLimit(PAGE_SIZE);
   };
+
+  // FILTER counts what narrows the cards: SHOW other than OWNED ONLY, ONLINE, each colour
+  const nFilters = (show !== 'owned' ? 1 : 0) + (formatMode !== 'paper' ? 1 : 0) + colours.length + (cardFilter.trim() ? 1 : 0);
+  const resetFilters = () => {
+    haptic('select');
+    setShow('owned');
+    if (formatMode !== 'paper') toggleFormatMode();
+    setColours([]);
+    setCardFilter('');
+    setLimit(PAGE_SIZE);
+  };
+  const filterChips = [
+    ...(show !== 'owned' ? [{ key: 'show', label: SHOWS.find(([v]) => v === show)?.[1] ?? show, off: () => setShow('owned') }] : []),
+    ...(formatMode !== 'paper' ? [{ key: 'format', label: 'ONLINE', off: toggleFormatMode }] : []),
+    ...colours.map((p) => ({ key: p, label: `COLOUR ${p}`, off: () => togglePip(p) })),
+    ...(cardFilter.trim() ? [{ key: 'name', label: `NAME “${cardFilter.trim()}”`, off: () => setCardFilter('') }] : []),
+  ];
 
   const activeTag = index.data.tags[focusTag];
   const selectedSet = new Set(conditions.filter((c) => c.mode === 'include' || c.mode === 'or').map((c) => c.tagIdx));
@@ -294,58 +310,120 @@ export function TagsNavigator({
         <span>Snapshot: {index.data.at || 'local'}</span>
       </p>
 
-      <div className={styles.topBar}>
-        <div className={styles.searchWrap}>
-          <input
-            type="search"
-            className={styles.searchInput}
-            placeholder="Search tags (e.g. draw, enchantment-engine, loot)…"
-            aria-label="Search Scryfall tags"
-            value={query}
-            onFocus={() => setDropOpen(true)}
-            onBlur={() => setTimeout(() => setDropOpen(false), 160)}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setDropOpen(true);
-            }}
-          />
-          {dropOpen && searchHits.length > 0 && (
-            <ul className={styles.dropdown} role="listbox" aria-label="Matching tags">
-              {searchHits.map((tIdx) => {
-                const c = countOwnedForTag(index, tIdx, ownedSet);
-                return (
-                  <li key={tIdx}>
-                    <button
-                      type="button"
-                      className={styles.dropdownBtn}
-                      onMouseDown={(e) => {
-                        e.preventDefault();
-                        pickTag(tIdx, conditions.length > 0 && query.startsWith('+'));
-                        setQuery('');
-                        setDropOpen(false);
-                      }}
-                    >
-                      <span>{index.data.tags[tIdx].label}</span>
-                      <span className={styles.dropdownMeta}>
-                        {c.owned}/{c.total} yours
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
-
-        <div className={styles.modeSeg} role="group" aria-label="Tag navigator view">
-          <button type="button" className={styles.modeBtn} aria-pressed={mode === 'graph'} onClick={() => (haptic('select'), setMode('graph'))}>
-            GRAPH
-          </button>
-          <button type="button" className={styles.modeBtn} aria-pressed={mode === 'browse'} onClick={() => (haptic('select'), setMode('browse'))}>
-            BROWSE
-          </button>
-        </div>
-      </div>
+      {/* The one bar (Nov 28): FILTER (show, format, colours) · the tag search · DISPLAY (graph or browse). */}
+      <OneBar
+        label="Tags: filter, search and display"
+        filter={<FilterBtn what="cards" count={nFilters} open={sheet === 'filter'} onClick={() => setSheet('filter')} />}
+        search={
+          <label className={`sbox dark tsearch ${styles.tagSearch}`}>
+            <span className="tab">SEARCH</span>
+            <SearchIcon />
+            <input
+              type="search"
+              placeholder="search tags_"
+              aria-label="Search Scryfall tags"
+              enterKeyHint="search"
+              value={query}
+              onFocus={() => setDropOpen(true)}
+              onBlur={() => setTimeout(() => setDropOpen(false), 160)}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setDropOpen(true);
+              }}
+            />
+            {dropOpen && searchHits.length > 0 && (
+              <ul className={styles.dropdown} role="listbox" aria-label="Matching tags">
+                {searchHits.map((tIdx) => {
+                  const c = countOwnedForTag(index, tIdx, ownedSet);
+                  return (
+                    <li key={tIdx}>
+                      <button
+                        type="button"
+                        className={styles.dropdownBtn}
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          pickTag(tIdx, conditions.length > 0 && query.startsWith('+'));
+                          setQuery('');
+                          setDropOpen(false);
+                        }}
+                      >
+                        <span>{index.data.tags[tIdx].label}</span>
+                        <span className={styles.dropdownMeta}>
+                          {c.owned}/{c.total} yours
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </label>
+        }
+        display={<DisplayBtn now={mode.toUpperCase()} open={sheet === 'display'} onClick={() => setSheet('display')} />}
+      />
+      <BarChips chips={filterChips} clear={resetFilters} />
+      {sheet === 'filter' && (
+        <Sheet
+          title="FILTER CARDS"
+          seed={57}
+          label="Filter cards"
+          onClose={closeSheet}
+          foot={
+            <>
+              <button type="button" className="u-btn ghost" disabled={!nFilters} onClick={resetFilters}>
+                RESET
+              </button>
+              <button type="button" className="u-btn primary" onClick={closeSheet}>
+                SHOW {matches.length.toLocaleString()} {matches.length === 1 ? 'CARD' : 'CARDS'}
+              </button>
+            </>
+          }
+        >
+          <Choice label="Show" now={SHOWS.find(([v]) => v === show)?.[1]} value={show} options={SHOWS} onChange={(v) => (setShow(v), setLimit(PAGE_SIZE))} />
+          <Choice label="Format" now={formatMode === 'paper' ? 'PAPER' : 'ONLINE'} value={formatMode} options={FORMATS} onChange={(v) => v !== formatMode && toggleFormatMode()} />
+          <p className={styles.formatNote}>{formatMode === 'paper' ? 'Paper Commander: digital and Arena tags (like seek) are greyed out.' : 'Online: digital and Arena-only tags are highlighted.'}</p>
+          <div className="fs-group">
+            <span className="lbl">Colour</span>
+            <div className="fs-row" role="group" aria-label="Filter by colour">
+              {PIPS.map((p) => (
+                <button key={p} type="button" className={`u-chip ${styles.pipBtn}`} aria-pressed={colours.includes(p)} aria-label={`Filter colour ${p}`} onClick={() => togglePip(p)}>
+                  <ManaIcon c={p} />
+                </button>
+              ))}
+            </div>
+          </div>
+          <label className="fs-group">
+            <span className="lbl">Card name</span>
+            <span className="sbox dark">
+              <input
+                type="search"
+                placeholder="part of a card name_"
+                aria-label="Filter matching cards by name"
+                value={cardFilter}
+                onChange={(e) => {
+                  setCardFilter(e.target.value);
+                  setLimit(PAGE_SIZE);
+                }}
+              />
+            </span>
+          </label>
+        </Sheet>
+      )}
+      {sheet === 'display' && (
+        <Sheet
+          title="DISPLAY"
+          seed={59}
+          label="Display"
+          onClose={closeSheet}
+          foot={
+            <button type="button" className="u-btn primary" onClick={closeSheet}>
+              DONE
+            </button>
+          }
+        >
+          <Choice label="View" now={mode.toUpperCase()} value={mode} options={MODES} onChange={setMode} />
+        </Sheet>
+      )}
 
       <div className={styles.starters} role="group" aria-label="Popular starter tags">
         {starters.map((tIdx) => (
@@ -508,17 +586,6 @@ export function TagsNavigator({
 
           <div className={styles.filterRow}>
             <div className={styles.filterLeft}>
-              <button type="button" className={styles.showBtn} onClick={cycleShow} title="Cycle: Owned Only → Missing Only → All Cards">
-                SHOW: {SHOWS.find(([v]) => v === show)?.[1]}
-              </button>
-              <button
-                type="button"
-                className={styles.showBtn}
-                onClick={toggleFormatMode}
-                title={formatMode === 'paper' ? 'Paper Commander: digital/Arena tags like seek are greyed out. Click to switch to Online.' : 'Online Mode: digital/Arena-only tags highlighted.'}
-              >
-                FORMAT: {formatMode === 'paper' ? 'PAPER' : 'ONLINE'}
-              </button>
               {ownedMatchesCount > 0 && (
                 <button
                   type="button"
@@ -538,30 +605,7 @@ export function TagsNavigator({
                   BUILD WITH THESE TAGS →
                 </button>
               )}
-              {PIPS.map((p) => (
-                <button
-                  key={p}
-                  type="button"
-                  className={styles.pipBtn}
-                  aria-pressed={colours.includes(p)}
-                  aria-label={`Filter colour ${p}`}
-                  onClick={() => togglePip(p)}
-                >
-                  <ManaIcon c={p} />
-                </button>
-              ))}
             </div>
-            <input
-              type="search"
-              className={styles.cardSearch}
-              placeholder="Filter cards…"
-              aria-label="Filter matching cards by name"
-              value={cardFilter}
-              onChange={(e) => {
-                setCardFilter(e.target.value);
-                setLimit(PAGE_SIZE);
-              }}
-            />
           </div>
 
           <p className={styles.resultMeta} role="status">

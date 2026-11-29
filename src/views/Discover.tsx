@@ -1,7 +1,7 @@
 import { haptic } from '../lib/haptics';
 import { searchByText } from '../lib/search';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { CardSpin } from './CardSpin';
 
 const CommanderView = lazy(() => import('./Commander').then((m) => ({ default: m.CommanderView })));
@@ -12,7 +12,8 @@ import { cachedPage, cachedPages, fetchPage, NoPage, pagePath } from '../lib/edh
 import { binderSig, loadStats, plan, saveStats, statOf, type SavedStat } from '../lib/cmdrstats';
 import { slug } from '../lib/names';
 import { onDiscoverSub, openCollection, openDeck, setBack, takeDiscoverSub, type DiscoverSubTab } from '../lib/nav';
-import { EmptyState, OptRow, Progress, ToolBar, usd, useMenuPress, useStored, type Shared } from './shared';
+import { EmptyState, Progress, SearchBox, usd, useMenuPress, useStored, type Shared } from './shared';
+import { BarChips, Choice, DisplayBtn, FilterBtn, OneBar, Sheet } from '../features/shared/OneBar';
 import { TileMenu, type TileToast } from './TileMenu';
 import { Pips, Ransom, Title, EyeDoodle, ManaIcon, PageDecor } from './zine';
 import { Meter } from './parts';
@@ -27,6 +28,8 @@ const SORTS: [string, string][] = [
   ['price', 'PRICE: LOW → HIGH'],
   ['added', 'RECENTLY ADDED'],
 ];
+/** Discover's DISPLAY (one bar, Nov 28): card size. */
+const DISCO_SIZES = [['s', 'S'], ['m', 'M'], ['l', 'L']] as const;
 const COLOURS: [string, string, string][] = [
   ['W', 'White', '#F3E7B0'],
   ['U', 'Blue', '#2F7FD8'],
@@ -113,6 +116,8 @@ export function Discover(s: Shared) {
   const [sort, setSort] = useState('match'); // most owned first
   const [colours, setColours] = useState<string[]>([]);
   const [zoom, setZoom] = useStored<'s' | 'm' | 'l'>('ch:discozoom', 'm', ['s', 'm', 'l']);
+  const [sheet, setSheet] = useState<'filter' | 'display' | null>(null);
+  const closeSheet = useCallback(() => setSheet(null), []);
   const [phone, setPhone] = useState(() => (typeof matchMedia === 'function' ? matchMedia('(max-width: 700px)').matches : window.innerWidth <= 700));
   // up to tablets the eye sits on the logo (behind the letters) instead of taking a third of the first screen
   const [eyeOnLogo, setEyeOnLogo] = useState(() => (typeof matchMedia === 'function' ? matchMedia('(max-width: 1024px)').matches : window.innerWidth <= 1024));
@@ -339,44 +344,37 @@ export function Discover(s: Shared) {
         </Suspense>
       ) : (
         <>
-      {/* One tool bar: search (Enter opens the first match, or any commander by name), ⋮ holds colours and sort. */}
+      {/* The one bar (Nov 28): FILTER (colour identity) · search (Enter opens the first match, or any commander by
+          name) · DISPLAY (card size and sort, named "SIZE M"; a dot when the sort is not % OWNED, most first). */}
       <form className="dfind" aria-label="Find a commander" onSubmit={(e) => (e.preventDefault(), open1())}>
-        <ToolBar
-          q={q}
-          setQ={setQ}
-          placeholder="commander_"
-          searchLabel="Search commander"
-          label="Commanders: search and options"
-          now={empty ? '' : [colours.join(' '), sortName].filter(Boolean).join(' · ')}
-          extra={
-            <label className="sortsel">
-              <select aria-label="Sort commanders" value={sort} onChange={(e) => (haptic('select'), setSort(e.target.value))}>
-                {SORTS.map(([v, t]) => (
-                  <option key={v} value={v}>
-                    {t}
-                  </option>
-                ))}
-              </select>
-            </label>
-          }
-          quick={
-            <button
-              type="button"
-              className="u-btn ghost qzoom-btn"
-              title={{ s: 'Size: Small. Tap for Medium', m: 'Size: Medium. Tap for Large', l: 'Size: Large. Tap for Small' }[zoom]}
-              aria-label={`Deck card size ${zoom.toUpperCase()}: tap to cycle size`}
-              onClick={() => {
-                haptic('select');
-                setZoom(zoom === 's' ? 'm' : zoom === 'm' ? 'l' : 's');
-              }}
-            >
-              SIZE {zoom.toUpperCase()}
-            </button>
+        <OneBar
+          label="Commanders: filter, search and display"
+          filter={<FilterBtn what="commanders" count={colours.length} open={sheet === 'filter'} onClick={() => setSheet('filter')} />}
+          search={<SearchBox q={q} setQ={setQ} placeholder="search commanders_" ariaLabel="Search commander" />}
+          display={<DisplayBtn now={`SIZE ${zoom.toUpperCase()}`} open={sheet === 'display'} onClick={() => setSheet('display')} changed={sort === 'match' ? undefined : `sorted ${sortName.toLowerCase()}`} />}
+        />
+      </form>
+      {sheet === 'filter' && (
+        <Sheet
+          title="FILTER"
+          seed={47}
+          label="Filter commanders"
+          onClose={closeSheet}
+          foot={
+            <>
+              <button type="button" className="u-btn ghost" disabled={!colours.length} onClick={() => (haptic('select'), setColours([]))}>
+                RESET
+              </button>
+              <button type="button" className="u-btn primary" onClick={closeSheet}>
+                SHOW {shown.length.toLocaleString()} {shown.length === 1 ? 'COMMANDER' : 'COMMANDERS'}
+              </button>
+            </>
           }
         >
-          {/* Mana identity filters first (owner request) */}
-          <OptRow label="COLOUR">
-            <div className="colours" role="group" aria-label="Filter by colour identity">
+          {/* Mana identity: a commander shows when its colours include every colour picked */}
+          <div className="fs-group">
+            <span className="lbl">Colour</span>
+            <div className="fs-row colours" role="group" aria-label="Filter by colour identity">
               {COLOURS.map(([l, n]) => (
                 <button
                   type="button"
@@ -392,34 +390,32 @@ export function Discover(s: Shared) {
                 </button>
               ))}
             </div>
-          </OptRow>
-          <OptRow label="SORT">
-            <div className="sorts" role="radiogroup" aria-label="Sort">
-              {SORTS.map(([v, t]) => (
-                <button type="button" key={v} role="radio" className="u-chip" aria-checked={sort === v} onClick={() => (haptic('select'), setSort(v))}>
-                  {t}
-                </button>
-              ))}
-            </div>
-          </OptRow>
-        </ToolBar>
-      </form>
-      {/* What narrows the list is never hidden: one removable chip per colour, and an easy reset */}
-      {colours.length > 0 && (
-        <div className="fchips" role="group" aria-label="Active filters">
-          {colours.map((l) => (
-            <button key={l} type="button" className="fchip" aria-label={`Remove filter ${COLOURS.find(([x]) => x === l)?.[1] ?? l}`} onClick={() => (haptic('select'), toggle(l))}>
-              {COLOURS.find(([x]) => x === l)?.[1] ?? l} <span aria-hidden="true">✕</span>
-            </button>
-          ))}
-          <button type="button" className="fclear" onClick={() => (haptic('select'), setColours([]))}>
-            Clear all
-          </button>
-          <span className="fcounts" role="status">
-            {shown.length} of {commanders.length} commanders shown
-          </span>
-        </div>
+          </div>
+        </Sheet>
       )}
+      {sheet === 'display' && (
+        <Sheet
+          title="DISPLAY"
+          seed={49}
+          label="Display"
+          onClose={closeSheet}
+          foot={
+            <button type="button" className="u-btn primary" onClick={closeSheet}>
+              DONE
+            </button>
+          }
+        >
+          <Choice label="Card size" now={zoom.toUpperCase()} value={zoom} options={DISCO_SIZES} onChange={setZoom} />
+          <Choice label="Sort" now={sortName} value={sort} options={SORTS} onChange={setSort} />
+        </Sheet>
+      )}
+      <BarChips
+        chips={colours.map((l) => ({ key: l, label: COLOURS.find(([x]) => x === l)?.[1] ?? l, off: () => toggle(l) }))}
+        clear={() => setColours([])}
+        shown={shown.length}
+        total={commanders.length}
+        noun="commanders"
+      />
 
       {pending > 0 && commanders.length > 0 && <Progress done={commanders.length - pending} total={commanders.length} what="Checking EDHREC average decks" />}
       {sort === 'added' && data?.undated && (

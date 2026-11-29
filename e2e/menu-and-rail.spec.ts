@@ -61,33 +61,34 @@ test('A card\'s ⋮ is faint until you point at it', async ({ page }) => {
 });
 
 // Nov 16 rule ("⋮ first on every tool bar"), updated by the one bar (Nov 28): the first thing on a bar is the button
-// that opens its settings, FILTER on a screen that has moved onto the one bar (Collection so far), ⋮ on the others.
-test('The settings button is the first thing on a tool bar: FILTER on the one bar, ⋮ on the older bars', async ({ page }) => {
+// that opens its settings, FILTER, now that every list screen is on the one bar.
+test('The settings button is the first thing on every tool bar: FILTER on the one bar', async ({ page }) => {
   await page.evaluate(() => localStorage.setItem('ch:tab', 'collection'));
   await page.reload();
   const one = page.locator('.coll .onebar');
   await expect(one).toBeVisible();
   expect(await one.evaluate((b) => b.firstElementChild?.classList.contains('ob-filter'))).toBe(true);
-  for (const tab of ['discover'] as const) {
-    await page.evaluate((t) => localStorage.setItem('ch:tab', t), tab);
-    await page.reload();
-    const bar = page.locator('.dtools.tbar').first();
-    await expect(bar).toBeVisible();
-    const left = await bar.evaluate((b) => {
-      const kid = (e: Element) => ({ cls: String((e as HTMLElement).className).split(' ').slice(-1)[0], x: Math.round(e.getBoundingClientRect().left) });
-      const kids = [...b.children].filter((e) => e.getBoundingClientRect().width > 4).map(kid);
-      const more = kids.find((k) => k.cls === 'tbmore')!;
-      return { more, ahead: kids.filter((k) => k.x < more.x - 1) };
-    });
-    expect(left.ahead, `${tab}: things to the left of the ⋮`).toEqual([]);
-    // and the keyboard meets it in the same order the eye does
-    expect(await bar.evaluate((b) => b.firstElementChild?.classList.contains('tbmore'))).toBe(true);
-  }
+  // Discover moved onto the one bar too (step 3)
+  await page.evaluate(() => localStorage.setItem('ch:tab', 'discover'));
+  await page.reload();
+  const disc = page.locator('.dfind .onebar');
+  await expect(disc).toBeVisible();
+  expect(await disc.evaluate((b) => b.firstElementChild?.classList.contains('ob-filter'))).toBe(true);
+  expect(await disc.evaluate((b) => [...b.children].filter((e) => e.getBoundingClientRect().width > 4).every((e, _, all) => e.getBoundingClientRect().left >= all[0].getBoundingClientRect().left - 1))).toBe(true);
   // the deck page's own list bar follows the same rule
   await page.evaluate(() => localStorage.setItem('ch:tab', 'decks'));
   await page.reload();
   await page.locator('.dcard', { hasText: 'Tatyova Lands' }).click();
-  const bar = page.locator('.lists > .dtools.tbar').first();
+  const bar = page.locator('.lists > .onebar').first();
   await expect(bar).toBeVisible();
-  expect(await bar.evaluate((b) => b.firstElementChild?.classList.contains('tbmore'))).toBe(true);
+  expect(await bar.evaluate((b) => b.firstElementChild?.classList.contains('ob-filter'))).toBe(true);
+  // and the commander page's
+  await page.evaluate(() => localStorage.setItem('ch:tab', 'discover'));
+  await page.reload();
+  await page.locator('.ccard').first().click();
+  const cbar = page.locator('.dpage .lists > .onebar').first();
+  await expect(cbar).toBeVisible();
+  expect(await cbar.evaluate((b) => b.firstElementChild?.classList.contains('ob-filter'))).toBe(true);
+  // no ⋮ is left on any bar
+  await expect(page.locator('.tbmore')).toHaveCount(0);
 });

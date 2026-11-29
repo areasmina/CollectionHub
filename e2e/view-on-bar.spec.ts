@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { fits, mockWorld, seed } from './mock';
+import { closeOpts, display, fits, mockWorld, seed } from './mock';
 
 // Owner's call, Nov 13: cards open as a grid at every screen size, and the view (grid / list / compact) and SIZE controls
 // sit on the bar itself, on phones too. Twice they were moved into a menu on phones, and twice they read as lost.
@@ -21,49 +21,49 @@ async function reachable(page: Page, sel: string, phone: boolean) {
   }
 }
 
-test('Commander page: opens as a grid; view and SIZE are on the bar and work', async ({ page }, info) => {
+// Nov 28 (the one bar): on deck pages too, view and size moved into DISPLAY, whose button names them ("GRID · M").
+const pick = async (page: Page, group: string, name: string | RegExp) => {
+  const d = await display(page, '.dpage .lists');
+  await d.getByRole('group', { name: group }).getByRole('button', typeof name === 'string' ? { name, exact: true } : { name }).click();
+  await closeOpts(page);
+};
+
+test('Commander page: opens as a grid; DISPLAY names the view and size and changes them', async ({ page }, info) => {
   const phone = info.project.name === 'phone';
   await page.locator('.ccard').first().click();
   await expect(page.locator('ul.zgrid').first()).toBeVisible();
   await expect(page.locator('ul.zlist')).toHaveCount(0);
-  await reachable(page, '.dpage .lists > .tbar .qview-btn', phone);
-  await reachable(page, '.dpage .lists > .tbar .qzoom-btn', phone);
-  const view = page.locator('.dpage .lists > .tbar .qview-btn');
-  await expect(view).toHaveText('GRID');
-  await fits(page, ['.dpage .lists > .tbar', '.dpage .lists > .tbar input']);
-  // SIZE steps the grid: on phones M = 3 across (ManaBox), L = 2, S = 4
-  const size = page.locator('.dpage .lists > .tbar .qzoom-btn');
-  await expect(size).toHaveText('SIZE M');
+  await reachable(page, '.dpage .lists > .onebar .ob-display', phone);
+  const disp = page.locator('.dpage .lists > .onebar .ob-display');
+  await expect(disp).toContainText('GRID · M');
+  await fits(page, ['.dpage .lists > .onebar', '.dpage .lists > .onebar input']);
+  // size: on phones M = 3 across (ManaBox), L = 2, S = 4
   if (phone) expect(await cols(page, 'ul.zgrid')).toBe(3);
-  await size.click();
-  await expect(size).toHaveText('SIZE L');
+  await pick(page, 'Card size', 'L');
+  await expect(disp).toContainText('GRID · L');
   if (phone) expect(await cols(page, 'ul.zgrid')).toBe(2);
-  await size.click();
-  await expect(size).toHaveText('SIZE S');
+  await pick(page, 'Card size', 'S');
   if (phone) expect(await cols(page, 'ul.zgrid')).toBe(4);
-  // one button steps through the views and remembers the choice
-  await view.click(); // grid → list
+  // the views, remembered on this device
+  await pick(page, 'View', /LIST/);
   await expect(page.locator('ul.zlist:not(.zcompact)').first()).toBeVisible();
-  await expect(view).toHaveText('LIST');
-  await expect(size).toHaveCount(0); // SIZE is a grid control
-  await view.click(); // list → compact
+  await expect(disp).toContainText('LIST');
+  await pick(page, 'View', /COMPACT/);
   await expect(page.locator('ul.zcompact').first()).toBeVisible();
-  await reachable(page, '.dpage .lists > .tbar .qview-btn', phone);
-  expect(await page.evaluate(() => localStorage.getItem('ch:cardview'))).toBe('compact'); // remembered on this device
-  await view.click(); // compact → grid again
+  expect(await page.evaluate(() => localStorage.getItem('ch:cardview'))).toBe('compact');
+  await pick(page, 'View', /GRID/);
   await expect(page.locator('ul.zgrid').first()).toBeVisible();
   await page.screenshot({ path: `test-results/view-on-bar-cmdr-${info.project.name}.png` });
 });
 
-test('Saved deck (Forge): opens as a grid; view and SIZE are on the bar', async ({ page }, info) => {
+test('Saved deck (Forge): opens as a grid; DISPLAY on the bar changes the view', async ({ page }, info) => {
   const phone = info.project.name === 'phone';
   await page.evaluate(() => localStorage.setItem('ch:tab', 'decks'));
   await page.reload();
   await page.locator('.dcard').first().click();
   await expect(page.locator('ul.zgrid').first()).toBeVisible();
-  await reachable(page, '.lists > .tbar .qview-btn', phone);
-  await reachable(page, '.lists > .tbar .qzoom-btn', phone);
-  await page.locator('.lists > .tbar .qview-btn').click();
+  await reachable(page, '.lists > .onebar .ob-display', phone);
+  await pick(page, 'View', /LIST/);
   await expect(page.locator('ul.zlist:not(.zcompact)').first()).toBeVisible();
   await page.screenshot({ path: `test-results/view-on-bar-deck-${info.project.name}.png` });
 });
@@ -118,14 +118,13 @@ test('Card sections: each one is its own full-width block, and cards wrap to the
     expect(boxes[i][2]).toBe(boxes[0][2]);
     expect(boxes[i][1]).toBeGreaterThan(boxes[i - 1][1]);
   }
-  // a card picture keeps the shape of a Magic card (63 × 88) at every SIZE
-  const size = page.locator('.dpage .lists > .tbar .qzoom-btn');
-  for (let i = 0; i < 3; i++) {
+  // a card picture keeps the shape of a Magic card (63 × 88) at every size
+  for (const size of ['S', 'M', 'L']) {
+    await pick(page, 'Card size', size);
     const img = (await page.locator('ul.zgrid > li .timg').first().boundingBox())!;
     expect(img.width / img.height).toBeGreaterThan(0.68);
     expect(img.width / img.height).toBeLessThan(0.75);
     if (info.project.name !== 'phone') expect(img.width).toBeGreaterThanOrEqual(110); // readable, never squeezed thin
-    await size.click();
   }
 });
 
@@ -135,9 +134,8 @@ for (const w of [320, 360]) {
     await page.setViewportSize({ width: w, height: 640 });
     await page.locator('.ccard').first().click();
     await expect(page.locator('ul.zgrid').first()).toBeVisible();
-    await reachable(page, '.dpage .lists > .tbar .qview-btn', true);
-    await reachable(page, '.dpage .lists > .tbar .qzoom-btn', true);
-    await fits(page, ['.dpage .lists > .tbar', '.dpage .lists > .tbar input', '.dpage .lists > .tbar .tbmore > summary']);
+    await reachable(page, '.dpage .lists > .onebar > *', true);
+    await fits(page, ['.dpage .lists > .onebar', '.dpage .lists > .onebar input']);
     await page.evaluate(() => localStorage.setItem('ch:tab', 'collection'));
     await page.reload();
     await expect(page.locator('.cgrid2').first()).toBeVisible();
