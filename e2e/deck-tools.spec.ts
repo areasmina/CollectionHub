@@ -13,7 +13,7 @@ test.beforeEach(async ({ page }) => {
   await page.locator('.dcard').first().click();
 });
 
-test('TOOLS opens one sheet with BALANCE, HAND & ODDS, RULE ZERO, HISTORY and HEADER, each explained; a row opens its tool', async ({ page }, info) => {
+test('TOOLS opens one sheet with BALANCE, HAND & ODDS, RULE ZERO, GUIDED BUILD, HISTORY and HEADER, each explained; a row opens its tool', async ({ page }, info) => {
   const strip = page.locator('.forgemain > .dstrip');
   await expect(strip.getByRole('button', { name: 'TOOLS' })).toBeVisible();
   // the five buttons that used to sit under the strip are gone from it
@@ -23,11 +23,12 @@ test('TOOLS opens one sheet with BALANCE, HAND & ODDS, RULE ZERO, HISTORY and HE
   await expect(sheet).toBeVisible();
   await fits(page, ['.fsheet2']);
   const rows = sheet.locator('ul > li > button');
-  await expect(rows).toHaveCount(5);
+  await expect(rows).toHaveCount(6);
   for (const [name, line] of [
     ['BALANCE', /Cut Lab/],
     ['HAND & ODDS', /test hand/],
     ['RULE ZERO', /table/],
+    ['GUIDED BUILD', /step by step/],
     ['HISTORY', /Earlier versions/],
     ['HEADER', /header/],
   ] as const) await expect(sheet.getByRole('button', { name: new RegExp(`^${name}`) })).toContainText(line);

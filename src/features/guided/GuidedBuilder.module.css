@@ -563,3 +563,40 @@
     gap: var(--mo-s2);
   }
 }
+
+/* Plan phase 4: a reopened saved deck. One quiet strip with a hazard tag, so it is clear saving writes to that deck. */
+.editingStrip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--mo-s1) var(--mo-s2);
+  margin: 0;
+  padding: var(--mo-s2) var(--mo-s3);
+  background: var(--mo-surface);
+  border: 1px solid var(--mo-line);
+  border-left: 3px solid var(--mo-hazard);
+  border-radius: var(--mo-r-sm);
+}
+
+.editingTag {
+  font-family: var(--mo-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  background: var(--mo-hazard);
+  color: var(--mo-ink);
+}
+
+.editingName {
+  font-family: var(--mo-display);
+  font-size: 15px;
+  color: var(--mo-text);
+  overflow-wrap: anywhere;
+}
+
+.editingNote {
+  flex-basis: 100%;
+  font-size: 13px;
+  color: var(--mo-muted);
+}

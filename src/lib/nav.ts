@@ -103,6 +103,26 @@ export const onGuidedCommander = (f: (name: string) => void) => {
   return () => removeEventListener(OPEN_GUIDED_CMDR, h);
 };
 
+/** Reopen Guided from a saved deck (plan phase 4, Nov 30): a deck page's START (or TOOLS · GUIDED BUILD) hands Guided
+ *  the deck's id; Guided loads a copy of its list and saving writes back to that deck. */
+const OPEN_GUIDED_DECK = 'ch:openguideddeck';
+let pendingGuidedDeck: number | null = null;
+export function openGuidedWithDeck(id: number) {
+  pendingGuidedDeck = id;
+  dispatchEvent(new CustomEvent(OPEN_GUIDED_DECK, { detail: id }));
+  openDiscoverSub('guided');
+}
+export function takeGuidedDeck(): number | null {
+  const n = pendingGuidedDeck;
+  pendingGuidedDeck = null;
+  return n;
+}
+export const onGuidedDeck = (f: (id: number) => void) => {
+  const h = (e: Event) => f((e as CustomEvent<number>).detail);
+  addEventListener(OPEN_GUIDED_DECK, h);
+  return () => removeEventListener(OPEN_GUIDED_DECK, h);
+};
+
 /** A name not already used by another deck in this binder ("Name (copy)", "Name (copy 2)"…). */
 export async function freeDeckName(profile: number, want: string, except?: number) {
   const taken = new Set((await db.decks.where('profile').equals(profile).toArray()).filter((d) => d.id !== except).map((d) => d.name.toLowerCase()));

@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import type { Card, DeckCard } from '../../lib/db';
 import type { StepPick } from '../../brain/guided';
+import { norm } from '../../lib/names';
 import {
   WIZARD_STEPS,
   adjustDeckCard,
   autoFillBasics,
+  deckCardsFromDraft,
+  draftFromDeck,
   filterByMaxPrice,
+  firstOpenStep,
   groupForTabletop,
   matchCommandersForCards,
   totalCardsIn,
@@ -163,5 +167,52 @@ describe('guidedState', () => {
       { name: 'Plains', qty: 2 },
       { name: 'Island', qty: 1 },
     ]);
+  });
+});
+
+describe('reopen Guided from a saved deck (plan phase 4)', () => {
+  it('puts the commander first and remembers it was in the list', () => {
+    const d = draftFromDeck({ commander: 'Atraxa, Praetors\' Voice', cards: [{ name: 'Sol Ring', qty: 1 }, { name: 'Atraxa, Praetors\' Voice', qty: 1 }, { name: 'Forest', qty: 9 }] })!;
+    expect(d.commanderKey).toBe(norm('Atraxa, Praetors\' Voice'));
+    expect(d.draftCards.map((c) => c.name)).toEqual(['Atraxa, Praetors\' Voice', 'Sol Ring', 'Forest']);
+    expect(d.listHasCommander).toBe(true);
+  });
+
+  it('adds the commander when the saved list leaves it out, and saving gives the list back without it', () => {
+    const cards = [{ name: 'Sol Ring', qty: 1 }, { name: 'Island', qty: 30, foil: true }];
+    const d = draftFromDeck({ commander: 'Talrand, Sky Summoner', cards })!;
+    expect(d.listHasCommander).toBe(false);
+    expect(d.draftCards[0]).toEqual({ name: 'Talrand, Sky Summoner', qty: 1 });
+    expect(deckCardsFromDraft(d.draftCards, 'Talrand, Sky Summoner', d.listHasCommander)).toEqual(cards);
+  });
+
+  it('keeps the commander in the saved list when it was there, and keeps foil flags', () => {
+    const d = draftFromDeck({ commander: 'Talrand, Sky Summoner', cards: [{ name: 'Talrand, Sky Summoner', qty: 1, foil: true }, { name: 'Ponder', qty: 1 }] })!;
+    expect(deckCardsFromDraft(d.draftCards, 'Talrand, Sky Summoner', true)).toEqual([{ name: 'Talrand, Sky Summoner', qty: 1, foil: true }, { name: 'Ponder', qty: 1 }]);
+  });
+
+  it('copies the list: changing the draft never touches the saved deck', () => {
+    const cards = [{ name: 'Sol Ring', qty: 1 }];
+    const d = draftFromDeck({ commander: 'Talrand, Sky Summoner', cards })!;
+    d.draftCards[1].qty = 4;
+    expect(cards[0].qty).toBe(1);
+  });
+
+  it('needs a commander', () => {
+    expect(draftFromDeck({ cards: [{ name: 'Sol Ring', qty: 1 }] })).toBeNull();
+    expect(draftFromDeck({ commander: '  ', cards: [] })).toBeNull();
+  });
+
+  it('picks up at the first step under its target, else Review & Save', () => {
+    expect(firstOpenStep([
+      { step: 'lands', have: 37, target: [36, 38] },
+      { step: 'ramp', have: 4, target: [10, 12] },
+      { step: 'draw', have: 2, target: [10, 12] },
+    ])).toBe('ramp');
+    expect(firstOpenStep([
+      { step: 'lands', have: 37, target: [36, 38] },
+      { step: 'rest', have: 100, target: [100, 100] },
+    ])).toBe('review');
+    expect(firstOpenStep([{ step: 'plan', have: 0 }])).toBe('review');
   });
 });
