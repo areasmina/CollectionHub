@@ -3524,54 +3524,6 @@ details.cat {
   color: var(--ink);
 }
 /* One FILTERS button above the cards; its sheet holds sort, show and the EDHREC filters */
-.fsheet {
-  width: 100%;
-}
-.fsheet > summary {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 52px;
-  padding: 0 0 0 14px;
-  background: var(--white);
-  color: var(--ink);
-  border: 3px solid var(--ink);
-  cursor: pointer;
-  list-style: none;
-}
-.fsheet > summary::-webkit-details-marker {
-  display: none;
-}
-.fsheet .fnow {
-  flex: 1;
-  min-width: 0;
-  font-family: var(--se);
-  font-size: 13px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.fsheet .arrow {
-  align-self: stretch;
-  display: grid;
-  place-items: center;
-  width: 48px;
-  background: var(--accent);
-  color: var(--white);
-  transition: transform 0.2s;
-}
-.fsheet[open] .arrow {
-  transform: scaleY(-1);
-}
-.fsheet .fbody {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: var(--sp3, 12px);
-  padding: var(--sp3, 12px);
-  background: var(--ink);
-  border: 3px solid var(--ink);
-  border-top: 0;
-}
 
 /* Section headers: same columns on every row (name + count | price | owned), never wrapping */
 .cat > summary {
@@ -3929,10 +3881,6 @@ details.cat {
 }
 
 /* Collection tools = one bar: search | ZOOM (card size) | list / grid | ⋯, inside one frame */
-.cardopts.tools1 > .zoomsw,
-.cardopts.tools1 > .viewsw.icons,
-.cardopts.tools1 .viewsw.icons button,
-/* card sizes */
 .collbar[data-zoom='s'] ~ * .cgrid2,
 .collbar[data-zoom='s'] ~ .cgrid2 {
   grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
@@ -3966,15 +3914,6 @@ details.cat {
 /* Commander rank + deck count: a black label-maker strip right after the name */
 
 /* Deck tools: FILTERS and grid / list share one row (no line of their own) */
-.dtools:has(> .fsheet) {
-  display: flex;
-  align-items: stretch;
-  gap: var(--sp2);
-}
-.dtools > .fsheet {
-  flex: 1 1 auto;
-  min-width: 0;
-}
 /* FILTERS sheet: With card / Without card (EDHREC) */
 .cfilter {
   display: grid;
@@ -4367,8 +4306,7 @@ details.cat {
 
 /* ===== One toolbar everywhere (Nov 6): SEARCH · GROUP / SORT / FILTERS · grid / list, in one frame, the same bar as the
    Collection's. Segments are split by thin rules; dropdowns open below the bar. ===== */
-.lists > .dtools,
-.dtools:has(> .fsheet) {
+.lists > .dtools {
   display: flex;
   flex-wrap: nowrap;
   align-items: stretch;
@@ -4408,49 +4346,9 @@ details.cat {
 .lists > .dtools > .sbox.pick .arrow {
   background: transparent;
 }
-.lists > .dtools > .fsheet {
-  flex: 0 0 auto;
-  width: auto;
-  position: static;
-}
-.lists > .dtools > .fsheet > summary {
-  min-height: 48px;
-  height: 100%;
-  padding: 0 0 0 var(--sp2);
-  border: 0;
-  background: transparent;
-  color: var(--text);
-  gap: var(--sp2);
-}
-.lists > .dtools > .fsheet .fnow {
-  max-width: 200px;
-  color: var(--muted);
-}
-.lists > .dtools > .fsheet .arrow {
-  width: 40px;
-  background: transparent;
-  color: var(--text);
-}
-.lists > .dtools > .fsheet[open] > summary {
-  background: var(--accent);
-  color: var(--white);
-}
-.lists > .dtools > .fsheet[open] .fnow {
-  color: var(--white);
-}
-.lists > .dtools > .fsheet > .fbody {
-  position: absolute;
-  z-index: 25;
-  left: -3px;
-  right: -3px;
-  top: calc(100% + 3px);
-  border: 3px solid var(--text);
-  box-shadow: 6px 6px 0 var(--accent);
-}
 @media (max-width: 700px) {
   /* phones: SEARCH takes the first row, the rest share the second */
-  .lists > .dtools,
-  .dtools:has(> .fsheet) {
+  .lists > .dtools {
     display: flex;
     flex-wrap: wrap;
   }
@@ -4465,12 +4363,8 @@ details.cat {
   .lists > .dtools > .tsearch + * {
     border-left: 0;
   }
-  .lists > .dtools > .sbox.pick,
-  .lists > .dtools > .fsheet {
+  .lists > .dtools > .sbox.pick {
     flex: 1 1 0;
-  }
-  .lists > .dtools > .fsheet .fnow {
-    display: none;
   }
 }
 /* commander header: the rank strip sits in the same row as the colour pips */
@@ -4711,64 +4605,6 @@ main {
   font-size: 16px;
   width: 100%;
 }
-.dtools.tbar > .tbmore > summary {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 44px;
-  min-height: 44px;
-  padding: 0 10px;
-  list-style: none;
-  cursor: pointer;
-  background: transparent;
-  color: var(--text);
-  border: 0;
-}
-.dtools.tbar > .tbmore > summary::-webkit-details-marker {
-  display: none;
-}
-.dtools.tbar > .tbmore[open] > summary {
-  background: var(--accent);
-  color: var(--white);
-}
-.dtools.tbar .fnow {
-  font-family: var(--an);
-  font-size: 14px;
-  letter-spacing: 0.5px;
-  max-width: 22ch;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: inherit;
-}
-.kebab {
-  display: inline-flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 0 4px;
-}
-.kebab i {
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: currentColor;
-}
-.dtools.tbar > .tbmore > .fbody {
-  position: absolute;
-  z-index: 35;
-  left: 0;
-  top: calc(100% + 4px);
-  right: auto;
-  width: min(420px, calc(100vw - 24px));
-  max-height: 70vh;
-  overflow: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 12px;
-  box-shadow: 5px 5px 0 var(--accent);
-  animation: tbdrop 0.16s ease-out both;
-}
 @keyframes tbdrop {
   from {
     transform: translateY(-6px);
@@ -4796,20 +4632,8 @@ main {
   font-family: var(--se);
   font-size: 14px;
 }
-.tbar .fbody .optmore {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
 .tbar .fbody .cfilter {
   flex-wrap: wrap;
-}
-@media (max-width: 600px) {
-  /* phones: search and ⋮ only, plus the power word on the commander page */
-  .dtools.tbar .fnow {
-    max-width: 9ch;
-    font-size: 12px;
-  }
 }
 .bnote {
   display: block;
@@ -4958,16 +4782,8 @@ main {
 }
 
 /* the bar's own sizes win over older .fsheet / .sbox widths on every page */
-.dtools.tbar > .tbmore {
-  width: auto;
-  margin: 0;
-}
 .dtools.tbar > .tsearch {
   width: auto;
-}
-.dtools.tbar .fnow {
-  display: inline-block !important;
-  flex: none;
 }
 .tbar .fbody .segs button {
   font-size: 16px;
@@ -5757,55 +5573,6 @@ ul.zcompact > li.zrow .price.tapey {
 /* Commander strip primary actions (Forge & Edit, Build 100 from Binder, Owned Only) */
 
 /* Quick 1-click segmented pills right inside .tbar on desktop/tablet (> 900px) */
-.tbar > .tquick {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  flex: 0 0 auto;
-  height: 36px;
-}
-.qsegs {
-  display: inline-flex;
-  align-items: stretch;
-  height: 34px;
-  border: 2px solid var(--ink, #0a0a0a);
-  background: #f4efe2;
-  box-shadow: 2px 2px 0 var(--ink, #0a0a0a);
-}
-.qsegs > button {
-  min-height: 30px;
-  height: 100%;
-  padding: 0 10px;
-  border: 0;
-  border-right: 1px solid rgba(20, 20, 20, 0.28);
-  background: transparent;
-  color: #141414;
-  font-family: var(--an);
-  font-size: 13px;
-  letter-spacing: 0.6px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  white-space: nowrap;
-}
-.qsegs > button:last-child {
-  border-right: 0;
-}
-.qsegs > button:hover {
-  background: rgba(20, 20, 20, 0.08);
-}
-.qsegs > button[aria-pressed='true'] {
-  background: var(--accent, #e4002b);
-  color: #fff;
-}
-.qsegs.qviews > button {
-  padding: 0 8px;
-}
-.qsegs.qviews > button svg {
-  width: 15px;
-  height: 15px;
-}
 
 /* Keep .tbar strictly single-row (<= 52px) on narrower viewports */
 /* Keep quick buttons visible and horizontally scrollable */

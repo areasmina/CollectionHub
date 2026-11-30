@@ -46,24 +46,6 @@ export function Sheet({ label, onClose, children }: { label: string; onClose: ()
   );
 }
 
-/** Menu: a small popover under a chip-style button (one per control; the page's ⋮ is the ToolBar). */
-export function Menu({ label, summary, className = '', children }: { label: string; summary: ReactNode; className?: string; children: ReactNode }) {
-  const ref = useRef<HTMLDetailsElement>(null);
-  useEffect(() => {
-    const out = (e: PointerEvent) => ref.current?.open && !ref.current.contains(e.target as Node) && ref.current.removeAttribute('open');
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && ref.current?.open && (ref.current.removeAttribute('open'), ref.current.querySelector('summary')?.focus());
-    addEventListener('pointerdown', out);
-    addEventListener('keydown', esc);
-    return () => (removeEventListener('pointerdown', out), removeEventListener('keydown', esc));
-  }, []);
-  return (
-    <details className={`u-menu ${className}`} ref={ref} onToggle={(e) => e.currentTarget.open && haptic('open')}>
-      <summary aria-label={label}>{summary}</summary>
-      <div className="u-menubody">{children}</div>
-    </details>
-  );
-}
-
 /**
  * Meter: slanted bars for a match %. Default: green. `tone` colours the lit bars along a gradient by position:
  * 'discover' runs red (0%) to green (100%); 'deck' runs blue to purple as the deck fills.

@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { haptic } from '../lib/haptics';
 import { ManaIcon } from './zine';
 import { FilterBtn, Sheet } from '../features/shared/OneBar';
-import { COLOURS, COLOUR_NAME, FINISH_LABEL, MVS, PRICES, PRICE_LABEL, RARITIES, RARITY_LABEL, SHOW_LABEL, TYPES, filterChips, filterCount, noFilter, toggled, type CollFilter, type Finish, type Show } from '../lib/collfilter';
+import { COLOURS, COLOUR_NAME, FINISH_LABEL, MVS, PRICES, PRICE_LABEL, RARITIES, RARITY_LABEL, SHOW_LABEL, TYPES, filterCount, noFilter, toggled, type CollFilter, type Finish, type Show } from '../lib/collfilter';
 
 /** Collection's FILTER: first on the one bar, with a count when something narrows the list, and the sheet with the
  *  choices (a bottom sheet on a phone, swipe it down to close; a panel on wider screens). */
@@ -134,23 +134,3 @@ export function FilterButton({
   );
 }
 
-/** Under the bar: one removable chip per active filter, "Clear all", and how many cards are left. Hidden when nothing is on. */
-export function ActiveChips({ filter, setFilter, shown, total }: { filter: CollFilter; setFilter: (f: CollFilter) => void; shown: number; total: number }) {
-  const chips = filterChips(filter);
-  if (!chips.length) return null;
-  return (
-    <div className="fchips" role="group" aria-label="Active filters">
-      {chips.map((c) => (
-        <button key={c.kind + c.value} type="button" className="fchip" aria-label={`Remove filter ${c.label}`} onClick={() => (haptic('select'), setFilter(toggled(filter, c.kind, c.value)))}>
-          {c.label} <span aria-hidden="true">✕</span>
-        </button>
-      ))}
-      <button type="button" className="fclear" onClick={() => (haptic('select'), setFilter(noFilter()))}>
-        Clear all
-      </button>
-      <span className="fcounts" role="status">
-        {shown.toLocaleString()} of {total.toLocaleString()} cards shown
-      </span>
-    </div>
-  );
-}

@@ -122,26 +122,8 @@
   padding: var(--s3) !important;
   margin: 0 0 var(--s3) !important;
 }
-.dlist .decktoolbar > *,
-.dlist .decktoolbar .dfilters {
+.dlist .decktoolbar > * {
   margin: 0 !important;
-}
-.dlist .decktoolbar .dstatuspick {
-  display: flex !important;
-  flex-wrap: nowrap !important;
-  gap: 6px !important;
-  overflow-x: auto;
-  scrollbar-width: none;
-  margin: 0 !important;
-}
-.dlist .decktoolbar .dstatuspick::-webkit-scrollbar {
-  display: none;
-}
-@media (max-width: 700px) {
-  .dlist .decktoolbar .dsortpick > select {
-    flex: 1;
-    min-width: 0;
-  }
 }
 /* the size button sits on the grid's top-right without its own tall row */
 /* ---------- 4. Forge on phones: the deck cube (CARDS · ANALYSIS · TO BUY) ---------- */
@@ -283,8 +265,7 @@
   html.forging .fsugg.up {
     max-height: 82vh !important;
   }
-  html.forging .fsugg:not(.up) .just-build-banner,
-  html.forging .fsugg:not(.up) .fsorts {
+  html.forging .fsugg:not(.up) .just-build-banner {
     display: none !important;
   }
   html.forging main {
@@ -397,34 +378,6 @@
 }
 
 /* ---------- 6. The one tool bar on phones: SIZE stays, the ⋮ label never clips ---------- */
-@media (max-width: 700px) {
-  .dpage .lists > .dtools.tbar > .tquick:has(> .qzoom-btn) {
-    display: inline-flex !important;
-    padding: 0 6px !important;
-  }
-  .dpage .lists > .dtools.tbar > .tquick:has(> .qzoom-btn) > .qsegs {
-    display: none !important;
-  }
-  .dpage .lists > .dtools.tbar > .tquick > .qzoom-btn,
-  .coll .dtools.tbar > .tquick > .qzoom-btn {
-    min-height: 36px;
-    padding: 0 10px;
-    white-space: nowrap;
-    font-size: 13px;
-  }
-  .dtools.tbar > .tbmore > summary {
-    flex: none;
-    justify-content: flex-start !important;
-    gap: 6px !important;
-    padding: 0 8px 0 12px !important;
-    overflow: hidden;
-  }
-  .dtools.tbar > .tbmore > summary .fnow {
-    max-width: 11ch !important;
-    flex: 0 1 auto;
-    min-width: 0;
-  }
-}
 
 /* ---------- 7. Deck status strip: one compact row ---------- */
 /* tablet/desktop keep the original 56px fixed height; phones wrap to two rows */
@@ -602,15 +555,6 @@ html.forging .vhero {
   .coll-listbar .list-tabs > * {
     flex: 0 0 auto;
   }
-  .coll-sort-wrap {
-    margin: 0 !important;
-    width: 100%;
-  }
-  .coll-sort-wrap .coll-sort-select {
-    flex: 1;
-    min-width: 0;
-    min-height: 36px;
-  }
 }
 
 /* ---------- 12. My decks: fold button stays small; wide screens get one row of tiles and one filter row ---------- */
@@ -632,8 +576,7 @@ html.forging .vhero {
 }
 
 /* ── Control strip (Collection): Search | Filter | Sort in the one bar, active filters as chips underneath ── */
-.dtools.tbar > .fbtn,
-.dtools.tbar > .sortsel {
+.dtools.tbar > .fbtn {
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
@@ -652,10 +595,7 @@ html.forging .vhero {
 }
 .dtools.tbar > .fbtn.on { background: var(--text); color: #000; }
 .fbtn .fcount { background: #000; color: #fff; min-width: 18px; padding: 0 5px; border-radius: 9px; font-size: 12px; text-align: center; }
-.sortsel select { background: transparent; color: inherit; border: 0; font: inherit; font-weight: 800; width: 64px; text-overflow: ellipsis; cursor: pointer; }
-.sortsel select option { color: #000; }
-@media (max-width: 520px) { .fbtn .flabel { display: none; } .dtools.tbar > .fbtn, .dtools.tbar > .sortsel { padding: 0 8px; } .sortsel select { width: 54px; } }
-@media (max-width: 360px) { .sortsel select { width: 44px; } }
+@media (max-width: 520px) { .fbtn .flabel { display: none; } .dtools.tbar > .fbtn { padding: 0 8px; } }
 
 .fchips { align-items: center; margin: 0 0 var(--sp3, 12px); }
 .fchip, .fclear { min-height: 36px; padding: 0 10px; border: 2px solid var(--text); background: var(--bg); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
@@ -682,12 +622,7 @@ html.forging .vhero {
 @media (min-width: 700px) { .fsheet2 { left: 50%; right: auto; bottom: auto; top: 18vh; width: 460px; transform: translateX(-50%); border-bottom: 2px solid var(--text); } }
 /* Small phones: search gets its own full row (it was squeezed to two letters at 320px); view, options, filter and sort share the row under it */
 @media (max-width: 430px) {
-  .dtools.tbar:not(.lists > *):has(> .sortsel) { flex-wrap: wrap; }
-  .dtools.tbar:not(.lists > *):has(> .sortsel) > .tsearch { border-bottom: 2px solid var(--text) !important; }
-  .dtools.tbar:not(.lists > *):has(> .sortsel) > .tquick { flex: 0 0 auto; border-left: 0; }
-  .dtools.tbar > .fbtn, .dtools.tbar > .sortsel { border-left: 2px solid var(--text); }
-  .dtools.tbar > .sortsel { flex: 1 1 0; min-width: 70px; }
-  .sortsel select { width: 100%; min-width: 0; }
+  .dtools.tbar > .fbtn { border-left: 2px solid var(--text); }
 }
 .fbackdrop { z-index: 1009; }
 
@@ -697,7 +632,6 @@ html.forging .vhero {
 .estate p { margin: 0; opacity: 0.85; }
 .estate .u-btn { min-height: 44px; }
 /* Deck page on phones keeps its own slim bar (search + ⋮); sort stays in ⋮ there */
-@media (max-width: 700px) { .lists > .dtools.tbar > .sortsel { display: none; } }
 /* (the small-phone ⋮ dropdown rules lived here; on phones the options are now the one bottom sheet, see ONE SHEET below) */
 
 /* ── Compact list on phones = one line per card (ManaBox idea): art chip · ✓ name · pips · price · ⋮ ──
@@ -738,19 +672,12 @@ html.forging .vhero {
 /* Say it once: when the bar has its own sort box (Discover, Collection), the ⋮ button doesn't repeat the sort name; the
    sort box shows it in full and active colours show as chips under the bar. The deck page keeps its label (phones hide
    its sort box). */
-.dtools.tbar:not(.lists > *):has(> .sortsel) > .tbmore > summary > .fnow { display: none !important; }
 /* Wider screens: the sort box is as wide as its words, so the chosen sort reads in full (it was cut to "%…"). */
-@media (min-width: 431px) {
-  .sortsel select { width: auto !important; max-width: 240px; }
-}
 /* Discover on phones keeps its one slim bar (search + "% OWNED ⋮"), like the deck page: the sort sits behind ⋮ there,
    because a sort box squeezed into that row could only show "%…". */
 @media (max-width: 430px) {
   .dfind > .dtools.tbar { flex-wrap: nowrap !important; }
-  .dfind > .dtools.tbar > .sortsel { display: none !important; }
   .dfind > .dtools.tbar > .tsearch { order: 0 !important; flex: 1 1 auto !important; border-bottom: 0 !important; }
-  .dfind > .dtools.tbar > .tbmore { position: relative !important; }
-  .dfind > .dtools.tbar > .tbmore > summary > .fnow { display: inline !important; }
 }
 
 /* Sacred card rule: the commander card stays whole. Its ⋯ OPTIONS tag hangs under the card like a tape label (it used
@@ -875,32 +802,11 @@ html.forging .vhero {
 /* ── ONE SHEET (audit roadmap, phase 2): on phones every options list, filter and card menu is the same bottom sheet ──
    The shape is Collection's filter sheet (.fsheet2): full width, on the bottom edge, 2px frame, accent line on top,
    a header with the title and a 44px ✕, the page dimmed behind it. Wider screens keep popovers under their buttons. */
-.tbmore > .fbody > .sheethead { display: none; }
 /* THEME sits in a column row: its label kept its 68px row width as a height, leaving a tall empty gap (all sizes) */
-.dtools.tbar > .tbmore .optrow:has(.themes) > .lbl { flex: 0 0 auto !important; }
 @media (max-width: 699px) {
-  .dtools.tbar:has(> .tbmore[open]) { z-index: 1010 !important; }
-  .dtools.tbar > .tbmore[open]::before { content: ''; position: fixed; inset: 0; z-index: 1008; background: rgba(0, 0, 0, 0.6); }
   /* the ⋮ that opened the sheet stays above the dimmed page (and under the sheet), so a second tap on it still closes the options */
-  .dtools.tbar > .tbmore[open] > summary { position: relative !important; z-index: 1009 !important; }
-  .dtools.tbar > .tbmore[open] > .fbody {
-    position: fixed !important; left: 0 !important; right: 0 !important; top: auto !important; bottom: 0 !important;
-    width: auto !important; max-width: none !important; max-height: 85dvh !important; overflow-y: auto !important;
-    translate: none !important; transform: none !important; margin: 0 !important; z-index: 1010 !important;
-    padding: 0 14px calc(12px + env(safe-area-inset-bottom)) !important; gap: 10px !important;
-    background: var(--bg) !important; border: 2px solid var(--text) !important; border-bottom: 0 !important;
-    border-radius: 0 !important; box-shadow: 0 -4px 0 var(--accent) !important; animation: none !important;
-  }
-  .tbmore > .fbody > .sheethead {
-    display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 2;
-    margin: 0 -14px; padding: 12px 14px 8px; background: var(--bg); font-weight: 900;
-  }
-  .tbmore > .fbody > .sheethead .close { min-width: 44px; min-height: 44px; background: none; border: 0; color: inherit; font-size: 18px; cursor: pointer; }
   /* every control in the sheet is a full thumb target */
-  .tbmore[open] > .fbody :is(button, select, input:not([type='checkbox']), .u-chip) { min-height: 44px !important; }
   /* inside the sheet the sort choices wrap; the theme chips keep their one sideways-scrolling row (owner's rule) */
-  .tbmore[open] > .fbody .sorts { flex-wrap: wrap !important; overflow: visible !important; }
-  .tbmore[open] > .fbody .optrow > .lbl { height: auto !important; min-height: 0 !important; align-self: flex-start; }
   /* the card menu and the deck menu: the same sheet, not a pop-up at the finger */
   .cardmenu {
     left: 0 !important; right: 0 !important; top: auto !important; bottom: 0 !important; width: auto !important;
@@ -925,7 +831,6 @@ html.forging .vhero {
    thumb-sized tap area. Heights grow to 44px; nothing else about the look changes. Mouse screens keep compact controls. */
 @media (max-width: 699px) {
   /* bars and headers */
-  .dtools.tbar > .tbmore > summary { min-width: 44px !important; min-height: 44px !important; }
   .dtools.tbar > .fbtn { min-width: 44px !important; min-height: 44px !important; }
   .u-btn, :is(.coll, .dlist) .slip-btn, .coll .list-tab, .dlist .dribbon .dfold, .dlight, .tagpill,
   .dlist .u-chip, .fsugg .u-chip.theme, .fcube > button, .dstrip .u-btn { min-height: 44px !important; }
@@ -951,8 +856,6 @@ html.forging .vhero {
    commander page, deck chips in the card menu, the ✕ of the swap window and the import pop-ups, the binder menu rows,
    and the deck menu's colour dots and custom shade. Mouse screens keep their compact controls. */
 @media (max-width: 699px) {
-  .dtools.tbar .tbmore[open] .fbody label.sbox.pick { height: auto !important; min-height: 44px !important; }
-  .dtools.tbar .tbmore[open] .fbody label.sbox.pick select { min-height: 44px !important; font-size: 13px !important; }
   .cardmenu li.using .deck-chip { height: 44px !important; min-height: 44px !important; padding: 0 12px !important; }
   .swapnote .close, .note-pop .close, .importbox-pop .close { min-width: 44px !important; min-height: 44px !important; }
 }
@@ -961,8 +864,6 @@ html.forging .vhero {
 /* ── Phase 2 follow-up (found with the real collection): nothing in the options sheet or the chip strip reads cut off ── */
 @media (max-width: 699px) {
   /* the ⋮ button says the gear only; theme, pins and filters already show as chips right under the bar */
-  .lists > .dtools.tbar > .tbmore > summary .fnow .fnchip { display: none !important; }
-  .lists > .dtools.tbar > .tbmore > summary .fnow { max-width: none !important; }
   /* chips: one row you can slide, each a full 44px to tap; Clear all stays in reach on the right */
   .fchips.setchips { flex-wrap: nowrap !important; overflow-x: auto !important; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .fchips.setchips::-webkit-scrollbar { display: none; }
@@ -975,7 +876,6 @@ html.forging .vhero {
   .tbar .fbody .cf-row > .cf-clear-btn { order: 3; }
   .tbar .fbody .cf-row > .cglance-wrap:nth-child(2) { order: 4; flex: 1 1 100% !important; }
   /* the theme row slides sideways: a fade on the right edge says there is more */
-  .dtools.tbar > .tbmore .fbody .themes { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); padding-right: 36px !important; }
   /* tick boxes in the sheet: a 24px box on a 44px row */
   .tbar .fbody label.check { display: flex !important; align-items: center !important; gap: 10px !important; min-height: 44px !important; }
   .tbar .fbody label.check input[type='checkbox'] { width: 24px !important; height: 24px !important; flex: none !important; accent-color: #e60012; }
@@ -1051,23 +951,9 @@ html:has(.swapnote) .pillnav { opacity: 0 !important; visibility: hidden !import
   .forgemain .lists > .dtools.tbar { flex-wrap: nowrap !important; }
   /* ⋮ and the search share the first row: the wrap must never push the search onto a row of its own */
   .dpage .lists > .dtools.tbar > .tsearch { flex: 1 1 0 !important; min-width: 0 !important; }
-  .dpage .lists > .dtools.tbar > .tquick,
-  .dpage .lists > .dtools.tbar > .tquick:has(> .qzoom-btn) {
-    display: flex !important; order: 9; flex: 1 1 100% !important; height: auto !important; min-height: 52px;
-    gap: 10px !important; padding: 4px 8px !important; border: 0 !important; border-top: 1px solid #3a3a3a !important;
-  }
   /* Nov 27, saved deck (Forge) only: the quick buttons join the search's row (order and sizes in tokens.css); ONLY and
      the ⋮ summary's "now" text step aside on phones (both are inside ⋮), so the search keeps its width */
-  .forgemain .lists > .dtools.tbar > .tquick,
-  .forgemain .lists > .dtools.tbar > .tquick:has(> .qzoom-btn) { display: contents !important; }
-  .forgemain .lists > .dtools.tbar > .tquick > .qonly-btn { display: none !important; }
-  .forgemain .lists > .dtools.tbar > .tbmore > summary .fnow { display: none !important; }
-  :is(.dpage .lists, .coll) > .dtools.tbar > .tquick > .qsegs.qviews > button,
-  .coll .dtools.tbar > .tquick > .qsegs.qviews > button { min-width: 44px !important; min-height: 44px !important; padding: 0 !important; }
-  :is(.dpage .lists, .coll) .dtools.tbar > .tquick > .qzoom-btn { min-height: 44px !important; }
   /* in the Forge the wide-screen rule that caps this row's width must not clip it on a phone */
-  html.forging .deckgrid.forge-split .dpage .lists > .dtools.tbar > .tquick,
-  html.forging .deckgrid.forge-split:not(.an-contracted):not(.sug-contracted) .dtools.tbar > .tquick { max-width: none !important; overflow: visible !important; }
   /* Collection's second row also holds ⋮, FILTER and the sort: tighter gaps so the sort's name still reads */
   /* Collection grid, ManaBox sizing: S = 4 across, M = 3 across (the start), L = 2 across — the same steps as a deck's grid */
 }
@@ -1096,34 +982,6 @@ html:has(.swapnote) .pillnav { opacity: 0 !important; visibility: hidden !import
 /* ── + MY CARDS (owner's ask, Nov 13: "look through our collection and add our own cards") ── The deck bar's way into
    the Forge search of your own cards. Same shape as SIZE so the bar stays one family; a yellow edge marks it as the one
    action on the row (yellow = a find, per the colour rules). On phones the row may wrap to a second line at 320px. */
-.qadd-btn {
-  height: 36px !important; min-height: 36px !important; padding: 0 12px !important;
-  display: inline-flex !important; align-items: center !important; justify-content: center !important;
-  font: 700 12px/1 var(--u-mono, monospace) !important; letter-spacing: 0.05em !important; white-space: nowrap !important;
-  background: #141416 !important; color: #ffd400 !important;
-  border: 1px solid #ffd400 !important; border-radius: 6px !important; cursor: pointer !important;
-}
-.qadd-btn:hover { background: #ffd400 !important; color: #0a0a0a !important; }
-.qadd-btn:active { transform: scale(0.97) !important; }
-@media (max-width: 700px) {
-  .dpage .lists > .dtools.tbar > .tquick,
-  html.forging .deckgrid.forge-split .dpage .lists > .dtools.tbar > .tquick,
-  html.forging .deckgrid.forge-split:not(.an-contracted):not(.sug-contracted) .dtools.tbar > .tquick {
-    flex-wrap: nowrap !important;
-    overflow-x: auto !important;
-    overflow-y: hidden !important;
-    scrollbar-width: none;
-    max-width: 100% !important;
-  }
-  .dpage .lists > .dtools.tbar > .tquick::-webkit-scrollbar { display: none; }
-  /* keep + MY CARDS on the same single scrollable row as view/size controls on phones */
-  .dpage .lists > .dtools.tbar > .tquick:has(> .qadd-btn) { gap: 6px !important; }
-  .dpage .lists > .dtools.tbar > .tquick > * { flex: 0 0 auto !important; }
-  .dpage .lists > .dtools.tbar > .tquick > .qadd-btn {
-    min-height: 44px !important; flex: 0 0 auto !important; min-width: 0 !important;
-    padding: 0 10px !important; font-size: 12px !important; letter-spacing: 0.02em !important;
-  }
-}
 /* the search of your own cards inside the suggestions: a MY CARDS tab on the box, and the "why not" notes under it */
 .fsugg .fq > .tab { flex: none; display: inline-flex; align-items: center; }
 .fsugg .fqnote { margin: 0 0 var(--s2, 8px); }
@@ -1281,17 +1139,11 @@ html.scrolling .pillnav:not(.open):not(.floating):not(.collapsed):not(.stretchin
   position: relative !important;
   top: 0;
 }
-.dpage.coll .collbar:has(.tbmore[open]),
-.dpage.disc > .dfind:has(.tbmore[open]) {
-  z-index: 1010;
-}
 
-.tsearch,
-.decktoolbar .dsearchbox {
+.tsearch {
   position: relative;
 }
-.tsearch > .sicon,
-.decktoolbar .dsearchbox > .sicon {
+.tsearch > .sicon {
   position: absolute;
   left: 12px;
   top: 50%;
@@ -1300,12 +1152,10 @@ html.scrolling .pillnav:not(.open):not(.floating):not(.collapsed):not(.stretchin
   pointer-events: none;
   z-index: 1;
 }
-.tsearch:focus-within > .sicon,
-.decktoolbar .dsearchbox:focus-within > .sicon {
+.tsearch:focus-within > .sicon {
   color: var(--u-text, #f2f2f2);
 }
-.dtools.tbar > .tsearch input,
-.decktoolbar .dsearchbox input {
+.dtools.tbar > .tsearch input {
   padding-left: 38px !important;
 }
 /* the cramped phone deck bar (⋮ + search share one row) keeps every pixel for the text */
@@ -1321,37 +1171,7 @@ html.scrolling .pillnav:not(.open):not(.floating):not(.collapsed):not(.stretchin
   gap: 8px !important;
   padding: 8px !important;
 }
-.decktoolbar .dsearchrow {
-  display: flex;
-  width: 100%;
-  box-sizing: border-box;
-  gap: 8px;
-  align-items: stretch;
-  min-width: 0;
-}
-.decktoolbar .dsearchrow > .dsearchbox {
-  flex: 1 1 0 !important;
-  min-width: 0 !important;
-}
-.decktoolbar .dsearchbox input {
-  height: 44px;
-  font-size: 16px !important;
-  box-sizing: border-box;
-}
-.decktoolbar .dsearchrow > .dsortpick {
-  flex: 0 1 auto;
-  min-width: 0;
-}
-.decktoolbar .dsearchrow > .dsortpick > select {
-  height: 44px;
-  min-width: 0;
-  max-width: 100%;
-  text-overflow: ellipsis;
-}
 /* status and tags: one row that slides sideways instead of stacking */
-@media (max-width: 700px) {
-  .decktoolbar .dsearchrow > .dsortpick { flex: 0 0 38%; }
-}
 /* A top-docked island (the desktop default) comes back while you scroll up, exactly when you reach for the search:
    the pinned bars then sit just under it (46px island + 6px) instead of under it, as the Forge bar already does. */
 .dpage.coll .collbar,
@@ -1714,42 +1534,12 @@ html.scrolling .pillnav:not(.open):not(.floating):not(.collapsed):not(.stretchin
     height: auto !important;
     max-height: none !important;
   }
-  .deckgrid.forge-split .lists > .dtools.tbar > .tbmore { order: 1; flex: none; }
   .deckgrid.forge-split .lists > .dtools.tbar > .tsearch {
     order: 2;
     flex: 1 1 140px !important;
     min-width: 120px !important;
   }
-  .deckgrid.forge-split .lists > .dtools.tbar > .sortsel {
-    order: 3;
-    flex: 0 1 auto;
-    max-width: 48%;
-  }
-  html.forging .deckgrid.forge-split .lists > .dtools.tbar > .tquick,
-  html.forging .deckgrid.forge-split:not(.an-contracted):not(.sug-contracted) .lists > .dtools.tbar > .tquick,
-  .deckgrid.forge-split .lists > .dtools.tbar > .tquick {
-    order: 4;
-    flex: 1 1 100% !important;
-    width: 100% !important;
-    height: auto !important;
-    min-height: 48px;
-    min-width: 0 !important;
-    max-width: 100% !important;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scrollbar-width: none;
-    gap: 8px !important;
-    padding: 5px 8px !important;
-    border: 0 !important;
-    border-top: 1px solid var(--u-line2, #2a2a36) !important;
-  }
-  .deckgrid.forge-split .lists > .dtools.tbar > .tquick::-webkit-scrollbar { display: none; }
   /* a soft edge says there is more to the right, instead of a label cut in half */
-  .deckgrid.forge-split .lists > .dtools.tbar > .tquick {
-    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 26px), transparent 100%);
-    mask-image: linear-gradient(90deg, #000 calc(100% - 26px), transparent 100%);
-  }
-  .deckgrid.forge-split .lists > .dtools.tbar > .tquick > * { flex: 0 0 auto !important; }
 }
 
 /* ── The deck header: tighter around the ACTIVE badge (Guillermo, Nov 15) ──
@@ -2131,25 +1921,6 @@ html.scrolling .pillnav:not(.open):not(.floating):not(.collapsed):not(.stretchin
 /* SHOW is the bar's ALL / OWNED / MISSING buttons wherever the bar has room for them: there it is not repeated here */
 
 /* The footer: always on the bottom edge of the sheet, APPLY taking the width it deserves */
-.tbar .fbody .sheetfoot {
-  position: sticky !important;
-  bottom: 0 !important;
-  z-index: 3 !important;
-  display: flex !important;
-  gap: 8px !important;
-  align-items: center !important;
-  margin: 2px -14px -12px !important;
-  padding: 10px 14px calc(10px + env(safe-area-inset-bottom)) !important;
-  background: linear-gradient(to bottom, rgba(10, 10, 12, 0.86), var(--bg, #0a0a0c) 40%) !important;
-  border-top: 1px solid #2a2a33 !important;
-}
-.tbar .fbody .sheetfoot > .cf-apply-btn { flex: 1 1 auto !important; height: 44px !important; font-size: 13px !important; }
-.tbar .fbody .sheetfoot > .cf-clear-btn { flex: 0 0 auto !important; height: 44px !important; }
-@media (min-width: 701px) {
-  .tbar .fbody .sheetfoot { margin: 2px -12px -10px !important; padding: 10px 12px !important; }
-  .tbar .fbody .sheetfoot > .cf-apply-btn { height: 38px !important; }
-  .tbar .fbody .sheetfoot > .cf-clear-btn { height: 38px !important; }
-}
 /* the PIN / WITHOUT fields now own their row entirely, one under the other */
 .tbar .fbody .cf-row { flex-wrap: wrap !important; }
 .tbar .fbody .cf-row > .cglance-wrap { flex: 1 1 100% !important; }
@@ -2165,7 +1936,6 @@ html.scrolling .pillnav:not(.open):not(.floating):not(.collapsed):not(.stretchin
   :is(.coll, .dlist) .ctab-acts { gap: 4px !important; }
   :is(.coll, .dlist) .ctab-acts .slip-btn { min-height: 44px !important; padding: 0 8px !important; font-size: 12.5px !important; }
   /* the tool lane: view, size, ⋮, filter, then the sort taking the rest of the line */
-  .coll .dtools.tbar > .sortsel select { width: 100% !important; font-size: 13px !important; }
 }
 /* The lanes are flush now, so the first-run tag can't hang on a seam without covering a control: while it shows,
    the tabs lane opens a strip of its own for it, at every width, and that strip goes away with the tag. */
@@ -2186,9 +1956,6 @@ html.scrolling .pillnav:not(.open):not(.floating):not(.collapsed):not(.stretchin
 
 /* A panel longer than the screen scrolls inside itself, with its footer riding the bottom edge, rather than running
    off the window (the options sheet gained rows when the dropdowns became chip lines). */
-@media (min-width: 701px) {
-  .dtools.tbar > .tbmore > .fbody { max-height: min(calc(100dvh - 120px), 660px) !important; overflow-y: auto !important; }
-}
 
 /* ── ROUND 6 · THE TITLE BAND CARRIES THE PAGE'S OWN BUTTONS (Guillermo, Nov 15) ──────────────────────
    "Make those buttons part of My Decks, like the binder button in Collection." The ransom band is wide and
@@ -2456,10 +2223,6 @@ main.dpage:not(.forgemain) .dstrip:not(:has(.dacts > *)):not(:has(.dstatus > *))
   -webkit-line-clamp: 2 !important;
   -webkit-box-orient: vertical !important;
 }
-.fsugg.contracted .mini-role-pill {
-  font-size: 11px !important;
-  min-height: 28px !important;
-}
 
 /* the combo lines under the meters: the deck's own text, quiet, two to a line at most */
 .fm-combo-sec {
@@ -2565,7 +2328,6 @@ main.dpage:not(.forgemain) .dstrip:not(:has(.dacts > *)):not(:has(.dstatus > *))
    their white outline. */
 
 /* The one tool bar: search, view, filter and sort are divided by hairlines, not white rules. */
-:is(.dtools, .collbar, .tbar) :is(.fbtn, .sortsel, .tquick, .vpill, .tsearch),
 :is(.dtools, .collbar, .tbar) > button {
   border-color: var(--edge) !important;
 }
@@ -2588,7 +2350,6 @@ main.dpage:not(.forgemain) .dstrip:not(:has(.dacts > *)):not(:has(.dstatus > *))
 /* Menus and pop-ups: carbon paper with a hairline, like every other panel. */
 .cardmenu,
 .fbody,
-.sheet2,
 .estate {
   border-color: var(--edge2) !important;
 }
@@ -2681,9 +2442,7 @@ main.dpage:not(.forgemain) .dstrip:not(:has(.dacts > *)):not(:has(.dstatus > *))
   border-color: var(--accent, #e60012) !important;
 }
 /* the phone tool bar's own divider under the search line (a high-specificity rule from the row work) */
-.dtools.tbar:not(.lists > *):has(> .sortsel) > .tsearch,
-.dtools.tbar > .fbtn,
-.dtools.tbar > .sortsel {
+.dtools.tbar > .fbtn {
   border-color: var(--edge) !important;
 }
 
@@ -2746,8 +2505,6 @@ main.dpage:not(.forgemain) .dstrip:not(:has(.dacts > *)):not(:has(.dstatus > *))
    ("lets ensure 3 dot menu option is always to the far left shoudl be a world rule in the app"). The button now comes
    first in the markup too, so the keyboard reaches it in the same order the eye does; this keeps the Forge's split
    bar, which had pushed it after the quick pills, in line with the rest. */
-.dtools.tbar > .tbmore { order: -1 !important; }
-.deckgrid.forge-split .lists > .dtools.tbar > .tbmore { order: -1 !important; }
 
 /* ── Two-faced cards (Guillermo, Nov 16: "cards that are flippable because they transform") ──
    A card with a real back wears a small FLIP tab on the bottom-left of its frame, off the art and clear of the ⋮ on
@@ -2904,69 +2661,10 @@ main.dpage:not(.forgemain) .dstrip:not(:has(.dacts > *)):not(:has(.dstatus > *))
 /* ── One stepping button instead of a row of segments (Guillermo, Nov 16) ──
    SHOW, ONLY and VIEW wear the same shape as SIZE, so the bar reads as one short row of settings rather than three
    groups competing for the eye. The icon stays for VIEW, since a picture reads faster than the word. */
-.qcycle-btn {
-  height: 36px !important;
-  min-height: 36px !important;
-  padding: 0 12px !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 7px !important;
-  font: 700 12px/1 var(--u-mono, monospace) !important;
-  letter-spacing: 0.05em !important;
-  background: #141416 !important;
-  color: var(--u-text, #ffffff) !important;
-  border: 1px solid var(--edge2, #2c2c34) !important;
-  border-radius: 6px !important;
-  cursor: pointer !important;
-  white-space: nowrap !important;
-  transition: all 0.15s ease !important;
-}
-.qcycle-btn:hover {
-  background: #202026 !important;
-  border-color: #ffd400 !important;
-  color: #ffd400 !important;
-}
-.qcycle-btn:active { transform: scale(0.97) !important; }
-.qcycle-btn > svg { width: 15px; height: 15px; flex: 0 0 auto; }
 /* a setting that is on, not at rest, says so in the app's one accent */
-.qcycle-btn.qshow-btn:not([aria-label^='Show ALL']),
-.qcycle-btn.qonly-btn:not([aria-label^='Only EVERY CARD']) {
-  border-color: var(--accent, #e60012) !important;
-  color: #fff !important;
-}
-@media (max-width: 700px) {
-  .qcycle-btn { height: 44px !important; min-height: 44px !important; padding: 0 10px !important; font-size: 11.5px !important; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .qcycle-btn { transition: none !important; }
-}
 
 /* ── The options sheet reads easily (Guillermo, Nov 16: "in blue circled are where the font is hard to read") ──
    The row labels and the typed-in boxes were 10–11px grey on near-black. Same layout, a size up and a lighter ink. */
-.dtools.tbar > .tbmore .fbody .optrow > .lbl,
-.dtools.tbar > .tbmore .fbody .chiprow ~ .lbl,
-.dtools.tbar > .tbmore .fbody .cf-row .lbl {
-  font-size: 12px !important;
-  letter-spacing: 0.08em !important;
-  color: #d6d6dc !important;
-}
-.dtools.tbar > .tbmore .fbody input[type='text'],
-.dtools.tbar > .tbmore .fbody input:not([type]),
-.dtools.tbar > .tbmore .fbody input::placeholder {
-  font-size: 13px !important;
-}
-.dtools.tbar > .tbmore .fbody input::placeholder { color: #9a9aa6 !important; opacity: 1 !important; }
-.dtools.tbar > .tbmore .fbody .u-chip,
-.dtools.tbar > .tbmore .fbody .segs > button {
-  font-size: 12.5px !important;
-  letter-spacing: 0.05em !important;
-}
-.dtools.tbar > .tbmore .fbody .u-chip > small,
-.dtools.tbar > .tbmore .fbody .chiprow .cnt {
-  font-size: 11px !important;
-  color: #a8a8b2 !important;
-}
 
 /* ── The HIDDEN GEM row, laid out (Guillermo, Nov 16) ──
    "I love that you show the card but it is hard to read… the text on the left sits awkwardly… the buttons to the far
@@ -3084,22 +2782,9 @@ main.dpage:not(.forgemain) .dstrip:not(:has(.dacts > *)):not(:has(.dstatus > *))
 
 /* The options panel hangs from the bar's LEFT edge now that ⋮ is the first thing on the bar (Nov 16). Between phone
    and desktop widths it used to hang from the right edge, which put it off the screen once the button moved. */
-@media (min-width: 701px) and (max-width: 1100px) {
-  .lists > .dtools.tbar > .tbmore > .fbody {
-    left: 0 !important;
-    right: auto !important;
-  }
-}
 
 /* Small phones: the ⋮ now leads the bar, so it shares the top row with the search instead of taking a row of its own
    (Nov 16). Same three rows of controls as before, one row shorter, so the cards start where they did. */
-@media (max-width: 430px) {
-  .dtools.tbar:not(.lists > *):has(> .sortsel) > .tbmore { order: -2 !important; flex: 0 0 auto !important; }
-  .dtools.tbar:not(.lists > *):has(> .sortsel) > .tsearch {
-    order: -1 !important;
-    flex: 1 1 calc(100% - 56px) !important;
-  }
-}
 
 /* Phones: the cards start right under the tools (the one-block rule, Nov 15). With the ⋮ and the search sharing the
    top row the block is one row shorter; this keeps the breathing space under it in proportion. */

@@ -69,8 +69,7 @@
   border-color: var(--u-text);
 }
 .u-btn:focus-visible,
-.u-chip:focus-visible,
-.u-menu > summary:focus-visible {
+.u-chip:focus-visible {
   outline: 2px solid var(--u-yellow);
   outline-offset: 2px;
 }
@@ -251,44 +250,6 @@
 }
 
 /* Menu: a chip that opens a small popover panel. */
-.u-menu {
-  position: relative;
-}
-.u-menu > summary {
-  list-style: none;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s2);
-  min-height: 36px;
-  padding: 0 var(--s3);
-  border: 1px solid var(--u-line2);
-  border-radius: 999px;
-  color: var(--u-text);
-  font: 400 14px/1 var(--u-display);
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.u-menu > summary::-webkit-details-marker {
-  display: none;
-}
-.u-menu[open] > summary {
-  border-color: var(--u-text);
-}
-.u-menubody {
-  position: absolute;
-  z-index: 100;
-  top: calc(100% + var(--s2));
-  left: 0;
-  min-width: 240px;
-  padding: var(--s2);
-  background: #111111;
-  border: 1px solid var(--u-line2, #333333);
-  border-radius: 8px;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-}
 
 /* Meter: slanted green bars for a match %. */
 .u-meter {
@@ -1626,70 +1587,12 @@ main.dpage {
   }
 }
 /* quick filters and views in the toolbar: symmetric widths, clean outlines */
-.dpage .tquick .qsegs {
-  border: 0;
-  box-shadow: none;
-  gap: 0;
-  background: transparent;
-}
-.dpage .tquick .qsegs:not(.qviews) button {
-  min-height: 36px;
-  height: 36px;
-  min-width: 72px;
-  text-align: center;
-  justify-content: center;
-  background: #141414;
-  color: var(--u-muted);
-  border: 1px solid var(--u-line2);
-  box-shadow: none;
-  transform: none;
-  font-family: var(--u-display);
-  font-size: 13px;
-  letter-spacing: 0.05em;
-  transition: all 0.15s ease;
-}
-.dpage .tquick .qsegs:not(.qviews) button + button {
-  border-left: 0;
-}
-.dpage .tquick .qsegs.qviews button {
-  min-height: 36px;
-  height: 36px;
-  width: 36px;
-  min-width: 36px;
-  padding: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: #141414;
-  color: var(--u-muted);
-  border: 1px solid var(--u-line2);
-  box-shadow: none;
-  transform: none;
-  transition: all 0.15s ease;
-}
-.dpage .tquick .qsegs.qviews button + button {
-  border-left: 0;
-}
 
 /* Options menu (⋮) overhaul: clean scrolling, no overlapping theme chips, tamed select dropdowns */
 .dtools.tbar {
 position: sticky !important; /* sticky also anchors the ⋮ menu, and the bar stays in reach while scrolling */
 }
 /* Dropdown popup anchors directly underneath the clicked button */
-@media (min-width: 701px) {
-  .dtools.tbar > .tbmore > .fbody {
-    top: calc(100% + 4px) !important;
-  }
-}
-@media (max-width: 700px) {
-  .dtools.tbar > .tbmore > .fbody {
-    top: calc(100% + 4px) !important;
-  }
-}
-.dtools.tbar > .tbmore .optrow:first-child {
-  padding-top: 0;
-  border-top: 0;
-}
 .dtools .fbody .themes button,
 .dpage .themes button,
 .dpage .themes .u-chip {
@@ -2451,20 +2354,6 @@ position: sticky !important; /* sticky also anchors the ⋮ menu, and the bar st
   -webkit-backdrop-filter: none !important;
   opacity: 1 !important;
 }
-.dstrip:has(.u-menu[open]) {
-  z-index: 999 !important;
-}
-.u-menubody,
-.dstrip .power .u-menubody {
-  background: #121214 !important;
-  color: #ffffff !important;
-  border: 1px solid #38383e !important;
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.98), 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  opacity: 1 !important;
-  z-index: 1000 !important;
-}
 /* Bracket Fit breakdown styles */
 .vpop .vfit-says {
   font: 700 13px/1.3 var(--u-mono);
@@ -2510,45 +2399,10 @@ position: sticky !important; /* sticky also anchors the ⋮ menu, and the bar st
 }
 
 /* 2. Commander & Forge Options/Filter Menu: Sleek, single-window composition with no scrolling */
-.dtools.tbar:has(.tbmore[open]),
 .dtools.tbar:has(details[open]) {
   z-index: 500 !important;
 }
-@media (min-width: 701px) {
-  .dtools.tbar > .tbmore > .fbody {
-    left: 0 !important;
-    right: auto !important;
-    width: 520px !important;
-    max-width: min(520px, calc(100vw - 24px)) !important;
-    padding: 10px 12px !important;
-    gap: 7px !important;
-    border: 1px solid #32323e !important;
-    border-radius: 8px !important;
-    background: #0f0f12 !important;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
-    z-index: 1000 !important;
-    animation: none !important;
-    opacity: 1 !important;
-  }
-}
 @media (max-width: 700px) {
-  .dtools.tbar > .tbmore > .fbody {
-    left: 0 !important;
-    right: auto !important;
-    width: calc(100vw - 20px) !important;
-    max-width: 480px !important;
-    padding: 8px 10px !important;
-    gap: 6px !important;
-    max-height: calc(100vh - 80px) !important;
-    overflow-y: auto !important;
-    border: 1px solid #32323e !important;
-    border-radius: 8px !important;
-    background: #0f0f12 !important;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
-    z-index: 1000 !important;
-    animation: none !important;
-    opacity: 1 !important;
-  }
   .tbar .fbody .cf-row {
     flex-wrap: wrap !important;
   }
@@ -2581,14 +2435,6 @@ position: sticky !important; /* sticky also anchors the ⋮ menu, and the bar st
 
 
 /* 3. THEME chips */
-.dtools.tbar > .tbmore .optrow:has(.themes) {
-  padding-top: 8px !important;
-  border-top: 1px solid #222228 !important;
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: flex-start !important;
-  gap: 6px !important;
-}
 .dtools .fbody .themes,
 .dpage .themes {
   display: flex !important;
@@ -2664,21 +2510,6 @@ position: sticky !important; /* sticky also anchors the ⋮ menu, and the bar st
 }
 
 /* 4. The rest: GEAR, BUY UNDER, and pickgrid */
-.dtools.tbar > .tbmore .optrow {
-  padding-top: 6px !important;
-  border-top: 1px solid #222228 !important;
-  display: flex !important;
-  align-items: center !important;
-  gap: 8px !important;
-}
-.dtools.tbar > .tbmore .optrow > .lbl {
-  color: #888899 !important;
-  font: 700 11px/1 var(--u-display, sans-serif) !important;
-  letter-spacing: 0.08em !important;
-  text-transform: uppercase !important;
-  min-width: 68px !important;
-  flex-shrink: 0 !important;
-}
 .tbar .fbody .segs {
   display: flex !important;
   flex: 1 1 auto !important;
@@ -3182,24 +3013,8 @@ position: sticky !important; /* sticky also anchors the ⋮ menu, and the bar st
 }
 
 /* Quick pills on the left */
-.dtools.tbar > .tquick {
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 8px !important;
-  flex: 0 0 auto !important;
-  height: 44px !important;
-  padding: 0 8px !important;
-  border-right: 1px solid #3a3a3a !important;
-  border-left: 0 !important;
-}
 
 /* Kebab / more options button immediately next to quick pills */
-.dtools.tbar > .tbmore {
-  flex: 0 0 auto !important;
-  position: relative !important;
-  border-right: 1px solid #3a3a3a !important;
-  border-left: 0 !important;
-}
 
 /* Search bar fills the remaining space to the right */
 .dtools.tbar > .tsearch {
@@ -3212,10 +3027,6 @@ position: sticky !important; /* sticky also anchors the ⋮ menu, and the bar st
 /* Options dropdown anchors to the left underneath the options button */
 
 /* Keep quick buttons visible and horizontally scrollable */
-.dtools.tbar > .tquick,
-.tbar > .tquick {
-  display: inline-flex !important;
-}
 
 /* ==========================================================================
    COLLECTION DASHBOARD STATS: AUTHENTIC DECKWIZARD ZINE COMPOSITION
@@ -3565,30 +3376,6 @@ position: sticky !important; /* sticky also anchors the ⋮ menu, and the bar st
 /* Summary line closed / open state */
 /* Decks top addpage section */
 /* Single Size Cycle Button in toolbar (replaces 3-button S/M/L) */
-.qzoom-btn {
-  height: 36px !important;
-  min-height: 36px !important;
-  padding: 0 14px !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  font: 700 12px/1 var(--u-mono, monospace) !important;
-  letter-spacing: 0.05em !important;
-  background: #141416 !important;
-  color: var(--u-text, #ffffff) !important;
-  border: 1px solid var(--u-line2, #33333e) !important;
-  border-radius: 6px !important;
-  cursor: pointer !important;
-  transition: all 0.15s ease !important;
-}
-.qzoom-btn:hover {
-  background: #202026 !important;
-  border-color: #ffd400 !important;
-  color: #ffd400 !important;
-}
-.qzoom-btn:active {
-  transform: scale(0.97) !important;
-}
 
 /* Target Bracket Picker inside Verdict Bracket Fit Popover */
 .vbracket-target-picker {
@@ -4267,12 +4054,6 @@ ul.zgrid[data-zoom='l'] .ztile .tnote {
 /* Hide redundant SHOW pick from filter menu on desktop/tablet where it is in the search bar */
 
 /* Quick pills visible on desktop & tablet (> 700px); on phones (<= 700px), hide so toolbar stays <= 52px */
-@media (max-width: 700px) {
-  .dtools.tbar > .tquick,
-  .tbar > .tquick {
-    display: none !important;
-  }
-}
 
 /* Target Bracket popover inside vtile.fit aligns to right: 0 to prevent phone viewport spill */
 /* ==========================================================================
@@ -4865,32 +4646,6 @@ ul.zgrid[data-zoom='l'] .ztile .tnote {
   color: #39ff88 !important;
 }
 
-.fsugg-mini-roles {
-  display: flex !important;
-  flex-wrap: wrap !important;
-  gap: 3px !important;
-  margin-top: 2px !important;
-}
-.mini-role-pill {
-  flex: 1 1 calc(50% - 3px) !important;
-  background: #141416 !important;
-  color: #bbbbbb !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  padding: 3px 2px !important;
-  font-family: var(--an, sans-serif) !important;
-  font-size: 9px !important;
-  text-transform: uppercase !important;
-  text-align: center !important;
-  cursor: pointer !important;
-  border-radius: 2px !important;
-  transition: all 0.12s ease !important;
-}
-.mini-role-pill:hover, .mini-role-pill.active {
-  background: var(--u-red, #e60012) !important;
-  border-color: var(--u-red, #e60012) !important;
-  color: #ffffff !important;
-}
-
 .forge-analysis.is-contracted .dpanel .dfold,
 .forge-analysis.is-contracted .dpanel .dbody {
   display: none !important;
@@ -4914,14 +4669,6 @@ ul.zgrid[data-zoom='l'] .ztile .tnote {
 }
 
 /* Prevent toolbar overflow when both Forge split columns are expanded */
-html.forging .deckgrid.forge-split:not(.an-contracted):not(.sug-contracted) .dtools.tbar .fnow {
-  display: none !important;
-}
-html.forging .deckgrid.forge-split:not(.an-contracted):not(.sug-contracted) .dtools.tbar > .tquick {
-  max-width: calc(100% - 240px) !important;
-  overflow-x: auto !important;
-  scrollbar-width: none !important;
-}
 
 
 /* ==========================================================================
@@ -5245,12 +4992,10 @@ ul.zlist:not(.zcompact) > li.zrow .acts .morebtn:hover {
    across the commander filter menu, suggestions panel, and all other views.
    ========================================================================== */
 .themes,
-.fthemes,
 .dtools .fbody .themes,
 .dpage .themes,
 .tbar .fbody .themes,
-.optrow .themes,
-.fsugg .fthemes {
+.optrow .themes {
   display: flex !important;
   flex-direction: row !important;
   flex-wrap: nowrap !important;
@@ -5269,31 +5014,25 @@ ul.zlist:not(.zcompact) > li.zrow .acts .morebtn:hover {
 }
 
 .themes::-webkit-scrollbar,
-.fthemes::-webkit-scrollbar,
 .dtools .fbody .themes::-webkit-scrollbar {
   height: 4px !important;
 }
 .themes::-webkit-scrollbar-track,
-.fthemes::-webkit-scrollbar-track,
 .dtools .fbody .themes::-webkit-scrollbar-track {
   background: transparent !important;
 }
 .themes::-webkit-scrollbar-thumb,
-.fthemes::-webkit-scrollbar-thumb,
 .dtools .fbody .themes::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.25) !important;
   border-radius: 4px !important;
 }
 .themes::-webkit-scrollbar-thumb:hover,
-.fthemes::-webkit-scrollbar-thumb:hover,
 .dtools .fbody .themes::-webkit-scrollbar-thumb:hover {
   background: var(--u-red, #e60012) !important;
 }
 
 .themes button,
 .themes .u-chip,
-.fthemes button,
-.fthemes .u-chip,
 .fchips button.theme {
   flex: 0 0 auto !important;
   flex-shrink: 0 !important;
@@ -5728,14 +5467,6 @@ ul.zlist:not(.zcompact) > li.zrow .acts .morebtn:hover {
 /* Review fixes, Nov 11 */
 /* Tablets: the 520px ⋮ menu opened under its button and ran off the right edge (460–900px on an 820px screen).
    Between phone and desktop widths it hangs from the bar's right edge instead, so all of it stays on screen. */
-@media (min-width: 701px) and (max-width: 1100px) {
-  .lists > .dtools.tbar > .tbmore {
-    position: static !important;
-  }
-  .lists > .dtools.tbar > .tbmore > .fbody {
-    top: calc(100% + 4px) !important;
-  }
-}
 
 /* ==========================================================================
    Phone polish, Nov 11 (Guillermo's screenshots): the Collection header
