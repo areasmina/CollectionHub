@@ -21,7 +21,7 @@ import { analysis, bracketOf, deckStats, GROUPS, groupOf, isLand, refShapeOf, ty
 import { BRACKETS, fetchFiltered, pagePath, showPage, type CardFilter, type EdhPage } from '../../lib/edhrec';
 import { haptic } from '../../lib/haptics';
 import { norm, slug } from '../../lib/names';
-import { canLeave, openDiscoverSub, openTagInNavigator, setBack } from '../../lib/nav';
+import { canLeave, openDiscoverSub, openGuidedWithDeck, openTagInNavigator, setBack } from '../../lib/nav';
 import { exploreColours, journeyOn, nextTips, sendToExplore } from '../../lib/journey';
 import { JourneyBar } from '../journey/JourneyBar';
 import { NextTips } from '../journey/NextTips';
@@ -388,6 +388,10 @@ export function DeckView({
     { key: 'balance', label: 'BALANCE', desc: 'Fill to 100, Cut Lab, Bracket Path and Worth Buying', onOpen: () => setBalanceOpen(true) },
     { key: 'hand', label: 'HAND & ODDS', desc: 'Draw a test hand, goldfish a few turns, see the draw odds', onOpen: () => setHandOpen(true) },
     { key: 'rulezero', label: 'RULE ZERO', desc: 'A card to show the table before you play', onOpen: () => setRuleZeroOpen(true) },
+    // Plan phase 4 (Nov 30): keep building this deck step by step, also once it is finished (the journey bar is hidden then)
+    ...(deck.id !== undefined && deck.commander
+      ? [{ key: 'guided', label: 'GUIDED BUILD', desc: 'Keep building this deck step by step from your own cards', onOpen: () => void canLeave().then((ok) => ok && openGuidedWithDeck(deck.id!)) }]
+      : []),
     ...(deck.id ? [{ key: 'history', label: 'HISTORY', desc: 'Earlier versions of this deck; put one back', onOpen: () => setHistoryOpen(true) }] : []),
   ];
   // The journey bar and NEXT tips show while a deck is being built: under 100 cards or not legal yet, or changed in the
@@ -583,8 +587,12 @@ export function DeckView({
           onPick={(step) =>
             void canLeave().then((ok) => {
               if (!ok) return;
-              if (step === 'explore') sendToExplore({ colours: exploreColours(cmdr ? ci : undefined), deckId: deck.id });
-              openDiscoverSub(step === 'explore' ? 'tags' : 'guided');
+              if (step === 'explore') {
+                sendToExplore({ colours: exploreColours(cmdr ? ci : undefined), deckId: deck.id });
+                openDiscoverSub('tags');
+              } else if (deck.id !== undefined && deck.commander) openGuidedWithDeck(deck.id);
+              // Plan phase 4 (Nov 30): START reopens Guided on this deck; a deck with no commander yet starts fresh.
+              else openDiscoverSub('guided');
             })
           }
         />

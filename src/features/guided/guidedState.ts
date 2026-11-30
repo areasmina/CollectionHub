@@ -312,3 +312,35 @@ export function filterByMaxPrice(
 export function isEngineStep(step: WizardStep): step is Step {
   return step !== 'commander' && step !== 'review';
 }
+
+/** Reopen Guided from a saved deck (plan phase 4, Nov 30): what Guided needs to keep building that deck. */
+export interface DeckInGuided {
+  commanderKey: string;
+  /** The deck's list as Guided holds it: the commander is always the first entry (Guided protects it). */
+  draftCards: DeckCard[];
+  /** Whether the saved list itself had the commander in it, so saving gives the deck back in the same shape. */
+  listHasCommander: boolean;
+}
+
+/** A saved deck as a Guided draft. Null when the deck has no commander (Guided starts from one). Copies, never moves. */
+export function draftFromDeck(deck: { commander?: string; cards: readonly DeckCard[] }): DeckInGuided | null {
+  const commander = deck.commander?.trim();
+  if (!commander) return null;
+  const key = norm(commander);
+  const cards = deck.cards.map((c) => ({ ...c }));
+  const at = cards.findIndex((c) => norm(c.name) === key);
+  if (at === -1) return { commanderKey: key, draftCards: [{ name: commander, qty: 1 }, ...cards], listHasCommander: false };
+  const [lead] = cards.splice(at, 1);
+  return { commanderKey: key, draftCards: [lead, ...cards], listHasCommander: true };
+}
+
+/** The Guided list back as the deck's card list: the commander only stays in it when the saved list had it. */
+export function deckCardsFromDraft(draft: readonly DeckCard[], commander: string, listHasCommander: boolean): DeckCard[] {
+  const key = norm(commander);
+  return draft.filter((c) => listHasCommander || norm(c.name) !== key).map((c) => ({ ...c }));
+}
+
+/** Where a reopened deck picks up: the first step still under its target's low end, else Review & Save. */
+export function firstOpenStep(reads: ReadonlyArray<{ step: WizardStep; have: number; target?: readonly [number, number] }>): WizardStep {
+  return reads.find((r) => r.target && r.have < r.target[0])?.step ?? 'review';
+}

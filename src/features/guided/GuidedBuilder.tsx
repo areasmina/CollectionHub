@@ -10,7 +10,8 @@ import { db, type Card, type Deck, type DeckCard } from '../../lib/db';
 import { bracketOf, deckStats, isLand } from '../../lib/deckstats';
 import { deckText } from '../../lib/export';
 import { haptic } from '../../lib/haptics';
-import { freeDeckName, onGuidedCommander, onPendingSeeds, openDeck, openDiscoverSub, takeGuidedCommander, takePendingSeeds } from '../../lib/nav';
+import { freeDeckName, onGuidedCommander, onGuidedDeck, onPendingSeeds, openDeck, openDiscoverSub, takeGuidedCommander, takeGuidedDeck, takePendingSeeds } from '../../lib/nav';
+import { saveDeckSnapshot } from '../../lib/deckhistory';
 import { exploreColours, sendToExplore } from '../../lib/journey';
 import { JourneyBar } from '../journey/JourneyBar';
 import { norm } from '../../lib/names';
@@ -22,10 +23,14 @@ import {
   MAX_SEED_CARDS,
   WIZARD_STEPS,
   WIZARD_STEP_HINTS,
+  type DeckInGuided,
   WIZARD_STEP_LABEL,
   adjustDeckCard,
   autoFillBasics,
+  deckCardsFromDraft,
+  draftFromDeck,
   filterByMaxPrice,
+  firstOpenStep,
   groupForTabletop,
   isEngineStep,
   matchCommandersForCards,
@@ -58,7 +63,23 @@ interface GuidedDraft {
   step: WizardStep;
   bracket: number;
   aggression: Aggression;
+  /** Set while Guided is building a saved deck (reopened from its page): saving writes back to it. */
+  editing?: EditingDeck | null;
 }
+
+/** The saved deck Guided is working on (plan phase 4). Its list in Guided is a copy until you save. */
+interface EditingDeck extends Pick<DeckInGuided, 'listHasCommander'> {
+  id: number;
+  name: string;
+  partner?: string;
+}
+
+const readEditing = (e: unknown): EditingDeck | null => {
+  const x = e as Partial<EditingDeck> | null | undefined;
+  return x && typeof x.id === 'number' && typeof x.name === 'string'
+    ? { id: x.id, name: x.name, listHasCommander: x.listHasCommander !== false, partner: typeof x.partner === 'string' ? x.partner : undefined }
+    : null;
+};
 
 const draftKeyFor = (profile: number) => `ch:guided_draft_${profile}`;
 
@@ -75,6 +96,7 @@ function loadGuidedDraft(profile: number): GuidedDraft | null {
       step: WIZARD_STEPS.includes(p.step as WizardStep) ? (p.step as WizardStep) : 'commander',
       bracket: typeof p.bracket === 'number' ? p.bracket : 3,
       aggression: p.aggression === 'patient' || p.aggression === 'hungry' || p.aggression === 'lethal' ? p.aggression : 'hungry',
+      editing: readEditing(p.editing),
     };
   } catch {
     return null;
@@ -100,13 +122,15 @@ export function GuidedBuilder({ profile, binderName, mine, onToast }: GuidedBuil
   const [draftCards, setDraftCards] = useState<DeckCard[]>(() => initialDraft?.draftCards ?? []);
   const [deckName, setDeckName] = useState(() => initialDraft?.deckName ?? '');
   const [saving, setSaving] = useState(false);
+  const [editing, setEditing] = useState<EditingDeck | null>(() => initialDraft?.editing ?? null);
 
   // Memory-lean: only query draft card keys (plus an 80-card fallback when binder is empty), never full db.cards.toArray()
   const draftKeys = useMemo(() => {
     const keys = draftCards.map((c) => norm(c.name));
     if (savedCommanderKey && !keys.includes(savedCommanderKey)) keys.push(savedCommanderKey);
+    if (editing?.partner && !keys.includes(norm(editing.partner))) keys.push(norm(editing.partner));
     return keys;
-  }, [draftCards, savedCommanderKey]);
+  }, [draftCards, editing?.partner, savedCommanderKey]);
 
   const extraDbCards =
     useLiveQuery(async () => {
@@ -138,7 +162,7 @@ export function GuidedBuilder({ profile, binderName, mine, onToast }: GuidedBuil
   // another commander is only replaced after you say so.
   const draftRef = useRef({ commanderKey: savedCommanderKey, cards: draftCards.length });
   draftRef.current = { commanderKey: commander?.key ?? savedCommanderKey, cards: draftCards.length };
-  const selectRef = useRef<(c: Card) => void>(() => {});
+  const selectRef = useRef<(c: Card, asked?: boolean) => void>(() => {});
   useEffect(() => {
     const apply = async (name: string) => {
       const key = norm(name);
@@ -150,13 +174,70 @@ export function GuidedBuilder({ profile, binderName, mine, onToast }: GuidedBuil
       setStartMode('commander');
       setSeedCards([]);
       setDeckName('');
-      selectRef.current(card);
+      setEditing(null);
+      selectRef.current(card, true);
     };
     const first = takeGuidedCommander();
     if (first) void apply(first);
     return onGuidedCommander((n) => void apply(n));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Plan phase 4 (Nov 30): a saved deck's START (or TOOLS · GUIDED BUILD) opens Guided on a copy of that deck's list,
+  // at the first step still under its target. Nothing is written until you save; a different draft is only replaced
+  // after you say so.
+  const live = useRef({ cardByKey, draftCards, editing, bracket, aggression });
+  live.current = { cardByKey, draftCards, editing, bracket, aggression };
+  useEffect(() => {
+    const listSig = (l: readonly DeckCard[]) => l.map((c) => `${norm(c.name)}×${c.qty}${c.foil ? 'f' : ''}`).sort().join('|');
+    const apply = async (id: number) => {
+      const deck = await db.decks.get(id);
+      const loaded = deck && deck.profile === profile ? draftFromDeck(deck) : null;
+      if (!deck || !loaded) {
+        onToast?.({ text: 'Guided needs a saved deck with a commander.' });
+        return;
+      }
+      const now = live.current;
+      const lead = now.cardByKey.get(loaded.commanderKey) ?? (await db.cards.where('key').equals(loaded.commanderKey).first());
+      if (!lead) {
+        onToast?.({ text: `${deck.commander} has no card data yet: try again once your cards have loaded.` });
+        return;
+      }
+      if (now.draftCards.length > 1 && listSig(now.draftCards) !== listSig(loaded.draftCards)) {
+        const ask =
+          now.editing?.id === id
+            ? `Reload "${deck.name}" as it is saved? Your unsaved Guided changes to it will be dropped.`
+            : `Open "${deck.name}" in Guided? Your current draft (${totalCardsIn(now.draftCards)} cards) will be replaced.`;
+        if (!confirm(ask)) return;
+      }
+      // Where to pick up: the same counts the steps show (brain/guided.ts stepPicks), read once from the deck as saved.
+      const keys = [...new Set([...loaded.draftCards.map((c) => norm(c.name)), ...(deck.partner ? [norm(deck.partner)] : [])])];
+      const byKey = new Map((await db.cards.where('key').anyOf(keys).toArray()).map((c) => [c.key, c] as const));
+      const lookup = withBasicFallback((n) => byKey.get(norm(n)));
+      const ctx = { deck: loaded.draftCards, cardOf: lookup, commander: lead.name, partner: deck.partner, bracket: now.bracket, aggression: now.aggression };
+      const reads = WIZARD_STEPS.filter(isEngineStep).map((st) => {
+        const r = stepPicks(st, [], ctx, { n: 0 });
+        return { step: st as WizardStep, have: r.have, target: r.target };
+      });
+      haptic('success');
+      setStartMode('commander');
+      setSeedCards([]);
+      setQuery('');
+      setCommander(lead);
+      setSavedCommanderKey(lead.key);
+      setDraftCards(loaded.draftCards);
+      setDeckName(deck.name);
+      setEditing({ id, name: deck.name, partner: deck.partner, listHasCommander: loaded.listHasCommander });
+      setStep(firstOpenStep(reads));
+    };
+    const first = takeGuidedDeck();
+    if (first != null) void apply(first);
+    return onGuidedDeck(() => {
+      const id = takeGuidedDeck();
+      if (id != null) void apply(id);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile]);
 
   // Receive seed cards handed off from Tag Builder ("BUILD WITH THESE TAGS →")
   useEffect(() => {
@@ -193,12 +274,13 @@ export function GuidedBuilder({ profile, binderName, mine, onToast }: GuidedBuil
         step,
         bracket,
         aggression,
+        editing,
       };
       localStorage.setItem(draftKeyFor(profile), JSON.stringify(payload));
     } catch {
       /* ignore storage errors */
     }
-  }, [aggression, bracket, commander, deckName, draftCards, profile, savedCommanderKey, step]);
+  }, [aggression, bracket, commander, deckName, draftCards, editing, profile, savedCommanderKey, step]);
 
   const resetDraft = () => {
     haptic('tap');
@@ -207,6 +289,7 @@ export function GuidedBuilder({ profile, binderName, mine, onToast }: GuidedBuil
     setDraftCards([]);
     setSeedCards([]);
     setDeckName('');
+    setEditing(null);
     setStep('commander');
     try {
       localStorage.removeItem(draftKeyFor(profile));
@@ -222,9 +305,11 @@ export function GuidedBuilder({ profile, binderName, mine, onToast }: GuidedBuil
     return binderCards.length > 0 ? binderCards : extraDbCards.filter((c) => c.legal !== false);
   }, [binderCards, extraDbCards]);
 
+  // A reopened deck with a second commander (Partner, Background…) builds in both colours; the second stays in the list.
+  const partnerCard = editing?.partner ? cardByKey.get(norm(editing.partner)) : undefined;
   const identity = useMemo(() => {
-    return commander ? pairIdentity(commander.ci) : [];
-  }, [commander]);
+    return commander ? pairIdentity(commander.ci, partnerCard?.ci) : [];
+  }, [commander, partnerCard]);
 
   const commanderMatches = useMemo(() => {
     const base = matchCommandersForCards(startMode === 'cards' ? seedCards : [], cardPool);
@@ -241,11 +326,17 @@ export function GuidedBuilder({ profile, binderName, mine, onToast }: GuidedBuil
       .slice(0, 24);
   }, [cardPool, query, seedCards, startMode]);
 
-  const selectCommander = (cmd: Card) => {
+  const selectCommander = (cmd: Card, asked = false) => {
+    if (editing) {
+      // Picking another commander starts a new deck; the saved one is left exactly as it is.
+      if (!asked && !confirm(`Start a new deck with ${cmd.name}? "${editing.name}" stays as it is saved.`)) return;
+      setEditing(null);
+      setDeckName('');
+    }
     haptic('success');
     setCommander(cmd);
     setSavedCommanderKey(cmd.key);
-    if (!deckName.trim()) {
+    if (editing || !deckName.trim()) {
       setDeckName(`${cmd.name.split(',')[0]} (Guided)`);
     }
     const nextCards: DeckCard[] = [{ name: cmd.name, qty: 1 }];
@@ -274,7 +365,7 @@ export function GuidedBuilder({ profile, binderName, mine, onToast }: GuidedBuil
 
   const adjustCard = useCallback(
     (name: string, delta: number) => {
-      if (commander && norm(name) === commander.key && delta < 0) return;
+      if (delta < 0 && ((commander && norm(name) === commander.key) || (editing?.partner && norm(name) === norm(editing.partner)))) return;
       haptic('tap');
       setDraftCards((prev) => {
         if (delta > 0 && !BASICS.has(norm(name)) && prev.some((c) => norm(c.name) === norm(name))) {
@@ -283,7 +374,7 @@ export function GuidedBuilder({ profile, binderName, mine, onToast }: GuidedBuil
         return adjustDeckCard(prev, name, delta);
       });
     },
-    [commander]
+    [commander, editing?.partner]
   );
 
   // Candidates in commander colour identity from binder/cached cards.
@@ -301,6 +392,7 @@ export function GuidedBuilder({ profile, binderName, mine, onToast }: GuidedBuil
         deck: draftCards,
         cardOf,
         commander: commander.name,
+        partner: editing?.partner,
         bracket,
         aggression,
       },
@@ -310,7 +402,7 @@ export function GuidedBuilder({ profile, binderName, mine, onToast }: GuidedBuil
       ...raw,
       picks: filterByMaxPrice(raw.picks, (n) => cardByKey.get(norm(n)), maxPriceCad),
     };
-  }, [aggression, bracket, candidates, cardByKey, cardOf, commander, draftCards, identity, maxPriceCad, step]);
+  }, [aggression, bracket, candidates, cardByKey, cardOf, commander, draftCards, editing?.partner, identity, maxPriceCad, step]);
 
   const totalCount = totalCardsIn(draftCards);
 
@@ -369,7 +461,7 @@ export function GuidedBuilder({ profile, binderName, mine, onToast }: GuidedBuil
       const raw = stepPicks(
         st,
         candidates,
-        { deck: next, cardOf, commander: commander.name, bracket, aggression },
+        { deck: next, cardOf, commander: commander.name, partner: editing?.partner, bracket, aggression },
         { n: st === 'rest' ? 80 : 40, identity }
       );
       const picks = filterByMaxPrice(raw.picks, (n) => cardByKey.get(norm(n)), maxPriceCad);
@@ -421,10 +513,36 @@ export function GuidedBuilder({ profile, binderName, mine, onToast }: GuidedBuil
     );
   }, [draftCards, mine]);
 
-  const saveDeck = async () => {
+  const clearDraft = () => {
+    try {
+      localStorage.removeItem(draftKeyFor(profile));
+    } catch {}
+  };
+
+  /** Saves the build. A reopened deck gets its list back in place (after a HISTORY checkpoint, so the version before
+   *  Guided can be put back); `asNew` (or a deck deleted meanwhile) saves a new deck instead, leaving the old one alone. */
+  const saveDeck = async (asNew = false) => {
     if (!commander || saving) return;
     setSaving(true);
     try {
+      const saved = editing && !asNew ? await db.decks.get(editing.id) : undefined;
+      if (saved?.id !== undefined && saved.profile === profile) {
+        const wantedName = deckName.trim() || saved.name;
+        const name = wantedName === saved.name ? saved.name : await freeDeckName(profile, wantedName, saved.id);
+        saveDeckSnapshot(saved, 'Before Guided edit');
+        await db.decks.update(saved.id, {
+          name,
+          cards: deckCardsFromDraft(draftCards, commander.name, editing!.listHasCommander),
+          updated: Date.now(),
+        });
+        clearDraft();
+        setEditing(null);
+        haptic('success');
+        onToast?.({ text: `Saved changes to "${name}" (${totalCount} cards). The version before is in HISTORY.` });
+        openDeck(name);
+        return;
+      }
+      if (editing && !asNew) onToast?.({ text: `"${editing.name}" is no longer in My Decks: saving this build as a new deck.` });
       const wanted = deckName.trim() || `${commander.name} (Guided)`;
       const name = await freeDeckName(profile, wanted);
       const deck: Deck = {
@@ -434,11 +552,11 @@ export function GuidedBuilder({ profile, binderName, mine, onToast }: GuidedBuil
         cards: draftCards,
         updated: Date.now(),
         source: 'guided',
+        ...(editing?.partner ? { partner: editing.partner } : {}),
       };
       await db.decks.add(deck);
-      try {
-        localStorage.removeItem(draftKeyFor(profile));
-      } catch {}
+      clearDraft();
+      setEditing(null);
       haptic('success');
       onToast?.({ text: `Saved "${name}" (${totalCount} cards).` });
       openDeck(name);
@@ -466,8 +584,8 @@ export function GuidedBuilder({ profile, binderName, mine, onToast }: GuidedBuil
   };
 
   const classicPiles = useMemo(() => {
-    return groupForTabletop(draftCards, cardOf, groupBy, commander?.name);
-  }, [cardOf, commander, draftCards, groupBy]);
+    return groupForTabletop(draftCards, cardOf, groupBy, commander?.name, editing?.partner);
+  }, [cardOf, commander, draftCards, editing?.partner, groupBy]);
 
   return (
     <section className={s.shell} aria-label="Guided deckbuilder">
@@ -520,6 +638,15 @@ export function GuidedBuilder({ profile, binderName, mine, onToast }: GuidedBuil
         </div>
       </header>
 
+      {/* Plan phase 4: say plainly which saved deck this is and what saving does to it. */}
+      {editing && (
+        <p className={s.editingStrip} role="status" data-testid="guided-editing">
+          <span className={s.editingTag}>Building a saved deck</span>
+          <strong className={s.editingName}>{editing.name}</strong>
+          <span className={s.editingNote}>Changes stay here until you save. Saving updates this deck; the version before goes to HISTORY.</span>
+        </p>
+      )}
+
       {/* The journey (Nov 27): EXPLORE takes the commander's colours to the tag graph; TUNE saves this build as a deck
           and opens it in the Forge (the same save as REVIEW & SAVE). */}
       <JourneyBar
@@ -569,6 +696,7 @@ export function GuidedBuilder({ profile, binderName, mine, onToast }: GuidedBuil
             <TabletopView
               cards={draftCards}
               commander={commander.name}
+              partner={editing?.partner}
               identity={identity}
               groupBy={groupBy}
               onGroupBy={setGroupBy}
@@ -590,7 +718,7 @@ export function GuidedBuilder({ profile, binderName, mine, onToast }: GuidedBuil
                     <p className={s.mutedNote}>None yet</p>
                   ) : (
                     pile.cards.map((entry) => {
-                      const isLead = commander && norm(entry.name) === commander.key;
+                      const isLead = (commander && norm(entry.name) === commander.key) || (editing?.partner && norm(entry.name) === norm(editing.partner));
                       return (
                         <div key={entry.name} className={s.pickRow}>
                           <span className={s.pickName}>
@@ -921,8 +1049,13 @@ export function GuidedBuilder({ profile, binderName, mine, onToast }: GuidedBuil
                   disabled={saving}
                   onClick={() => void saveDeck()}
                 >
-                  {saving ? 'Saving...' : 'Save to My Decks'}
+                  {saving ? 'Saving...' : editing ? 'Save changes to deck' : 'Save to My Decks'}
                 </button>
+                {editing && (
+                  <button type="button" className={s.btn} disabled={saving} onClick={() => void saveDeck(true)}>
+                    Save as new deck
+                  </button>
+                )}
                 <button type="button" className={s.btn} onClick={() => void copyList()}>
                   Copy Decklist
                 </button>
