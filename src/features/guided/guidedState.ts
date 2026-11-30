@@ -200,7 +200,9 @@ export function groupForTabletop(
   mode: TabletopGroupBy,
   commander?: string,
   partner?: string,
-  placement: TabletopPlacement = 'primary'
+  placement: TabletopPlacement = 'primary',
+  /** Your own counts by pile id (plan phase 3): shown in place of the usual range. */
+  pileTargets?: Readonly<Record<string, [number, number] | undefined>>
 ): TabletopPile[] {
   const resolve = withBasicFallback(cardOf as (name: string) => Card | undefined);
   const leadSet = new Set([commander, partner].filter(Boolean).map((n) => norm(n!)));
@@ -218,6 +220,7 @@ export function groupForTabletop(
     targetById.set('Lands', [35, 38]);
     for (const r of ROLE_ORDER) targetById.set(r.label, r.target);
     targetById.set('Plan / Synergy', [20, 32]);
+    for (const [id, t] of Object.entries(pileTargets ?? {})) if (t) targetById.set(id, t);
 
     for (const entry of cards) {
       if (leadSet.has(norm(entry.name))) {
@@ -344,3 +347,78 @@ export function deckCardsFromDraft(draft: readonly DeckCard[], commander: string
 export function firstOpenStep(reads: ReadonlyArray<{ step: WizardStep; have: number; target?: readonly [number, number] }>): WizardStep {
   return reads.find((r) => r.target && r.have < r.target[0])?.step ?? 'review';
 }
+
+/** Your own targets per step (plan phase 3, Nov 30). The brain's picks and scores never change: a target only moves
+ *  the "Target" a step shows, what Auto-fill stops at, and where a reopened deck picks up. */
+export type TargetStep = 'lands' | 'ramp' | 'draw' | 'removal' | 'wipes' | 'plan';
+export const TARGET_STEPS: readonly TargetStep[] = ['lands', 'ramp', 'draw', 'removal', 'wipes', 'plan'];
+export type StepTargets = Partial<Record<TargetStep, number>>;
+
+/** The range a count may take, so a mistyped tap can't ask for 0 lands or 60 wipes. */
+export const TARGET_LIMITS: Record<TargetStep, readonly [number, number]> = {
+  lands: [28, 45],
+  ramp: [0, 20],
+  draw: [0, 20],
+  removal: [0, 20],
+  wipes: [0, 10],
+  plan: [0, 15],
+};
+
+/** Starting points, not rules: each sets a few counts and leaves the rest on the bracket + dial default. */
+export const TARGET_PRESETS: ReadonlyArray<{ id: string; label: string; note: string; targets: StepTargets }> = [
+  { id: 'dial', label: 'Dial', note: 'The counts your bracket and dial suggest', targets: {} },
+  { id: 'landfall', label: 'Landfall', note: '38 lands, 12 ramp: for decks that want land drops every turn', targets: { lands: 38, ramp: 12 } },
+  { id: 'control', label: 'Control', note: '12 draw, 10 removal, 4 wipes: answer first, win late', targets: { draw: 12, removal: 10, wipes: 4 } },
+  { id: 'fast', label: 'Fast', note: '33 lands, 1 wipe, 7 win cards: a low curve that ends games', targets: { lands: 33, wipes: 1, plan: 7 } },
+];
+
+export function clampTarget(step: TargetStep, n: number): number {
+  const [lo, hi] = TARGET_LIMITS[step];
+  return Math.min(hi, Math.max(lo, Math.round(n)));
+}
+
+/** Targets read back from storage: anything that is not a step with a whole number in range is dropped. */
+export function readTargets(x: unknown): StepTargets {
+  const out: StepTargets = {};
+  if (!x || typeof x !== 'object') return out;
+  for (const st of TARGET_STEPS) {
+    const v = (x as Record<string, unknown>)[st];
+    if (typeof v === 'number' && Number.isFinite(v)) out[st] = clampTarget(st, v);
+  }
+  return out;
+}
+
+/** One step's count changed (undefined = back to the default). Returns a new object. */
+export function withTarget(t: StepTargets, step: TargetStep, n: number | undefined): StepTargets {
+  const next = { ...t };
+  if (n === undefined) delete next[step];
+  else next[step] = clampTarget(step, n);
+  return next;
+}
+
+/** The target a step shows: yours as an exact count, else the brain's range. */
+export function effectiveTarget(step: string, brain: readonly [number, number] | undefined, t: StepTargets): [number, number] | undefined {
+  const mine = (TARGET_STEPS as readonly string[]).includes(step) ? t[step as TargetStep] : undefined;
+  return mine !== undefined ? [mine, mine] : brain ? [brain[0], brain[1]] : undefined;
+}
+
+/** Which preset these targets are, or 'custom' once a count was changed by hand. */
+export function presetOf(t: StepTargets): string {
+  const keys = (o: StepTargets) => TARGET_STEPS.filter((s) => o[s] !== undefined);
+  const hit = TARGET_PRESETS.find((p) => keys(p.targets).length === keys(t).length && keys(t).every((s) => p.targets[s] === t[s]));
+  return hit?.id ?? 'custom';
+}
+
+/** Slots the targets ask for (commander included): more than 100 means they can't all be met. */
+export function targetSlots(lows: readonly number[]): number {
+  return 1 + lows.reduce((n, x) => n + x, 0);
+}
+
+/** Tabletop pile ids for the steps that have a pile of their own. */
+export const PILE_FOR_STEP: Partial<Record<TargetStep, string>> = {
+  lands: 'Lands',
+  ramp: 'Ramp',
+  draw: 'Card Advantage',
+  removal: 'Removal',
+  wipes: 'Board Wipes',
+};

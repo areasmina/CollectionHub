@@ -8,11 +8,17 @@ import {
   autoFillBasics,
   deckCardsFromDraft,
   draftFromDeck,
+  effectiveTarget,
   filterByMaxPrice,
   firstOpenStep,
   groupForTabletop,
   matchCommandersForCards,
+  presetOf,
+  readTargets,
+  targetSlots,
+  TARGET_PRESETS,
   totalCardsIn,
+  withTarget,
 } from './guidedState';
 
 function mkCard(name: string, partial: Partial<Card> = {}): Card {
@@ -214,5 +220,40 @@ describe('reopen Guided from a saved deck (plan phase 4)', () => {
       { step: 'rest', have: 100, target: [100, 100] },
     ])).toBe('review');
     expect(firstOpenStep([{ step: 'plan', have: 0 }])).toBe('review');
+  });
+});
+
+describe('your own targets per step (plan phase 3)', () => {
+  it('shows your count as an exact target, else the brain range', () => {
+    expect(effectiveTarget('ramp', [9, 12], { ramp: 14 })).toEqual([14, 14]);
+    expect(effectiveTarget('ramp', [9, 12], { draw: 14 })).toEqual([9, 12]);
+    expect(effectiveTarget('rest', [100, 100], { ramp: 14 })).toEqual([100, 100]);
+    expect(effectiveTarget('plan', undefined, {})).toBeUndefined();
+  });
+
+  it('keeps counts in range and drops anything odd read back from storage', () => {
+    expect(withTarget({}, 'lands', 99)).toEqual({ lands: 45 });
+    expect(withTarget({}, 'wipes', -3)).toEqual({ wipes: 0 });
+    expect(withTarget({ ramp: 10, draw: 9 }, 'ramp', undefined)).toEqual({ draw: 9 });
+    expect(readTargets({ lands: 36.6, ramp: 'x', hack: 5, wipes: Infinity })).toEqual({ lands: 37 });
+    expect(readTargets(null)).toEqual({});
+    expect(readTargets('[1,2]')).toEqual({});
+  });
+
+  it('names the preset, or custom once a count is changed by hand', () => {
+    expect(presetOf({})).toBe('dial');
+    for (const p of TARGET_PRESETS) expect(presetOf({ ...p.targets })).toBe(p.id);
+    expect(presetOf(withTarget(TARGET_PRESETS[1].targets, 'ramp', 13))).toBe('custom');
+  });
+
+  it('counts the slots targets ask for, commander included', () => {
+    expect(targetSlots([37, 10, 10, 8, 3, 4])).toBe(73);
+    expect(targetSlots([45, 20, 20, 20])).toBe(106);
+  });
+
+  it('puts your count on its Tabletop pile and leaves the others alone', () => {
+    const piles = groupForTabletop([], () => undefined, 'categories', undefined, undefined, 'primary', { Ramp: [14, 14] });
+    expect(piles.find((p) => p.id === 'Ramp')?.target).toEqual([14, 14]);
+    expect(piles.find((p) => p.id === 'Removal')?.target).toEqual([7, 10]);
   });
 });

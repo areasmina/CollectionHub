@@ -600,3 +600,69 @@
   font-size: 13px;
   color: var(--mo-muted);
 }
+
+/* Plan phase 3: your own target for the step. Stepper buttons are a full 44px tap target. */
+.targetRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mo-s2);
+}
+
+.targetBtn {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--mo-line-2);
+  border-radius: var(--mo-r-sm);
+  background: var(--mo-surface-2);
+  color: var(--mo-text);
+  font-family: var(--mo-mono);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.targetBtn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+
+.targetValue {
+  min-width: 3.5ch;
+  text-align: center;
+  font-family: var(--mo-mono);
+  font-size: 15px;
+  color: var(--mo-text);
+}
+
+.targetSource {
+  font-family: var(--mo-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mo-muted);
+}
+
+.targetReset {
+  min-height: 44px;
+  padding: 0 var(--mo-s2);
+  border: 0;
+  background: transparent;
+  color: var(--mo-hazard);
+  font-family: var(--mo-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.targetWarn {
+  margin: 0;
+  padding: var(--mo-s2) var(--mo-s3);
+  border-left: 3px solid var(--mo-red);
+  background: var(--mo-red-soft);
+  color: var(--mo-text);
+  font-size: 13px;
+}
