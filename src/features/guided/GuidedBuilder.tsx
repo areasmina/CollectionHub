@@ -21,6 +21,10 @@ import s from './GuidedBuilder.module.css';
 import { TabletopView } from './TabletopView';
 import {
   MAX_SEED_CARDS,
+  PILE_FOR_STEP,
+  TARGET_LIMITS,
+  TARGET_PRESETS,
+  TARGET_STEPS,
   WIZARD_STEPS,
   WIZARD_STEP_HINTS,
   type DeckInGuided,
@@ -29,12 +33,19 @@ import {
   autoFillBasics,
   deckCardsFromDraft,
   draftFromDeck,
+  effectiveTarget,
   filterByMaxPrice,
   firstOpenStep,
   groupForTabletop,
   isEngineStep,
   matchCommandersForCards,
+  presetOf,
+  readTargets,
+  targetSlots,
   totalCardsIn,
+  withTarget,
+  type StepTargets,
+  type TargetStep,
   withBasicFallback,
   type TabletopGroupBy,
   type WizardStep,
@@ -82,6 +93,16 @@ const readEditing = (e: unknown): EditingDeck | null => {
 };
 
 const draftKeyFor = (profile: number) => `ch:guided_draft_${profile}`;
+/** Your own targets (plan phase 3) are a preference of this binder, kept across builds, not part of one draft. */
+const targetsKeyFor = (profile: number) => `ch:guided_targets_${profile}`;
+function loadTargets(profile: number): StepTargets {
+  try {
+    return readTargets(JSON.parse(localStorage.getItem(targetsKeyFor(profile)) ?? 'null'));
+  } catch {
+    return {};
+  }
+}
+const isTargetStep = (st: string): st is TargetStep => (TARGET_STEPS as readonly string[]).includes(st);
 
 function loadGuidedDraft(profile: number): GuidedDraft | null {
   try {
@@ -123,6 +144,15 @@ export function GuidedBuilder({ profile, binderName, mine, onToast }: GuidedBuil
   const [deckName, setDeckName] = useState(() => initialDraft?.deckName ?? '');
   const [saving, setSaving] = useState(false);
   const [editing, setEditing] = useState<EditingDeck | null>(() => initialDraft?.editing ?? null);
+  const [targets, setTargets] = useState<StepTargets>(() => loadTargets(profile));
+  useEffect(() => {
+    try {
+      if (Object.keys(targets).length) localStorage.setItem(targetsKeyFor(profile), JSON.stringify(targets));
+      else localStorage.removeItem(targetsKeyFor(profile));
+    } catch {
+      /* ignore storage errors */
+    }
+  }, [profile, targets]);
 
   // Memory-lean: only query draft card keys (plus an 80-card fallback when binder is empty), never full db.cards.toArray()
   const draftKeys = useMemo(() => {
@@ -186,8 +216,8 @@ export function GuidedBuilder({ profile, binderName, mine, onToast }: GuidedBuil
   // Plan phase 4 (Nov 30): a saved deck's START (or TOOLS · GUIDED BUILD) opens Guided on a copy of that deck's list,
   // at the first step still under its target. Nothing is written until you save; a different draft is only replaced
   // after you say so.
-  const live = useRef({ cardByKey, draftCards, editing, bracket, aggression });
-  live.current = { cardByKey, draftCards, editing, bracket, aggression };
+  const live = useRef({ cardByKey, draftCards, editing, bracket, aggression, targets });
+  live.current = { cardByKey, draftCards, editing, bracket, aggression, targets };
   useEffect(() => {
     const listSig = (l: readonly DeckCard[]) => l.map((c) => `${norm(c.name)}×${c.qty}${c.foil ? 'f' : ''}`).sort().join('|');
     const apply = async (id: number) => {
@@ -217,7 +247,7 @@ export function GuidedBuilder({ profile, binderName, mine, onToast }: GuidedBuil
       const ctx = { deck: loaded.draftCards, cardOf: lookup, commander: lead.name, partner: deck.partner, bracket: now.bracket, aggression: now.aggression };
       const reads = WIZARD_STEPS.filter(isEngineStep).map((st) => {
         const r = stepPicks(st, [], ctx, { n: 0 });
-        return { step: st as WizardStep, have: r.have, target: r.target };
+        return { step: st as WizardStep, have: r.have, target: effectiveTarget(st, r.target, now.targets) };
       });
       haptic('success');
       setStartMode('commander');
@@ -400,9 +430,24 @@ export function GuidedBuilder({ profile, binderName, mine, onToast }: GuidedBuil
     );
     return {
       ...raw,
+      brainTarget: raw.target,
+      target: effectiveTarget(step, raw.target, targets),
       picks: filterByMaxPrice(raw.picks, (n) => cardByKey.get(norm(n)), maxPriceCad),
     };
-  }, [aggression, bracket, candidates, cardByKey, cardOf, commander, draftCards, editing?.partner, identity, maxPriceCad, step]);
+  }, [aggression, bracket, candidates, cardByKey, cardOf, commander, draftCards, editing?.partner, identity, maxPriceCad, step, targets]);
+
+  // How many slots all the targets ask for, so it's said plainly when they can't all fit in 100 cards.
+  const slotsAsked = useMemo(() => {
+    if (!commander) return 0;
+    const ctx = { deck: draftCards, cardOf, commander: commander.name, partner: editing?.partner, bracket, aggression };
+    return targetSlots(TARGET_STEPS.map((st) => effectiveTarget(st, stepPicks(st, [], ctx, { n: 0 }).target, targets)?.[0] ?? 0));
+  }, [aggression, bracket, cardOf, commander, draftCards, editing?.partner, targets]);
+
+  const pileTargets = useMemo(
+    () => Object.fromEntries(TARGET_STEPS.flatMap((st) => (PILE_FOR_STEP[st] && targets[st] !== undefined ? [[PILE_FOR_STEP[st]!, [targets[st]!, targets[st]!] as [number, number]]] : []))),
+    [targets],
+  );
+  const activePreset = presetOf(targets);
 
   const totalCount = totalCardsIn(draftCards);
 
@@ -465,8 +510,9 @@ export function GuidedBuilder({ profile, binderName, mine, onToast }: GuidedBuil
         { n: st === 'rest' ? 80 : 40, identity }
       );
       const picks = filterByMaxPrice(raw.picks, (n) => cardByKey.get(norm(n)), maxPriceCad);
+      const target = effectiveTarget(st, raw.target, targets);
       if (st === 'lands') {
-        const targetLands = raw.target?.[0] ?? 37;
+        const targetLands = target?.[0] ?? 37;
         let currentLands = next.reduce((n, c) => n + (isLand(cardOf(c.name)?.type) ? c.qty : 0), 0);
         for (const p of picks) {
           if (currentLands >= targetLands || totalCardsIn(next) >= 100) break;
@@ -477,7 +523,7 @@ export function GuidedBuilder({ profile, binderName, mine, onToast }: GuidedBuil
         next = autoFillBasics(next, cardOf, identity, targetLands, 100);
         continue;
       }
-      const targetMin = raw.target?.[0] ?? (st === 'rest' ? 99 : 8);
+      const targetMin = target?.[0] ?? (st === 'rest' ? 99 : 8);
       const need =
         st === 'rest'
           ? Math.max(0, 100 - totalCardsIn(next))
@@ -584,8 +630,8 @@ export function GuidedBuilder({ profile, binderName, mine, onToast }: GuidedBuil
   };
 
   const classicPiles = useMemo(() => {
-    return groupForTabletop(draftCards, cardOf, groupBy, commander?.name, editing?.partner);
-  }, [cardOf, commander, draftCards, editing?.partner, groupBy]);
+    return groupForTabletop(draftCards, cardOf, groupBy, commander?.name, editing?.partner, 'primary', pileTargets);
+  }, [cardOf, commander, draftCards, editing?.partner, groupBy, pileTargets]);
 
   return (
     <section className={s.shell} aria-label="Guided deckbuilder">
@@ -702,6 +748,7 @@ export function GuidedBuilder({ profile, binderName, mine, onToast }: GuidedBuil
               onGroupBy={setGroupBy}
               cardOf={cardOf}
               onAdjustCard={adjustCard}
+              pileTargets={pileTargets}
             />
           ) : (
             <div className={s.classicGroups}>
@@ -711,7 +758,7 @@ export function GuidedBuilder({ profile, binderName, mine, onToast }: GuidedBuil
                     <span>{pile.label}</span>
                     <span>
                       {pile.count}
-                      {pile.target ? ` / ${pile.target[0]}–${pile.target[1]}` : ''}
+                      {pile.target ? ` / ${pile.target[0] === pile.target[1] ? pile.target[0] : `${pile.target[0]}–${pile.target[1]}`}` : ''}
                     </span>
                   </header>
                   {pile.cards.length === 0 ? (
@@ -928,13 +975,79 @@ export function GuidedBuilder({ profile, binderName, mine, onToast }: GuidedBuil
                     ))}
                   </div>
                 </div>
+
+                {/* Plan phase 3: your own counts. A preset fills a few; the rest stay on the bracket + dial. */}
+                <div className={s.dialGroup}>
+                  <span className={s.dialLabel}>Targets</span>
+                  <div className={s.seg} role="group" aria-label="Target presets">
+                    {TARGET_PRESETS.map((p) => (
+                      <button
+                        key={p.id}
+                        type="button"
+                        className={s.segBtn}
+                        aria-pressed={activePreset === p.id}
+                        title={p.note}
+                        onClick={() => (haptic('select'), setTargets({ ...p.targets }))}
+                      >
+                        {p.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
+              <p className={s.mutedNote} data-testid="target-note">
+                {activePreset === 'custom'
+                  ? 'Targets: your own counts. Steps you did not change follow your bracket and dial.'
+                  : `Targets: ${TARGET_PRESETS.find((p) => p.id === activePreset)!.note}.`}{' '}
+                Your targets change the counts and where Auto-fill stops, never which cards are suggested.
+              </p>
+              {slotsAsked > 100 && (
+                <p className={s.targetWarn} role="status">
+                  Your targets ask for {slotsAsked} slots and a deck has 100. Lower one, or Auto-fill stops at 100.
+                </p>
+              )}
 
               <div className={s.actionsRow} style={{ justifyContent: 'space-between' }}>
-                <span className={s.counterBadge}>
-                  Have: {stepRead.have}
-                  {stepRead.target ? ` · Target: ${stepRead.target[0]}–${stepRead.target[1]}` : ''}
-                </span>
+                {isTargetStep(step) ? (
+                  <div className={s.targetRow} role="group" aria-label={`${WIZARD_STEP_LABEL[step]} target`}>
+                    <span className={s.counterBadge}>Have: {stepRead.have}</span>
+                    <span className={s.dialLabel}>Target</span>
+                    <button
+                      type="button"
+                      className={s.targetBtn}
+                      aria-label={`Lower ${WIZARD_STEP_LABEL[step]} target`}
+                      disabled={(stepRead.target?.[0] ?? 0) <= TARGET_LIMITS[step][0]}
+                      onClick={() => (haptic('tap'), setTargets((t) => withTarget(t, step, (stepRead.target?.[0] ?? 0) - 1)))}
+                    >
+                      −
+                    </button>
+                    <output className={s.targetValue} aria-live="polite" data-testid="step-target">
+                      {targets[step] ?? (stepRead.target ? `${stepRead.target[0]}–${stepRead.target[1]}` : '–')}
+                    </output>
+                    <button
+                      type="button"
+                      className={s.targetBtn}
+                      aria-label={`Raise ${WIZARD_STEP_LABEL[step]} target`}
+                      disabled={(stepRead.target?.[0] ?? 0) >= TARGET_LIMITS[step][1]}
+                      onClick={() => (haptic('tap'), setTargets((t) => withTarget(t, step, (stepRead.target?.[0] ?? 0) + 1)))}
+                    >
+                      +
+                    </button>
+                    <span className={s.targetSource}>
+                      {targets[step] !== undefined ? 'Yours' : 'Bracket + dial'}
+                    </span>
+                    {targets[step] !== undefined && stepRead.brainTarget && (
+                      <button type="button" className={s.targetReset} onClick={() => (haptic('tap'), setTargets((t) => withTarget(t, step, undefined)))}>
+                        Back to {stepRead.brainTarget[0]}–{stepRead.brainTarget[1]}
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <span className={s.counterBadge}>
+                    Have: {stepRead.have}
+                    {stepRead.target ? ` · Target: ${stepRead.target[0]}–${stepRead.target[1]}` : ''}
+                  </span>
+                )}
                 <button
                   type="button"
                   className={`${s.btn} ${s.btnHazard}`}
@@ -944,7 +1057,7 @@ export function GuidedBuilder({ profile, binderName, mine, onToast }: GuidedBuil
                 </button>
               </div>
 
-              <div className={s.pickList}>
+              <div className={s.pickList} data-testid="pick-list">
                 {stepRead.picks.length === 0 ? (
                   <p className={s.mutedNote}>
                     No unpicked {WIZARD_STEP_LABEL[step].toLowerCase()} suggestions left in this

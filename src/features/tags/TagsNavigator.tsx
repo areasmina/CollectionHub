@@ -5,7 +5,7 @@ import { cardFromList, cardList, smallPic, type CardList } from '../../lib/cardl
 import { db, type Card } from '../../lib/db';
 import { haptic } from '../../lib/haptics';
 import { norm } from '../../lib/names';
-import { onPendingTag, openDeck, openDiscoverSub, openGuidedWithSeeds, takePendingTag } from '../../lib/nav';
+import { onPendingTag, openDeck, openDiscoverSub, openGuidedWithDeck, openGuidedWithSeeds, takePendingTag } from '../../lib/nav';
 import { canAddFromExplore, onExplore, peekExplore, takeExplore } from '../../lib/journey';
 import { addToDeck } from '../../lib/deckedit';
 import { JourneyBar } from '../journey/JourneyBar';
@@ -287,7 +287,11 @@ export function TagsNavigator({
         current="explore"
         done={target ? ['start'] : []}
         blocked={target ? {} : { tune: 'Save your deck in START first (or open one in My Decks): TUNE is its Forge' }}
-        onPick={(step) => (step === 'start' ? openDiscoverSub('guided') : target && openDeck(target.name))}
+        onPick={(step) => {
+          // START goes back to the deck this graph is adding into, in Guided (plan phase 4); otherwise Guided as it was
+          if (step === 'start') return target?.id !== undefined && target.commander ? openGuidedWithDeck(target.id) : openDiscoverSub('guided');
+          if (target) openDeck(target.name);
+        }}
       />
       {target && (
         <p className={styles.target} role="status">

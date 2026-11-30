@@ -13,7 +13,7 @@ test.beforeEach(async ({ page }) => {
 const bar = (page: Page) => page.getByRole('navigation', { name: 'Deckbuilding journey' });
 const stepBtn = (page: Page, name: 'START' | 'EXPLORE' | 'TUNE') => bar(page).getByRole('button', { name, exact: true });
 
-test('Deck page sits at TUNE; EXPLORE opens the tag graph in the deck’s colours; START opens Guided', async ({ page }, info) => {
+test('Deck page sits at TUNE; EXPLORE opens the tag graph in the deck’s colours; START reopens the deck in Guided', async ({ page }, info) => {
   await page.evaluate(() => localStorage.setItem('ch:tab', 'decks'));
   await page.reload();
   await page.locator('.dtile .dcard').first().click();
@@ -38,7 +38,8 @@ test('Deck page sits at TUNE; EXPLORE opens the tag graph in the deck’s colour
 
   await stepBtn(page, 'START').click();
   await expect(bar(page).locator('[aria-current="step"]')).toHaveText(/START/);
-  await expect(page.getByText('Step 1 of 9', { exact: false })).toBeVisible();
+  // Nov 30: the graph was adding into this deck, so START reopens the deck in Guided (not an empty builder)
+  await expect(page.getByTestId('guided-editing')).toContainText('Tatyova Lands');
 });
 
 test('Guided: TUNE waits for a commander, then saves the build as a deck and opens it at TUNE', async ({ page }) => {

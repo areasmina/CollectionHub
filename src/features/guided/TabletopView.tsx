@@ -20,6 +20,8 @@ interface TabletopViewProps {
   onGroupBy: (mode: TabletopGroupBy) => void;
   cardOf: (name: string) => Pick<Card, 'type' | 'text' | 'cmc' | 'mana' | 'ci' | 'usd' | 'img'> | undefined;
   onAdjustCard: (name: string, delta: number) => void;
+  /** Your own counts by pile id (plan phase 3). */
+  pileTargets?: Readonly<Record<string, [number, number] | undefined>>;
 }
 
 export function TabletopView({
@@ -31,12 +33,13 @@ export function TabletopView({
   onGroupBy,
   cardOf,
   onAdjustCard,
+  pileTargets,
 }: TabletopViewProps) {
   const [placement, setPlacement] = useState<TabletopPlacement>('primary');
   const [stackStyle, setStackStyle] = useState<TabletopStackStyle>('compact');
 
   const resolve = withBasicFallback(cardOf);
-  const piles = groupForTabletop(cards, resolve, groupBy, commander, partner, placement);
+  const piles = groupForTabletop(cards, resolve, groupBy, commander, partner, placement, pileTargets);
   const leadSet = new Set([commander, partner].filter(Boolean).map((n) => norm(n!)));
 
   const colorBasics = identity
@@ -158,7 +161,7 @@ export function TabletopView({
                 <span>{pile.label}</span>
                 <span className={hitTarget ? s.pileCountOk : undefined}>
                   {pile.count}
-                  {pile.target ? ` / ${pile.target[0]}–${pile.target[1]}` : ''}
+                  {pile.target ? ` / ${pile.target[0] === pile.target[1] ? pile.target[0] : `${pile.target[0]}–${pile.target[1]}`}` : ''}
                 </span>
               </header>
 
