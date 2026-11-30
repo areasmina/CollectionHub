@@ -14,10 +14,12 @@ import {
   groupForTabletop,
   matchCommandersForCards,
   presetOf,
+  readMoves,
   readTargets,
   targetSlots,
   TARGET_PRESETS,
   totalCardsIn,
+  withMove,
   withTarget,
 } from './guidedState';
 
@@ -255,5 +257,47 @@ describe('your own targets per step (plan phase 3)', () => {
     const piles = groupForTabletop([], () => undefined, 'categories', undefined, undefined, 'primary', { Ramp: [14, 14] });
     expect(piles.find((p) => p.id === 'Ramp')?.target).toEqual([14, 14]);
     expect(piles.find((p) => p.id === 'Removal')?.target).toEqual([7, 10]);
+  });
+});
+
+describe('dragging cards between Tabletop piles (plan phase 2)', () => {
+  const meta: Record<string, Partial<Card>> = {
+    'Sol Ring': { type: 'Artifact', text: '{T}: Add {C}{C}.', cmc: 1 },
+    'Ponder': { type: 'Sorcery', text: 'Look at the top three cards of your library. Draw a card.', cmc: 1 },
+    'Forest': { type: 'Basic Land — Forest', text: '', cmc: 0 },
+  };
+  const cardOf = (n: string) => meta[n] as Card | undefined;
+  const deck = [{ name: 'Sol Ring', qty: 1 }, { name: 'Ponder', qty: 1 }, { name: 'Forest', qty: 10 }];
+  const pile = (piles: ReturnType<typeof groupForTabletop>, id: string) => piles.find((p) => p.id === id)!;
+
+  it('a moved card sits only in the pile you put it in, marked with where it came from', () => {
+    const before = groupForTabletop(deck, cardOf, 'categories');
+    const home = before.find((p) => p.cards.some((c) => c.name === 'Sol Ring'))!.id;
+    const moves = withMove({}, 'Sol Ring', 'Plan / Synergy', home);
+    const after = groupForTabletop(deck, cardOf, 'categories', undefined, undefined, 'primary', undefined, moves);
+    expect(pile(after, home).cards.map((c) => c.name)).not.toContain('Sol Ring');
+    expect(pile(after, 'Plan / Synergy').cards.map((c) => c.name)).toContain('Sol Ring');
+    expect(pile(after, 'Plan / Synergy').movedFrom).toEqual({ [norm('Sol Ring')]: home });
+    // the total is the same: moving never adds or removes a card
+    expect(after.reduce((n, p) => n + p.count, 0)).toBe(before.reduce((n, p) => n + p.count, 0));
+  });
+
+  it('moving a card back home forgets the move; Lands and Commander are not drop targets', () => {
+    expect(withMove({ [norm('Ponder')]: 'Removal' }, 'Ponder', 'Card Advantage', 'Card Advantage')).toEqual({});
+    expect(withMove({}, 'Ponder', 'Lands', 'Card Advantage')).toEqual({});
+    expect(withMove({}, 'Ponder', 'Commander', 'Card Advantage')).toEqual({});
+  });
+
+  it('lands stay in Lands even if a stored move says otherwise, and other groupings ignore moves', () => {
+    const moves = { [norm('Forest')]: 'Ramp' };
+    expect(pile(groupForTabletop(deck, cardOf, 'categories', undefined, undefined, 'primary', undefined, moves), 'Lands').count).toBe(10);
+    const byType = groupForTabletop(deck, cardOf, 'type', undefined, undefined, 'primary', undefined, { [norm('Sol Ring')]: 'Removal' });
+    expect(byType.find((p) => p.cards.some((c) => c.name === 'Sol Ring'))!.id).toBe('Artifacts');
+  });
+
+  it('reads stored moves safely', () => {
+    expect(readMoves({ 'Sol Ring': 'Removal', Ponder: 'Lands', X: 3 })).toEqual({ [norm('Sol Ring')]: 'Removal' });
+    expect(readMoves(['Removal'])).toEqual({});
+    expect(readMoves(null)).toEqual({});
   });
 });
