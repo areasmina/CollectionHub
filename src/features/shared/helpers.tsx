@@ -9,6 +9,7 @@ import { openDeck } from '../../lib/nav';
 import { cad, finishUsd, toCad } from '../../lib/prices';
 import { warmMemCards } from '../../lib/scryfall';
 import { Ransom } from '../../views/zine';
+import { setDeckActive } from '../../lib/decks';
 
 const binderMemo = new Map<number, Card[]>();
 
@@ -37,7 +38,7 @@ export function DeckLight({ deck }: { deck: Deck }) {
       aria-pressed={on}
       aria-label={`${deck.name}: ${on ? 'active, tap to put it away' : 'put away, tap to make it active'}`}
       title={on ? 'Active: its cards count as in use in your binder' : 'Put away: its cards are free in your binder'}
-      onClick={(e) => (e.stopPropagation(), haptic(on ? 'tap' : 'success'), db.decks.update(deck.id!, { inactive: on ? true : undefined }))}
+      onClick={(e) => (e.stopPropagation(), haptic(on ? 'tap' : 'success'), setDeckActive(deck.id!, !on))}
     >
       <i aria-hidden="true" />
       <span className="dlight-txt">{on ? 'ACTIVE' : 'OFF'}</span>

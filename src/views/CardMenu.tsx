@@ -12,6 +12,7 @@ import { openDeck } from '../lib/nav';
 import type { PinSide } from '../lib/pins';
 import { shopUrl } from '../lib/prices';
 import { scryfallUrl } from './shared';
+import { restoreDeckFields } from '../lib/decks';
 
 export type Toast = { text: string; undo?: () => unknown };
 
@@ -177,7 +178,7 @@ export function CardMenu({
                           const before = { cards: d.cards, commander: d.commander };
                           if (!c.inDeck) await addToDeck(d, c.name);
                           await setCommander(d, c.name);
-                          toast({ text: `${c.name} leads the deck now`, undo: () => db.decks.update(d.id!, before) });
+                          toast({ text: `${c.name} leads the deck now`, undo: () => restoreDeckFields(d.id!, before) });
                         })}
                       >
                         {c.name} <small>{c.inDeck ? '· in this deck' : '· in your binder'}</small>

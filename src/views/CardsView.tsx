@@ -11,6 +11,7 @@ import { activeNeed } from '../lib/folders';
 import { colourByCard } from '../lib/deckcolor';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { isCommander } from './Discover';
+import { removeEntry, setEntryQty } from '../lib/binders';
 
 type MenuFn = (e: Entry, x: number, y: number) => void;
 /** A card row / tile with the card menu: right-click, press and hold, or its ⋯ button. */
@@ -101,7 +102,7 @@ function QtyEdit({ e, jinx }: { e: Entry; jinx?: boolean }) {
   const save = (n: number) => {
     const q = Math.max(1, Math.min(999, Math.round(n) || 1));
     setText(String(q));
-    if (q !== e.qty) db.entries.update(e.id!, { qty: q });
+    if (q !== e.qty) void setEntryQty(e.id!, q);
   };
   return (
     <span className={`qtyedit${jinx ? ' jinx' : ''}`} onClick={(ev) => ev.stopPropagation()}>
@@ -148,7 +149,7 @@ function Tally({ e }: { e: Entry }) {
     document.addEventListener('pointerdown', away);
     return () => document.removeEventListener('pointerdown', away);
   }, [edit]);
-  const set = (q: number) => (haptic('tap'), db.entries.update(e.id!, { qty: Math.min(999, q) }));
+  const set = (q: number) => (haptic('tap'), setEntryQty(e.id!, Math.min(999, q)));
   return (
     <span ref={ref} className={`tally${edit ? ' editing' : ''}`} onClick={(ev) => ev.stopPropagation()}>
       {edit ? (
@@ -161,7 +162,7 @@ function Tally({ e }: { e: Entry }) {
               −
             </button>
           ) : (
-            <button className="bin" aria-label={`Remove ${e.name}`} onClick={() => confirm(`Remove ${e.name} from this binder?`) && db.entries.delete(e.id!)}>
+            <button className="bin" aria-label={`Remove ${e.name}`} onClick={() => confirm(`Remove ${e.name} from this binder?`) && removeEntry(e.id!)}>
               <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
                 <path d="M3 4 H13 M6 4 V2 H10 V4 M4 4 L5 14 H11 L12 4" fill="none" stroke="currentColor" strokeWidth="2" />
               </svg>
@@ -193,7 +194,7 @@ function Tally({ e }: { e: Entry }) {
 }
 
 const RemoveBtn = ({ e }: { e: Entry }) => (
-  <button className="xbtn" aria-label={`Remove ${e.name}`} onClick={() => confirm(`Remove ${e.name} from this binder?`) && db.entries.delete(e.id!)}>
+  <button className="xbtn" aria-label={`Remove ${e.name}`} onClick={() => confirm(`Remove ${e.name} from this binder?`) && removeEntry(e.id!)}>
     <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
       <path d="M2 2 L12 12 M12 2 L2 12" fill="none" stroke="currentColor" strokeWidth="2.5" />
     </svg>
