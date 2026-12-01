@@ -4,13 +4,6 @@ import { addTaste, pinTaste, type TasteAction } from './taste';
 import { savePin } from '../lib/deckedit';
 import { noPins, pinOf, type PinSide } from '../lib/pins';
 import type { Aggression } from './win';
-import { WILDCARD_DEFAULT, WILDCARD_MAX } from './wildcard';
-
-/** Brain settings and habits on the profile (so they travel with the sync code). */
-export async function brainSettings(profile: number) {
-  const b = (await db.profiles.get(profile))?.brain ?? {};
-  return { aggression: (b.aggression ?? 'hungry') as Aggression, wildcards: b.wildcards ?? WILDCARD_DEFAULT, taste: b.taste ?? [] };
-}
 
 async function patch(profile: number, f: (b: NonNullable<import('../lib/db').Profile['brain']>) => void) {
   const p = await db.profiles.get(profile);
@@ -21,7 +14,6 @@ async function patch(profile: number, f: (b: NonNullable<import('../lib/db').Pro
 }
 
 export const setAggression = (profile: number, a: Aggression) => patch(profile, (b) => void (b.aggression = a));
-export const setWildcards = (profile: number, n: number) => patch(profile, (b) => void (b.wildcards = Math.max(0, Math.min(WILDCARD_MAX, Math.round(n)))));
 
 /** One commander's WILDCARD: switched off, or rerolled (the seed moves on by one per reroll). */
 export const setWild = (profile: number, commander: string, w: { off?: boolean; roll?: number }) =>
@@ -38,6 +30,3 @@ export async function pinCard(profile: number, commander: string, card: string, 
   const now = pinOf((await db.profiles.get(profile))?.pins?.[commander] ?? noPins(), card);
   await patch(profile, (b) => void (b.taste = pinTaste(b.taste ?? [], norm(card), commander, now, Date.now())));
 }
-
-/** Forget everything learned (the "reset my taste" button). */
-export const resetTaste = (profile: number) => patch(profile, (b) => void (b.taste = []));

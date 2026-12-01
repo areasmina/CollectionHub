@@ -9,14 +9,9 @@ import { deckNeeds, scoreCard, type DeckContext, type Part } from './score';
 import { readDeck } from './session';
 import { karstenLands } from './validate';
 import { AGGRESSION } from './win';
+import { BASIC_LAND_FOR, gameChangerCap } from './brackets';
 
-const BASIC_OF: Record<string, string> = {
-  W: 'Plains',
-  U: 'Island',
-  B: 'Swamp',
-  R: 'Mountain',
-  G: 'Forest',
-};
+const BASIC_OF: Record<string, string> = BASIC_LAND_FOR;
 
 const ROLE_WORD: Record<Role, string> = {
   ramp: 'Ramp',
@@ -67,12 +62,6 @@ function pickBasic(identity: string[], idx: number): string {
   const cols = identity.filter((c) => BASIC_OF[c]);
   if (!cols.length) return 'Wastes';
   return BASIC_OF[cols[idx % cols.length]];
-}
-
-function gcCap(bracket: number): number {
-  if (bracket <= 2) return 0;
-  if (bracket === 3) return 3;
-  return 999;
 }
 
 function addToDeckArr(list: DeckCard[], name: string): DeckCard[] {
@@ -139,7 +128,7 @@ export function balanceDeck(o: {
   if (currentCount < 100) {
     const used = new Set(work.map((c) => norm(c.name)));
     let gcCount = gameChangers ? work.filter((c) => gameChangers.has(norm(c.name))).length : 0;
-    const maxGc = gcCap(ctx.bracket);
+    const maxGc = gameChangerCap(ctx.bracket);
     let basicStep = 0;
 
     while (work.reduce((n, c) => n + c.qty, 0) < 100) {
@@ -329,7 +318,7 @@ export function balanceDeck(o: {
   const usedIn = new Set(work.map((c) => norm(c.name)));
   const usedOut = new Set<string>();
   let gcCount = gameChangers ? work.filter((c) => gameChangers.has(norm(c.name))).length : 0;
-  const maxGc = gcCap(ctx.bracket);
+  const maxGc = gameChangerCap(ctx.bracket);
   let basicIdx = 0;
 
   for (const cat of shortCategories) {

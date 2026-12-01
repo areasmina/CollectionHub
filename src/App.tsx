@@ -25,14 +25,12 @@ import {
   onOpenCollection,
   onOpenDeck,
   onOpenDeckList,
-  openDeck,
 } from './lib/nav';
 import { codeFromHash } from './lib/synccode';
-import { useSyncState, useSyncCode, syncCode, type SyncStatus } from './lib/syncstate';
-import { turnOn, turnOff } from './lib/sync';
+import { useSyncState, useSyncCode, type SyncStatus } from './lib/syncstate';
 import { PreviewLayer } from './views/shared';
 import { JumpBar } from './features/jumpbar/JumpBar';
-import { ZineDefs, Pips } from './views/zine';
+import { ZineDefs } from './views/zine';
 import { loadBrainData, useBrainData } from './brain/data';
 import { IslandSync } from './views/IslandSync';
 import { islandScroll, type IslandScroll } from './lib/island';
@@ -78,7 +76,6 @@ const store = {
     }
   },
 };
-const systemDark = () => typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches;
 
 export default function App() {
   const [tab, setTab] = useState<Tab>((store.get('ch:tab') as Tab) || 'discover');

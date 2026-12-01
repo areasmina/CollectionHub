@@ -1,5 +1,6 @@
 import { db } from './db';
 import type { ValuePoint } from './analytics';
+import { DAY, dayOf } from './time';
 
 /**
  * Worth log (Guillermo, Nov 23: "keep a year"): one small line per binder per day, what the binder was worth that day
@@ -17,9 +18,7 @@ export interface WorthDay {
 }
 
 export const KEEP_DAYS = 366;
-const DAY = 864e5;
 const PREFIX = 'worthlog:';
-const dayOf = (t: number) => new Date(t).toISOString().slice(0, 10);
 const keyOf = (binder: number, day: string) => `${PREFIX}${binder}:${day}`;
 const dayOfKey = (k: string) => k.slice(k.lastIndexOf(':') + 1);
 

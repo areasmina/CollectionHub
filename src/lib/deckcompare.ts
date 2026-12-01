@@ -1,4 +1,5 @@
 import type { DeckStats, Role } from './deckstats';
+import { ROMAN } from '../brain/brackets';
 
 /**
  * Deck compare (Nov 24, step 1 of the deck-analysis plan): two of your decks side by side, each difference said in
@@ -45,7 +46,6 @@ const ROLE_ROWS: [Role, string, string][] = [
   ['tutors', 'Tutors', 'tutors'],
 ];
 
-const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
 export const bracketLabel = (b: number) => (b > 0 ? `${ROMAN[b] ?? b} (est.)` : 'none yet');
 
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
@@ -217,6 +217,3 @@ export function compareDecks(decks: CompareDeck[], money: (n: number) => string 
 function singular(noun: string) {
   return noun.endsWith('s') ? noun.slice(0, -1) : noun;
 }
-
-/** Cards a deck's Scryfall data isn't cached for yet: their lands and roles can't be counted, so the view says so. */
-export const notLoaded = (d: CompareDeck) => d.stats.unknown;

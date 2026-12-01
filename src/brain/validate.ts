@@ -4,6 +4,7 @@ import { deckStats, isLand, type BracketCall, type Role } from '../lib/deckstats
 import { norm } from '../lib/names';
 import { inIdentity } from './identity';
 import { AGGRESSION, killCheck, type Aggression } from './win';
+import { GC_MAX_B3, gameChangerCap, ROMAN } from './brackets';
 
 /**
  * Build Readiness (Deck Wizard's `readiness()`, ported): pass/fail checks on a 100-card deck, each with its value,
@@ -217,14 +218,13 @@ export interface BracketFit {
   mld?: string[];
   extraTurns?: string[];
 }
-const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
 export function bracketFit(call: BracketCall, aim: number): BracketFit {
   const est = call.bracket;
   const cap = aim >= 5 ? 4 : aim;
   const over: string[] = [];
   if (est > cap) {
-    if (cap <= 2 && call.gameChangers.length) over.push(...call.gameChangers.map((c) => `${c} (Game Changer)`));
-    if (cap === 3 && call.gameChangers.length > 3) over.push(`${call.gameChangers.length - 3} Game Changers over the 3 allowed`);
+    if (gameChangerCap(cap) === 0 && call.gameChangers.length) over.push(...call.gameChangers.map((c) => `${c} (Game Changer)`));
+    if (cap === 3 && call.gameChangers.length > GC_MAX_B3) over.push(`${call.gameChangers.length - GC_MAX_B3} Game Changers over the ${GC_MAX_B3} allowed`);
     over.push(...call.mld.map((c) => `${c} (mass land denial)`));
     if (call.extraTurns.length >= 3) over.push(`${call.extraTurns.length} extra-turn cards`);
     for (const k of call.combos) if (cap <= 2 || (cap === 3 && k.early)) over.push(`${k.cards.join(' + ')} (${k.early ? 'early ' : ''}two-card combo)`);

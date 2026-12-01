@@ -4,11 +4,9 @@ import { db, type Card, type Deck } from '../../lib/db';
 import { type BracketCall } from '../../lib/deckstats';
 import { guessCommander } from '../../lib/commander';
 import { setCommander } from '../../lib/deckedit';
-import { SHOWS, type Show } from '../../lib/arrange';
 import { getDraftCheckpoint, setDraftCheckpoint, clearDraftCheckpoint } from '../../lib/drafts';
-import { ChipPick } from '../../views/shared';
+import { ROMAN } from '../../brain/brackets';
 
-export const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
 export type Grouping = 'type' | 'mv' | 'own' | 'none';
 export const GROUPINGS: [Grouping, string][] = [
   ['type', 'CARD TYPE'],
@@ -65,16 +63,6 @@ export function DeckNotes({ deck }: { deck: Deck }) {
         <input aria-label="New tag" placeholder="+ tag_" value={tag} onChange={(e) => setTag(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && addTag()} onBlur={addTag} />
       </div>
     </section>
-  );
-}
-
-/** GROUP and SHOW as the sheet's own chip rows (Nov 15 round 5): the panel holds no dropdown any more. */
-export function GroupPick({ grouping, show, onGroup, onShow }: { grouping: Grouping; show: Show; onGroup: (g: Grouping) => void; onShow: (v: Show) => void }) {
-  return (
-    <>
-      <ChipPick label="GROUP" value={grouping} options={GROUPINGS} onChange={onGroup} />
-      <ChipPick label="SHOW" value={show} options={SHOWS} onChange={onShow} />
-    </>
   );
 }
 

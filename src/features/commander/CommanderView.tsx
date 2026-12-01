@@ -28,7 +28,7 @@ import { inUseChip } from '../../brain/chips';
 import { comboBreaks, nearCombos } from '../../brain/combos';
 import { brainData } from '../../brain/data';
 import { identityGate, offIdentity } from '../../brain/identity';
-import { buyGroups, BUY_CAPS, coverage, coverageText, overCap, ownedOnly, type OwnMode } from '../../brain/modes';
+import { BUY_CAPS, coverage, coverageText, ownedOnly, type OwnMode } from '../../brain/modes';
 import { pinCard, recordTaste, setWild } from '../../brain/store';
 import { commanderThemes, detectCardSynergies, themeOf } from '../../brain/themes';
 import { bracketFit, karstenLands, readiness } from '../../brain/validate';

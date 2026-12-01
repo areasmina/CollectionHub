@@ -1,6 +1,7 @@
 import { brainData, CORE_ROLES, JOB_WORD, loadBrainData, ROLE_BITS, type Combo, type Job } from '../brain/data';
 import type { Card, DeckCard } from './db';
 import { norm } from './names';
+import { GC_MAX_B3 } from '../brain/brackets';
 
 loadBrainData(); // roles + combos files, in the background
 
@@ -143,7 +144,7 @@ export function bracketOf(cards: { name: string; card?: Pick<Card, 'type' | 'tex
     if (b > bracket) bracket = b;
     reasons.push(why);
   };
-  if (gameChangers.length > 3) up(4, `${gameChangers.length} Game Changers (more than 3 means bracket IV)`);
+  if (gameChangers.length > GC_MAX_B3) up(4, `${gameChangers.length} Game Changers (more than ${GC_MAX_B3} means bracket IV)`);
   else if (gameChangers.length) up(3, `${gameChangers.length} Game Changer${gameChangers.length > 1 ? 's' : ''} (1–3 means bracket III)`);
   if (mld.length) up(4, `mass land denial: ${mld.join(', ')}`);
   if (extraTurns.length >= 3) up(4, `${extraTurns.length} extra-turn cards: chaining turns is bracket IV`);

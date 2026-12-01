@@ -1,6 +1,5 @@
 // "Midnight Override" zine kit: ransom titles, marker doodles, page decor, pips (design/midnight-override-spec.md).
 import { memo, useEffect, useMemo, useRef } from 'react';
-import { BrandMark } from './BrandMark';
 
 const frac = (x: number) => x - Math.floor(x);
 
@@ -212,14 +211,6 @@ export function Doodles({ n, count, spots, paper }: { n: number; count: number; 
   );
 }
 
-/** Card doodles chosen from the card index: 0–2 per card. */
-// Spots sit over the card art only: never on the name, the tag or the numbers.
-export function CardDoodles({ i }: { i: number }) {
-  const n = (i + 1) * 37;
-  const count = srnd(n) < 0.25 ? 0 : srnd(n + 9) < 0.7 ? 1 : 2;
-  return <Doodles n={n} count={count} spots={[[52, 30], [-8, 30], [58, 44], [-10, 46], [6, 20], [62, 18]]} />;
-}
-
 /** Page background: speed-line rays, light streaks, torn red halftone sheet with a cream edge, five big doodles. */
 export function PageDecor({ seed, rays, sheet }: { seed: number; rays: string; sheet: { side: 'left' | 'right'; top: number; rot: number } }) {
   const pos = sheet.side === 'right' ? { right: -60 } : { left: -260 };
@@ -271,13 +262,6 @@ export function ZineDefs() {
   );
 }
 
-/** Black speckle grain over a xerox image. */
-export const Xgrain = () => (
-  <svg className="xg" aria-hidden="true" width="100%" height="100%">
-    <rect width="100%" height="100%" filter="url(#xgrain)" />
-  </svg>
-);
-
 // Solid, crisp tiles (no worn filter, which blurred them): deep mana colours, white letters, cream frame.
 const PIP: Record<string, string> = { W: '#E9DDB5', U: '#3F6FC6', B: '#2A2A30', R: '#B5463A', G: '#2F7D4A', C: '#8A8A8A' };
 export const Pips = ({ ci, size = 20 }: { ci: string[]; size?: number }) => (
@@ -292,16 +276,6 @@ export const Pips = ({ ci, size = 20 }: { ci: string[]; size?: number }) => (
 
 /** Ownership colour: red at 0%, yellow around 50%, green at 100%. */
 export const ownColour = (pct: number) => `hsl(${Math.round(Math.max(0, Math.min(100, pct)) * 1.25)}, 78%, 46%)`;
-
-/** Rising skewed bar (12 steps) filled to pct, greener as it fills ("READY TO SLEEVE" reference). */
-export const RiseBars = ({ pct }: { pct: number }) => (
-  <span className="rise" aria-hidden="true" style={{ '--own': ownColour(pct) } as React.CSSProperties}>
-    {Array.from({ length: 12 }, (_, b) => (
-      <span key={b} className={(b + 1) / 12 <= pct / 100 + 0.04 ? 'on' : ''} style={{ height: 6 + b }} />
-    ))}
-  </span>
-);
-export const Tape = ({ style }: { style: React.CSSProperties }) => <span aria-hidden="true" className="tape" style={style} />;
 
 
 type Orb = { el: React.ReactNode; ring: 0 | 1; at: number; size: number; twinkle?: boolean };
@@ -563,36 +537,6 @@ export const EyeDoodle = memo(function EyeDoodle({ bare = false }: { bare?: bool
   );
 });
 
-/** Grid / list icons for the view switches. */
-export const GridIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="currentColor">
-    <rect x="1" y="1" width="7" height="7" rx="1" />
-    <rect x="10" y="1" width="7" height="7" rx="1" />
-    <rect x="1" y="10" width="7" height="7" rx="1" />
-    <rect x="10" y="10" width="7" height="7" rx="1" />
-  </svg>
-);
-export const ListIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="currentColor">
-    <rect x="1" y="2" width="3" height="3" rx="0.5" />
-    <rect x="6" y="2.5" width="11" height="2" rx="1" />
-    <rect x="1" y="7.5" width="3" height="3" rx="0.5" />
-    <rect x="6" y="8" width="11" height="2" rx="1" />
-    <rect x="1" y="13" width="3" height="3" rx="0.5" />
-    <rect x="6" y="13.5" width="11" height="2" rx="1" />
-  </svg>
-);
-
-/** Compact list icon: lines only (name · mana · price · owned). */
-export const CompactIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="currentColor">
-    <rect x="1" y="2" width="16" height="2" rx="1" />
-    <rect x="1" y="6" width="16" height="2" rx="1" />
-    <rect x="1" y="10" width="16" height="2" rx="1" />
-    <rect x="1" y="14" width="16" height="2" rx="1" />
-  </svg>
-);
-
 /** Mana symbols for the colour buttons (W sun, U drop, B skull, R fire swirl, G tree). */
 export function ManaIcon({ c }: { c: string }) {
   const k = { width: 22, height: 22, viewBox: '0 0 24 24', 'aria-hidden': true as const, fill: 'currentColor' };
@@ -618,17 +562,5 @@ export function ManaIcon({ c }: { c: string }) {
     <svg {...k}>
       <path d="M12 2 C7 2 4.5 5.5 5 9 C3 10.5 3.5 14 6.5 14.5 C7.5 16 10 16 11 15 L11 22 L13 22 L13 15 C14 16 16.5 16 17.5 14.5 C20.5 14 21 10.5 19 9 C19.5 5.5 17 2 12 2Z" />
     </svg>
-  );
-}
-
-/** Header logo: crisp dual-card BrandMark + condensed DECKMAGE wordmark. */
-export function Logo() {
-  return (
-    <span className="brandmark">
-      <BrandMark size={28} />
-      <span className="word brandword" aria-hidden="true">
-        DECK<span className="accent">MAGE</span>
-      </span>
-    </span>
   );
 }

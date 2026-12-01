@@ -1,10 +1,9 @@
 import { db, type Card, type Entry } from './db';
+import { DAY, dayOf } from './time';
 
 /** One day's prices for the binder's cards: [cardId, usd, usdFoil]. Kept in the local cache store, 14 days. */
 type Snap = [string, number | null, number | null][];
-const DAY = 864e5;
 const KEEP = 14;
-const dayOf = (t: number) => new Date(t).toISOString().slice(0, 10);
 const path = (day: string) => `pricesnap:${day}`;
 const num = (v?: string) => (v ? Number(v) : null);
 

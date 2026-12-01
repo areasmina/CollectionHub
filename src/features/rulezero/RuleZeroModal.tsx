@@ -3,8 +3,8 @@ import type { BracketCall, DeckStats } from '../../lib/deckstats';
 import { haptic } from '../../lib/haptics';
 import { Pips } from '../../views/zine';
 import styles from './RuleZeroModal.module.css';
+import { ROMAN } from '../../brain/brackets';
 
-const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
 
 export function RuleZeroModal({
   deckName,

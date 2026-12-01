@@ -41,7 +41,6 @@ const SORTS = [
 export function Collection({
   profile,
   name,
-  s,
   binders = [],
   onPick,
   sync,

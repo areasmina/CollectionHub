@@ -17,7 +17,7 @@ export interface DeckShare {
 export function deckShares(decks: { id?: number; cards: DeckCard[] }[], mine: Map<string, number>): DeckShare[] {
   const left = new Map(mine);
   const out: DeckShare[] = new Array(decks.length);
-  const order = decks.map((d, i) => i).sort((a, b) => (decks[a].id ?? Infinity) - (decks[b].id ?? Infinity) || a - b);
+  const order = decks.map((_, i) => i).sort((a, b) => (decks[a].id ?? Infinity) - (decks[b].id ?? Infinity) || a - b);
   for (const i of order) {
     let total = 0;
     let owned = 0;

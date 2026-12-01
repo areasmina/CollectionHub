@@ -9,6 +9,7 @@ import { synergyParts, type DeckSynergy, type SynPart } from './synergy';
 import { landColours } from './validate';
 import type { Aggression } from './win';
 import { STACK_WEIGHTS, themeRoleOf } from './themes';
+import { BASIC_LAND_FOR } from './brackets';
 
 type FocusTheme = { label: string; test: (c: Pick<Card, 'type' | 'text'> & { name: string }) => boolean };
 
@@ -30,7 +31,7 @@ export const LANDS_CEDH = 29;
 /** Basics kept at least, by number of colours, so the mana works with owned duals first (Deck Wizard owned_duals). */
 const BASICS_MIN: Record<number, number> = { 0: 0, 1: 20, 2: 12, 3: 8, 4: 5, 5: 3 };
 const GC_CAP: Record<number, number> = { 1: 0, 2: 0, 3: 3, 4: 99, 5: 99 };
-const BASIC_OF: Record<string, string> = { W: 'Plains', U: 'Island', B: 'Swamp', R: 'Mountain', G: 'Forest' };
+const BASIC_OF: Record<string, string> = BASIC_LAND_FOR;
 
 type Meta = Pick<Card, 'type' | 'text' | 'cmc' | 'mana' | 'ci' | 'legal'>;
 export interface BuildPick {
