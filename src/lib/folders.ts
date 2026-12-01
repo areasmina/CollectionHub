@@ -1,6 +1,7 @@
 import { worthOf } from './analytics';
 import { BASICS } from './compare';
 import { db, type Card, type DeckCard, type Entry } from './db';
+import { copyKey } from './copykey';
 import { norm } from './names';
 
 /**
@@ -104,12 +105,13 @@ export interface FolderPlan {
 }
 export type PlanResult = ({ ok: true } & FolderPlan) | { ok: false; why: string };
 
-/** The key a binder holds one row per (the importer's key: printing, finish, folder). */
-const rowKey = (e: Entry) => [e.cardId, e.set ?? '', e.cn ?? '', e.foil ? 'f' : '', e.list ?? ''].join('|');
+/** The key a binder holds one row per: printing, finish, condition, language and folder (lib/copykey). */
+const rowKey = copyKey;
 
 /**
  * Moves card rows to new folders (`to` maps a row id to its new folder, undefined = Unlisted). A moved row that lands
- * beside a row of the same printing and finish is merged into it: counts add up, the earlier "first seen" date stays.
+ * beside a row of the same kind of copy (printing, finish, condition, language) is merged into it: counts add up, the
+ * earlier "first seen" date stays.
  */
 function moveRows(entries: Entry[], to: Map<number, string | undefined>): Pick<FolderPlan, 'put' | 'del'> {
   const after = entries.map((e) => (e.id != null && to.has(e.id) ? { ...e, list: to.get(e.id) } : e));

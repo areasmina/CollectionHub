@@ -1,3 +1,4 @@
+import { copyOf, sameCopy } from './copykey';
 import { db, type Card, type Deck, type Entry } from './db';
 import { norm } from './names';
 import { noPins, togglePin, type PinSide } from './pins';
@@ -199,7 +200,8 @@ export async function moveCardToBinder(fromProfile: number, toProfile: number, n
 
   // Check destination binder
   const destOwn = (await db.entries.where('profile').equals(toProfile).toArray()).filter((e) => norm(e.name) === k);
-  const destMatch = destOwn.find((x) => x.cardId === target.cardId && !!x.foil === !!target.foil && (x.list ?? '') === (target.list ?? ''));
+  // Only a row holding the same kind of copy (printing, finish, condition, language, list) takes it in.
+  const destMatch = destOwn.find((x) => sameCopy(x, target));
   const beforeDest = destMatch ? { ...destMatch } : null;
 
   await db.transaction('rw', db.entries, async () => {
@@ -212,17 +214,8 @@ export async function moveCardToBinder(fromProfile: number, toProfile: number, n
     if (destMatch) {
       await db.entries.update(destMatch.id!, { qty: destMatch.qty + moveQty });
     } else {
-      await db.entries.add({
-        profile: toProfile,
-        cardId: target.cardId,
-        name: target.name,
-        qty: moveQty,
-        set: target.set,
-        cn: target.cn,
-        foil: target.foil,
-        added: Date.now(),
-        list: target.list,
-      });
+      // The new row carries every detail of the copy (finish, condition, language, list), not just its printing.
+      await db.entries.add(copyOf(target, { profile: toProfile, qty: moveQty, added: Date.now() }));
     }
   });
 
@@ -236,8 +229,7 @@ export async function moveCardToBinder(fromProfile: number, toProfile: number, n
       } else if (destMatch) {
         await db.entries.delete(destMatch.id!);
       } else {
-        const addedEntry = (await db.entries.where('profile').equals(toProfile).toArray())
-          .find((x) => x.cardId === target.cardId && !!x.foil === !!target.foil && (x.list ?? '') === (target.list ?? ''));
+        const addedEntry = (await db.entries.where('profile').equals(toProfile).toArray()).find((x) => sameCopy(x, target));
         if (addedEntry) await db.entries.delete(addedEntry.id!);
       }
     });
@@ -256,7 +248,7 @@ export async function assignCardToList(profile: number, name: string, listName: 
   if ((target.list ?? undefined) === targetList) return () => Promise.resolve();
 
   // Check if an entry with target list already exists
-  const existing = own.find((x) => x.cardId === target.cardId && !!x.foil === !!target.foil && (x.list ?? undefined) === targetList && x.id !== target.id);
+  const existing = own.find((x) => x.id !== target.id && sameCopy(x, { ...target, list: targetList }));
 
   const beforeTarget = { ...target };
   const beforeExisting = existing ? { ...existing } : null;

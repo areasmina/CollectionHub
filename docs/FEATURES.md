@@ -22,6 +22,7 @@ Status: **Live** (merged to `main`, CI green) · **Partial** (live, known gaps l
 | First visit: an empty binder's import box offers a sample collection (60 common cards, three commanders); it only fills the box | Live | newcomer PR, Nov 11 | e2e "First visit: an empty binder offers a sample collection" |
 | Name-only imports get the cheapest paper printing with a price | Live | #11 | manual, no test yet |
 | Two binders (profiles), each with its own cards and decks | Live | v1 | `lib/compare.test.ts` |
+| A copy keeps its details: condition, language and etched finish stay with a card when it syncs, moves to another binder or list, changes folder, or goes to Unassigned Cards when its binder is deleted; copies that differ in any of these are never merged into one row (one rule, `lib/copykey.ts`) | Live | data fix, Dec 1 | `lib/copykey.test.ts`, e2e `copy-details.spec.ts` (3 sizes) |
 | Collection grid / list, by set, quantity edit, tiles with copy pips and price sticker | Live | #6, #8 | e2e "Collection: counters, widget, grid tiles" |
 | One toolbar: search (name or rules text), group, sort, filters, view | Live | #6 | `lib/search.test.ts`, `lib/arrange.test.ts`, e2e "Nov 6 batch" |
 | Prices: your printing for owned cards, cheapest paper printing for missing; fetch dates shown | Live | 3a.3 | `lib/pricewatch.test.ts` |

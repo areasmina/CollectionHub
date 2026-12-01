@@ -1,3 +1,4 @@
+import { copyKey } from './copykey';
 import type { Deck, Entry, Profile } from './db';
 import { mergeSnapshotLists, type DeckSnapshot } from './deckhistory';
 import { mergeDeckFolders, type SyncedDeckFolders } from '../features/decks/deckOrg';
@@ -28,7 +29,8 @@ export interface MergeReport {
 }
 
 export const OTHER = ' (other device)';
-const entryKey = (e: Entry) => `${e.profile}|${e.cardId}|${e.foil ? 1 : 0}|${e.list ?? ''}`;
+// One row per binder and kind of copy (printing, finish, condition, language, list): see lib/copykey.
+const entryKey = (e: Entry) => `${e.profile}|${copyKey(e)}`;
 
 /** A stable text form for comparing two values (object keys sorted, ids and save times left out). */
 function stable(v: unknown): string {
