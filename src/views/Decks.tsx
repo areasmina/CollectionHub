@@ -9,13 +9,13 @@ import { db, type Card, type Cheap, type Deck } from '../lib/db';
 import { deckColour } from '../lib/deckcolor';
 import { formatRecord } from '../lib/deckedit';
 import { deckShares } from '../lib/deckshare';
-import { bracketOf, deckStats, isLand } from '../lib/deckstats';
+import { bracketOf } from '../lib/deckstats';
 import { cachedPages, fetchPage, pagePath, type EdhPage } from '../lib/edhrec';
-import { haptic } from '../lib/haptics';
+import { haptic, reducedMotion } from '../lib/haptics';
 import { norm, slug } from '../lib/names';
 import { onOpenDeck, openCollection, openDiscoverSub, setBack, setIslandDeckFocus, takeDeck } from '../lib/nav';
-import { cad, PRICE_METHOD, toCad } from '../lib/prices';
-import { cheapest, gameChangers, warmMemCards, warmMemCheap, withCheapest } from '../lib/scryfall';
+import { cad } from '../lib/prices';
+import { gameChangers, warmMemCards, warmMemCheap, withCheapest } from '../lib/scryfall';
 import { DeckCompare } from './DeckCompare';
 import { Meter } from './parts';
 import { DeckLight, SearchBox, ShortAlert, priced as atFinish, priceSum, type Shared } from './shared';
@@ -40,7 +40,6 @@ import '../features/decks/Decks.css';
 const PasteCheck = lazy(() => import('../features/check/PasteCheck').then((m) => ({ default: m.PasteCheck })));
 
 const clampDeg = (v: number, lim: number) => Math.max(-lim, Math.min(lim, v));
-const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Interactive CSS 3D extruded 100-card deck pile: responds to mouse, finger drag-tilt, and phone gyroscope. */
 function DeckStack3D({ img, totalCards }: { img?: string; totalCards: number }) {

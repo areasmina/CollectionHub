@@ -50,3 +50,18 @@ describe('tutors no longer set the bracket (Wizards, Oct 2025)', () => {
     expect(r.reasons.join(' ')).toMatch(/information only/);
   });
 });
+
+// The shared bracket rules (brain/brackets.ts): balance, worth-buying, bracket fit and the bracket estimate all read
+// these, so one change reaches all four.
+import { BASIC_LAND_FOR, gameChangerCap, GC_MAX_B3, ROMAN } from './brackets';
+describe('shared bracket rules', () => {
+  it('Game Changers: none at I and II, up to 3 at III, no limit at IV and V', () => {
+    expect([1, 2, 3, 4, 5].map(gameChangerCap)).toEqual([0, 0, 3, 999, 999]);
+    expect(GC_MAX_B3).toBe(3);
+  });
+  it('Roman numerals and basic lands', () => {
+    expect(ROMAN[3]).toBe('III');
+    expect(ROMAN[0]).toBe('');
+    expect(Object.values(BASIC_LAND_FOR)).toEqual(['Plains', 'Island', 'Swamp', 'Mountain', 'Forest']);
+  });
+});

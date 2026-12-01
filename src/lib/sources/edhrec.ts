@@ -10,13 +10,12 @@
  */
 import { db } from '../db';
 import { norm } from '../names';
+import { DAY } from '../time';
 
 // Brackets 1 (Exhibition) and 2 (Core) are left out on purpose (owner's call, Nov 2026): nobody here builds for them and
 // their EDHREC pages are thin; All stays. A commander without data for the chosen bracket falls back to All, with a note.
 /** Power levels (owner's call, Nov 6): Min = bracket 3, Med = bracket 4, Max = bracket 5; All (every bracket) stays. [EDHREC slug, label, bracket] */
 export const BRACKETS: [string, string, string][] = [['', 'All', ''], ['upgraded', 'Min', '3'], ['optimized', 'Med', '4'], ['cedh', 'Max', '5']];
-export const DEFAULT_BRACKET = 'upgraded';
-export const BUDGETS: [string, string][] = [['', 'Any'], ['budget', '$'], ['expensive', '$$$']];
 /** GEAR (owner's name, Nov 6): the budget switch as gears. 1ST = EDHREC's budget decks, 2ND = every budget, 3RD = expensive. */
 export const GEARS: [string, string, string][] = [['budget', '1ST', "EDHREC's budget decks ($)"], ['', '2ND', 'Every budget'], ['expensive', '3RD', "EDHREC's expensive decks ($$$)"]];
 
@@ -45,7 +44,6 @@ export interface EdhPage {
 export const pagePath = (kind: 'commander' | 'average', slug: string, bracket = '', tag = '', budget = '') =>
   [kind === 'commander' ? 'commanders' : 'average-decks', slug, bracket, tag, budget].filter(Boolean).join('/');
 
-const DAY = 864e5;
 export class NoPage extends Error {}
 let nextSlot = 0;
 const inFlight = new Map<string, Promise<EdhPage>>();

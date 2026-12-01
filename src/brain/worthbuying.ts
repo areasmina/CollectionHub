@@ -4,6 +4,7 @@ import type { SubCard } from '../lib/subs';
 import { inIdentity } from './identity';
 import type { DeckContext, Part } from './score';
 import { readDeck, UPGRADE_MARGIN, upgradeLine } from './session';
+import { gameChangerCap } from './brackets';
 
 /**
  * Missing upgrades worth buying (DeckWizard rule):
@@ -28,7 +29,6 @@ export interface WorthBuyingItem {
   overBudget?: boolean;
 }
 
-const gcCap = (bracket: number) => (bracket <= 2 ? 0 : bracket === 3 ? 3 : 999);
 
 export function worthBuying(o: {
   ctx: DeckContext;
@@ -45,7 +45,7 @@ export function worthBuying(o: {
 }): WorthBuyingItem[] {
   const { ctx, unowned, identity, pinned = [], never = new Set(), recOf, priceOf, gameChangers, maxCad = null, hideOverBudget = false, limit = 12 } = o;
   const inDeck = new Set(ctx.deck.map((c) => norm(c.name)));
-  const maxGc = gcCap(ctx.bracket);
+  const maxGc = gameChangerCap(ctx.bracket);
   const currentGc = gameChangers ? ctx.deck.filter((c) => gameChangers.has(norm(c.name))).length : 0;
 
   const seen = new Set<string>();

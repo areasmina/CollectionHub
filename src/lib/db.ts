@@ -115,5 +115,3 @@ class DB extends Dexie {
 }
 
 export const db = new DB();
-export const DEFAULT_PROFILE = 1;
-export const DEFAULT_NAME = 'My Cards';

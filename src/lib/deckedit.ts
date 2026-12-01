@@ -7,14 +7,6 @@ import { noPins, togglePin, type PinSide } from './pins';
 export const UNASSIGNED_PROFILE = 0;
 export const UNASSIGNED_NAME = 'Unassigned Cards';
 
-/** Ensures the Unassigned Cards binder profile exists in IndexedDB */
-export async function ensureUnassignedProfile() {
-  const p = await db.profiles.get(UNASSIGNED_PROFILE);
-  if (!p) {
-    await db.profiles.put({ id: UNASSIGNED_PROFILE, name: UNASSIGNED_NAME });
-  }
-}
-
 /**
  * Moves one owned copy of a card to the other finish (foil <-> non-foil), so the binder matches the deck.
  * Returns the entries to save and the ids to delete; nothing when no copy has the other finish.
@@ -115,9 +107,6 @@ export async function savePin(profile: number, commander: string, card: string, 
   }
   await db.profiles.update(profile, { pins: { ...(p.pins ?? {}), [commander]: togglePin(p.pins?.[commander] ?? noPins(), card, side) } });
 }
-
-/** Deck light on / off (active decks mark their cards as in use in the binder). */
-export const setActive = (deck: Deck, on: boolean) => db.decks.update(deck.id!, { inactive: on ? undefined : true });
 
 export const setCommander = (deck: Deck, name: string) =>
   db.decks.update(deck.id!, {
@@ -243,7 +232,6 @@ export async function assignCardToList(profile: number, name: string, listName: 
   const target = own.find((x) => foil === undefined || !!x.foil === !!foil) ?? own[0];
   if (!target) return () => Promise.resolve();
 
-  const prevList = target.list ?? null;
   const targetList = listName ? listName.trim() : undefined;
   if ((target.list ?? undefined) === targetList) return () => Promise.resolve();
 

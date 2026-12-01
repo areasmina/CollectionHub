@@ -9,12 +9,12 @@
  *    next run simply forgets the pictures of owned cards that are in no deck.)
  *
  *  Nothing here touches your binders or decks: it only stores pictures, and CLEAR removes only pictures. */
+import { DAY } from './time';
 
 export const SEEN = 'ch-pics';
 export const AHEAD = 'ch-pics-owned';
 export const CACHES = [SEEN, 'ch-pics-art', 'ch-pics-big', 'ch-symbols', AHEAD];
 const LAST = 'ch:pics:at';
-const DAY = 864e5;
 /** Small pictures are ~16 KB (measured Nov 20): 1,000 deck cards ≈ 16 MB (about ten decks). Past that, active decks
  *  come first and the rest wait. */
 export const MAX_AHEAD = 1000;

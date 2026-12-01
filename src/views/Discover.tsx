@@ -119,17 +119,12 @@ export function Discover(s: Shared) {
   const [sheet, setSheet] = useState<'filter' | 'display' | null>(null);
   const closeSheet = useCallback(() => setSheet(null), []);
   const [phone, setPhone] = useState(() => (typeof matchMedia === 'function' ? matchMedia('(max-width: 700px)').matches : window.innerWidth <= 700));
-  // up to tablets the eye sits on the logo (behind the letters) instead of taking a third of the first screen
-  const [eyeOnLogo, setEyeOnLogo] = useState(() => (typeof matchMedia === 'function' ? matchMedia('(max-width: 1024px)').matches : window.innerWidth <= 1024));
   useEffect(() => {
     if (typeof matchMedia !== 'function') return;
     const mp = matchMedia('(max-width: 700px)');
-    const me = matchMedia('(max-width: 1024px)');
     const onP = () => setPhone(mp.matches);
-    const onE = () => setEyeOnLogo(me.matches);
     mp.addEventListener('change', onP);
-    me.addEventListener('change', onE);
-    return () => (mp.removeEventListener('change', onP), me.removeEventListener('change', onE));
+    return () => mp.removeEventListener('change', onP);
   }, []);
   const sig = binderSig(s.profile, s.mine);
   // Saved stats of this binder (from memory, else from the device); shown even while a changed binder is recounted.

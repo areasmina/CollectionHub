@@ -9,10 +9,6 @@
  * Pure functions only: the views call these, so the rules live in one place with tests.
  */
 export type OwnMode = 'owned' | 'prefer';
-export const OWN_MODES: [OwnMode, string][] = [
-  ['owned', 'OWNED ONLY'],
-  ['prefer', 'PREFER OWNED'],
-];
 /** CA$ per card; 0 = no cap. */
 export const BUY_CAPS: [string, string][] = [
   ['0', 'ANY'],

@@ -3,8 +3,8 @@ import type { BracketFit, Readiness } from '../brain/validate';
 import type { Why } from '../brain/why';
 import { haptic } from '../lib/haptics';
 import { deckSalt, saltMap } from '../lib/edhrec';
+import { ROMAN } from '../brain/brackets';
 
-const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
 const VERDICT: Record<Readiness['verdict'], string> = { ready: 'READY', almost: 'ALMOST', 'not ready': 'NOT READY', 'not legal': 'NOT LEGAL' };
 
 /** Closes a <details> on a tap outside it or Esc. */

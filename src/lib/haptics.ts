@@ -22,7 +22,7 @@ const KEY = 'ch:haptics';
 export const hapticsSupported = () =>
   typeof navigator !== 'undefined' && (typeof (navigator as Navigator & { vibrate?: unknown }).vibrate === 'function' || /iP(hone|ad|od)/.test(navigator.userAgent));
 
-const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const stored = () => {
   try {
     return localStorage.getItem(KEY);

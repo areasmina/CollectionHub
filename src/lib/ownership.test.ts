@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { addCounts, calculateDeckOwnership, savedProfile } from './ownership';
-import { getDeckSnapshots, saveDeckSnapshot, restoreDeckSnapshot, deleteDeckSnapshot, pruneDeckSnapshots } from './deckhistory';
+import { getDeckSnapshots, saveDeckSnapshot, deleteDeckSnapshot, pruneDeckSnapshots } from './deckhistory';
 import { getDraftCheckpoint, setDraftCheckpoint, clearDraftCheckpoint, hasDraftDifference } from './drafts';
 import type { Deck } from './db';
 

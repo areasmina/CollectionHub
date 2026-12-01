@@ -6,6 +6,7 @@ import { toCad } from '../../lib/prices';
 import { canLead } from '../../lib/commander';
 import { inIdentity } from '../../brain/identity';
 import { STEP_LABEL, type Step, type StepPick } from '../../brain/guided';
+import { BASIC_LAND_FOR } from '../../brain/brackets';
 
 export const WIZARD_STEPS = [
   'commander',
@@ -45,15 +46,7 @@ export const WIZARD_STEP_HINTS: Record<WizardStep, string> = {
   review: 'Check land, curve, and role totals, then save straight to My Decks.',
 };
 
-export const BASIC_LAND_FOR: Record<'W' | 'U' | 'B' | 'R' | 'G', string> = {
-  W: 'Plains',
-  U: 'Island',
-  B: 'Swamp',
-  R: 'Mountain',
-  G: 'Forest',
-};
-
-export const BASIC_NAMES = ['Plains', 'Island', 'Swamp', 'Mountain', 'Forest', 'Wastes'] as const;
+export { BASIC_LAND_FOR };
 
 export const MAX_SEED_CARDS = 12;
 

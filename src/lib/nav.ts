@@ -90,8 +90,6 @@ export function openGuidedWithCommander(name: string) {
   dispatchEvent(new CustomEvent(OPEN_GUIDED_CMDR, { detail: name }));
   openDiscoverSub('guided');
 }
-/** Read without clearing (a first render may run twice in development); `takeGuidedCommander` clears it. */
-export const peekGuidedCommander = () => pendingGuidedCommander;
 export function takeGuidedCommander(): string | null {
   const n = pendingGuidedCommander;
   pendingGuidedCommander = null;

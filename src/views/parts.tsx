@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { haptic } from '../lib/haptics';
-import { diamonds, meterCells } from '../lib/parts';
+import { meterCells } from '../lib/parts';
 
 /**
  * THE OVERHAUL's seven parts (docs/THE_OVERHAUL.md, rule 5). Content is quiet: flat, hairline borders, the 4·8·12·16·24·32·48
@@ -59,15 +59,6 @@ export function Meter({ pct, label, tone }: { pct: number; label: string; tone?:
         const hue = tone === 'discover' ? 120 * f : tone === 'deck' ? 215 + 65 * f : undefined;
         return <i key={i} className={on ? 'on' : ''} style={on && hue !== undefined ? { background: `hsl(${hue.toFixed(0)} 85% 55%)` } : undefined} />;
       })}
-    </span>
-  );
-}
-
-/** Arena-style copy diamonds: ◆ owned, ◇ still needed. */
-export function Diamonds({ own, need }: { own: number; need: number }) {
-  return (
-    <span className="u-dia" aria-label={`${Math.min(own, need)} of ${need} owned`}>
-      {diamonds(own, need)}
     </span>
   );
 }

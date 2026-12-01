@@ -39,15 +39,11 @@ const store = {
 const DIRTY = 'ch:sync:dirty';
 // The cloud copy's version (a save counter on the sync server) this device last matched. 0 = never synced here.
 const LAST = 'ch:code:last';
-// The old sign-in sync's version (its profiles.updated_at, ms), only read when moving to a sync code.
-const LEGACY_LAST = 'ch:sync:last';
 const CODE = 'ch:sync:code';
 export const dirtyAt = () => store.get(DIRTY);
 export const clearDirty = (upTo: number) => dirtyAt() <= upTo && store.set(DIRTY, null);
 export const lastVersion = () => store.get(LAST);
 export const setLastVersion = (v: number | null) => store.set(LAST, v);
-export const legacyLastVersion = () => store.get(LEGACY_LAST);
-export const setLegacyLastVersion = (v: number | null) => store.set(LEGACY_LAST, v);
 
 /** This device's sync code ('' = sync off). Kept in localStorage: it's the key to the cloud copy. */
 const codeSubs = new Set<() => void>();
