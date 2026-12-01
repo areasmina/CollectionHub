@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { syncNow } from '../lib/autosync';
-import { changeCode, link, mergeWithCloud, pull, push, turnOff, turnOn } from '../lib/sync';
-import { codeLink, prettyCode } from '../lib/synccode';
-import { useSyncCode, useSyncState } from '../lib/syncstate';
-import { haptic } from '../lib/haptics';
-import { OfflinePics } from './OfflinePics';
-import { SyncBackups } from './SyncBackups';
+import { syncNow } from '../../lib/autosync';
+import { changeCode, link, mergeWithCloud, pull, push, turnOff, turnOn } from '../../lib/sync';
+import { codeLink, prettyCode } from '../../lib/synccode';
+import { useSyncCode, useSyncState } from '../../lib/syncstate';
+import { haptic } from '../../lib/haptics';
+import { OfflinePics } from '../sync/OfflinePics';
+import { SyncBackups } from '../sync/SyncBackups';
 
 type Result = { cards: number; decks: number };
 

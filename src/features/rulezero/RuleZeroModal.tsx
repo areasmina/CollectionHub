@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { BracketCall, DeckStats } from '../../lib/deckstats';
 import { haptic } from '../../lib/haptics';
-import { Pips } from '../../views/zine';
+import { Pips } from '../shared/zine';
 import styles from './RuleZeroModal.module.css';
 import { ROMAN } from '../../brain/brackets';
 

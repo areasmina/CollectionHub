@@ -1,4 +1,4 @@
-/** Pure helpers behind THE OVERHAUL's Meter part (views/parts.tsx). */
+/** Pure helpers behind THE OVERHAUL's Meter part (features/shared/parts.tsx). */
 
 /** Ten bars for a match %: a bar lights once the % reaches its middle (so 95% lights all ten, 4% none). */
 export function meterCells(pct: number, n = 10): boolean[] {

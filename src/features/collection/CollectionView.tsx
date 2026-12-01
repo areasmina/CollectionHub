@@ -1,3 +1,4 @@
+import './Collection.css';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { lazy, Suspense, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { worthOf } from '../../lib/analytics';
@@ -17,17 +18,17 @@ import { snapshot } from '../../lib/pricewatch';
 import { cardsByIds } from '../../lib/scryfall';
 import { searchByText } from '../../lib/search';
 import { logWorth } from '../../lib/worthlog';
-import { CardsView } from '../../views/CardsView';
-import { isCommander } from '../../views/Discover';
-import { FilterButton } from '../../views/FilterSheet';
+import { CardsView } from './CardsView';
+import { isCommander } from '../discover/Discover';
+import { FilterButton } from './FilterSheet';
 import { BarChips } from '../shared/OneBar';
-import { EmptyState, priced, priceSum, type Shared } from '../../views/shared';
-import { Doodles, PageDecor, Title } from '../../views/zine';
+import { EmptyState, priced, priceSum, type Shared } from '../shared/helpers';
+import { Doodles, PageDecor, Title } from '../shared/zine';
 import { BinderMenu, type SyncItem } from './BinderMenu';
 import { ImportModal } from './ImportModal';
 import { TopWidget } from './TopWidget';
 
-const Analytics = lazy(() => import('../../views/Analytics'));
+const Analytics = lazy(() => import('./Analytics'));
 
 /** Collection's sort choices, in DISPLAY (one bar, Nov 28). */
 const SORTS = [

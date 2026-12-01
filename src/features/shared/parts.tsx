@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { haptic } from '../lib/haptics';
-import { meterCells } from '../lib/parts';
+import { haptic } from '../../lib/haptics';
+import { meterCells } from '../../lib/parts';
 
 /**
  * THE OVERHAUL's seven parts (docs/THE_OVERHAUL.md, rule 5). Content is quiet: flat, hairline borders, the 4·8·12·16·24·32·48

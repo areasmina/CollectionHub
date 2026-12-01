@@ -1,13 +1,14 @@
-import { haptic } from '../lib/haptics';
+import { haptic } from '../../lib/haptics';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { type PinSide } from '../lib/pins';
-import { searchByText } from '../lib/search';
-import { reasonsFor, whyIn, type SubCard } from '../lib/subs';
-import { comboBreaks, swapEffect } from '../brain/combos';
-import { deckNeeds, type DeckContext, type Needs } from '../brain/score';
-import { scryfallUrl, showPreview } from './shared';
+import { type PinSide } from '../../lib/pins';
+import { searchByText } from '../../lib/search';
+import { reasonsFor, whyIn, type SubCard } from '../../lib/subs';
+import { comboBreaks, swapEffect } from '../../brain/combos';
+import { deckNeeds, type DeckContext, type Needs } from '../../brain/score';
+import { scryfallUrl } from './helpers';
+import { showPreview } from './CardPreview';
 import { WhyCard } from './Verdict';
-import type { Why } from '../brain/why';
+import type { Why } from '../../brain/why';
 
 // Hover preview only with a real mouse: a tap on a phone also fires a fake hover.
 const mouse = () => typeof matchMedia === 'function' && matchMedia('(hover: hover) and (pointer: fine)').matches;

@@ -15,7 +15,7 @@ import { exploreColours, sendToExplore } from '../../lib/journey';
 import { JourneyBar } from '../journey/JourneyBar';
 import { norm } from '../../lib/names';
 import { cad, toCad } from '../../lib/prices';
-import { useBinder } from '../../views/shared';
+import { useBinder } from '../shared/helpers';
 import s from './GuidedBuilder.module.css';
 import { TabletopView } from './TabletopView';
 import {

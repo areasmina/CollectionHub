@@ -4,7 +4,7 @@ import { db } from '../../lib/db';
 import { UNASSIGNED_NAME, UNASSIGNED_PROFILE } from '../../lib/deckedit';
 import { allBindersCsv, allBindersText, binderFile, binderShareText, collectionCsv, collectionText, download, EXPORT_FORMATS, type ExportFormat } from '../../lib/export';
 import { haptic as buzz, HAPTIC_NOTE, hapticsOn, hapticsSupported, setHaptics } from '../../lib/haptics';
-import { useStored } from '../../views/shared';
+import { useStored } from '../shared/helpers';
 import { addBinder, deleteBinder, renameBinder } from '../../lib/binders';
 
 const FORMAT_LABEL: Record<ExportFormat, string> = { csv: 'CSV', txt: 'TXT', collectionhub: 'CollectionHub' };

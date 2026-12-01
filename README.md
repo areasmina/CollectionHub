@@ -94,6 +94,6 @@ src/lib/sync.ts        sync code: push / pull / turn on / link / change code
 src/lib/synccode.ts    codes + encryption (tested)
 src/lib/legacysync.ts  old Supabase sync, only for "Move to sync code"
 worker/sync.js         the sync server (Cloudflare Worker, tested)
-src/views/             Discover, Commander, Collection, Decks, Sync
+src/features/<name>/   one folder per screen or part (discover, commander, collection, decks, sync, shared …)
 supabase/schema.sql    old sync's tables (removed after the move)
 ```

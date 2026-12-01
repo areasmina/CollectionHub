@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from 'react';
-import { haptic } from '../lib/haptics';
-import { ManaIcon } from './zine';
-import { FilterBtn, Sheet } from '../features/shared/OneBar';
-import { COLOURS, COLOUR_NAME, FINISH_LABEL, MVS, PRICES, PRICE_LABEL, RARITIES, RARITY_LABEL, SHOW_LABEL, TYPES, filterCount, noFilter, toggled, type CollFilter, type Finish, type Show } from '../lib/collfilter';
+import { haptic } from '../../lib/haptics';
+import { ManaIcon } from '../shared/zine';
+import { FilterBtn, Sheet } from '../shared/OneBar';
+import { COLOURS, COLOUR_NAME, FINISH_LABEL, MVS, PRICES, PRICE_LABEL, RARITIES, RARITY_LABEL, SHOW_LABEL, TYPES, filterCount, noFilter, toggled, type CollFilter, type Finish, type Show } from '../../lib/collfilter';
 
 /** Collection's FILTER: first on the one bar, with a count when something narrows the list, and the sheet with the
  *  choices (a bottom sheet on a phone, swipe it down to close; a panel on wider screens). */

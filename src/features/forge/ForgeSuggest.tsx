@@ -15,7 +15,7 @@ import { haptic } from '../../lib/haptics';
 import { norm } from '../../lib/names';
 import { searchByText } from '../../lib/search';
 import type { SubCard } from '../../lib/subs';
-import { usd } from '../../views/shared';
+import { usd } from '../shared/helpers';
 import { ROLE_WORD, shortOf } from './ForgeMeters';
 import { SearchIcon } from '../shared/ToolBar';
 import { BarChips, Choice, DisplayBtn, FilterBtn, OneBar, Sheet } from '../shared/OneBar';

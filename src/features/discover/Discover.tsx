@@ -1,22 +1,24 @@
-import { haptic } from '../lib/haptics';
-import { searchByText } from '../lib/search';
+import { haptic } from '../../lib/haptics';
+import { searchByText } from '../../lib/search';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { CardSpin } from './CardSpin';
+import { CardSpin } from '../shared/CardSpin';
 
-const CommanderView = lazy(() => import('./Commander').then((m) => ({ default: m.CommanderView })));
-const TagsNavigator = lazy(() => import('../features/tags/TagsNavigator').then((m) => ({ default: m.TagsNavigator })));
-const GuidedBuilder = lazy(() => import('../features/guided/GuidedBuilder').then((m) => ({ default: m.GuidedBuilder })));
-import { db, type Card } from '../lib/db';
-import { cachedPage, cachedPages, fetchPage, NoPage, pagePath } from '../lib/edhrec';
-import { binderSig, loadStats, plan, saveStats, statOf, type SavedStat } from '../lib/cmdrstats';
-import { slug } from '../lib/names';
-import { onDiscoverSub, openCollection, openDeck, setBack, takeDiscoverSub, type DiscoverSubTab } from '../lib/nav';
-import { EmptyState, Progress, SearchBox, usd, useMenuPress, useStored, type Shared } from './shared';
-import { BarChips, Choice, DisplayBtn, FilterBtn, OneBar, Sheet } from '../features/shared/OneBar';
+const CommanderView = lazy(() => import('../commander/CommanderView').then((m) => ({ default: m.CommanderView })));
+const TagsNavigator = lazy(() => import('../tags/TagsNavigator').then((m) => ({ default: m.TagsNavigator })));
+const GuidedBuilder = lazy(() => import('../guided/GuidedBuilder').then((m) => ({ default: m.GuidedBuilder })));
+import { db, type Card } from '../../lib/db';
+import { cachedPage, cachedPages, fetchPage, NoPage, pagePath } from '../../lib/edhrec';
+import { binderSig, loadStats, plan, saveStats, statOf, type SavedStat } from '../../lib/cmdrstats';
+import { slug } from '../../lib/names';
+import { onDiscoverSub, openCollection, openDeck, setBack, takeDiscoverSub, type DiscoverSubTab } from '../../lib/nav';
+import { EmptyState, Progress, usd, useStored, type Shared } from '../shared/helpers';
+import { SearchBox } from '../shared/ToolBar';
+import { useMenuPress } from '../shared/CardItems';
+import { BarChips, Choice, DisplayBtn, FilterBtn, OneBar, Sheet } from '../shared/OneBar';
 import { TileMenu, type TileToast } from './TileMenu';
-import { Pips, Ransom, Title, EyeDoodle, ManaIcon, PageDecor } from './zine';
-import { Meter } from './parts';
+import { Pips, Ransom, Title, EyeDoodle, ManaIcon, PageDecor } from '../shared/zine';
+import { Meter } from '../shared/parts';
 
 export const isCommander = (type: string, text: string) => (/legendary/i.test(type) && /creature/i.test(type)) || /can be your commander/i.test(text);
 const SORTS: [string, string][] = [
@@ -265,7 +267,7 @@ export function Discover(s: Shared) {
   const empty = commanders.length === 0; // nothing to sort or filter yet
   const toggle = (col: string) => setColours((cs) => (cs.includes(col) ? cs.filter((x) => x !== col) : [...cs, col]));
   const warmCmdr = (name: string) => {
-    void import('./Commander');
+    void import('../commander/CommanderView');
     const sSlug = slug(name);
     void cachedPage(pagePath('average', sSlug));
     void cachedPage(pagePath('commander', sSlug));

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { haptic } from '../../lib/haptics';
 import { swipeCloses, swipeOffset } from '../../lib/swipe';
-import { Ransom } from '../../views/zine';
+import { Ransom } from './zine';
 import './one-bar.css';
 
 /*

@@ -1,14 +1,14 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { db } from '../lib/db';
-import { fetchPage, NoPage, pagePath, type EdhPage } from '../lib/edhrec';
-import { haptic } from '../lib/haptics';
-import { archidektUrl, spellbookUrl } from '../lib/links';
-import { norm, slug } from '../lib/names';
-import { freeDeckName, openDeck } from '../lib/nav';
-import type { Stat } from '../lib/cmdrstats';
-import { averageDeckCards, listText, missingCards } from '../lib/tilemenu';
-import { addDeck, deleteDeck } from '../lib/decks';
+import { db } from '../../lib/db';
+import { fetchPage, NoPage, pagePath, type EdhPage } from '../../lib/edhrec';
+import { haptic } from '../../lib/haptics';
+import { archidektUrl, spellbookUrl } from '../../lib/links';
+import { norm, slug } from '../../lib/names';
+import { freeDeckName, openDeck } from '../../lib/nav';
+import type { Stat } from '../../lib/cmdrstats';
+import { averageDeckCards, listText, missingCards } from '../../lib/tilemenu';
+import { addDeck, deleteDeck } from '../../lib/decks';
 
 export type TileToast = { text: string; undo?: () => unknown; open?: string };
 

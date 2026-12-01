@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { haptic } from '../lib/haptics';
+import { haptic } from '../../lib/haptics';
 
 /** Short rail label for a section header: the card types get fixed three-letter tags, mana values their number,
  *  anything else (EDHREC's 'High Synergy Cards', 'In Binder 2') the initials of its words, or its first three letters. */

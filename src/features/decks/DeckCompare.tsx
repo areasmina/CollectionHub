@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import type { Card, Deck } from '../lib/db';
-import { compareDecks, type CompareDeck } from '../lib/deckcompare';
-import type { DeckShare } from '../lib/deckshare';
-import { bracketOf, deckStats } from '../lib/deckstats';
-import { haptic } from '../lib/haptics';
-import { norm } from '../lib/names';
-import { cad } from '../lib/prices';
-import { priced as atFinish, priceSum } from './shared';
+import type { Card, Deck } from '../../lib/db';
+import { compareDecks, type CompareDeck } from '../../lib/deckcompare';
+import type { DeckShare } from '../../lib/deckshare';
+import { bracketOf, deckStats } from '../../lib/deckstats';
+import { haptic } from '../../lib/haptics';
+import { norm } from '../../lib/names';
+import { cad } from '../../lib/prices';
+import { priced as atFinish, priceSum } from '../shared/helpers';
 
 /**
  * My Decks' COMPARE face (Nov 24, step 1 of the deck-analysis plan): two of your decks side by side, each difference
