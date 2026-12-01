@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { binderCandidates } from '../../brain/candidates';
 import { stepPicks } from '../../brain/guided';
 import { inIdentity } from '../../brain/identity';
-import { AGGRESSION, type Aggression } from '../../brain/win';
+import type { Aggression } from '../../brain/win';
 import { BASICS, summarize } from '../../lib/compare';
 import { pairIdentity } from '../../lib/commander';
 import { db, type Card, type DeckCard } from '../../lib/db';
@@ -14,19 +14,20 @@ import { freeDeckName, onGuidedCommander, onGuidedDeck, onPendingSeeds, openDeck
 import { exploreColours, sendToExplore } from '../../lib/journey';
 import { JourneyBar } from '../journey/JourneyBar';
 import { norm } from '../../lib/names';
-import { cad, toCad } from '../../lib/prices';
 import { useBinder } from '../shared/helpers';
 import s from './GuidedBuilder.module.css';
+import { ClassicPiles } from './ClassicPiles';
+import { CommanderStep } from './CommanderStep';
+import { EngineStep } from './EngineStep';
+import { draftKeyFor, loadGuidedDraft, loadTargets, targetsKeyFor, type EditingDeck, type GuidedDraft } from './guidedDraft';
+import { ReviewStep } from './ReviewStep';
 import { TabletopView } from './TabletopView';
 import {
   MAX_SEED_CARDS,
   PILE_FOR_STEP,
-  TARGET_LIMITS,
-  TARGET_PRESETS,
   TARGET_STEPS,
   WIZARD_STEPS,
   WIZARD_STEP_HINTS,
-  type DeckInGuided,
   WIZARD_STEP_LABEL,
   adjustDeckCard,
   autoFillBasics,
@@ -39,15 +40,11 @@ import {
   isEngineStep,
   matchCommandersForCards,
   presetOf,
-  readMoves,
-  readTargets,
   targetSlots,
   totalCardsIn,
   withMove,
-  withTarget,
   type PileMoves,
   type StepTargets,
-  type TargetStep,
   withBasicFallback,
   type TabletopGroupBy,
   type WizardStep,
@@ -59,75 +56,6 @@ interface GuidedBuilderProps {
   binderName: string;
   mine: Map<string, number>;
   onToast?: (t: { text: string; undo?: () => void }) => void;
-}
-
-const PRICE_CAPS: Array<{ label: string; value: number | null }> = [
-  { label: 'ANY', value: null },
-  { label: '≤CA$5', value: 5 },
-  { label: '≤CA$15', value: 15 },
-  { label: '≤CA$30', value: 30 },
-];
-
-const BRACKET_OPTIONS = [2, 3, 4, 5] as const;
-
-interface GuidedDraft {
-  commanderKey: string | null;
-  draftCards: DeckCard[];
-  deckName: string;
-  step: WizardStep;
-  bracket: number;
-  aggression: Aggression;
-  /** Set while Guided is building a saved deck (reopened from its page): saving writes back to it. */
-  editing?: EditingDeck | null;
-  /** Tabletop moves (plan phase 2): which pile you put a card in. Part of this draft only. */
-  moves?: PileMoves;
-}
-
-/** The saved deck Guided is working on (plan phase 4). Its list in Guided is a copy until you save. */
-interface EditingDeck extends Pick<DeckInGuided, 'listHasCommander'> {
-  id: number;
-  name: string;
-  partner?: string;
-}
-
-const readEditing = (e: unknown): EditingDeck | null => {
-  const x = e as Partial<EditingDeck> | null | undefined;
-  return x && typeof x.id === 'number' && typeof x.name === 'string'
-    ? { id: x.id, name: x.name, listHasCommander: x.listHasCommander !== false, partner: typeof x.partner === 'string' ? x.partner : undefined }
-    : null;
-};
-
-const draftKeyFor = (profile: number) => `ch:guided_draft_${profile}`;
-/** Your own targets (plan phase 3) are a preference of this binder, kept across builds, not part of one draft. */
-const targetsKeyFor = (profile: number) => `ch:guided_targets_${profile}`;
-function loadTargets(profile: number): StepTargets {
-  try {
-    return readTargets(JSON.parse(localStorage.getItem(targetsKeyFor(profile)) ?? 'null'));
-  } catch {
-    return {};
-  }
-}
-const isTargetStep = (st: string): st is TargetStep => (TARGET_STEPS as readonly string[]).includes(st);
-
-function loadGuidedDraft(profile: number): GuidedDraft | null {
-  try {
-    const raw = localStorage.getItem(draftKeyFor(profile));
-    if (!raw) return null;
-    const p = JSON.parse(raw) as Partial<GuidedDraft>;
-    if (!p || !Array.isArray(p.draftCards)) return null;
-    return {
-      commanderKey: typeof p.commanderKey === 'string' ? p.commanderKey : null,
-      draftCards: p.draftCards,
-      deckName: typeof p.deckName === 'string' ? p.deckName : '',
-      step: WIZARD_STEPS.includes(p.step as WizardStep) ? (p.step as WizardStep) : 'commander',
-      bracket: typeof p.bracket === 'number' ? p.bracket : 3,
-      aggression: p.aggression === 'patient' || p.aggression === 'hungry' || p.aggression === 'lethal' ? p.aggression : 'hungry',
-      editing: readEditing(p.editing),
-      moves: readMoves(p.moves),
-    };
-  } catch {
-    return null;
-  }
 }
 
 export function GuidedBuilder({ profile, binderName, mine, onToast }: GuidedBuilderProps) {
@@ -759,43 +687,7 @@ export function GuidedBuilder({ profile, binderName, mine, onToast }: GuidedBuil
               onMoveCard={moveCard}
             />
           ) : (
-            <div className={s.classicGroups}>
-              {classicPiles.map((pile) => (
-                <div key={pile.id} className={s.pile}>
-                  <header className={s.pileHead}>
-                    <span>{pile.label}</span>
-                    <span>
-                      {pile.count}
-                      {pile.target ? ` / ${pile.target[0] === pile.target[1] ? pile.target[0] : `${pile.target[0]}–${pile.target[1]}`}` : ''}
-                    </span>
-                  </header>
-                  {pile.cards.length === 0 ? (
-                    <p className={s.mutedNote}>None yet</p>
-                  ) : (
-                    pile.cards.map((entry) => {
-                      const isLead = (commander && norm(entry.name) === commander.key) || (editing?.partner && norm(entry.name) === norm(editing.partner));
-                      return (
-                        <div key={entry.name} className={s.pickRow}>
-                          <span className={s.pickName}>
-                            {entry.qty}x {entry.name}
-                          </span>
-                          {!isLead && (
-                            <button
-                              type="button"
-                              className={s.miniBtn}
-                              aria-label={`Remove one ${entry.name}`}
-                              onClick={() => adjustCard(entry.name, -1)}
-                            >
-                              -
-                            </button>
-                          )}
-                        </div>
-                      );
-                    })
-                  )}
-                </div>
-              ))}
-            </div>
+            <ClassicPiles piles={classicPiles} commander={commander} partner={editing?.partner} onAdjustCard={adjustCard} />
           )}
         </div>
 
@@ -809,379 +701,56 @@ export function GuidedBuilder({ profile, binderName, mine, onToast }: GuidedBuil
           </div>
 
           {step === 'commander' && (
-            <>
-              <div className={s.seg} role="group" aria-label="Commander start mode">
-                <button
-                  type="button"
-                  className={s.segBtn}
-                  aria-pressed={startMode === 'commander'}
-                  onClick={() => setStartMode('commander')}
-                >
-                  Start with Commander
-                </button>
-                <button
-                  type="button"
-                  className={s.segBtn}
-                  aria-pressed={startMode === 'cards'}
-                  onClick={() => setStartMode('cards')}
-                >
-                  Start with Cards ({seedCards.length}/{MAX_SEED_CARDS})
-                </button>
-              </div>
-
-              <input
-                type="search"
-                className={s.input}
-                aria-label={startMode === 'cards' ? 'Filter seed cards or commanders' : 'Search commanders'}
-                placeholder={
-                  startMode === 'cards'
-                    ? 'Search cards in binder to seed...'
-                    : 'Search legal commanders...'
-                }
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-              />
-
-              {startMode === 'cards' && (
-                <>
-                  {seedCards.length > 0 && (
-                    <div className={s.seedChips} aria-label="Selected seed cards">
-                      {seedCards.map((c) => (
-                        <span key={c.key} className={s.chip}>
-                          {c.name}
-                          <button
-                            type="button"
-                            className={s.chipRemove}
-                            aria-label={`Remove seed ${c.name}`}
-                            onClick={() => toggleSeedCard(c)}
-                          >
-                            ×
-                          </button>
-                        </span>
-                      ))}
-                    </div>
-                  )}
-
-                  <div>
-                    <span className={s.dialLabel}>Pick seed cards (optional)</span>
-                    <div className={s.pickList} style={{ maxHeight: 190, marginTop: 6 }}>
-                      {seedSuggestions.length === 0 ? (
-                        <p className={s.mutedNote}>
-                          No cards loaded in this binder yet. Import cards in Collection first.
-                        </p>
-                      ) : (
-                        seedSuggestions.map((card) => (
-                          <div key={card.key} className={s.pickRow}>
-                            <div className={s.pickMain}>
-                              <span className={s.pickName}>{card.name}</span>
-                              <span className={s.pickMeta}>
-                                <span>{card.type}</span>
-                                <span>{card.ci?.length ? card.ci.join('') : 'C'}</span>
-                              </span>
-                            </div>
-                            <button type="button" className={s.btn} onClick={() => toggleSeedCard(card)}>
-                              Seed
-                            </button>
-                          </div>
-                        ))
-                      )}
-                    </div>
-                  </div>
-                </>
-              )}
-
-              <div>
-                <span className={s.dialLabel}>
-                  Matching Commanders ({commanderMatches.length})
-                </span>
-                <div className={s.pickList} style={{ marginTop: 6 }}>
-                  {commanderMatches.length === 0 ? (
-                    <p className={s.mutedNote}>
-                      No matching commanders found in {binderName}. Adjust seed cards or import a commander.
-                    </p>
-                  ) : (
-                    commanderMatches.slice(0, 40).map((m) => (
-                      <div key={m.card.key} className={s.pickRow}>
-                        {m.card.img && <img src={m.card.img} alt={m.card.name} className={s.pickArt} loading="lazy" />}
-                        <div className={s.pickMain}>
-                          <span className={s.pickName}>{m.card.name}</span>
-                          <span className={s.pickMeta}>
-                            <span>{m.card.ci?.length ? m.card.ci.join('') : 'Colorless'}</span>
-                            {startMode === 'cards' && m.totalSeeds > 0 && (
-                              <span>
-                                Fits {m.matchedSeeds}/{m.totalSeeds} seeds
-                              </span>
-                            )}
-                          </span>
-                        </div>
-                        <button
-                          type="button"
-                          className={`${s.btn} ${s.btnPrimary}`}
-                          onClick={() => selectCommander(m.card)}
-                        >
-                          Choose
-                        </button>
-                      </div>
-                    ))
-                  )}
-                </div>
-              </div>
-            </>
+            <CommanderStep
+              startMode={startMode}
+              onStartMode={setStartMode}
+              query={query}
+              onQuery={setQuery}
+              seedCards={seedCards}
+              seedSuggestions={seedSuggestions}
+              onToggleSeed={toggleSeedCard}
+              commanderMatches={commanderMatches}
+              binderName={binderName}
+              onChoose={selectCommander}
+            />
           )}
 
           {isEngineStep(step) && commander && stepRead && (
-            <>
-              {/* Bracket, Dial, and CAD Cap Controls */}
-              <div className={s.dialBar}>
-                <div className={s.dialGroup}>
-                  <span className={s.dialLabel}>Bracket</span>
-                  <div className={s.seg} role="group" aria-label="Target bracket">
-                    {BRACKET_OPTIONS.map((b) => (
-                      <button
-                        key={b}
-                        type="button"
-                        className={s.segBtn}
-                        aria-pressed={bracket === b}
-                        onClick={() => setBracket(b)}
-                      >
-                        B{b}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className={s.dialGroup}>
-                  <span className={s.dialLabel}>Dial</span>
-                  <div className={s.seg} role="group" aria-label="Aggression dial">
-                    {(['patient', 'hungry', 'lethal'] as const).map((a) => (
-                      <button
-                        key={a}
-                        type="button"
-                        className={s.segBtn}
-                        aria-pressed={aggression === a}
-                        onClick={() => setAggression(a)}
-                      >
-                        {AGGRESSION[a].label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className={s.dialGroup}>
-                  <span className={s.dialLabel}>Max Card</span>
-                  <div className={s.seg} role="group" aria-label="Maximum per-card CAD price">
-                    {PRICE_CAPS.map((cap) => (
-                      <button
-                        key={cap.label}
-                        type="button"
-                        className={s.segBtn}
-                        aria-pressed={maxPriceCad === cap.value}
-                        onClick={() => setMaxPriceCad(cap.value)}
-                      >
-                        {cap.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Plan phase 3: your own counts. A preset fills a few; the rest stay on the bracket + dial. */}
-                <div className={s.dialGroup}>
-                  <span className={s.dialLabel}>Targets</span>
-                  <div className={s.seg} role="group" aria-label="Target presets">
-                    {TARGET_PRESETS.map((p) => (
-                      <button
-                        key={p.id}
-                        type="button"
-                        className={s.segBtn}
-                        aria-pressed={activePreset === p.id}
-                        title={p.note}
-                        onClick={() => (haptic('select'), setTargets({ ...p.targets }))}
-                      >
-                        {p.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-              <p className={s.mutedNote} data-testid="target-note">
-                {activePreset === 'custom'
-                  ? 'Targets: your own counts. Steps you did not change follow your bracket and dial.'
-                  : `Targets: ${TARGET_PRESETS.find((p) => p.id === activePreset)!.note}.`}{' '}
-                Your targets change the counts and where Auto-fill stops, never which cards are suggested.
-              </p>
-              {slotsAsked > 100 && (
-                <p className={s.targetWarn} role="status">
-                  Your targets ask for {slotsAsked} slots and a deck has 100. Lower one, or Auto-fill stops at 100.
-                </p>
-              )}
-
-              <div className={s.actionsRow} style={{ justifyContent: 'space-between' }}>
-                {isTargetStep(step) ? (
-                  <div className={s.targetRow} role="group" aria-label={`${WIZARD_STEP_LABEL[step]} target`}>
-                    <span className={s.counterBadge}>Have: {stepRead.have}</span>
-                    <span className={s.dialLabel}>Target</span>
-                    <button
-                      type="button"
-                      className={s.targetBtn}
-                      aria-label={`Lower ${WIZARD_STEP_LABEL[step]} target`}
-                      disabled={(stepRead.target?.[0] ?? 0) <= TARGET_LIMITS[step][0]}
-                      onClick={() => (haptic('tap'), setTargets((t) => withTarget(t, step, (stepRead.target?.[0] ?? 0) - 1)))}
-                    >
-                      −
-                    </button>
-                    <output className={s.targetValue} aria-live="polite" data-testid="step-target">
-                      {targets[step] ?? (stepRead.target ? `${stepRead.target[0]}–${stepRead.target[1]}` : '–')}
-                    </output>
-                    <button
-                      type="button"
-                      className={s.targetBtn}
-                      aria-label={`Raise ${WIZARD_STEP_LABEL[step]} target`}
-                      disabled={(stepRead.target?.[0] ?? 0) >= TARGET_LIMITS[step][1]}
-                      onClick={() => (haptic('tap'), setTargets((t) => withTarget(t, step, (stepRead.target?.[0] ?? 0) + 1)))}
-                    >
-                      +
-                    </button>
-                    <span className={s.targetSource}>
-                      {targets[step] !== undefined ? 'Yours' : 'Bracket + dial'}
-                    </span>
-                    {targets[step] !== undefined && stepRead.brainTarget && (
-                      <button type="button" className={s.targetReset} onClick={() => (haptic('tap'), setTargets((t) => withTarget(t, step, undefined)))}>
-                        Back to {stepRead.brainTarget[0]}–{stepRead.brainTarget[1]}
-                      </button>
-                    )}
-                  </div>
-                ) : (
-                  <span className={s.counterBadge}>
-                    Have: {stepRead.have}
-                    {stepRead.target ? ` · Target: ${stepRead.target[0]}–${stepRead.target[1]}` : ''}
-                  </span>
-                )}
-                <button
-                  type="button"
-                  className={`${s.btn} ${s.btnHazard}`}
-                  onClick={handleAutoFill}
-                >
-                  Auto-fill to Target
-                </button>
-              </div>
-
-              <div className={s.pickList} data-testid="pick-list">
-                {stepRead.picks.length === 0 ? (
-                  <p className={s.mutedNote}>
-                    No unpicked {WIZARD_STEP_LABEL[step].toLowerCase()} suggestions left in this
-                    price cap / identity. Use Auto-fill or advance to the next step.
-                  </p>
-                ) : (
-                  stepRead.picks.map((pick) => {
-                    const meta = cardByKey.get(norm(pick.name));
-                    const priceCad = toCad(meta?.usd);
-                    const why = pick.parts[0]?.label;
-                    const inDeck = draftCards.some((d) => norm(d.name) === norm(pick.name));
-                    return (
-                      <div key={pick.name} className={s.pickRow}>
-                        {meta?.img && <img src={meta.img} alt={pick.name} className={s.pickArt} loading="lazy" />}
-                        <div className={s.pickMain}>
-                          <span className={s.pickName}>{pick.name}</span>
-                          <span className={s.pickMeta}>
-                            <span>{meta?.type ?? ''}</span>
-                            {priceCad != null && <span>≈{cad(priceCad)}</span>}
-                            {pick.blocked && (
-                              <span className={s.blockedTag}>{pick.blocked}</span>
-                            )}
-                          </span>
-                          {why && <span className={s.pickWhy}>{why}</span>}
-                        </div>
-                        <button
-                          type="button"
-                          className={`${s.btn} ${inDeck ? '' : s.btnPrimary}`}
-                          disabled={inDeck || totalCount >= 100 || !!pick.blocked}
-                          onClick={() => adjustCard(pick.name, 1)}
-                        >
-                          {inDeck ? 'Added' : 'Add'}
-                        </button>
-                      </div>
-                    );
-                  })
-                )}
-              </div>
-
-              <div className={s.actionsRow} style={{ justifyContent: 'space-between' }}>
-                <button
-                  type="button"
-                  className={s.btn}
-                  onClick={() => {
-                    const i = WIZARD_STEPS.indexOf(step);
-                    if (i > 0) setStep(WIZARD_STEPS[i - 1]);
-                  }}
-                >
-                  Back
-                </button>
-                <button
-                  type="button"
-                  className={`${s.btn} ${s.btnPrimary}`}
-                  onClick={() => {
-                    const i = WIZARD_STEPS.indexOf(step);
-                    if (i < WIZARD_STEPS.length - 1) setStep(WIZARD_STEPS[i + 1]);
-                  }}
-                >
-                  Next Step
-                </button>
-              </div>
-            </>
+            <EngineStep
+              step={step}
+              onStep={setStep}
+              stepRead={stepRead}
+              bracket={bracket}
+              onBracket={setBracket}
+              aggression={aggression}
+              onAggression={setAggression}
+              maxPriceCad={maxPriceCad}
+              onMaxPriceCad={setMaxPriceCad}
+              targets={targets}
+              onTargets={setTargets}
+              activePreset={activePreset}
+              slotsAsked={slotsAsked}
+              onAutoFill={handleAutoFill}
+              cardByKey={cardByKey}
+              draftCards={draftCards}
+              totalCount={totalCount}
+              onAdjustCard={adjustCard}
+            />
           )}
 
           {step === 'review' && commander && stats && (
-            <>
-              <div className={s.reviewStats}>
-                <div className={s.statTile}>
-                  <div className={s.statValue}>{totalCount}/100</div>
-                  <div className={s.statLabel}>Total Cards</div>
-                </div>
-                <div className={s.statTile}>
-                  <div className={s.statValue}>{stats.lands}</div>
-                  <div className={s.statLabel}>Lands</div>
-                </div>
-                <div className={s.statTile}>
-                  <div className={s.statValue}>{stats.avgMv.toFixed(2)}</div>
-                  <div className={s.statLabel}>Avg MV</div>
-                </div>
-                <div className={s.statTile}>
-                  <div className={s.statValue}>B{bracketInfo.bracket || bracket}</div>
-                  <div className={s.statLabel}>Detected Bracket</div>
-                </div>
-              </div>
-
-              <label className={s.dialLabel} htmlFor="guided-deck-name">
-                Deck Name
-              </label>
-              <input
-                id="guided-deck-name"
-                type="text"
-                className={s.input}
-                value={deckName}
-                onChange={(e) => setDeckName(e.target.value)}
-                placeholder={`${commander.name} (Guided)`}
-              />
-
-              <div className={s.actionsRow}>
-                <button
-                  type="button"
-                  className={`${s.btn} ${s.btnPrimary}`}
-                  disabled={saving}
-                  onClick={() => void saveDeck()}
-                >
-                  {saving ? 'Saving...' : editing ? 'Save changes to deck' : 'Save to My Decks'}
-                </button>
-                {editing && (
-                  <button type="button" className={s.btn} disabled={saving} onClick={() => void saveDeck(true)}>
-                    Save as new deck
-                  </button>
-                )}
-                <button type="button" className={s.btn} onClick={() => void copyList()}>
-                  Copy Decklist
-                </button>
-              </div>
-            </>
+            <ReviewStep
+              commander={commander}
+              stats={stats}
+              totalCount={totalCount}
+              bracket={bracketInfo.bracket || bracket}
+              deckName={deckName}
+              onDeckName={setDeckName}
+              saving={saving}
+              editing={!!editing}
+              onSave={(asNew: boolean) => void saveDeck(asNew)}
+              onCopy={() => void copyList()}
+            />
           )}
         </aside>
       </div>
