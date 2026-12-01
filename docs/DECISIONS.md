@@ -423,3 +423,10 @@ Status: **decided** · **rejected** · **parked**. Deck-building engine decision
   ⋮ menus never on the bar. So the tag graph's card-name filter moved into its FILTER, and the Forge's collapsed strip
   lost its own draw / ramp / removal pills (Job is in FILTER).
   Proposal and mockups: https://claude.ai/artifact/6u8UKmLXHcATCtZhCmZ9mm
+
+## Same copy (Dec 1, Guillermo: "fix data bugs first, then tidy")
+
+- Two binder rows are the same kind of copy, and may be merged with their counts added, only when they share the
+  printing, finish (normal / foil / etched), condition, language and list or folder. Sync, moving a card between
+  binders or lists, folder changes and deleting a binder all use this one rule (`src/lib/copykey.ts`), so a card's
+  details are never lost. Found in the code audit: https://claude.ai/artifact/UC28hraViA2dmdeA5FrY8Q

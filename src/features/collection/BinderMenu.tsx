@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { resetProfile } from '../../lib/actions';
+import { copyOf, sameCopy } from '../../lib/copykey';
 import { db } from '../../lib/db';
 import { UNASSIGNED_NAME, UNASSIGNED_PROFILE } from '../../lib/deckedit';
 import { allBindersCsv, allBindersText, binderFile, binderShareText, collectionCsv, collectionText, download, EXPORT_FORMATS, type ExportFormat } from '../../lib/export';
@@ -80,21 +81,12 @@ export function BinderMenu({
       const unassignedEntries = await db.entries.where('profile').equals(UNASSIGNED_PROFILE).toArray();
 
       for (const entry of binderEntries) {
-        const destMatch = unassignedEntries.find((u) => u.cardId === entry.cardId && !!u.foil === !!entry.foil && (u.list ?? '') === (entry.list ?? ''));
+        const destMatch = unassignedEntries.find((u) => sameCopy(u, entry));
         if (destMatch) {
           await db.entries.update(destMatch.id!, { qty: destMatch.qty + entry.qty });
         } else {
-          await db.entries.add({
-            profile: UNASSIGNED_PROFILE,
-            cardId: entry.cardId,
-            name: entry.name,
-            qty: entry.qty,
-            set: entry.set,
-            cn: entry.cn,
-            foil: entry.foil,
-            added: entry.added ?? Date.now(),
-            list: entry.list,
-          });
+          // every detail of the copy comes along (finish, condition, language, list)
+          await db.entries.add(copyOf(entry, { profile: UNASSIGNED_PROFILE, added: entry.added ?? Date.now() }));
         }
         await db.entries.delete(entry.id!);
       }
