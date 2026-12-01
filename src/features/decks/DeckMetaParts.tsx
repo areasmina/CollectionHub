@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { haptic } from '../../lib/haptics';
-import { db, type Card, type Deck } from '../../lib/db';
+import type { Card, Deck } from '../../lib/db';
 import { type BracketCall } from '../../lib/deckstats';
 import { guessCommander } from '../../lib/commander';
 import { setCommander } from '../../lib/deckedit';
 import { getDraftCheckpoint, setDraftCheckpoint, clearDraftCheckpoint } from '../../lib/drafts';
 import { ROMAN } from '../../brain/brackets';
+import { addDeckTag, removeDeckTag, setDeckNote } from '../../lib/decks';
 
 export type Grouping = 'type' | 'mv' | 'own' | 'none';
 export const GROUPINGS: [Grouping, string][] = [
@@ -25,7 +26,7 @@ export function DeckNotes({ deck }: { deck: Deck }) {
 
   const addTag = () => {
     const t = tag.trim().toLowerCase().slice(0, 30);
-    if (t && !tags.includes(t)) db.decks.update(deck.id!, { tags: [...tags, t] });
+    if (t && !tags.includes(t)) void addDeckTag(deck, t);
     setTag('');
   };
 
@@ -37,7 +38,7 @@ export function DeckNotes({ deck }: { deck: Deck }) {
 
   const handleNoteBlur = async () => {
     if (noteText !== (deck.note ?? '')) {
-      await db.decks.update(deck.id!, { note: noteText });
+      await setDeckNote(deck.id!, noteText);
     }
     clearDraftCheckpoint(draftKey);
   };
@@ -56,7 +57,7 @@ export function DeckNotes({ deck }: { deck: Deck }) {
       </label>
       <div className="tagrow">
         {tags.map((t) => (
-          <button key={t} className="dtag" aria-label={`Remove tag ${t}`} onClick={() => db.decks.update(deck.id!, { tags: tags.filter((x) => x !== t) })}>
+          <button key={t} className="dtag" aria-label={`Remove tag ${t}`} onClick={() => removeDeckTag(deck, t)}>
             #{t} <span aria-hidden="true">×</span>
           </button>
         ))}

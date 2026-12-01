@@ -7,6 +7,8 @@ import { notOffered } from '../../lib/collsearch';
 import { BASICS, statusOf, summarize } from '../../lib/compare';
 import { shortfalls, takenBy } from '../../lib/copies';
 import { db, type Card } from '../../lib/db';
+import { addDeck } from '../../lib/decks';
+import { clearSwaps, saveSwaps, swapsFor, toggleBought } from '../../lib/binders';
 import { deckColour } from '../../lib/deckcolor';
 import { ownShare } from '../../lib/deckshare';
 import { bracketOf, deckStats, groupOf } from '../../lib/deckstats';
@@ -309,36 +311,20 @@ export function CommanderView({ name, s, onBack: back, no }: { name: string; s: 
   const listed = placed.filter((l) => l.header !== 'Commander');
 
   async function setSwap(missingName: string, replacement: string | null) {
-    let p = await db.profiles.get(s.profile);
-    if (!p) {
-      p = { id: s.profile, name: s.binderName ?? 'Binder 1' };
-      await db.profiles.put(p);
-    }
-    const deck = { ...(p.swaps?.[path] ?? {}) };
+    const deck = await swapsFor(s.profile, s.binderName ?? 'Binder 1', path);
     const was = deck[missingName] ?? missingName;
     if (replacement && !fits(replacement)) return;
     if (replacement) deck[missingName] = replacement;
     else delete deck[missingName];
     if (replacement) void recordTaste(s.profile, was, 'cut', name).then(() => recordTaste(s.profile, replacement, 'add', name));
-    await db.profiles.update(s.profile, { swaps: { ...(p.swaps ?? {}), [path]: deck } });
+    await saveSwaps(s.profile, s.binderName ?? 'Binder 1', path, deck);
     setMenuFor(null);
   }
   async function setPin(card: string, side: PinSide) {
     await pinCard(s.profile, name, card, side);
     setMenuFor(null);
   }
-  async function toggleBought(cardName: string) {
-    let p = await db.profiles.get(s.profile);
-    if (!p) {
-      p = { id: s.profile, name: s.binderName ?? 'Binder 1' };
-      await db.profiles.put(p);
-    }
-    const set = new Set(p.bought ?? []);
-    const k = norm(cardName);
-    if (set.has(k)) set.delete(k);
-    else set.add(k);
-    await db.profiles.update(s.profile, { bought: [...set] });
-  }
+  const markBought = (cardName: string) => toggleBought(s.profile, s.binderName ?? 'Binder 1', cardName);
 
   const savingRef = useRef(false);
   const [saving, setSaving] = useState(false);
@@ -349,8 +335,8 @@ export function CommanderView({ name, s, onBack: back, no }: { name: string; s: 
     try {
       const list = page.lists.flatMap((l) => l.cards.map((c) => ({ name: nameIn(c), qty: c.qty ?? 1 })));
       const deckName = await freeDeckName(s.profile, `${name} (${forging ? 'forged' : 'EDHREC average'})`);
-      await db.decks.add({ profile: s.profile, name: deckName, commander: name, source: bracket || undefined, cards: [{ name, qty: 1 }, ...list], updated: Date.now() });
-      await clearSwaps();
+      await addDeck({ profile: s.profile, name: deckName, commander: name, source: bracket || undefined, cards: [{ name, qty: 1 }, ...list] });
+      await forgetSwaps();
       setSaved(deckName);
       haptic('success');
       if (open) openDeck(deckName);
@@ -359,12 +345,7 @@ export function CommanderView({ name, s, onBack: back, no }: { name: string; s: 
       setSaving(false);
     }
   }
-  async function clearSwaps() {
-    const p = await db.profiles.get(s.profile);
-    if (!p) return;
-    const { [path]: _, ...rest } = p.swaps ?? {};
-    await db.profiles.update(s.profile, { swaps: rest });
-  }
+  const forgetSwaps = () => clearSwaps(s.profile, path);
 
   const [manualForge, setManualForge] = useState(false);
   const [openSearch, setOpenSearch] = useState(0);
@@ -404,8 +385,8 @@ export function CommanderView({ name, s, onBack: back, no }: { name: string; s: 
     });
   };
   const [leaving, setLeaving] = useState<((go: boolean) => void) | null>(null);
-  const live = useRef({ changes, saveDeck, clearSwaps });
-  live.current = { changes, saveDeck, clearSwaps };
+  const live = useRef({ changes, saveDeck, clearSwaps: forgetSwaps });
+  live.current = { changes, saveDeck, clearSwaps: forgetSwaps };
   useEffect(() => {
     setLeaveGuard(() => (live.current.changes > 0 ? new Promise<boolean>((go) => (haptic('warn'), setLeaving(() => go))) : Promise.resolve(true)));
     return () => setLeaveGuard(null);
@@ -472,7 +453,7 @@ export function CommanderView({ name, s, onBack: back, no }: { name: string; s: 
       const landsN = karstenLands({ avgMv: forgeSt.avgMv || 3.1, cheapFlow: forgeSt.roles.ramp + forgeSt.roles.draw, bracket: bracketNum });
       const built = buildDeck({ commander: name, identity: ci, owned: pool, cardOf: cardByName, bracket: bracketNum, aggression, gc, focus: focusStack, pins: pinsOk, lands: landsN });
       const deckName = await freeDeckName(s.profile, `${name} (binder build)`);
-      await db.decks.add({ profile: s.profile, name: deckName, commander: name, source: bracket || undefined, cards: built.cards, updated: Date.now() });
+      await addDeck({ profile: s.profile, name: deckName, commander: name, source: bracket || undefined, cards: built.cards });
       haptic('success');
       openDeck(deckName);
     } finally {
@@ -540,7 +521,7 @@ export function CommanderView({ name, s, onBack: back, no }: { name: string; s: 
       recInfo={recInfo}
       nameIn={nameIn}
       comboWith={comboWith}
-      onToggleBought={toggleBought}
+      onToggleBought={markBought}
     />
   ) : null;
 

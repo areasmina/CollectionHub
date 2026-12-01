@@ -36,6 +36,7 @@ import {
   type FolderFilter,
 } from '../features/decks/deckOrg';
 import '../features/decks/Decks.css';
+import { addDeck, setDeckActive } from '../lib/decks';
 
 const PasteCheck = lazy(() => import('../features/check/PasteCheck').then((m) => ({ default: m.PasteCheck })));
 
@@ -377,12 +378,7 @@ export function Decks(s: Shared) {
     const raw = prompt('Name your new deck:', 'New Brew')?.trim();
     if (!raw) return;
     haptic('open');
-    const id = await db.decks.add({
-      profile: s.profile,
-      name: raw,
-      cards: [{ name: 'Sol Ring', qty: 1 }],
-      updated: Date.now(),
-    });
+    const id = await addDeck({ profile: s.profile, name: raw, cards: [{ name: 'Sol Ring', qty: 1 }] });
     setOpen(id);
     scrollTo(0, 0);
   }
@@ -575,7 +571,7 @@ export function Decks(s: Shared) {
                     onToggleActive: () => {
                       const nextInactive = !d.inactive;
                       haptic(nextInactive ? 'tap' : 'success');
-                      void db.decks.update(d.id!, { inactive: nextInactive ? true : undefined });
+                      void setDeckActive(d.id!, !nextInactive);
                     },
                   });
                 }}
@@ -590,7 +586,7 @@ export function Decks(s: Shared) {
                     onToggleActive: () => {
                       const nextInactive = !d.inactive;
                       haptic(nextInactive ? 'tap' : 'success');
-                      void db.decks.update(d.id!, { inactive: nextInactive ? true : undefined });
+                      void setDeckActive(d.id!, !nextInactive);
                     },
                   });
                 }}
@@ -605,7 +601,7 @@ export function Decks(s: Shared) {
                     onToggleActive: () => {
                       const nextInactive = !d.inactive;
                       haptic(nextInactive ? 'tap' : 'success');
-                      void db.decks.update(d.id!, { inactive: nextInactive ? true : undefined });
+                      void setDeckActive(d.id!, !nextInactive);
                     },
                   });
                 }}

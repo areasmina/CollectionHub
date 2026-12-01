@@ -6,12 +6,11 @@ import { inIdentity } from '../../brain/identity';
 import { AGGRESSION, type Aggression } from '../../brain/win';
 import { BASICS, summarize } from '../../lib/compare';
 import { pairIdentity } from '../../lib/commander';
-import { db, type Card, type Deck, type DeckCard } from '../../lib/db';
+import { db, type Card, type DeckCard } from '../../lib/db';
 import { bracketOf, deckStats, isLand } from '../../lib/deckstats';
 import { deckText } from '../../lib/export';
 import { haptic } from '../../lib/haptics';
 import { freeDeckName, onGuidedCommander, onGuidedDeck, onPendingSeeds, openDeck, openDiscoverSub, takeGuidedCommander, takeGuidedDeck, takePendingSeeds } from '../../lib/nav';
-import { saveDeckSnapshot } from '../../lib/deckhistory';
 import { exploreColours, sendToExplore } from '../../lib/journey';
 import { JourneyBar } from '../journey/JourneyBar';
 import { norm } from '../../lib/names';
@@ -53,6 +52,7 @@ import {
   type TabletopGroupBy,
   type WizardStep,
 } from './guidedState';
+import { addDeck, replaceDeckList } from '../../lib/decks';
 
 interface GuidedBuilderProps {
   profile: number;
@@ -588,12 +588,7 @@ export function GuidedBuilder({ profile, binderName, mine, onToast }: GuidedBuil
       if (saved?.id !== undefined && saved.profile === profile) {
         const wantedName = deckName.trim() || saved.name;
         const name = wantedName === saved.name ? saved.name : await freeDeckName(profile, wantedName, saved.id);
-        saveDeckSnapshot(saved, 'Before Guided edit');
-        await db.decks.update(saved.id, {
-          name,
-          cards: deckCardsFromDraft(draftCards, commander.name, editing!.listHasCommander),
-          updated: Date.now(),
-        });
+        await replaceDeckList(saved, name, deckCardsFromDraft(draftCards, commander.name, editing!.listHasCommander), 'Before Guided edit');
         clearDraft();
         setEditing(null);
         haptic('success');
@@ -604,16 +599,14 @@ export function GuidedBuilder({ profile, binderName, mine, onToast }: GuidedBuil
       if (editing && !asNew) onToast?.({ text: `"${editing.name}" is no longer in My Decks: saving this build as a new deck.` });
       const wanted = deckName.trim() || `${commander.name} (Guided)`;
       const name = await freeDeckName(profile, wanted);
-      const deck: Deck = {
+      await addDeck({
         profile,
         name,
         commander: commander.name,
         cards: draftCards,
-        updated: Date.now(),
         source: 'guided',
         ...(editing?.partner ? { partner: editing.partner } : {}),
-      };
-      await db.decks.add(deck);
+      });
       clearDraft();
       setEditing(null);
       haptic('success');

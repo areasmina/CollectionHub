@@ -1,10 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { db, type Deck } from '../../lib/db';
+import type { Deck } from '../../lib/db';
 import { deckColour, hsvHex } from '../../lib/deckcolor';
 import { getDeckSnapshots, saveDeckSnapshot } from '../../lib/deckhistory';
 import { deckArena, deckCsv, deckText, download } from '../../lib/export';
 import { haptic } from '../../lib/haptics';
 import { freeDeckName } from '../../lib/nav';
+import { addDeckTag, deleteDeck, duplicateDeck, removeDeckTag, renameDeck, setDeckColour } from '../../lib/decks';
 
 export type MenuAt = { x: number; y: number; anchor?: DOMRect };
 
@@ -113,7 +114,7 @@ export function DeckMenu({
                 const name = await freeDeckName(deck.profile, want, deck.id);
                 if (name !== want && !confirm(`Another deck is already called "${want}". Use "${name}"?`)) return;
                 haptic('success');
-                await db.decks.update(deck.id!, { name });
+                await renameDeck(deck.id!, name);
               })}
             >
               <span className="cmenu-main">RENAME</span>
@@ -123,10 +124,9 @@ export function DeckMenu({
             <button
               role="menuitem"
               onClick={act(async () => {
-                const { id: _, ...copy } = deck;
                 const name = await freeDeckName(deck.profile, `${deck.name} (copy)`);
                 haptic('success');
-                onOpen(await db.decks.add({ ...copy, name, cards: deck.cards.map((c) => ({ ...c })), tags: deck.tags && [...deck.tags], updated: Date.now() }));
+                onOpen(await duplicateDeck(deck, name));
                 scrollTo({ top: 0, behavior: 'smooth' });
               })}
             >
@@ -138,7 +138,7 @@ export function DeckMenu({
             <span className="cl">
               DECK COLOUR <small>cards glow in it</small>
             </span>
-            <ColourWheel value={deckColour(deck)} onPick={(c) => (haptic('select'), db.decks.update(deck.id!, { color: c }))} />
+            <ColourWheel value={deckColour(deck)} onPick={(c) => (haptic('select'), setDeckColour(deck.id!, c))} />
           </li>
           <li>
             <button
@@ -146,10 +146,9 @@ export function DeckMenu({
               onClick={act(async () => {
                 const val = prompt('Add a tag for this deck (e.g. casual, cedh, token, artifact):', '')?.trim().toLowerCase().slice(0, 30);
                 if (!val) return;
-                const prev = deck.tags ?? [];
-                if (!prev.includes(val)) {
+                if (!(deck.tags ?? []).includes(val)) {
                   haptic('success');
-                  await db.decks.update(deck.id!, { tags: [...prev, val] });
+                  await addDeckTag(deck, val);
                 }
               })}
             >
@@ -171,7 +170,7 @@ export function DeckMenu({
                     title={`Remove tag #${t}`}
                     onClick={act(async () => {
                       haptic('tap');
-                      await db.decks.update(deck.id!, { tags: deck.tags!.filter((x) => x !== t) });
+                      await removeDeckTag(deck, t);
                     })}
                   >
                     #{t} ✕
@@ -251,7 +250,7 @@ export function DeckMenu({
               className="danger"
               onClick={act(async () => {
                 if (confirm(`Delete deck "${deck.name}"?`)) {
-                  await db.decks.delete(deck.id!);
+                  await deleteDeck(deck.id!);
                   onDeleted?.();
                 }
               })}

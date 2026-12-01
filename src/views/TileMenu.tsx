@@ -8,6 +8,7 @@ import { norm, slug } from '../lib/names';
 import { freeDeckName, openDeck } from '../lib/nav';
 import type { Stat } from '../lib/cmdrstats';
 import { averageDeckCards, listText, missingCards } from '../lib/tilemenu';
+import { addDeck, deleteDeck } from '../lib/decks';
 
 export type TileToast = { text: string; undo?: () => unknown; open?: string };
 
@@ -90,9 +91,9 @@ export function TileMenu({
     setSaving(true);
     try {
       const deckName = await freeDeckName(profile, `${short} (EDHREC average)`);
-      const id = await db.decks.add({ profile, name: deckName, commander: name, cards, updated: Date.now() });
+      const id = await addDeck({ profile, name: deckName, commander: name, cards });
       haptic('success');
-      onToast({ text: `Saved as “${deckName}”`, undo: () => db.decks.delete(id), open: deckName });
+      onToast({ text: `Saved as “${deckName}”`, undo: () => deleteDeck(id), open: deckName });
       onClose();
     } finally {
       setSaving(false);

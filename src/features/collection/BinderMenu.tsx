@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { resetProfile } from '../../lib/actions';
-import { copyOf, sameCopy } from '../../lib/copykey';
 import { db } from '../../lib/db';
 import { UNASSIGNED_NAME, UNASSIGNED_PROFILE } from '../../lib/deckedit';
 import { allBindersCsv, allBindersText, binderFile, binderShareText, collectionCsv, collectionText, download, EXPORT_FORMATS, type ExportFormat } from '../../lib/export';
 import { haptic as buzz, HAPTIC_NOTE, hapticsOn, hapticsSupported, setHaptics } from '../../lib/haptics';
 import { useStored } from '../../views/shared';
+import { addBinder, deleteBinder, renameBinder } from '../../lib/binders';
 
 const FORMAT_LABEL: Record<ExportFormat, string> = { csv: 'CSV', txt: 'TXT', collectionhub: 'CollectionHub' };
 
@@ -64,36 +64,19 @@ export function BinderMenu({
     const id = Math.max(0, ...binders.map((b) => b.id)) + 1;
     const nm = prompt('Name the new binder', `Binder ${id}`)?.trim();
     if (!nm) return;
-    await db.profiles.add({ id, name: nm });
+    await addBinder(id, nm);
     buzz('success');
     onPick?.(id);
   }
   async function rename() {
     const nm = prompt('Rename this binder', name)?.trim();
-    if (nm && nm !== name) await db.profiles.update(profile, { name: nm });
+    if (nm && nm !== name) await renameBinder(profile, nm);
   }
   async function remove() {
     const decks = await db.decks.where('profile').equals(profile).count();
     if (!confirm(`Delete ${name}? All ${count} cards will be safely released to Unassigned Cards${decks ? ` and ${decks} deck${decks === 1 ? '' : 's'} will be removed` : ''}.`)) return;
     buzz('warn');
-    await db.transaction('rw', db.profiles, db.entries, db.decks, async () => {
-      const binderEntries = await db.entries.where('profile').equals(profile).toArray();
-      const unassignedEntries = await db.entries.where('profile').equals(UNASSIGNED_PROFILE).toArray();
-
-      for (const entry of binderEntries) {
-        const destMatch = unassignedEntries.find((u) => sameCopy(u, entry));
-        if (destMatch) {
-          await db.entries.update(destMatch.id!, { qty: destMatch.qty + entry.qty });
-        } else {
-          // every detail of the copy comes along (finish, condition, language, list)
-          await db.entries.add(copyOf(entry, { profile: UNASSIGNED_PROFILE, added: entry.added ?? Date.now() }));
-        }
-        await db.entries.delete(entry.id!);
-      }
-
-      await db.decks.where('profile').equals(profile).delete();
-      await db.profiles.delete(profile);
-    });
+    await deleteBinder(profile);
     onPick?.(UNASSIGNED_PROFILE);
   }
 
