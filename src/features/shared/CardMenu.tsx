@@ -1,18 +1,18 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { BASICS } from '../lib/compare';
-import { canPair } from '../lib/commander';
-import { db, type Deck } from '../lib/db';
-import { addToDeck, assignCardToList, changeQty, manageBinderLists, moveCardToBinder, removeFromDeck, removeOneFromBinder, setBinderFoil, setCommander, setFoil, setPartner, setPrinting } from '../lib/deckedit';
-import { allFolders, showPath } from '../lib/folders';
-import { printingsOf } from '../lib/scryfall';
-import { haptic } from '../lib/haptics';
-import { norm, slug } from '../lib/names';
-import { openDeck } from '../lib/nav';
-import type { PinSide } from '../lib/pins';
-import { shopUrl } from '../lib/prices';
-import { scryfallUrl } from './shared';
-import { restoreDeckFields } from '../lib/decks';
+import { BASICS } from '../../lib/compare';
+import { canPair } from '../../lib/commander';
+import { db, type Deck } from '../../lib/db';
+import { addToDeck, assignCardToList, changeQty, manageBinderLists, moveCardToBinder, removeFromDeck, removeOneFromBinder, setBinderFoil, setCommander, setFoil, setPartner, setPrinting } from '../../lib/deckedit';
+import { allFolders, showPath } from '../../lib/folders';
+import { printingsOf } from '../../lib/scryfall';
+import { haptic } from '../../lib/haptics';
+import { norm, slug } from '../../lib/names';
+import { openDeck } from '../../lib/nav';
+import type { PinSide } from '../../lib/pins';
+import { shopUrl } from '../../lib/prices';
+import { scryfallUrl } from './helpers';
+import { restoreDeckFields } from '../../lib/decks';
 
 export type Toast = { text: string; undo?: () => unknown };
 

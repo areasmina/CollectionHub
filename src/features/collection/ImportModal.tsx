@@ -5,7 +5,7 @@ import { parseImport } from '../../lib/importers';
 import { freeDeckName, openDeck, setIslandActivity } from '../../lib/nav';
 import { SAMPLE_COLLECTION } from '../../lib/sample';
 import { parseBackupJson, restoreBackupFile } from '../../lib/sync';
-import { Progress } from '../../views/shared';
+import { Progress } from '../shared/helpers';
 
 /** Files larger than this (about 5,000 lines) are held aside instead of being shown in the text box. */
 const BIG_FILE = 200_000;

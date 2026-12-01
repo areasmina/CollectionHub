@@ -7,10 +7,12 @@ import { cad, fetchedNote } from '../../lib/prices';
 import type { Shortfall } from '../../lib/copies';
 import type { readiness } from '../../brain/validate';
 import type { bracketFit } from '../../brain/validate';
-import { Meter } from '../../views/parts';
-import { CmdrCard, DeckLink, OutsideLinks, ShortAlert, type Shared } from '../../views/shared';
-import { ReadyTiles } from '../../views/Verdict';
-import { heroRoom, Pips, Ransom } from '../../views/zine';
+import { Meter } from '../shared/parts';
+import { CmdrCard } from '../shared/CardPreview';
+import { DeckLink, OutsideLinks, type Shared } from '../shared/helpers';
+import { ShortAlert } from '../shared/ShortAlert';
+import { ReadyTiles } from '../shared/Verdict';
+import { heroRoom, Pips, Ransom } from '../shared/zine';
 
 export interface CommanderHeroProps {
   name: string;

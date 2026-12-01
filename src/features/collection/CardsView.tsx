@@ -1,17 +1,20 @@
-import { haptic } from '../lib/haptics';
+import { haptic } from '../../lib/haptics';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { db, type Card, type Entry } from '../lib/db';
-import { EmptyState, PriceLink, priced, SearchBox, Thumb, useMenuPress } from './shared';
-import { Choice, DisplayBtn, OneBar, Sheet } from '../features/shared/OneBar';
-import { CardMenu, type Toast } from './CardMenu';
-import { YourCopies } from './YourCopies';
-import { norm } from '../lib/names';
-import { inUse } from '../lib/copies';
-import { activeNeed } from '../lib/folders';
-import { colourByCard } from '../lib/deckcolor';
+import { db, type Card, type Entry } from '../../lib/db';
+import { EmptyState, priced } from '../shared/helpers';
+import { PriceLink, Thumb } from '../shared/CardPreview';
+import { SearchBox } from '../shared/ToolBar';
+import { useMenuPress } from '../shared/CardItems';
+import { Choice, DisplayBtn, OneBar, Sheet } from '../shared/OneBar';
+import { CardMenu, type Toast } from '../shared/CardMenu';
+import { YourCopies } from '../copies/YourCopies';
+import { norm } from '../../lib/names';
+import { inUse } from '../../lib/copies';
+import { activeNeed } from '../../lib/folders';
+import { colourByCard } from '../../lib/deckcolor';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { isCommander } from './Discover';
-import { removeEntry, setEntryQty } from '../lib/binders';
+import { isCommander } from '../discover/Discover';
+import { removeEntry, setEntryQty } from '../../lib/binders';
 
 type MenuFn = (e: Entry, x: number, y: number) => void;
 /** A card row / tile with the card menu: right-click, press and hold, or its ⋯ button. */

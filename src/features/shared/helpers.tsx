@@ -8,7 +8,7 @@ import { archidektUrl, spellbookUrl } from '../../lib/links';
 import { openDeck } from '../../lib/nav';
 import { cad, finishUsd, toCad } from '../../lib/prices';
 import { warmMemCards } from '../../lib/scryfall';
-import { Ransom } from '../../views/zine';
+import { Ransom } from './zine';
 import { setDeckActive } from '../../lib/decks';
 
 const binderMemo = new Map<number, Card[]>();

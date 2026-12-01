@@ -12,7 +12,7 @@ import { haptic } from '../../lib/haptics';
 import { norm } from '../../lib/names';
 import { cad } from '../../lib/prices';
 import type { SubCard } from '../../lib/subs';
-import type { Toast } from '../../views/CardMenu';
+import type { Toast } from '../shared/CardMenu';
 import styles from './BalanceSheet.module.css';
 
 export function BalanceSheet({

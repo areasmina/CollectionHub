@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { allSnapshots, analyse, type Slice } from '../lib/analytics';
-import type { Card, Deck, Entry } from '../lib/db';
-import { cad, toCad } from '../lib/prices';
-import { KEEP_DAYS, mergeWorth, worthLog, worthReadings, type WorthDay } from '../lib/worthlog';
+import { allSnapshots, analyse, type Slice } from '../../lib/analytics';
+import type { Card, Deck, Entry } from '../../lib/db';
+import { cad, toCad } from '../../lib/prices';
+import { KEEP_DAYS, mergeWorth, worthLog, worthReadings, type WorthDay } from '../../lib/worthlog';
 
 /**
  * Collection analytics (roadmap P2.5; the full analysis page, Phase 2 of Nov 23): what your binder is made of, and

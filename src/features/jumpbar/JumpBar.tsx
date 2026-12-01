@@ -4,7 +4,7 @@ import { db, type Deck } from '../../lib/db';
 import { haptic } from '../../lib/haptics';
 import { norm } from '../../lib/names';
 import { openCollection, openDeck, openDiscoverSub, openTagInNavigator } from '../../lib/nav';
-import { openCard } from '../../views/shared';
+import { openCard } from '../shared/CardPreview';
 import { loadTagData } from '../tags/tagState';
 import s from './JumpBar.module.css';
 import { searchJumpItems, type JumpItem, type TagSummary } from './jumpSearch';

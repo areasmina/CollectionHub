@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { importDeck } from '../../lib/actions';
 import { haptic } from '../../lib/haptics';
 import { freeDeckName } from '../../lib/nav';
-import { useMenuPress } from '../../views/shared';
+import { useMenuPress } from '../shared/CardItems';
 
 /** A deck in the Decks list: tap opens it; right-click or press and hold opens the deck menu. */
 export function DeckTile({ onClick, onMenu, label, children }: { onClick: () => void; onMenu: (x: number, y: number) => void; label: string; children: ReactNode }) {

@@ -1,3 +1,4 @@
+import './Forge.css';
 import { useEffect, useRef, useState } from 'react';
 import { haptic } from '../../lib/haptics';
 import { setForgeCube, setForgeIsland } from '../../lib/nav';

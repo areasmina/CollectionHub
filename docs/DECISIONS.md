@@ -430,3 +430,12 @@ Status: **decided** · **rejected** · **parked**. Deck-building engine decision
   printing, finish (normal / foil / etched), condition, language and list or folder. Sync, moving a card between
   binders or lists, folder changes and deleting a binder all use this one rule (`src/lib/copykey.ts`), so a card's
   details are never lost. Found in the code audit: https://claude.ai/artifact/UC28hraViA2dmdeA5FrY8Q
+
+## Where code lives (Dec 1, code tidy-up steps 2–5, no visible change)
+
+- A rule used in more than one place has one home: bracket limits in `src/brain/brackets.ts`, day maths in
+  `src/lib/time.ts`, "same copy" in `src/lib/copykey.ts`.
+- Screens don't write to the database themselves: they ask `src/lib/decks.ts` (decks) and `src/lib/binders.ts`
+  (binders, copies, swaps, bought marks) to save.
+- Every screen and part lives in `src/features/<name>/` with its styles; parts used by several screens live in
+  `src/features/shared/`. `src/views/` is gone; import the real file, never a pointer file that re-exports another.

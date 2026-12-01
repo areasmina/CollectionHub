@@ -2,7 +2,7 @@ import { type ReactNode } from 'react';
 import { type Deck } from '../../lib/db';
 import { analysis, GROUPS, roleSource, type DeckStats } from '../../lib/deckstats';
 import { haptic } from '../../lib/haptics';
-import { useStored } from '../../views/shared';
+import { useStored } from '../shared/helpers';
 import { Curve, DeckNotes } from './DeckMetaParts';
 
 const PIPC: Record<string, string> = { W: '#E9DDB5', U: '#3F6FC6', B: '#2A2A30', R: '#B5463A', G: '#2F7D4A', C: '#8A8A8A' };

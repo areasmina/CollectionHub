@@ -1,5 +1,5 @@
 import { haptic } from '../../lib/haptics';
-import { openCard } from '../../views/shared';
+import { openCard } from '../shared/CardPreview';
 
 export interface WildcardPick {
   name: string;

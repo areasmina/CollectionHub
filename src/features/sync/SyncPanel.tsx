@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { syncNow } from '../lib/autosync';
-import { changeCode, lastBackup, link, mergeWithCloud, pull, push, turnOff, turnOn, undoPull } from '../lib/sync';
-import { codeLink, prettyCode } from '../lib/synccode';
-import { syncCode, useSyncState } from '../lib/syncstate';
+import { syncNow } from '../../lib/autosync';
+import { changeCode, lastBackup, link, mergeWithCloud, pull, push, turnOff, turnOn, undoPull } from '../../lib/sync';
+import { codeLink, prettyCode } from '../../lib/synccode';
+import { syncCode, useSyncState } from '../../lib/syncstate';
 
 type Result = { cards: number; decks: number };
 

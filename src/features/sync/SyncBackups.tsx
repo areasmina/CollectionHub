@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { syncNow } from '../lib/autosync';
-import { backupFile, listBackups, restoreBackup, type Backup } from '../lib/sync';
-import { haptic } from '../lib/haptics';
+import { syncNow } from '../../lib/autosync';
+import { backupFile, listBackups, restoreBackup, type Backup } from '../../lib/sync';
+import { haptic } from '../../lib/haptics';
 
 const WHY: Record<string, string> = { pull: 'before a pull', merge: 'before a merge', restore: 'before a restore' };
 const many = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;

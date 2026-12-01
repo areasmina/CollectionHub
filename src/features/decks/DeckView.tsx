@@ -31,28 +31,19 @@ import { cad, fetchedNote, PRICE_METHOD, toCad } from '../../lib/prices';
 import { cardsByIds, cheapest, gameChangers, peekMemCards, peekMemCheap, resolveRows, warmMemCards, warmMemCheap, withCheapest } from '../../lib/scryfall';
 import { searchByText } from '../../lib/search';
 import { rankSubs, recInfoOf, type SubCard } from '../../lib/subs';
-import { CardMenu } from '../../views/CardMenu';
-import { BuyList, ForgeCube, ForgeMeters, ForgeSuggest, ForgeTop, useDeckDrop, useForgeMode } from '../../views/Forge';
-import { JumpRail, jumpId } from '../../views/JumpRail';
-import { Meter } from '../../views/parts';
-import {
-  CardLine,
-  CardTile,
-  CmdrCard,
-  DeckLight,
-  OutsideLinks,
-  priced as atFinish,
-  priceSum,
-  ShortAlert,
-  useBinder,
-  useMenuPress,
-  useStored,
-  VIEW_KEY,
-  type Shared,
-} from '../../views/shared';
-import { SwapNote, type SwapOption } from '../../views/SwapNote';
-import { ReadyTiles } from '../../views/Verdict';
-import { heroRoom, Pips, Ransom } from '../../views/zine';
+import { CardMenu } from '../shared/CardMenu';
+import { BuyList, ForgeCube, ForgeTop, useForgeMode } from '../forge/ForgeTop';
+import { ForgeMeters } from '../forge/ForgeMeters';
+import { ForgeSuggest, useDeckDrop } from '../forge/ForgeSuggest';
+import { JumpRail, jumpId } from '../shared/JumpRail';
+import { Meter } from '../shared/parts';
+import { CardLine, CardTile, useMenuPress } from '../shared/CardItems';
+import { CmdrCard } from '../shared/CardPreview';
+import { DeckLight, OutsideLinks, priced as atFinish, priceSum, useBinder, useStored, VIEW_KEY, type Shared } from '../shared/helpers';
+import { ShortAlert } from '../shared/ShortAlert';
+import { SwapNote, type SwapOption } from '../shared/SwapNote';
+import { ReadyTiles } from '../shared/Verdict';
+import { heroRoom, Pips, Ransom } from '../shared/zine';
 import { DeckMenu, type MenuAt } from './DeckMenu';
 import { DeckToolsButton, type DeckTool } from './DeckToolsSheet';
 import { BracketStat, GROUPINGS, PickCommander, type Grouping } from './DeckMetaParts';

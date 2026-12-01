@@ -9,7 +9,7 @@ import type { Allocation } from '../../lib/allocation';
 import { norm } from '../../lib/names';
 import { fetchedNote, rateNote, shopUrl, toCad } from '../../lib/prices';
 import type { SubCard } from '../../lib/subs';
-import { money, usd } from '../../views/shared';
+import { money, usd } from '../shared/helpers';
 
 export interface CommanderReceiptProps {
   missing: EdhCard[];

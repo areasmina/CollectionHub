@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { db, type Card, type Entry } from '../lib/db';
-import { changeOneCopy, copiesOf, stepCopies, type Copy } from '../lib/handcopies';
-import { haptic } from '../lib/haptics';
-import { norm } from '../lib/names';
-import { setIslandCopies } from '../lib/nav';
-import { printingsOf } from '../lib/scryfall';
-import type { Toast } from './CardMenu';
-import { priced, scryfallUrl, Thumb, usd } from './shared';
+import { db, type Card, type Entry } from '../../lib/db';
+import { changeOneCopy, copiesOf, stepCopies, type Copy } from '../../lib/handcopies';
+import { haptic } from '../../lib/haptics';
+import { norm } from '../../lib/names';
+import { setIslandCopies } from '../../lib/nav';
+import { printingsOf } from '../../lib/scryfall';
+import type { Toast } from '../shared/CardMenu';
+import { priced, scryfallUrl, usd } from '../shared/helpers';
+import { Thumb } from '../shared/CardPreview';
 
 /** A copy's printing, finish and list: what tells it apart from the others. */
 const keyOf = (e: Pick<Entry, 'cardId' | 'foil' | 'list'>) => `${e.cardId}|${e.foil ? 1 : 0}|${e.list ?? ''}`;

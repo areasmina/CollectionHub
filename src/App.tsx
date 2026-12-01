@@ -1,12 +1,12 @@
 import { haptic } from './lib/haptics';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { CardSpin } from './views/CardSpin';
-import { BrandMark } from './views/BrandMark';
+import { CardSpin } from './features/shared/CardSpin';
+import { BrandMark } from './features/brand/BrandMark';
 import { ownedMap } from './lib/compare';
 import { db, type Card } from './lib/db';
 import { norm } from './lib/names';
-import { Discover } from './views/Discover';
+import { Discover } from './features/discover/Discover';
 import {
   canLeave,
   getBack,
@@ -28,11 +28,11 @@ import {
 } from './lib/nav';
 import { codeFromHash } from './lib/synccode';
 import { useSyncState, useSyncCode, type SyncStatus } from './lib/syncstate';
-import { PreviewLayer } from './views/shared';
+import { PreviewLayer } from './features/shared/CardPreview';
 import { JumpBar } from './features/jumpbar/JumpBar';
-import { ZineDefs } from './views/zine';
+import { ZineDefs } from './features/shared/zine';
 import { loadBrainData, useBrainData } from './brain/data';
-import { IslandSync } from './views/IslandSync';
+import { IslandSync } from './features/island/IslandSync';
 import { islandScroll, type IslandScroll } from './lib/island';
 import { UNASSIGNED_NAME, UNASSIGNED_PROFILE } from './lib/deckedit';
 import { savedProfile } from './lib/ownership';
@@ -41,16 +41,16 @@ import { startAutoSync } from './lib/autosync';
 startKeepOnScreen(); // pop-ups under buttons never run off the screen
 
 // Pages other than Discover, and the sync panel, load on first use so the first open is quick.
-const Collection = lazy(() => import('./views/Collection').then((m) => ({ default: m.Collection })));
-const Decks = lazy(() => import('./views/Decks').then((m) => ({ default: m.Decks })));
-const SyncPanel = lazy(() => import('./views/SyncPanel').then((m) => ({ default: m.SyncPanel })));
+const Collection = lazy(() => import('./features/collection/CollectionView').then((m) => ({ default: m.Collection })));
+const Decks = lazy(() => import('./features/decks/Decks').then((m) => ({ default: m.Decks })));
+const SyncPanel = lazy(() => import('./features/sync/SyncPanel').then((m) => ({ default: m.SyncPanel })));
 // Warm the rest once the page is idle (keeps the session fresh and makes tab switches instant).
 const SYNC_LABEL: Record<SyncStatus, string> = { off: 'sync off', syncing: 'syncing…', synced: 'up to date', conflict: 'needs you: changed on both sides', offline: 'offline, will sync later', error: 'last sync failed' };
 const idle = (f: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(f, { timeout: 4000 }) : setTimeout(f, 2500));
 idle(() => {
-  import('./views/Commander');
-  import('./views/Collection');
-  import('./views/Decks');
+  import('./features/commander/CommanderView');
+  import('./features/collection/CollectionView');
+  import('./features/decks/Decks');
   startAutoSync();
 });
 

@@ -1,31 +1,33 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { commanderThemes, themeOf, type Theme } from '../brain/themes';
-import { deckRules, rulesLabel } from '../brain/validate';
-import { pairIdentity } from '../lib/commander';
-import { summarize } from '../lib/compare';
-import { shortfalls } from '../lib/copies';
-import { db, type Card, type Cheap, type Deck } from '../lib/db';
-import { deckColour } from '../lib/deckcolor';
-import { formatRecord } from '../lib/deckedit';
-import { deckShares } from '../lib/deckshare';
-import { bracketOf } from '../lib/deckstats';
-import { cachedPages, fetchPage, pagePath, type EdhPage } from '../lib/edhrec';
-import { haptic, reducedMotion } from '../lib/haptics';
-import { norm, slug } from '../lib/names';
-import { onOpenDeck, openCollection, openDiscoverSub, setBack, setIslandDeckFocus, takeDeck } from '../lib/nav';
-import { cad } from '../lib/prices';
-import { gameChangers, warmMemCards, warmMemCheap, withCheapest } from '../lib/scryfall';
+import { commanderThemes, themeOf, type Theme } from '../../brain/themes';
+import { deckRules, rulesLabel } from '../../brain/validate';
+import { pairIdentity } from '../../lib/commander';
+import { summarize } from '../../lib/compare';
+import { shortfalls } from '../../lib/copies';
+import { db, type Card, type Cheap, type Deck } from '../../lib/db';
+import { deckColour } from '../../lib/deckcolor';
+import { formatRecord } from '../../lib/deckedit';
+import { deckShares } from '../../lib/deckshare';
+import { bracketOf } from '../../lib/deckstats';
+import { cachedPages, fetchPage, pagePath, type EdhPage } from '../../lib/edhrec';
+import { haptic, reducedMotion } from '../../lib/haptics';
+import { norm, slug } from '../../lib/names';
+import { onOpenDeck, openCollection, openDiscoverSub, setBack, setIslandDeckFocus, takeDeck } from '../../lib/nav';
+import { cad } from '../../lib/prices';
+import { gameChangers, warmMemCards, warmMemCheap, withCheapest } from '../../lib/scryfall';
 import { DeckCompare } from './DeckCompare';
-import { Meter } from './parts';
-import { DeckLight, SearchBox, ShortAlert, priced as atFinish, priceSum, type Shared } from './shared';
-import { PageDecor, Title } from './zine';
-import { DeckFilterButton, STATUS_LABEL } from '../features/decks/DeckFilterSheet';
-import { BarChips, Choice, DisplayBtn, OneBar, Sheet } from '../features/shared/OneBar';
-import { DeckMenu, type MenuAt } from '../features/decks/DeckMenu';
-import { DeckView } from '../features/decks/DeckView';
-import { HistoryDrawer } from '../features/decks/HistoryDrawer';
-import { DeckTile, ImportDeckPop } from '../features/decks/ImportDeckPop';
+import { Meter } from '../shared/parts';
+import { DeckLight, priced as atFinish, priceSum, type Shared } from '../shared/helpers';
+import { SearchBox } from '../shared/ToolBar';
+import { ShortAlert } from '../shared/ShortAlert';
+import { PageDecor, Title } from '../shared/zine';
+import { DeckFilterButton, STATUS_LABEL } from './DeckFilterSheet';
+import { BarChips, Choice, DisplayBtn, OneBar, Sheet } from '../shared/OneBar';
+import { DeckMenu, type MenuAt } from './DeckMenu';
+import { DeckView } from './DeckView';
+import { HistoryDrawer } from './HistoryDrawer';
+import { DeckTile, ImportDeckPop } from './ImportDeckPop';
 import {
   assignDeckFolder,
   filterDecksByFolder,
@@ -34,11 +36,11 @@ import {
   saveDeckFolders,
   type DeckFolderStore,
   type FolderFilter,
-} from '../features/decks/deckOrg';
-import '../features/decks/Decks.css';
-import { addDeck, setDeckActive } from '../lib/decks';
+} from './deckOrg';
+import './Decks.css';
+import { addDeck, setDeckActive } from '../../lib/decks';
 
-const PasteCheck = lazy(() => import('../features/check/PasteCheck').then((m) => ({ default: m.PasteCheck })));
+const PasteCheck = lazy(() => import('../check/PasteCheck').then((m) => ({ default: m.PasteCheck })));
 
 const clampDeg = (v: number, lim: number) => Math.max(-lim, Math.min(lim, v));
 

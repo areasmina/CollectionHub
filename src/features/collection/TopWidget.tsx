@@ -4,7 +4,8 @@ import { haptic } from '../../lib/haptics';
 import { cad, toCad } from '../../lib/prices';
 import { movers, snapshotFrom, type Move } from '../../lib/pricewatch';
 import { firstPerKey } from '../../lib/topn';
-import { priced, Thumb } from '../../views/shared';
+import { priced } from '../shared/helpers';
+import { Thumb } from '../shared/CardPreview';
 
 type Panel = { key: string; title: string; sub: string; rows: { e: Entry; card: Card; label: string; tone?: 'up' | 'down'; why?: string }[]; empty?: string };
 

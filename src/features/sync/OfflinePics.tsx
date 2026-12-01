@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { haptic } from '../lib/haptics';
-import { AHEAD, browserDeps, clearPics, picCounts, saveAhead } from '../lib/offlinepics';
-import { deckPicUrls } from '../lib/deckpics';
-import { cardListAt } from '../lib/cardlist';
+import { haptic } from '../../lib/haptics';
+import { AHEAD, browserDeps, clearPics, picCounts, saveAhead } from '../../lib/offlinepics';
+import { deckPicUrls } from '../../lib/deckpics';
+import { cardListAt } from '../../lib/cardlist';
 
 /** OFFLINE PICTURES, in the sync drawer (Phase 5B): how many card pictures this device keeps, the space they take,
  *  SAVE MY DECKS NOW (the small picture of every card in your decks) and CLEAR. Pictures only: binders and decks are never

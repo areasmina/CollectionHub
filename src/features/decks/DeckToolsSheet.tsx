@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { haptic } from '../../lib/haptics';
-import { Ransom } from '../../views/zine';
+import { Ransom } from '../shared/zine';
 import css from './DeckToolsSheet.module.css';
 
 export interface DeckTool {
