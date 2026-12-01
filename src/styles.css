@@ -986,16 +986,6 @@ a.price:hover {
   font-size: 19px;
   letter-spacing: 2px;
 }
-.receipt hr {
-  border: 0;
-  border-top: 2px dashed var(--ink);
-  margin: 12px 0;
-}
-.receipt .sub {
-  font-size: 12px;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-}
 .receipt ul {
   list-style: none;
   margin: 10px 0 0;
@@ -1014,9 +1004,6 @@ a.price:hover {
   height: 24px;
   margin: 0;
   accent-color: var(--accent);
-}
-.receipt label {
-  display: contents;
 }
 .receipt li .nm {
   font-size: 15px;
@@ -1047,10 +1034,6 @@ a.price:hover {
   display: flex;
   justify-content: space-between;
   font-size: 17px;
-}
-.receipt .thanks {
-  text-align: center;
-  font-size: 12px;
 }
 
 /* ---------- Collection ---------- */
@@ -3711,11 +3694,6 @@ details.cat {
   border-radius: 10px;
 }
 
-.receipt .nm .ty {
-  font-size: 0.75em;
-  opacity: 0.6;
-}
-
 /* The commander's card is its menu: lifts on hover, ⋯ OPTIONS corner, one-time "tap for options" tape */
 .cmdrbtn {
   display: block;
@@ -3797,10 +3775,6 @@ details.cat {
   text-align: left;
 }
 .leavenote .lhead img {
-  margin: 0;
-}
-.leavenote .lhead .nh {
-  justify-content: flex-start;
   margin: 0;
 }
 .leavenote .lhead p {
@@ -4607,13 +4581,6 @@ main {
 .tbar .fbody .cfilter {
   flex-wrap: wrap;
 }
-.bnote {
-  display: block;
-  margin: -6px 0 8px;
-  font-family: var(--se);
-  font-size: 12px;
-  color: var(--hazard);
-}
 /* the Collection bar sits under the CARD COLLECTION title, one row */
 .collbar {
   display: flex;
@@ -4760,19 +4727,6 @@ main {
 .tbar .fbody .segs button {
   font-size: 16px;
 }
-.tbar .fbody .cfilter .sbox {
-  flex: 1 1 100%;
-  margin: 0;
-}
-.tbar .fbody .cfilter .sbox input {
-  flex: 1 1 auto;
-  min-width: 0;
-  width: 100%;
-}
-.tbar .fbody .cfilter .btn {
-  margin: 0;
-  min-height: 42px;
-}
 .cat.setgrp > summary .seticon:not(img) {
   display: none;
 }
@@ -4852,29 +4806,14 @@ main {
   background: #141414;
   color: #f1ebdc;
 }
-.receipt .rflip .rprint {
-  margin-left: auto;
-}
-.receipt.back {
-  animation: rflip 0.35s ease-out both;
-}
 @keyframes rflip {
   from {
     transform: rotateY(90deg);
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .receipt.back {
-    animation: none;
-  }
-}
 @media print {
   html.printing body * {
     visibility: hidden !important;
-  }
-  html.printing .receipt,
-  html.printing .receipt * {
-    visibility: visible !important;
   }
   html.printing .receipt {
     position: absolute !important;
@@ -5243,9 +5182,6 @@ ul.zcompact > li.zrow.missing .nm {
 }
 
 /* TO BUY grouped by play rate (Nov 6): a dotted header per band with its subtotal; GC and COMBO marks */
-.receipt .rgroup + .rgroup {
-  margin-top: 8px;
-}
 .receipt .rgh {
   display: flex;
   justify-content: space-between;
@@ -5256,20 +5192,6 @@ ul.zcompact > li.zrow.missing .nm {
   font-family: var(--an);
   font-size: 13px;
   letter-spacing: 0.5px;
-}
-.receipt .rmark {
-  font-family: var(--an);
-  font-size: 11px;
-  padding: 0 3px;
-  margin-left: 4px;
-  border: 1px solid #141414;
-}
-.receipt .rmark.gc {
-  background: #141414;
-  color: var(--hazard);
-}
-.receipt .rmark.combo {
-  border-style: dashed;
 }
 ul.zcompact > li.zrow {
   grid-template-columns: minmax(0, 1fr) auto;
