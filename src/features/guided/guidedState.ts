@@ -169,6 +169,32 @@ export interface TabletopPile {
   cards: DeckCard[];
   count: number;
   target?: [number, number];
+  /** Cards you moved into this pile (Tabletop drag), by normalized name, with the pile they came from. */
+  movedFrom?: Record<string, string>;
+}
+
+/** Piles a card can be dragged between (plan phase 2). Commander and Lands are facts, not choices. */
+export const MOVABLE_PILES = ['Ramp', 'Card Advantage', 'Removal', 'Board Wipes', 'Plan / Synergy'] as const;
+const isMovablePile = (id: string) => (MOVABLE_PILES as readonly string[]).includes(id);
+
+/** Your Tabletop moves: normalized card name -> the pile you put it in. A view choice only: the brain's role
+ *  reading, the step counts and the saved deck never change. */
+export type PileMoves = Record<string, string>;
+
+export function readMoves(x: unknown): PileMoves {
+  const out: PileMoves = {};
+  if (!x || typeof x !== 'object' || Array.isArray(x)) return out;
+  for (const [k, v] of Object.entries(x as Record<string, unknown>)) if (typeof v === 'string' && isMovablePile(v)) out[norm(k)] = v;
+  return out;
+}
+
+/** Move a card to `pile`; moving it back to the pile it would sit in anyway (`home`) forgets the move. */
+export function withMove(moves: PileMoves, name: string, pile: string, home: string): PileMoves {
+  const next = { ...moves };
+  const key = norm(name);
+  if (pile === home || !isMovablePile(pile)) delete next[key];
+  else next[key] = pile;
+  return next;
 }
 
 const ROLE_ORDER: Array<{ key: 'ramp' | 'draw' | 'removal' | 'wipes'; label: string; target: [number, number] }> = [
@@ -202,12 +228,15 @@ export function groupForTabletop(
   partner?: string,
   placement: TabletopPlacement = 'primary',
   /** Your own counts by pile id (plan phase 3): shown in place of the usual range. */
-  pileTargets?: Readonly<Record<string, [number, number] | undefined>>
+  pileTargets?: Readonly<Record<string, [number, number] | undefined>>,
+  /** Your Tabletop moves (plan phase 2): a moved card sits only in the pile you put it in. */
+  moves?: Readonly<PileMoves>
 ): TabletopPile[] {
   const resolve = withBasicFallback(cardOf as (name: string) => Card | undefined);
   const leadSet = new Set([commander, partner].filter(Boolean).map((n) => norm(n!)));
   const buckets = new Map<string, DeckCard[]>();
   const targetById = new Map<string, [number, number] | undefined>();
+  const movedById = new Map<string, Record<string, string>>();
 
   const push = (id: string, card: DeckCard) => {
     const list = buckets.get(id);
@@ -233,6 +262,13 @@ export function groupForTabletop(
         continue;
       }
       const roles = meta ? roleOf({ name: entry.name, type: meta.type, text: meta.text ?? '' }) : [];
+      const home = ROLE_ORDER.find((r) => roles.includes(r.key))?.label ?? 'Plan / Synergy';
+      const moved = moves?.[norm(entry.name)];
+      if (moved && moved !== home && isMovablePile(moved)) {
+        push(moved, entry);
+        movedById.set(moved, { ...(movedById.get(moved) ?? {}), [norm(entry.name)]: home });
+        continue;
+      }
       if (placement === 'all') {
         const matched = ROLE_ORDER.filter((r) => roles.includes(r.key));
         if (matched.length > 0) {
@@ -255,6 +291,7 @@ export function groupForTabletop(
         cards: list,
         count: totalCardsIn(list),
         target: targetById.get(id),
+        ...(movedById.has(id) ? { movedFrom: movedById.get(id) } : {}),
       };
     });
   }

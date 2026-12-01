@@ -40,10 +40,13 @@ import {
   isEngineStep,
   matchCommandersForCards,
   presetOf,
+  readMoves,
   readTargets,
   targetSlots,
   totalCardsIn,
+  withMove,
   withTarget,
+  type PileMoves,
   type StepTargets,
   type TargetStep,
   withBasicFallback,
@@ -76,6 +79,8 @@ interface GuidedDraft {
   aggression: Aggression;
   /** Set while Guided is building a saved deck (reopened from its page): saving writes back to it. */
   editing?: EditingDeck | null;
+  /** Tabletop moves (plan phase 2): which pile you put a card in. Part of this draft only. */
+  moves?: PileMoves;
 }
 
 /** The saved deck Guided is working on (plan phase 4). Its list in Guided is a copy until you save. */
@@ -118,6 +123,7 @@ function loadGuidedDraft(profile: number): GuidedDraft | null {
       bracket: typeof p.bracket === 'number' ? p.bracket : 3,
       aggression: p.aggression === 'patient' || p.aggression === 'hungry' || p.aggression === 'lethal' ? p.aggression : 'hungry',
       editing: readEditing(p.editing),
+      moves: readMoves(p.moves),
     };
   } catch {
     return null;
@@ -145,6 +151,8 @@ export function GuidedBuilder({ profile, binderName, mine, onToast }: GuidedBuil
   const [saving, setSaving] = useState(false);
   const [editing, setEditing] = useState<EditingDeck | null>(() => initialDraft?.editing ?? null);
   const [targets, setTargets] = useState<StepTargets>(() => loadTargets(profile));
+  const [moves, setMoves] = useState<PileMoves>(() => initialDraft?.moves ?? {});
+  const moveCard = useCallback((name: string, pile: string, home: string) => setMoves((m) => withMove(m, name, pile, home)), []);
   useEffect(() => {
     try {
       if (Object.keys(targets).length) localStorage.setItem(targetsKeyFor(profile), JSON.stringify(targets));
@@ -258,6 +266,8 @@ export function GuidedBuilder({ profile, binderName, mine, onToast }: GuidedBuil
       setDraftCards(loaded.draftCards);
       setDeckName(deck.name);
       setEditing({ id, name: deck.name, partner: deck.partner, listHasCommander: loaded.listHasCommander });
+      // Reopening the same deck, unchanged, keeps your Tabletop moves; anything else starts a clean table.
+      if (!(now.editing?.id === id && listSig(now.draftCards) === listSig(loaded.draftCards))) setMoves({});
       setStep(firstOpenStep(reads));
     };
     const first = takeGuidedDeck();
@@ -305,12 +315,13 @@ export function GuidedBuilder({ profile, binderName, mine, onToast }: GuidedBuil
         bracket,
         aggression,
         editing,
+        moves,
       };
       localStorage.setItem(draftKeyFor(profile), JSON.stringify(payload));
     } catch {
       /* ignore storage errors */
     }
-  }, [aggression, bracket, commander, deckName, draftCards, editing, profile, savedCommanderKey, step]);
+  }, [aggression, bracket, commander, deckName, draftCards, editing, moves, profile, savedCommanderKey, step]);
 
   const resetDraft = () => {
     haptic('tap');
@@ -320,6 +331,7 @@ export function GuidedBuilder({ profile, binderName, mine, onToast }: GuidedBuil
     setSeedCards([]);
     setDeckName('');
     setEditing(null);
+    setMoves({});
     setStep('commander');
     try {
       localStorage.removeItem(draftKeyFor(profile));
@@ -376,6 +388,7 @@ export function GuidedBuilder({ profile, binderName, mine, onToast }: GuidedBuil
       }
     }
     setDraftCards(nextCards);
+    setMoves({});
     setStep('lands');
   };
   selectRef.current = selectCommander;
@@ -630,8 +643,8 @@ export function GuidedBuilder({ profile, binderName, mine, onToast }: GuidedBuil
   };
 
   const classicPiles = useMemo(() => {
-    return groupForTabletop(draftCards, cardOf, groupBy, commander?.name, editing?.partner, 'primary', pileTargets);
-  }, [cardOf, commander, draftCards, editing?.partner, groupBy, pileTargets]);
+    return groupForTabletop(draftCards, cardOf, groupBy, commander?.name, editing?.partner, 'primary', pileTargets, moves);
+  }, [cardOf, commander, draftCards, editing?.partner, groupBy, moves, pileTargets]);
 
   return (
     <section className={s.shell} aria-label="Guided deckbuilder">
@@ -749,6 +762,8 @@ export function GuidedBuilder({ profile, binderName, mine, onToast }: GuidedBuil
               cardOf={cardOf}
               onAdjustCard={adjustCard}
               pileTargets={pileTargets}
+              moves={moves}
+              onMoveCard={moveCard}
             />
           ) : (
             <div className={s.classicGroups}>

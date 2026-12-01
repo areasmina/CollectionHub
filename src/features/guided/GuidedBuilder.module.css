@@ -666,3 +666,76 @@
   color: var(--mo-text);
   font-size: 13px;
 }
+
+/* Plan phase 2: drag cards between the role piles. The card itself never tilts or changes; only the table reacts. */
+.pileCardMovable {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.pileCardLifted {
+  opacity: 0.45;
+  border-style: dashed;
+}
+
+.pileDropZone {
+  border-style: dashed;
+  border-color: var(--mo-line-strong);
+}
+
+.pileDropOk {
+  border: 2px solid var(--mo-hazard);
+  background: var(--mo-hazard-soft);
+}
+
+.dragGhost {
+  position: fixed;
+  z-index: var(--mo-z-pop);
+  transform: translate(-50%, calc(-100% - 18px));
+  max-width: 70vw;
+  padding: 6px 10px;
+  border: 1px solid var(--mo-hazard);
+  border-radius: var(--mo-r-sm);
+  background: var(--mo-surface);
+  box-shadow: 4px 4px 0 var(--mo-ink);
+  color: var(--mo-text);
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+.movedTag {
+  color: var(--mo-hazard);
+}
+
+.moveMenu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: var(--mo-s2);
+  border: 1px solid var(--mo-hazard);
+  border-radius: var(--mo-r-sm);
+  background: var(--mo-surface-2);
+}
+
+.moveMenu > .dialLabel {
+  flex-basis: 100%;
+}
+
+.moveBtn {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--mo-line-2);
+  border-radius: var(--mo-r-sm);
+  background: var(--mo-surface);
+  color: var(--mo-text);
+  font-family: var(--mo-mono);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
