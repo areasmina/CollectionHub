@@ -439,3 +439,5 @@ Status: **decided** · **rejected** · **parked**. Deck-building engine decision
   (binders, copies, swaps, bought marks) to save.
 - Every screen and part lives in `src/features/<name>/` with its styles; parts used by several screens live in
   `src/features/shared/`. `src/views/` is gone; import the real file, never a pointer file that re-exports another.
+- A screen file that grows past about 700 lines is split along its own parts (Guided builder: one file per step,
+  `guidedDraft.ts` for what is kept between visits), without changing what the screen does.
