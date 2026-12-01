@@ -103,14 +103,6 @@ h2 {
   font-weight: 400;
   margin: 0;
 }
-.sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
 
 .an {
   font-family: var(--an);
@@ -135,10 +127,6 @@ h2 {
 }
 
 /* ---------- textures ---------- */
-.ht {
-  background-image: radial-gradient(rgba(70, 0, 0, 0.55) 1.7px, transparent 2.1px);
-  background-size: 8px 8px;
-}
 .tape {
   position: absolute;
   z-index: 3;
@@ -801,15 +789,6 @@ a.price:hover {
   border-top: 1px solid var(--raised);
   transition: background 0.15s;
 }
-.zrow:hover {
-  background: color-mix(in srgb, var(--surface) 80%, var(--text) 8%);
-}
-.zrow.missing > .thumb,
-.zrow.missing > .info,
-.zrow.other > .thumb,
-.zrow.other > .info {
-  opacity: 0.62;
-}
 .thumb {
   position: relative;
   width: 50px;
@@ -861,15 +840,6 @@ a.price:hover {
   padding: 0 12px;
   min-height: 44px;
   white-space: nowrap;
-}
-.swapmark {
-  display: inline-block;
-  align-self: flex-start;
-  padding: 0 6px;
-  background: var(--hazard);
-  color: var(--ink);
-  font-family: var(--se);
-  font-size: 12px;
 }
 .tagother {
   display: inline-block;
@@ -1341,15 +1311,6 @@ select option {
 .ztile.other .tname {
   color: var(--muted);
 }
-.ztile .tnote {
-  font-family: var(--se);
-  font-size: 12px;
-  color: var(--muted);
-}
-.ztile .tacts {
-  display: flex;
-  align-items: center;
-}
 .ztile .swapbtn {
   min-height: 40px;
   font-size: 14px;
@@ -1804,15 +1765,6 @@ ul.popnote .small {
 .scrap.salt > summary {
   transform: rotate(2deg);
 }
-.scrap.salt .amt {
-  font-family: var(--an);
-  font-size: 26px;
-  line-height: 1;
-  color: #0a0a0a;
-  /* a cyan salt-crystal smear under the number */
-  background: linear-gradient(transparent 58%, #19d3e6 58% 88%, transparent 88%);
-  padding: 0 2px;
-}
 .scrap.bracket > summary {
   transform: rotate(-2deg);
 }
@@ -1878,9 +1830,6 @@ ul.popnote .small {
   }
   .scrap .k {
     font-size: 11px;
-  }
-  .scrap.salt .amt {
-    font-size: 20px;
   }
 
   /* meta: score on one line, then the tag chips with the label beside them */
@@ -2704,16 +2653,10 @@ ul.popnote .small {
   transform-origin: center;
   animation: twinkle 1.8s steps(1) infinite;
 }
-.eyedoodle .orbs > g:nth-child(odd) .twinkle {
-  animation-delay: -0.9s;
-}
 @keyframes twinkle {
   0% { transform: scale(1) rotate(0deg); }
   33% { transform: scale(1.3) rotate(15deg); }
   66% { transform: scale(0.85) rotate(-8deg); }
-}
-.eyedoodle .orbs.front {
-  filter: url(#eyeink) drop-shadow(3px 6px 3px rgba(0, 0, 0, 0.5));
 }
 @media (prefers-reduced-motion: reduce) {
   .eyedoodle .ef,
@@ -2742,10 +2685,6 @@ ul.popnote .small {
   100% { transform: scale(1); }
 }
 /* mouse follow: the iris eases toward the pointer while it moves */
-.eyedoodle.tracking .iris {
-  animation: none;
-  transition: transform 0.25s ease-out;
-}
 /* background life: drifting clouds, puffing smoke, flickering ember, twinkling stars */
 .eyedoodle .clouds {
   animation: drift 60s ease-in-out infinite alternate;
@@ -2862,30 +2801,6 @@ ul.popnote .small {
 /* no tape on selected colour buttons */
 
 /* DeckMage logo, one word, xeroxed: tight tiles, toner speckle, uneven ink, a faint photocopy streak */
-.logo .brandmark .word.xerox {
-  position: relative;
-  gap: 1px;
-  filter: contrast(1.25) grayscale(0.15);
-}
-.logo .brandmark .word.xerox .lt {
-  background:
-    radial-gradient(rgba(0, 0, 0, 0.35) 0.6px, transparent 1px) 1px 2px / 3px 3px,
-    radial-gradient(rgba(0, 0, 0, 0.18) 0.9px, transparent 1.4px) 0 0 / 5px 4px,
-    linear-gradient(170deg, #f3ead6, #ddd0b2);
-  text-shadow: 0.5px 0 0 #0e0e0e, -0.4px 0.3px 0 rgba(14, 14, 14, 0.6);
-}
-.logo .brandmark .word.xerox::after {
-  /* photocopy streak + toner grain over the whole word */
-  content: '';
-  position: absolute;
-  inset: -2px;
-  pointer-events: none;
-  background: linear-gradient(90deg, transparent 18%, rgba(0, 0, 0, 0.16) 19%, transparent 21%, transparent 63%, rgba(0, 0, 0, 0.12) 64%, transparent 65.5%);
-  mix-blend-mode: multiply;
-}
-.logo .brandmark .word.xerox .lt:nth-child(3n) {
-  filter: drop-shadow(1px 2px 0 rgba(0, 0, 0, 0.7)) url(#rough);
-}
 
 /* Phones: same filter bar as desktop, always open (no FILTERS toggle): search, then sort, then the colour buttons */
 
@@ -3119,10 +3034,6 @@ details.cat {
   padding: 0 8px;
   font-size: 18px;
   opacity: 0.75;
-}
-.swapbtn.quiet:hover,
-.swapbtn.quiet:focus-visible {
-  opacity: 1;
 }
 .swapnote .swapq {
   display: flex;
@@ -3382,23 +3293,6 @@ details.cat {
 .ztile {
   position: relative;
 }
-.ztile .tacts > .swapbtn.tilehit {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  min-height: 0;
-  padding: 0;
-  margin: 0;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-  opacity: 1;
-  cursor: pointer;
-}
-.ztile .tacts > .swapbtn.tilehit:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
-}
 .ztile .tname {
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -3614,14 +3508,6 @@ details.cat {
 /* Built around: EDHREC's top 6 tags as slim chips, the rest behind +N MORE (24 big tags buried the header) */
 
 /* Copies warning lives in the strip's bottom line: the line turns hazard yellow and leads with ⚠ N SHORT (tap = list) */
-
-.shortin {
-  display: inline-block;
-  vertical-align: middle;
-}
-.shortin[open] {
-  display: block;
-}
 .shortin > summary {
   display: inline-flex;
   align-items: center;
@@ -3629,9 +3515,6 @@ details.cat {
   cursor: pointer;
   list-style: none;
   margin-right: var(--sp2);
-}
-.shortin > summary::-webkit-details-marker {
-  display: none;
 }
 .shortin > summary b {
   font-family: var(--an);
@@ -3641,18 +3524,6 @@ details.cat {
   background: var(--ink);
   color: var(--hazard);
   padding: 2px 8px;
-}
-.shortin > summary b::after {
-  content: ' ▾';
-}
-.shortin[open] > summary b::after {
-  content: ' ▴';
-}
-.shortin > ul {
-  display: block;
-  margin: var(--sp2) 0;
-  padding-left: var(--sp4);
-  font-size: 13px;
 }
 
 /* Clean tiles (Nov 6): the art stays readable. ⋯ fades in on hover / focus (faint on touch screens); prices are
@@ -3686,10 +3557,6 @@ details.cat {
   font-size: 12px;
   color: #9a9a9a;
 }
-.ztile .tacts > a.price:hover {
-  color: var(--hazard);
-  text-decoration: underline;
-}
 .ctile.live .cart {
   border-radius: 10px;
 }
@@ -3711,10 +3578,6 @@ details.cat {
 .cmdrbtn:hover,
 .cmdrbtn:focus-visible {
   transform: translateY(-3px) rotate(-0.6deg);
-}
-.cmdrbtn:focus-visible {
-  outline: 3px solid var(--hazard);
-  outline-offset: 4px;
 }
 .cmdrmore {
   position: absolute;
@@ -3741,21 +3604,6 @@ details.cat {
   max-width: 0;
   overflow: hidden;
   transition: max-width 0.2s ease;
-}
-.cmdrbtn:hover .cmdrmore,
-.cmdrbtn:focus-visible .cmdrmore {
-  opacity: 1;
-}
-.cmdrbtn:hover .cmdrmore b,
-.cmdrbtn:focus-visible .cmdrmore b {
-  max-width: 80px;
-}
-@media (prefers-reduced-motion: reduce) {
-  .cmdrbtn,
-  .cmdrmore,
-  .cmdrmore b {
-    transition: none;
-  }
 }
 
 /* Forge: collection match sits on top of the ANALYSIS panel (the commander header stays clean) */
@@ -4052,10 +3900,6 @@ details.cat {
 .ztile.owned .tacts > a.price {
   opacity: 0;
   transition: opacity 0.15s ease;
-}
-.ztile.owned:hover .tacts > .price,
-.ztile.owned:focus-within .tacts > .price {
-  opacity: 1;
 }
 
 /* 3. Colour meanings: yellow = money, hazard stripes = real warnings. Decorative stripes turn red / black. */
@@ -4357,11 +4201,6 @@ details.cat {
   right: auto;
 }
 /* list rows: the tape sits inline, like Collection's list */
-.zrow .price.tapey {
-  font-size: 13px;
-  padding: 1px 8px;
-  color: #141414;
-}
 
 /* Owner's rule (Nov 6), app-wide: a card tile has no name title outside the card; the name is read on the card itself.
    (The name stays for screen readers.) Price and copy pips sit on the card, shown on hover or when the card is selected. */
@@ -4444,7 +4283,6 @@ details.cat {
 
 /* Cards not legal in Commander (Scryfall's legality): a hazard tape on the tile, a tag on the line */
 .ztile .bannedtape { position: absolute; left: -6px; right: -6px; top: 42%; z-index: 3; padding: 3px 0; text-align: center; font-weight: 900; letter-spacing: 0.14em; color: #141414; background: repeating-linear-gradient(-45deg, #ffd400 0 12px, #141414 12px 24px); transform: rotate(-8deg); pointer-events: none; text-shadow: 0 0 3px #ffd400, 0 0 3px #ffd400; }
-.zrow .bannedtag { display: inline-block; margin-left: 6px; padding: 0 6px; font-size: 0.75em; font-weight: 900; letter-spacing: 0.1em; color: #141414; background: #ffd400; border: 1px solid #141414; }
 /* Cross-device round (brief items 16–20) */
 /* 16. The floating pill nav never covers the end of a page (welcome step 3 on phones) */
 main {
@@ -4535,15 +4373,6 @@ main {
   background: var(--bg);
   box-shadow: 4px 4px 0 var(--accent);
 }
-.dtools.tbar > .tsearch {
-  box-shadow: none !important;
-  min-height: 44px;
-  height: 44px;
-}
-.dtools.tbar > .tsearch .tab,
-.dtools.tbar > .tsearch .fade {
-  display: none;
-}
 .dtools.tbar > .tsearch input {
   height: 44px;
   min-height: 44px;
@@ -4570,14 +4399,6 @@ main {
   letter-spacing: 1px;
   color: var(--muted);
 }
-.tbar .fbody .sbox.pick {
-  width: 100%;
-  margin: 0;
-}
-.tbar .fbody .check {
-  font-family: var(--se);
-  font-size: 14px;
-}
 .tbar .fbody .cfilter {
   flex-wrap: wrap;
 }
@@ -4587,9 +4408,6 @@ main {
   flex-direction: column;
   align-items: stretch;
   gap: 8px;
-}
-.collbar > .dtools.tbar {
-  margin-bottom: 14px;
 }
 
 /* ⋮ on cards: no circle, three small vertical dots on the art's right edge, only on hover or when the card is selected */
@@ -4721,9 +4539,6 @@ main {
 }
 
 /* the bar's own sizes win over older .fsheet / .sbox widths on every page */
-.dtools.tbar > .tsearch {
-  width: auto;
-}
 .tbar .fbody .segs button {
   font-size: 16px;
 }
@@ -4859,9 +4674,6 @@ main > .chead2 {
   border: 2px solid #141414;
   box-shadow: 3px 3px 0 var(--r, #e5141f);
 }
-.vtile > summary::-webkit-details-marker {
-  display: none;
-}
 .vtile .lbl {
   font-family: var(--an);
   font-size: 11px;
@@ -4911,10 +4723,6 @@ main > .chead2 {
   font-family: var(--se);
   font-size: 13px;
 }
-.vtile.fit .vpop {
-  left: auto;
-  right: 0;
-}
 .vtile .vpop ul {
   list-style: none;
   margin: 0;
@@ -4936,11 +4744,6 @@ main > .chead2 {
 }
 .vtile .vpop li.no .mk {
   color: var(--r, #e5141f);
-}
-.vtile .vpop .says {
-  display: block;
-  font-size: 12px;
-  opacity: 0.8;
 }
 .vtile .vpop p {
   margin: 0 0 6px;
@@ -5141,11 +4944,6 @@ html.dragging * {
 /* Phones: suggestions collapsed into a compact 125px peek sheet (panes & sorts visible); slides up to 82vh on tap */
 
 /* Compact list (phones' default, Nov 6): one line per card: name · mana · price · owned; no art */
-ul.zcompact > li.zrow {
-  min-height: 40px;
-  padding: 4px 6px;
-  align-items: center;
-}
 ul.zcompact > li.zrow .thumb {
   display: none;
 }
@@ -5156,13 +4954,6 @@ ul.zcompact > li.zrow .info {
   gap: 8px;
   min-width: 0;
 }
-ul.zcompact > li.zrow .nm {
-  flex: 1 1 auto;
-  min-width: 6ch;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 ul.zcompact > li.zrow .note {
   flex: none;
   white-space: nowrap;
@@ -5172,13 +4963,6 @@ ul.zcompact > li.zrow .swapmark {
   flex: none;
   white-space: nowrap;
   font-size: 11px;
-}
-ul.zcompact > li.zrow.owned .nm::before {
-  content: '✓ ';
-  color: #39ff88;
-}
-ul.zcompact > li.zrow.missing .nm {
-  opacity: 0.75;
 }
 
 /* TO BUY grouped by play rate (Nov 6): a dotted header per band with its subtotal; GC and COMBO marks */
@@ -5193,10 +4977,6 @@ ul.zcompact > li.zrow.missing .nm {
   font-size: 13px;
   letter-spacing: 0.5px;
 }
-ul.zcompact > li.zrow {
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px;
-}
 ul.zcompact > li.zrow .info {
   display: flex;
 }
@@ -5207,20 +4987,6 @@ ul.zcompact > li.zrow .acts {
   flex-direction: row;
   align-items: center;
   gap: 4px;
-}
-ul.zcompact > li.zrow .acts .swapbtn,
-ul.zcompact > li.zrow .acts .morebtn {
-  min-height: 32px;
-  min-width: 32px;
-  padding: 0 6px;
-  font-size: 14px;
-}
-ul.zcompact > li.zrow .price.tapey {
-  position: static;
-  transform: none;
-  font-size: 12px;
-  padding: 0 4px;
-  white-space: nowrap;
 }
 
 /* ===== Platform Space & Layout Pass (Phone / Tablet / Desktop) ===== */

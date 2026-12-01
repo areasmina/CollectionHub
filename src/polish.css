@@ -414,9 +414,8 @@
   padding: 0 10px;
   cursor: pointer;
 }
-.dtools.tbar > .fbtn.on { background: var(--text); color: #000; }
 .fbtn .fcount { background: #000; color: #fff; min-width: 18px; padding: 0 5px; border-radius: 9px; font-size: 12px; text-align: center; }
-@media (max-width: 520px) { .fbtn .flabel { display: none; } .dtools.tbar > .fbtn { padding: 0 8px; } }
+@media (max-width: 520px) { .fbtn .flabel { display: none; } }
 
 .fchips { align-items: center; margin: 0 0 var(--sp3, 12px); }
 .fchip, .fclear { min-height: 36px; padding: 0 10px; border: 2px solid var(--text); background: var(--bg); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
@@ -431,25 +430,19 @@
 }
 .fsheet2 .nh { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; font-weight: 900; }
 .fsheet2 .close { min-width: 44px; min-height: 44px; background: none; border: 0; color: inherit; font-size: 18px; }
-.fs-body { overflow: auto; padding: 0 14px 8px; display: grid; gap: 14px; }
 .fs-group .lbl { display: block; font-weight: 800; margin-bottom: 6px; }
 .fs-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .fs-row .u-chip { min-height: 44px; }
 .fs-row .u-chip[aria-pressed='true'] { background: var(--text); color: #000; }
 .fs-row .pip { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--text); background: var(--bg); color: var(--text); font-weight: 900; cursor: pointer; }
 .fs-row .pip[aria-pressed='true'] { background: var(--text); color: #000; outline: 3px solid var(--text); outline-offset: 2px; }
-.fs-foot { display: flex; gap: 8px; justify-content: space-between; padding: 10px 14px; border-top: 2px solid var(--text); }
 .fs-foot .primary { flex: 1; min-height: 44px; }
 @media (min-width: 700px) { .fsheet2 { left: 50%; right: auto; bottom: auto; top: 18vh; width: 460px; transform: translateX(-50%); border-bottom: 2px solid var(--text); } }
 /* Small phones: search gets its own full row (it was squeezed to two letters at 320px); view, options, filter and sort share the row under it */
-@media (max-width: 430px) {
-  .dtools.tbar > .fbtn { border-left: 2px solid var(--text); }
-}
 .fbackdrop { z-index: 1009; }
 
 /* ── The one "nothing to show" note ── */
 .estate { position: relative; display: grid; justify-items: start; gap: 8px; margin: var(--sp3, 12px) 0; padding: 16px; border: 2px dashed var(--text); background: var(--bg); }
-.estate .etitle { display: block; margin-top: 4px; }
 .estate p { margin: 0; opacity: 0.85; }
 .estate .u-btn { min-height: 44px; }
 /* Deck page on phones keeps its own slim bar (search + ⋮); sort stays in ⋮ there */
@@ -458,33 +451,10 @@
 /* ── Compact list on phones = one line per card (ManaBox idea): art chip · ✓ name · pips · price · ⋮ ──
    The type line, binder count and SWAP label hide; tapping the row still opens the swap note, the ⋮ still opens the menu. */
 @media (max-width: 700px) {
-  ul.zcompact > li.zrow {
-    display: grid !important;
-    grid-template-columns: 30px minmax(0, 1fr) auto !important;
-    align-items: center !important;
-    gap: 8px !important;
-    min-height: 48px !important;
-    padding: 4px 8px !important;
-  }
-  ul.zcompact > li.zrow .thumb { display: block !important; width: 30px !important; height: 30px !important; border-radius: 3px !important; overflow: hidden; }
-  ul.zcompact > li.zrow .thumb img { width: 100% !important; height: 100% !important; object-fit: cover !important; object-position: 50% 22% !important; }
-  ul.zcompact > li.zrow .info { display: flex !important; align-items: center !important; gap: 6px !important; min-width: 0 !important; }
-  ul.zcompact > li.zrow .zrow-head { display: flex !important; align-items: center !important; gap: 6px !important; min-width: 0 !important; flex-wrap: nowrap !important; }
-  ul.zcompact > li.zrow .nm { min-width: 0 !important; white-space: normal !important; overflow: hidden !important; display: -webkit-box !important; -webkit-box-orient: vertical !important; -webkit-line-clamp: 2 !important; line-height: 1.1 !important; font-size: 15px !important; }
-  ul.zcompact > li.zrow .manapips .manapip { width: 14px !important; height: 14px !important; font-size: 9px !important; }
-  ul.zcompact > li.zrow .manapips { flex: none !important; }
-  ul.zcompact > li.zrow .zrow-type,
-  ul.zcompact > li.zrow .zrow-owned-badge,
-  ul.zcompact > li.zrow .zrow-missing-badge,
-  ul.zcompact > li.zrow .swap-lbl { display: none !important; }
   ul.zcompact > li.zrow .zrow-sub:not(:has(.swapmark, .bannedtag, .tagother, .note)) { display: none !important; }
   /* EDHREC inclusion ("25% of decks") goes under the name, so the name keeps the row's full width */
-  ul.zcompact > li.zrow .info:has(.zrow-sub .note) { flex-direction: column !important; align-items: stretch !important; gap: 2px !important; }
-  ul.zcompact > li.zrow .info:has(.zrow-sub .note) .zrow-sub { line-height: 1.1 !important; }
-  ul.zcompact > li.zrow .acts { display: flex !important; align-items: center !important; gap: 4px !important; }
   ul.zcompact > li.zrow .acts .swapbtn,
   ul.zcompact > li.zrow .acts .morebtn { width: 34px !important; min-width: 34px !important; height: 40px !important; min-height: 40px !important; padding: 0 !important; }
-  ul.zcompact > li.zrow .price.tapey { font-size: 12px !important; padding: 2px 4px !important; }
 }
 .fs-row.colours .mana-filter-btn { min-width: 48px; min-height: 48px; display: inline-grid; place-items: center; }
 .fs-row.colours .cless { font-size: 20px; line-height: 1; }
@@ -498,12 +468,10 @@
    because a sort box squeezed into that row could only show "%…". */
 @media (max-width: 430px) {
   .dfind > .dtools.tbar { flex-wrap: nowrap !important; }
-  .dfind > .dtools.tbar > .tsearch { order: 0 !important; flex: 1 1 auto !important; border-bottom: 0 !important; }
 }
 
 /* Sacred card rule: the commander card stays whole. Its ⋯ OPTIONS tag hangs under the card like a tape label (it used
    to sit on the mana cost, and the one-time "tap for options" tape covered the rules text and collector line). */
-.cmdrbtn { position: relative; }
 .cmdrbtn .cmdrmore {
   /* Guillermo, Nov 15: OPTIONS is a small tag on the card's top-left corner (where Collection's COMMANDER tape sits), hidden until you point at the card or
      select it, exactly like Collection's price tag: same yellow torn tape (.price.tapey.t0), same type, same spot
@@ -544,14 +512,6 @@
   transform: perspective(240px) rotate(-4deg) rotateY(0deg);
 }
 .cmdrbtn .cmdrmore b { max-width: none !important; font: inherit; letter-spacing: inherit; }
-@media (hover: none) {
-  /* phones: a tap selects the card (and opens its menu); the tag shows while it is selected, as the price does */
-  .cmdrbtn:hover .cmdrmore { opacity: 0; }
-  .cmdrbtn:is(:focus, :active) .cmdrmore { opacity: 1; transform: rotate(-4deg); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .cmdrbtn .cmdrmore { transition: opacity 0.1s linear; }
-}
 
 /* ── Foil (Guillermo, Nov 12: "should look like a real foil card"). Like a real foil, the shine sits in the picture and
    on the card's frame, never on the printed text: name, mana cost, type line, rules text and the set line stay crisp
@@ -598,9 +558,6 @@
 }
 .thumb.foil::before { display: none; }
 /* while a finger or mouse is on the card the hot spot follows it (the wandering stops), the sweep and rainbow keep going */
-.foil.tracking::after {
-  animation: foilsweep 5.5s cubic-bezier(0.45, 0.05, 0.35, 1) infinite, foilwash 9s ease-in-out infinite alternate !important;
-}
 @property --sw { syntax: '<percentage>'; inherits: false; initial-value: 130%; }
 @property --wx { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
 @keyframes foilsweep {
@@ -652,7 +609,6 @@
    thumb-sized tap area. Heights grow to 44px; nothing else about the look changes. Mouse screens keep compact controls. */
 @media (max-width: 699px) {
   /* bars and headers */
-  .dtools.tbar > .fbtn { min-width: 44px !important; min-height: 44px !important; }
   .u-btn, :is(.coll, .dlist) .slip-btn, .coll .list-tab, .dlist .dribbon .dfold, .dlight, .tagpill,
   .dlist .u-chip, .fsugg .u-chip.theme, .fcube > button, .dstrip .u-btn { min-height: 44px !important; }
   .coll .list-tab, .tagpill, .dlight, .fsugg .u-chip.theme { display: inline-flex !important; align-items: center !important; }
@@ -668,8 +624,6 @@
   /* the suggestions drawer's grab bar: the bar looks the same, the strip you can grab is 44px */
   .tagpill { min-width: 44px !important; justify-content: center !important; }
   /* the jump rail stays a slim 30px strip on the edge; each letter's tap area reaches 14px further in, so it is 44px wide */
-  .jrail > button { position: relative !important; }
-  .jrail > button::before { content: ''; position: absolute; top: 0; bottom: 0; right: 0; width: 44px; }
 }
 /* ── 44px TAP TARGETS inside pop-ups on phones (phase 3 leftover) ── the sweep of every pop-up: option pickers on the
    commander page, deck chips in the card menu, the ✕ of the swap window and the import pop-ups, the binder menu rows,
@@ -692,8 +646,6 @@
   .tbar .fbody .cf-row { flex-wrap: wrap !important; }
   /* the theme row slides sideways: a fade on the right edge says there is more */
   /* tick boxes in the sheet: a 24px box on a 44px row */
-  .tbar .fbody label.check { display: flex !important; align-items: center !important; gap: 10px !important; min-height: 44px !important; }
-  .tbar .fbody label.check input[type='checkbox'] { width: 24px !important; height: 24px !important; flex: none !important; accent-color: #e60012; }
 }
 
 /* ── Dynamic Island: 44px tap areas on phones (audit roadmap, phase 4 step 3) ── The buttons keep their look and the
@@ -736,18 +688,6 @@
    were only inside ⋮ on phones (or nowhere, on Collection), so they read as lost. They now sit on the bar itself, 44px
    tall like every other phone control. Deck pages give them their own row under the search; Collection already had a
    second row and they join it. The ALL / OWNED / MISSING pills stay in ⋮ on phones (SHOW), as before. */
-@media (max-width: 700px) {
-  .dpage .lists > .dtools.tbar { flex-wrap: wrap !important; height: auto !important; max-height: none !important; }
-  /* Nov 27: a saved deck's bar is one row on phones (⋮ · search · view · size · + MY), see tokens.css */
-  .forgemain .lists > .dtools.tbar { flex-wrap: nowrap !important; }
-  /* ⋮ and the search share the first row: the wrap must never push the search onto a row of its own */
-  .dpage .lists > .dtools.tbar > .tsearch { flex: 1 1 0 !important; min-width: 0 !important; }
-  /* Nov 27, saved deck (Forge) only: the quick buttons join the search's row (order and sizes in tokens.css); ONLY and
-     the ⋮ summary's "now" text step aside on phones (both are inside ⋮), so the search keeps its width */
-  /* in the Forge the wide-screen rule that caps this row's width must not clip it on a phone */
-  /* Collection's second row also holds ⋮, FILTER and the sort: tighter gaps so the sort's name still reads */
-  /* Collection grid, ManaBox sizing: S = 4 across, M = 3 across (the start), L = 2 across — the same steps as a deck's grid */
-}
 
 /* ── Card sections, every screen (owner's call, Nov 13: "as clean as Moxfield") ── Each section (Creatures, Instants,
    Lands …) is its own full-width block: a header row, then its cards in rows that fill the width and wrap as needed.
@@ -781,9 +721,6 @@
    into --island-w). Shrunk to its dot it needs no lane. Things pinned to that edge move in beside it. */
 html:has(.pillnav.dock-right:not(.collapsed)) .stage { padding-right: var(--island-w, 0px) !important; }
 html:has(.pillnav.dock-left:not(.collapsed)) .stage { padding-left: var(--island-w, 0px) !important; }
-@media (max-width: 700px) {
-  html:has(.pillnav.dock-right:not(.collapsed)) .lists > .jrail-wrap { right: calc(var(--island-w, 0px) + 4px) !important; }
-}
 
 /* ── Dynamic Island: thin side bar (Guillermo, Nov 13: "same shape as the top and bottom island") ──
    On the left or right edge it is a slim 46px bar like the top and bottom island, not a box: the section names run
@@ -919,35 +856,14 @@ html.scrolling .pillnav:not(.open):not(.floating):not(.collapsed):not(.stretchin
   top: 6px;
   z-index: 30;
 }
-.dpage.coll .collbar > .dtools.tbar,
-.dpage.disc > .dfind > .dtools.tbar {
-  position: relative !important;
-  top: 0;
-}
 
 .tsearch {
   position: relative;
-}
-.tsearch > .sicon {
-  position: absolute;
-  left: 12px;
-  top: 50%;
-  translate: 0 -50%;
-  color: var(--u-muted, #9a9a9a);
-  pointer-events: none;
-  z-index: 1;
-}
-.tsearch:focus-within > .sicon {
-  color: var(--u-text, #f2f2f2);
 }
 .dtools.tbar > .tsearch input {
   padding-left: 38px !important;
 }
 /* the cramped phone deck bar (⋮ + search share one row) keeps every pixel for the text */
-@media (max-width: 700px) {
-  .dpage .lists > .dtools.tbar > .tsearch > .sicon { left: 8px; width: 16px; height: 16px; }
-  .dpage .lists > .dtools.tbar > .tsearch input { padding-left: 30px !important; }
-}
 
 .dpage.dlist > .decktoolbar {
   display: flex !important;
@@ -1076,16 +992,6 @@ html.scrolling .pillnav:not(.open):not(.floating):not(.collapsed):not(.stretchin
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   align-items: stretch;
-}
-.vhero .vtile {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.vhero .vtile > summary {
-  flex: 1 1 auto;
-  box-sizing: border-box;
-  justify-content: flex-start;
 }
 
 
@@ -1260,27 +1166,10 @@ html.scrolling .pillnav:not(.open):not(.floating):not(.collapsed):not(.stretchin
    scroll, on hover and on focus, then fades back. Height stays a full tap target. */
 /* Round 3: no lane at all. The rail floats over the cards, see-through enough to read a card through it, and is
    barely there until the list moves, so the full width belongs to the cards. */
-.lists:has(> .jrail-wrap) { padding-right: 0 !important; }
-.lists > .jrail-wrap { width: 26px; }
-.jrail {
-  width: 26px;
-  border-color: rgba(255, 255, 255, 0.14);
-}
-.jrail > button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-top-color: rgba(255, 255, 255, 0.1);
-  font-size: 9px;
-}
 .jrail > button > .jicon {
   width: 15px;
   height: 15px;
   display: block;
-}
-@media (max-width: 700px) {
-  .deckgrid > .lists:has(> .jrail-wrap),
-  html.forging .deckgrid.forge-split > .lists:has(> .jrail-wrap) { padding-right: 0 !important; }
 }
 
 /* ── Collection: lists, search and view controls as one block (Guillermo, Nov 15) ──
@@ -1299,19 +1188,6 @@ html.scrolling .pillnav:not(.open):not(.floating):not(.collapsed):not(.stretchin
    ended up sitting on the sort menu) and nothing lined up. It now takes the shape it already takes on phones: a first
    row of ⋮ · search · sort, and one quiet row under it for the chips, the view buttons and SIZE, which slides
    sideways when there is more than fits. */
-@media (min-width: 701px) {
-  .deckgrid.forge-split .lists > .dtools.tbar {
-    flex-wrap: wrap !important;
-    height: auto !important;
-    max-height: none !important;
-  }
-  .deckgrid.forge-split .lists > .dtools.tbar > .tsearch {
-    order: 2;
-    flex: 1 1 140px !important;
-    min-width: 120px !important;
-  }
-  /* a soft edge says there is more to the right, instead of a label cut in half */
-}
 
 /* ── The deck header: tighter around the ACTIVE badge (Guillermo, Nov 15) ──
    The name, the ACTIVE badge, the facts line and the links stood a full step apart, which left a band of dead space
@@ -1608,48 +1484,9 @@ html.scrolling .pillnav:not(.open):not(.floating):not(.collapsed):not(.stretchin
    different visual language from everything above them. The dropdowns are gone. Every setting in the sheet
    is now a line of chips that scrolls sideways, so the panel reads as one list of choices top to bottom,
    and the sheet's one commit button sits on a fixed footer instead of floating beside a text field. */
-.tbar .fbody .chiprow {
-  display: flex !important;
-  flex: 1 1 auto !important;
-  gap: 6px !important;
-  overflow-x: auto !important;
-  overflow-y: hidden !important;
-  scroll-snap-type: x proximity !important;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-  padding: 1px 0 !important;
-  min-width: 0 !important;
-}
-.tbar .fbody .chiprow::-webkit-scrollbar { display: none; }
 /* the same fade the theme row uses, so a row that runs past the edge says so */
-.tbar .fbody .chiprow { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); padding-right: 24px !important; }
-.tbar .fbody .chiprow > .u-chip {
-  flex: 0 0 auto !important;
-  scroll-snap-align: start;
-  height: 30px !important;
-  min-height: 30px !important;
-  padding: 0 12px !important;
-  border-radius: 999px !important;
-  background: #151518 !important;
-  border: 1px solid #33333e !important;
-  color: #b8b8c6 !important;
-  font: 800 11.5px/1 var(--u-display, sans-serif) !important;
-  letter-spacing: 0.06em !important;
-  white-space: nowrap !important;
-  cursor: pointer;
-  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
-}
-.tbar .fbody .chiprow > .u-chip:hover { border-color: #55555f !important; color: #ffffff !important; }
 /* the chosen one is the only loud thing in the row: red tape, black letters */
-.tbar .fbody .chiprow > .u-chip[aria-checked='true'] {
-  background: var(--u-red, #e60012) !important;
-  border-color: var(--u-red, #e60012) !important;
-  color: #ffffff !important;
-}
 /* on a phone every chip is still a full thumb target (the sheet's own rule) */
-@media (max-width: 699px) {
-  .tbar .fbody .chiprow > .u-chip { height: 44px !important; min-height: 44px !important; padding: 0 14px !important; font-size: 12.5px !important; }
-}
 /* SHOW is the bar's ALL / OWNED / MISSING buttons wherever the bar has room for them: there it is not repeated here */
 
 /* The footer: always on the bottom edge of the sheet, APPLY taking the width it deserves */
@@ -1672,9 +1509,7 @@ html.scrolling .pillnav:not(.open):not(.floating):not(.collapsed):not(.stretchin
 
 /* The GEAR and BUY UNDER tiles kept the full-size segmented control's 58px frame while their buttons were shrunk to
    28px inside the sheet, which left an empty white band under each one. The frame now takes the height of the tiles. */
-.tbar .fbody .segs { height: auto !important; align-items: stretch !important; border-width: 0 !important; gap: 6px !important; background: transparent !important; }
 .tbar .fbody .segs button { height: 36px !important; min-height: 36px !important; border: 1px solid #2c2c36 !important; border-radius: 999px !important; }
-.tbar .fbody .segs button + button { border-left-width: 1px !important; }
 @media (max-width: 699px) {
   .tbar .fbody .segs button { height: 44px !important; min-height: 44px !important; }
 }
@@ -1820,32 +1655,6 @@ html.scrolling .pillnav:not(.open):not(.floating):not(.collapsed):not(.stretchin
    so the full-width ink band under the hero is gone and everything below it — the Forge bar included — rises into
    its place. The strip itself stays (it still carries TO BUY, BEST FOR MY CARDS and FORGE) but it is now just a row
    of buttons on the page, with no band, no borders and no height of its own. */
-.vhero .vtile.vnote {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 2px;
-  box-sizing: border-box;
-  min-height: var(--tap, 44px);
-  padding: var(--s1, 6px) var(--s3, 12px);
-  border: 1px solid var(--u-line2, #2c2c34);
-  border-left: 3px solid var(--u-line2, #2c2c34);
-  background: transparent;
-}
-.vhero .vtile.vnote .lbl {
-  font: 400 11px var(--u-mono, monospace);
-  letter-spacing: 0.04em;
-  color: var(--u-muted, #9a9aa6);
-}
-.vhero .vtile.vnote b {
-  font: 400 15px/1.2 var(--u-display, sans-serif);
-  letter-spacing: 0.04em;
-  color: var(--u-text, #fff);
-}
-.vhero .vtile.vnote small {
-  font: 400 11px var(--u-mono, monospace);
-  color: var(--u-muted, #9a9aa6);
-}
 @media (min-width: 900px) {
   .vhero .vtiles.hasnote {
     grid-auto-flow: row !important;
@@ -1857,12 +1666,6 @@ html.scrolling .pillnav:not(.open):not(.floating):not(.collapsed):not(.stretchin
   .vhero .vtiles.hasnote {
     grid-auto-flow: row !important;
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-  }
-  .vhero .vtiles.hasnote > .vnote {
-    grid-column: 1 / -1 !important;
-    flex-direction: row !important;
-    align-items: baseline !important;
-    gap: 8px !important;
   }
 }
 /* the band is gone on the commander's deck page: no ink, no rules, no fixed height, and nothing to stick to.
@@ -1940,7 +1743,6 @@ main.dpage:not(.forgemain) .dstrip:not(:has(.dacts > *)):not(:has(.dstatus > *))
 
 /* Filter sheet, its chips and its pips. */
 .fsheet2 { border-color: var(--edge2) !important; }
-.fs-foot { border-top-color: var(--edge2) !important; }
 .fs-row .pip,
 .fchip,
 .fclear,
@@ -2048,9 +1850,6 @@ main.dpage:not(.forgemain) .dstrip:not(:has(.dacts > *)):not(:has(.dstatus > *))
   border-color: var(--accent, #e60012) !important;
 }
 /* the phone tool bar's own divider under the search line (a high-specificity rule from the row work) */
-.dtools.tbar > .fbtn {
-  border-color: var(--edge) !important;
-}
 
 /* ── Round 7c (Guillermo, Nov 16) ── */
 
@@ -2058,8 +1857,6 @@ main.dpage:not(.forgemain) .dstrip:not(:has(.dacts > *)):not(:has(.dstatus > *))
    over them"). The lane is absolute with no stacking order of its own, so any card tile that makes its own layer
    (tilt, hover lift) was drawn on top of it. A low z-index on the lane and the rail itself puts it above the cards
    and still far below the options sheets (1008) and the island (1010). */
-.lists > .jrail-wrap { z-index: 6; }
-.jrail { z-index: 6; }
 
 /* 2. The ⋮ on a card is almost gone while you read the card, and clear the moment you point at it
    ("should be less noticable a lot more opaque but when hoovered over they are more noticable"). On a touch screen
@@ -2115,82 +1912,8 @@ main.dpage:not(.forgemain) .dstrip:not(:has(.dacts > *)):not(:has(.dstatus > *))
 /* ── Two-faced cards (Guillermo, Nov 16: "cards that are flippable because they transform") ──
    A card with a real back wears a small FLIP tab on the bottom-left of its frame, off the art and clear of the ⋮ on
    the right. It is steady, not a hover secret: you can see at a glance which cards have another side. */
-.xart.twoface > .flipbtn {
-  position: absolute;
-  left: 4px;
-  top: 4px;
-  z-index: 6; /* above the copy pips and the "in N decks" line, which come up on hover in the same half of the card */
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 26px;
-  padding: 0 7px;
-  border: 1px solid var(--edge2, #2c2c34);
-  border-radius: 3px;
-  background: rgba(8, 8, 10, 0.88);
-  color: #f2f2f4;
-  font: 400 10px/1 var(--u-mono, 'Space Mono', monospace);
-  letter-spacing: 0.06em;
-  cursor: pointer;
-  opacity: 0.85;
-}
-.xart.twoface > .flipbtn:hover,
-.xart.twoface > .flipbtn:focus-visible {
-  opacity: 1;
-  border-color: var(--accent, #e60012);
-}
-.xart.twoface.flipped > .flipbtn {
-  background: var(--accent, #e60012);
-  border-color: var(--accent, #e60012);
-  color: #fff;
-}
 /* a small picture (a list row's thumb) keeps the glyph alone: the word would not fit */
-.thumb.twoface > .flipbtn > .fliplbl,
-.thand.twoface > .flipbtn > .fliplbl {
-  display: none;
-}
-.thumb.twoface > .flipbtn,
-.thand.twoface > .flipbtn {
-  min-height: 22px;
-  padding: 0 5px;
-  left: 2px;
-  top: 2px;
-}
-@media (max-width: 700px) {
-  /* a finger needs 44px, but the card does not need a 44px badge: the button is a full tap target and the pill it
-     shows is drawn inside it */
-  .xart.twoface > .flipbtn {
-    min-height: 44px;
-    min-width: 44px;
-    padding: 0 8px;
-    background: none;
-    border: 0;
-    left: 0;
-    top: 0;
-  }
-  .xart.twoface > .flipbtn::before {
-    content: '';
-    position: absolute;
-    inset: 8px 4px;
-    z-index: -1;
-    border: 1px solid var(--edge2, #2c2c34);
-    border-radius: 3px;
-    background: rgba(8, 8, 10, 0.88);
-  }
-  .xart.twoface.flipped > .flipbtn::before {
-    background: var(--accent, #e60012);
-    border-color: var(--accent, #e60012);
-  }
-}
 /* the big preview: turn it over there too, beside the Scryfall link */
-.preview > .flipbig {
-  position: absolute;
-  left: 50%;
-  bottom: 18px;
-  transform: translateX(-120%);
-  z-index: 2;
-}
-.preview:not(.tap) > .flipbig { display: none; }
 
 /* ── Forge panels: a red corner flag instead of a word, and a roomier closed rail (Guillermo, Nov 16) ──
    "instead of having the word we can have a red triangle in the top right corner with plus to expand and minus to
