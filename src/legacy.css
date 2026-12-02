@@ -1,4 +1,33 @@
 @layer legacy, tokens, features;
-@import './styles.css' layer(legacy);
-@import './ui.css' layer(legacy);
-@import './polish.css' layer(legacy);
+/* The old big stylesheets (styles.css, ui.css, polish.css), each cut into its chapters (tidy-up step 7b, Dec 2). Every
+   part is one contiguous piece of the old file, imported here in the old order into the same layer, so the cascade is
+   unchanged. Rules that belong to one feature move to that feature's own stylesheet over time. */
+@import './styles/styles-01-theme-and-basics.css' layer(legacy);
+@import './styles/styles-02-screens.css' layer(legacy);
+@import './styles/styles-03-headers-and-collection.css' layer(legacy);
+@import './styles/styles-04-card-menu-and-swap-note.css' layer(legacy);
+@import './styles/styles-05-collection-tiles-and-foils.css' layer(legacy);
+@import './styles/styles-06-discover-header-and-eye.css' layer(legacy);
+@import './styles/styles-07-sync-and-deck-page.css' layer(legacy);
+@import './styles/styles-08-fit-pass-and-forging.css' layer(legacy);
+@import './styles/styles-09-pill-menu-and-spacing.css' layer(legacy);
+@import './styles/styles-10-collection-tile-v3.css' layer(legacy);
+@import './styles/styles-11-one-toolbar-and-cleanup.css' layer(legacy);
+@import './styles/styles-12-forge.css' layer(legacy);
+@import './styles/styles-13-platform-layout.css' layer(legacy);
+@import './styles/ui-01-overhaul-parts.css' layer(legacy);
+@import './styles/ui-02-dynamic-island.css' layer(legacy);
+@import './styles/ui-03-deck-page.css' layer(legacy);
+@import './styles/ui-04-discover.css' layer(legacy);
+@import './styles/ui-05-enhancements-and-discover-eye.css' layer(legacy);
+@import './styles/ui-06-popovers-and-bracket-fit.css' layer(legacy);
+@import './styles/ui-07-toolbar-and-collection-stats.css' layer(legacy);
+@import './styles/ui-08-swap-window.css' layer(legacy);
+@import './styles/ui-09-island-sync-popup.css' layer(legacy);
+@import './styles/ui-10-forge-split-and-lists.css' layer(legacy);
+@import './styles/ui-11-context-menus.css' layer(legacy);
+@import './styles/ui-12-phone-polish-and-tile-menu.css' layer(legacy);
+@import './styles/polish-01-spacing-pass.css' layer(legacy);
+@import './styles/polish-02-analytics-and-island-glass.css' layer(legacy);
+@import './styles/polish-03-rounds-5-and-6.css' layer(legacy);
+@import './styles/polish-04-round-7.css' layer(legacy);

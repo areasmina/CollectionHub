@@ -1,0 +1,366 @@
+/* ==========================================================================
+   UNIFIED CONTEXT MENUS (Neo-Brutalist Dark Specimen, Zero Emojis)
+   Cohesive composition across CardMenu, DeckMenu, and BinderMenu
+   ========================================================================== */
+.cardmenu,
+.deckmenu {
+  position: fixed !important;
+  z-index: 9999 !important;
+  width: min(340px, calc(100vw - 24px)) !important;
+  max-height: calc(100dvh - 24px) !important;
+  overflow-y: auto !important;
+  padding: 0 !important;
+  background: #141418 !important;
+  color: #f0f0f5 !important;
+  border: 1px solid #2e2e3a !important;
+  border-top: 3px solid var(--u-red, #e60012) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
+  transform: none !important;
+  animation: drop 0.16s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  box-sizing: border-box !important;
+}
+
+/* Eliminate tape across all menus */
+.cardmenu .tape,
+.deckmenu .tape {
+  display: none !important;
+}
+
+/* Menu Header */
+.cardmenu .mh,
+.deckmenu .mh {
+  font-family: var(--u-display, Impact, sans-serif) !important;
+  font-size: 18px !important;
+  font-weight: 800 !important;
+  line-height: 1.2 !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase !important;
+  color: #ffffff !important;
+  padding: 12px 14px 10px !important;
+  border-bottom: 1px solid #282834 !important;
+  margin: 0 !important;
+  word-break: break-word !important;
+}
+
+/* List container */
+.cardmenu ul,
+.deckmenu ul {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  margin: 0 !important;
+  padding: 8px !important;
+  list-style: none !important;
+}
+
+/* Menu item buttons & links */
+.cardmenu li > button,
+.cardmenu li > a,
+.deckmenu li > button,
+.deckmenu li > a {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+  min-height: 38px !important;
+  padding: 7px 10px !important;
+  border-radius: 6px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: #e0e0ea !important;
+  font-family: var(--u-mono, monospace) !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.02em !important;
+  text-decoration: none !important;
+  cursor: pointer !important;
+  box-sizing: border-box !important;
+  transition: all 0.12s ease !important;
+}
+
+.cardmenu li > button .cmenu-main,
+.cardmenu li > a .cmenu-main,
+.deckmenu li > button .cmenu-main,
+.deckmenu li > a .cmenu-main {
+  font-family: var(--u-mono, monospace) !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.03em !important;
+  color: inherit !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+.cardmenu li > button .cmenu-meta,
+.cardmenu li > a .cmenu-meta,
+.cardmenu small,
+.deckmenu li > button .cmenu-meta,
+.deckmenu li > a .cmenu-meta,
+.deckmenu small {
+  font-family: var(--u-mono, monospace) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  color: #88889a !important;
+  margin-left: 8px !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+
+/* External Link Arrow in Neon Green */
+.cardmenu li > a .cmenu-arr,
+.deckmenu li > a .cmenu-arr {
+  font-size: 13px !important;
+  color: #00e676 !important;
+  font-weight: 800 !important;
+  margin-left: 8px !important;
+  flex-shrink: 0 !important;
+}
+
+/* Hover & Focus state: sleek dark elevation */
+.cardmenu li > button:hover,
+.cardmenu li > a:hover,
+.cardmenu li > button:focus-visible,
+.cardmenu li > a:focus-visible,
+.deckmenu li > button:hover,
+.deckmenu li > a:hover,
+.deckmenu li > button:focus-visible,
+.deckmenu li > a:focus-visible {
+  background: #202028 !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.cardmenu li > button:hover .cmenu-meta,
+.cardmenu li > a:hover .cmenu-meta,
+.cardmenu li > button:hover small,
+.cardmenu li > a:hover small,
+.deckmenu li > button:hover .cmenu-meta,
+.deckmenu li > a:hover .cmenu-meta,
+.deckmenu li > button:hover small,
+.deckmenu li > a:hover small {
+  color: #c0c0d4 !important;
+}
+
+.cardmenu li > a:hover .cmenu-arr,
+.deckmenu li > a:hover .cmenu-arr {
+  color: #00e676 !important;
+}
+
+/* Deck colour swatches in deckmenu */
+.deckmenu .colourrow {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  padding: 8px 10px !important;
+  margin: 2px 0 !important;
+  background: rgba(255, 255, 255, 0.03) !important;
+  border: 1px solid #282834 !important;
+  border-radius: 6px !important;
+}
+
+.deckmenu .colourrow .cl {
+  font-family: var(--u-display, Impact, sans-serif) !important;
+  font-size: 12px !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  color: #e0e0ea !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+
+.deckmenu .colourrow .cl small {
+  font-family: var(--u-mono, monospace) !important;
+  font-size: 10px !important;
+  color: #88889a !important;
+}
+
+/* "also in" deck pills */
+.cardmenu li.using {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  padding: 8px 10px !important;
+  margin: 4px 0 !important;
+  background: rgba(255, 255, 255, 0.03) !important;
+  border: 1px solid #282834 !important;
+  border-radius: 6px !important;
+}
+
+.cardmenu li.using .using-lead {
+  font-family: var(--u-display, Impact, sans-serif) !important;
+  font-size: 11px !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: #88889a !important;
+}
+
+.cardmenu li.using .using-pills {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+}
+
+.cardmenu li.using .deck-chip {
+  display: inline-flex !important;
+  align-items: center !important;
+  height: 24px !important;
+  padding: 0 8px !important;
+  background: #1c1c24 !important;
+  border: 1px solid #343444 !important;
+  border-radius: 4px !important;
+  color: #e0e0ea !important;
+  font-family: var(--u-mono, monospace) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.02em !important;
+  cursor: pointer !important;
+  transition: all 0.12s ease !important;
+}
+
+.cardmenu li.using .deck-chip:hover {
+  background: var(--u-red, #e60012) !important;
+  border-color: var(--u-red, #e60012) !important;
+  color: #ffffff !important;
+}
+
+/* Submenu / Accordion lists */
+.cardmenu ul.sub {
+  margin: 4px 0 6px 8px !important;
+  padding: 6px 0 6px 8px !important;
+  border-left: 2px solid #2e2e3a !important;
+  gap: 2px !important;
+}
+
+.cardmenu .subq {
+  width: 100% !important;
+  height: 32px !important;
+  padding: 4px 8px !important;
+  background: #101014 !important;
+  border: 1px solid #323242 !important;
+  border-radius: 4px !important;
+  color: #f0f0f5 !important;
+  font-family: var(--u-mono, monospace) !important;
+  font-size: 12px !important;
+  box-sizing: border-box !important;
+  margin-bottom: 4px !important;
+}
+
+/* Printings artwork grid */
+.cardmenu .artgrid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)) !important;
+  gap: 6px !important;
+  padding: 6px 0 !important;
+  max-height: 220px !important;
+  overflow-y: auto !important;
+}
+
+.cardmenu .artgrid button {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  padding: 4px !important;
+  background: #181820 !important;
+  border: 1px solid #2e2e3e !important;
+  border-radius: 4px !important;
+  cursor: pointer !important;
+  transition: all 0.12s ease !important;
+}
+
+.cardmenu .artgrid button:hover {
+  border-color: rgba(255, 255, 255, 0.4) !important;
+  background: #20202a !important;
+}
+
+.cardmenu .artgrid button[aria-pressed='true'] {
+  border: 2px solid var(--u-red, #e60012) !important;
+  box-shadow: 0 0 8px rgba(230, 0, 18, 0.4) !important;
+}
+
+.cardmenu .artgrid img {
+  width: 100% !important;
+  border-radius: 2px !important;
+}
+
+.cardmenu .artgrid small {
+  color: #88889a !important;
+  font-size: 10px !important;
+  margin-top: 3px !important;
+}
+
+/* Quantity row in CardMenu */
+
+.cardmenu .qtyrow button {
+  min-width: 28px !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 6px !important;
+  background: #1e1e26 !important;
+  border: 1px solid #343444 !important;
+  border-radius: 4px !important;
+  color: #ffffff !important;
+  font-size: 14px !important;
+  cursor: pointer !important;
+}
+
+.cardmenu .qtyrow button:hover {
+  background: #2a2a38 !important;
+  border-color: rgba(255, 255, 255, 0.3) !important;
+}
+
+/* Danger actions (e.g. Remove from binder/deck) */
+.cardmenu li > button.danger,
+.deckmenu li > button.danger {
+  color: #ff5252 !important;
+}
+
+.cardmenu li > button.danger:hover,
+.deckmenu li > button.danger:hover {
+  background: rgba(230, 0, 18, 0.18) !important;
+  color: #ff6b6b !important;
+  border-color: rgba(230, 0, 18, 0.5) !important;
+}
+
+.cardmenu li > button.danger:hover .cmenu-meta,
+.deckmenu li > button.danger:hover .cmenu-meta {
+  color: #ff8888 !important;
+}
+
+/* Separator */
+.cardmenu .sep,
+.deckmenu .sep {
+  height: 0 !important;
+  margin: 4px 0 !important;
+  border-top: 1px solid #242430 !important;
+}
+
+/* Card Menu Submenus for Move To Binder & Move To List */
+
+
+/* Salt Level Tile in ReadyTiles */
+.vtile.salt-tile b {
+  color: #19d3e6;
+}
+.vtile.salt-tile .vpop ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.vtile.salt-tile .vpop li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--u-line);
+}
+
+
+/* Review fixes, Nov 11 */
+/* Tablets: the 520px ⋮ menu opened under its button and ran off the right edge (460–900px on an 820px screen).
+   Between phone and desktop widths it hangs from the bar's right edge instead, so all of it stays on screen. */
+

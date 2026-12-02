@@ -1,0 +1,249 @@
+/* Discover header, desktop: title on one line, then the filters as one slim taped bar (search · sort · colours),
+   caption and progress tucked under it, so the commander grid starts much higher. Phones unchanged. */
+
+/* Yellow marker crown scribbled on the commanders counter */
+
+
+/* commanders counter doodles sit on its left corner */
+
+/* Discover: flaming eye art (owner's folk-tattoo style) in its own cell right of the title, wide screens only */
+@media (min-width: 1100px) {
+
+  .eyedoodle {
+    width: auto;
+    height: 178px;
+    margin: -32px 1% -32px 0;
+    align-self: center;
+  }
+}
+/* Phones and narrow windows: the eye art is its own band under the title + tagline, above the filters */
+
+@media (min-width: 1100px) and (prefers-reduced-motion: no-preference) {
+  .eyedoodle path:first-of-type {
+    transform-origin: 50% 50%;
+  }
+}
+
+/* Bigger crown on the commanders counter */
+
+/* Spray paint behind each counter's number: soft mist + speckles, different per box */
+
+/* Eye art motion: slow stop-motion fire (3 drawn frames), blink + roaming iris, twinkling stars. The 3D orbit is
+   driven from EyeDoodle. */
+.eyedoodle .ef {
+  opacity: 0;
+  animation: ef 2.1s steps(1) infinite;
+}
+.eyedoodle .ef.f1 { animation-delay: -1.4s; }
+.eyedoodle .ef.f2 { animation-delay: -0.7s; }
+@keyframes ef {
+  0% { opacity: 1; }
+  33.3% { opacity: 0; }
+}
+.eyedoodle .eyeball {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 7s infinite;
+}
+@keyframes blink {
+  0%, 46%, 50%, 92%, 100% { transform: scaleY(1); }
+  48%, 94% { transform: scaleY(0.08); }
+}
+.eyedoodle .iris {
+  animation: look 10s steps(1) infinite;
+}
+@keyframes look {
+  0% { transform: translate(0, 0); }
+  14% { transform: translate(-15px, -3px); }
+  30% { transform: translate(-15px, 5px); }
+  44% { transform: translate(0, 0); }
+  58% { transform: translate(16px, -4px); }
+  72% { transform: translate(9px, 6px); }
+  86% { transform: translate(0, -6px); }
+}
+.eyedoodle .twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: twinkle 1.8s steps(1) infinite;
+}
+@keyframes twinkle {
+  0% { transform: scale(1) rotate(0deg); }
+  33% { transform: scale(1.3) rotate(15deg); }
+  66% { transform: scale(0.85) rotate(-8deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eyedoodle .ef,
+  .eyedoodle .eyeball,
+  .eyedoodle .iris,
+  .eyedoodle .twinkle {
+    animation: none;
+  }
+  .eyedoodle .ef.f0 {
+    opacity: 1;
+  }
+}
+
+/* Fire pumps like a heartbeat (lub-dub) under the stop-motion frames: it swells and settles, never goes out */
+.eyedoodle .firebeat {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: heartbeat 1.6s infinite;
+}
+@keyframes heartbeat {
+  0% { transform: scale(1); }
+  9% { transform: scale(1.13); }
+  18% { transform: scale(1.01); }
+  27% { transform: scale(1.09); }
+  42% { transform: scale(0.98); }
+  100% { transform: scale(1); }
+}
+/* mouse follow: the iris eases toward the pointer while it moves */
+/* background life: drifting clouds, puffing smoke, flickering ember, twinkling stars */
+.eyedoodle .clouds {
+  animation: drift 60s ease-in-out infinite alternate;
+}
+@keyframes drift {
+  to { transform: translateX(-40px); }
+}
+.eyedoodle .puff {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: puff 2.4s steps(1) infinite;
+}
+.eyedoodle .puff.p1 { animation-delay: -0.8s; }
+.eyedoodle .puff.p2 { animation-delay: -1.6s; }
+@keyframes puff {
+  0% { transform: scale(0.8) translateY(0); opacity: 0.7; }
+  33% { transform: scale(1.05) translateY(-4px); opacity: 0.55; }
+  66% { transform: scale(1.25) translateY(-8px); opacity: 0.35; }
+}
+.eyedoodle .ember {
+  animation: ember 0.9s steps(1) infinite;
+}
+@keyframes ember {
+  0% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+.eyedoodle .spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: twinkle 2.4s steps(1) infinite;
+}
+.eyedoodle .spark.s1 { animation-delay: -0.8s; }
+.eyedoodle .spark.s2 { animation-delay: -1.6s; }
+@media (prefers-reduced-motion: reduce) {
+  .eyedoodle .firebeat,
+  .eyedoodle .clouds,
+  .eyedoodle .puff,
+  .eyedoodle .ember,
+  .eyedoodle .spark {
+    animation: none;
+  }
+}
+.eyedoodle .bolt {
+  animation: bolt 3.6s steps(1) infinite;
+}
+.eyedoodle .bolt.b1 { animation-delay: -1.2s; }
+.eyedoodle .bolt.b2 { animation-delay: -2.4s; }
+@keyframes bolt {
+  0% { opacity: 1; }
+  8% { opacity: 0.25; }
+  12% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eyedoodle .bolt { animation: none; }
+}
+
+.logo {
+  text-shadow: none;
+}
+
+/* Title slash: gritty — scratches, worn speckle and a dark grime band, kept subtle */
+.titlewrap .slash::before,
+.titlewrap .slash::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.titlewrap .slash::before {
+  background:
+    repeating-linear-gradient(104deg, transparent 0 22px, rgba(10, 10, 10, 0.16) 22px 23px, transparent 23px 61px),
+    repeating-linear-gradient(-12deg, transparent 0 37px, rgba(255, 255, 255, 0.07) 37px 38px, transparent 38px 90px),
+    radial-gradient(rgba(10, 10, 10, 0.32) 0.8px, transparent 1.3px) 0 0 / 7px 5px;
+  mix-blend-mode: multiply;
+}
+.titlewrap .slash::after {
+  background: linear-gradient(180deg, transparent 55%, rgba(10, 10, 10, 0.28) 100%), linear-gradient(90deg, transparent 70%, rgba(10, 10, 10, 0.35) 100%);
+  filter: url(#grain);
+  opacity: 0.55;
+}
+
+/* Filter bar: dark search with magnifier, SORT label + dark select, mana-symbol colour buttons, on a taped strip */
+
+/* Grid / List switch: icon + word, dark pills, red when active */
+
+.eyedoodle .hangskull {
+  animation: sway 3.2s steps(1) infinite;
+}
+@keyframes sway {
+  0% { rotate: 0deg; }
+  25% { rotate: 4deg; }
+  50% { rotate: 0deg; }
+  75% { rotate: -4deg; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eyedoodle .hangskull { animation: none; }
+}
+
+/* Colour identity buttons in the zine style: torn paper squares with halftone, inked mana symbols, stencil letters,
+   slight tilt; the selected ones get a strip of yellow tape and a hard black shadow. */
+
+/* Colour buttons v2: each colour its own paper, texture and cut, so they read apart at a glance */
+
+/* W: cream paper, sunburst rays */
+
+/* U: deep blue, wavy water lines */
+
+/* B: true black, splatter + cracks, cream symbol */
+
+/* R: red, flame licks rising from the bottom */
+
+/* G: green, leafy cross-hatching */
+
+/* no tape on selected colour buttons */
+
+/* DeckMage logo, one word, xeroxed: tight tiles, toner speckle, uneven ink, a faint photocopy streak */
+
+/* Phones: same filter bar as desktop, always open (no FILTERS toggle): search, then sort, then the colour buttons */
+
+/* Desktop: the flap is just part of the bar */
+
+/* Phones: search always visible; sort + colours live on a scrapbook flap that unfolds from a tag under the eye */
+
+@keyframes unfold {
+  0% {
+    opacity: 0;
+    transform: perspective(600px) rotateX(-80deg);
+  }
+  60% {
+    opacity: 1;
+    transform: perspective(600px) rotateX(10deg);
+  }
+  100% {
+    transform: perspective(600px) rotateX(0deg);
+  }
+}
+@keyframes tagswing {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(3deg); }
+}
+
+/* Phones: the whole bar (search too) folds into the tag */
+
+.pageload {
+  min-height: 60vh;
+}
+
+/* Tablets / narrow desktop windows: the top-3 widget gets its own row under the ticket stub + slip */
+

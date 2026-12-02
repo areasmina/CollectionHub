@@ -1,0 +1,225 @@
+/* ---------- Fit pass (Nov 2026): phones and wide screens ---------- */
+/* Doodles never sit on top of a commander's name. */
+
+/* Doodles stay under a card's text (name, tags, numbers). */
+
+/* Copies warning: title and summary on one line (it was a tall band holding one sentence). */
+.shortalert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 14px;
+}
+.shortalert > details,
+.shortalert > ul {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+.shortalert summary {
+  min-height: 36px;
+}
+
+/* Desktop / tablet commander page: room to breathe. */
+
+/* Swap window round 2: every card swappable, search your binder, pins (always in / never use) */
+.swapbtn.quiet {
+  border-style: solid;
+  border-width: 2px;
+  min-width: 44px;
+  padding: 0 8px;
+  font-size: 18px;
+  opacity: 0.75;
+}
+.swapnote .swapq {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 14px;
+}
+.swapnote .swapq input {
+  font-family: var(--se);
+  font-size: 16px; /* 16px: phones don't zoom in on focus */
+  min-height: 44px;
+  padding: 0 12px;
+  border: 3px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+}
+.swapnote .swapq input:focus-visible {
+  outline: none;
+  box-shadow: 4px 4px 0 var(--accent);
+}
+.swapnote ul.found {
+  margin-top: 8px;
+}
+.swapnote .pinrow {
+  flex-wrap: wrap;
+  align-items: center;
+}
+.swapnote .pinrow button {
+  font-family: var(--an);
+  font-size: 15px;
+  min-height: 44px;
+  padding: 0 12px;
+  background: var(--white);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+}
+.swapnote .pinrow button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--white);
+  transform: rotate(-2deg);
+}
+.swapnote .pinrow button:disabled {
+  opacity: 0.4;
+}
+.swapnote .pinrow small {
+  font-family: var(--se);
+  font-size: 12px;
+  color: #5c5c5c;
+}
+
+/* Decks home: your saved decks on a shelf above the commanders you can build */
+
+/* The Forge: deck page hint + the commander page's FORGE IT button */
+
+.btn.forge {
+  background: var(--accent);
+  color: var(--white);
+}
+
+/* One card menu everywhere: add-to-deck list, "also in" decks */
+.cardmenu {
+  max-height: calc(100dvh - 16px);
+  overflow: auto;
+}
+.cardmenu li.using {
+  font-family: var(--se);
+  font-size: 14px;
+}
+.cardmenu li > button:disabled {
+  opacity: 0.45;
+}
+.morebtn {
+  background: transparent;
+  color: var(--text);
+  border: 2px solid var(--text);
+  min-width: 44px;
+  min-height: 40px;
+  font-size: 20px;
+  line-height: 1;
+  opacity: 0.75;
+}
+.morebtn:hover,
+.morebtn:focus-visible {
+  opacity: 1;
+}
+.ztile.ctile > .morebtn {
+  position: absolute;
+  z-index: 3;
+  border-color: var(--white);
+}
+@media (max-width: 700px) {
+  .cardmenu {
+    width: calc(100vw - 32px);
+    transform: none;
+  }
+}
+.swapnote li button[draggable='true'] {
+  cursor: grab;
+}
+
+/* Deck light: active (green) / put away (grey); Collection marks cards used by active decks */
+.dlight {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 10px;
+  background: var(--ink);
+  color: var(--white);
+  border: 2px solid var(--white);
+  font-family: var(--an);
+  font-size: 13px;
+  letter-spacing: 0.5px;
+}
+.dlight i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #6b6b6b;
+}
+
+.inuse {
+  font-family: var(--se);
+  font-size: 12px;
+  color: #2bd65a;
+}
+
+/* Forging zone: the spinning card says you're tuning this deck; leaving asks to save */
+
+.leavenote img {
+  image-rendering: pixelated;
+  flex: none;
+}
+
+.backdrop.leaveback {
+  z-index: 70;
+  background: rgba(0, 0, 0, 0.7);
+}
+.note-pop.leavenote {
+  position: fixed;
+  z-index: 71;
+  left: 50%;
+  top: 50%;
+  right: auto;
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  transform: translate(-50%, -50%) rotate(-1deg);
+  animation: none;
+  text-align: center;
+}
+
+.leavenote img {
+  display: block;
+  margin: 0 auto 8px;
+}
+.leavenote .nh {
+  justify-content: center;
+}
+.leavenote .leavebtns {
+  flex-direction: column;
+}
+.leavenote .btn {
+  margin: 0;
+}
+.leavenote .btn.secondary {
+  background: var(--white);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  box-shadow: none;
+}
+
+/* Sync code: big, easy to read aloud and select in one tap */
+.synccode {
+  margin: 10px 0 4px;
+  padding: 14px 12px;
+  background: var(--white);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--accent);
+  transform: rotate(0.4deg);
+  font: 700 clamp(17px, 5vw, 24px) / 1.3 'Space Mono', monospace;
+  letter-spacing: 0.06em;
+  text-align: center;
+  word-break: break-all;
+  user-select: all;
+}
+.panel .small {
+  font-size: 13px;
+}
+.syncstate.conflict .row {
+  margin-top: 10px;
+}
+

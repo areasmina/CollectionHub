@@ -1,0 +1,519 @@
+/* Collection grouped by set: release year after the name, set symbol after the card count */
+.setgrp > summary .n {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.seticon {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  object-fit: contain;
+}
+
+/* Foil cards, after real foils: (1) a pastel holo wash over the whole card, (2) thin diagonal light streaks,
+   (3) a bright glare hot spot with a rainbow rim. The hot spot follows the mouse (--gx/--gy set by Thumb)
+   and drifts on its own otherwise; everything is still when motion is reduced. */
+.foil {
+  position: relative;
+  overflow: hidden;
+  --gx: 30%;
+  --gy: 25%;
+  /* the glare trails the pointer gently instead of snapping to it */
+  transition: --gx 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), --gy 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.foil::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.foil::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+@keyframes holoshift {
+  from {
+    background-position: 0% 0%;
+  }
+  to {
+    background-position: 100% 100%;
+  }
+}
+@keyframes glare {
+  0% {
+    --gx: 22%;
+    --gy: 18%;
+    background-position: 0 0, 0% 0%;
+  }
+  50% {
+    --gx: 70%;
+    --gy: 45%;
+  }
+  100% {
+    --gx: 40%;
+    --gy: 80%;
+    background-position: 0 0, 100% 100%;
+  }
+}
+@property --gx {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 30%;
+}
+@property --gy {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 25%;
+}
+
+/* Discover: a light halftone dot screen over the commander art (eases off on hover) */
+
+/* Deck page header art: lighter halftone and grain than the commander page */
+
+/* Card frames everywhere: no clean white border; a scratchy double pen line in worn sepia-grey on top of the art */
+.thumb,
+.ztile .timg {
+  border-color: transparent;
+  background-clip: padding-box; /* no grey edge where the white border was */
+}
+.thumb > .pen,
+.timg > .pen {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  border: 2px solid var(--pen);
+  border-radius: inherit;
+  filter: url(#rough);
+}
+.thumb > .pen::after,
+.timg > .pen::after {
+  /* second, thinner stroke, a hair off: reads as a quick hand-drawn double line */
+  content: '';
+  position: absolute;
+  inset: 2px 1px 1px 3px;
+  border: 1px solid var(--pen2);
+  border-radius: inherit;
+  transform: rotate(-0.7deg);
+  opacity: 0.8;
+}
+@media (hover: hover) {
+  .ztile:hover .timg > .pen,
+  .zrow:hover .thumb > .pen {
+    border-color: var(--accent);
+  }
+}
+
+/* Collection: compact stats row, import folded into a hazard-tape bar, tighter spacing */
+.kraft input {
+  min-height: 44px;
+  font-size: 20px;
+}
+
+
+/* Collection stats sized to their content on desktop (no empty box space); centred on phones */
+
+/* Collection grid tile, minimal: art with the price taped to its top-right corner and the quantity spray-painted
+   as X tally marks (Jinx-style) on its bottom-left; name + set below. Tap the marks to edit. */
+.ctile .cart {
+  position: relative;
+  display: block;
+}
+.ctile .cart > .price {
+  position: absolute;
+  z-index: 4;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.6);
+}
+.ctile .tname {
+  margin-top: 2px;
+}
+.ctile .tnote {
+  margin-top: -2px;
+}
+.tally .marks {
+  min-width: 44px;
+  line-height: 1;
+  /* spray paint: fuzzy pink halo, cyan offset, dark drop so it reads on any art */
+  cursor: pointer;
+}
+/* Changing the count is the same pill as the resting diamonds (Guillermo, Nov 15): same ink, same border, same
+   diamonds, with − and + on its ends. It used to turn into a cyan-and-pink box that belonged to another app. */
+.tstep {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 4px;
+  min-height: 32px;
+  background: var(--ink);
+  border: 2px solid var(--white);
+  border-radius: 16px;
+  box-shadow: 2px 2px 0 #000;
+  animation: drop 0.15s ease-out;
+}
+.tstep button {
+  width: 30px;
+  height: 30px;
+  background: none;
+  border: 0;
+  color: var(--white);
+  font-family: var(--an);
+  font-size: 20px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.tstep button:hover {
+  color: var(--hazard);
+}
+.tstep button.bin {
+  color: var(--accent);
+}
+.tstep .tmarks {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 4px;
+}
+.tstep .tmarks i {
+  width: 9px;
+  height: 9px;
+  transform: rotate(45deg);
+  border: 1.5px solid #8a8a8a;
+  background: transparent;
+}
+.tstep .tmarks i.on {
+  background: var(--hazard);
+  border-color: var(--hazard);
+  box-shadow: 0 0 5px rgba(255, 204, 0, 0.6);
+}
+.tstep .tmarks small {
+  font-family: var(--an);
+  font-size: 13px;
+  margin-left: 2px;
+  color: var(--hazard);
+}
+
+/* Desktop: the three counters become one ticket stub (perforated between cells) joined to the value slip,
+   all one height, so the row reads as one receipt instead of loose boxes. Phones keep the boxes. */
+
+/* Tally v2: smaller stencil spray on the card's bottom border (clear of the text box), overspray + speckles;
+   price tape lifted onto the top border so the mana cost stays readable. */
+.ctile .cart > .price {
+  top: -12px;
+  right: -10px;
+  font-size: 12px;
+  padding: 1px 8px;
+}
+.tally .marks::after {
+  /* overspray speckles around the marks */
+  content: '';
+  position: absolute;
+  inset: 6px -4px 4px -4px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 8% 30%, #ff2fa0 0 1px, transparent 1.6px),
+    radial-gradient(circle at 92% 22%, #ff2fa0 0 1.2px, transparent 1.8px),
+    radial-gradient(circle at 84% 86%, #ff2fa0 0 0.9px, transparent 1.5px),
+    radial-gradient(circle at 18% 90%, #19d3e6 0 0.9px, transparent 1.5px),
+    radial-gradient(circle at 60% 4%, #ff2fa0 0 0.8px, transparent 1.4px),
+    radial-gradient(circle at 40% 96%, #ff2fa0 0 1px, transparent 1.6px);
+  opacity: 0.8;
+}
+.tally .marks::before {
+  /* one paint drip under the first mark */
+  content: '';
+  position: absolute;
+  left: 13px;
+  width: 2px;
+  border-radius: 0 0 2px 2px;
+  background: #ff2fa0;
+  box-shadow: 0 0 3px rgba(255, 47, 160, 0.7);
+  opacity: 0.85;
+}
+.tally .marks::before {
+  top: 25px;
+  height: 5px;
+}
+
+/* Ticket stub edges: scribbled marker double line (same rough pen as card frames) */
+
+/* Category bars: the +/− box is the same fixed square everywhere, with a drawn plus/minus (not a font glyph) */
+.cat > summary {
+  padding-left: 4px;
+}
+.cat > summary .pm {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  align-self: center;
+  position: relative;
+  font-size: 0;
+}
+.cat > summary .pm::before,
+.cat > summary .pm::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 16px;
+  height: 4px;
+  background: currentColor;
+  transform: translate(-50%, -50%);
+}
+.cat > summary .pm::after {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+.cat[open] > summary .pm::before {
+  content: '';
+}
+.cat[open] > summary .pm::after {
+  display: none;
+}
+
+/* Set bars take the set's main colour among your cards (white, blue, black, red, green, gold, grey) */
+.setgrp {
+  --sb: var(--white);
+  --sf: var(--ink);
+  --sd: var(--ink);
+}
+.setgrp > summary {
+  background: var(--sb);
+  color: var(--sf);
+}
+.setgrp > summary .dots {
+  background-image: linear-gradient(90deg, var(--sb) 30%, transparent 100%), radial-gradient(var(--sd) 1.6px, transparent 1.9px);
+}
+.setgrp > summary .n {
+  color: inherit;
+}
+.setgrp > summary .seticon {
+  /* set symbols are black SVGs: invert on dark bars */
+  filter: var(--seticon, none);
+}
+.setgrp > summary .pm {
+  background: var(--ink);
+  color: #fff;
+}
+
+/* Rotating top-3 widget: same height as the ticket stub and slip, scribbled frame, cards fanned inside */
+@media (min-width: 701px) {
+  .topwidget {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 280px;
+    margin-left: 18px;
+    padding: 8px 12px 6px;
+    display: flex;
+    flex-direction: column;
+    background: rgba(10, 10, 10, 0.88);
+    color: var(--text);
+    transform: rotate(0.5deg);
+    cursor: pointer;
+    user-select: none;
+  }
+  .topwidget > .pen {
+    position: absolute;
+    inset: -2px;
+    pointer-events: none;
+    border: 3px solid var(--text);
+    filter: url(#rough);
+  }
+  .topwidget > .pen::after {
+    content: '';
+    position: absolute;
+    inset: 3px 2px 1px 4px;
+    border: 1.5px solid var(--muted);
+    transform: rotate(-0.4deg);
+    opacity: 0.8;
+  }
+  .twhead {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .twhead small {
+    font-family: var(--se);
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .twdots {
+    margin-left: auto;
+    display: flex;
+    gap: 5px;
+  }
+  .twdots i {
+    width: 7px;
+    height: 7px;
+    border: 1.5px solid var(--text);
+    transform: rotate(45deg);
+  }
+  .twdots i.on {
+    background: var(--hazard);
+    border-color: var(--hazard);
+  }
+  .topwidget ul {
+    flex: 1;
+    list-style: none;
+    margin: 6px 0 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    animation: twin 0.35s ease-out;
+  }
+  .topwidget li {
+    position: relative;
+    transform: rotate(calc(var(--i) * 5deg));
+    transition: transform 0.18s;
+  }
+  .topwidget li:hover {
+    transform: rotate(0deg) translateY(-4px) scale(1.05);
+    z-index: 3;
+  }
+  .topwidget .thand {
+    display: block;
+    position: relative;
+    aspect-ratio: 63 / 88;
+    border-radius: 4px;
+    overflow: hidden;
+    background: #333;
+    box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.7);
+  }
+  .topwidget .thand img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .topwidget .tw.price {
+    left: 50%;
+    bottom: -8px;
+    white-space: nowrap;
+    color: #0a0a0a;
+  }
+}
+@keyframes twin {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+}
+/* Phones: full-width strip under the value slip, cards in a row with their labels */
+@media (max-width: 700px) {
+  .topwidget {
+    position: relative;
+    flex-basis: 100%;
+    margin-top: 16px;
+    padding: 8px 10px 10px;
+    background: rgba(10, 10, 10, 0.9);
+    color: var(--text);
+    transform: rotate(0.4deg);
+    user-select: none;
+  }
+  .topwidget > .pen {
+    position: absolute;
+    inset: -2px;
+    pointer-events: none;
+    border: 3px solid var(--text);
+    filter: url(#rough);
+  }
+  .twhead {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .twhead small {
+    font-family: var(--se);
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .twdots {
+    margin-left: auto;
+    display: flex;
+    gap: 5px;
+  }
+  .twdots i {
+    width: 7px;
+    height: 7px;
+    border: 1.5px solid var(--text);
+    transform: rotate(45deg);
+  }
+  .twdots i.on {
+    background: var(--hazard);
+    border-color: var(--hazard);
+  }
+  .topwidget ul {
+    list-style: none;
+    margin: 10px 0 0;
+    padding: 0;
+    display: flex;
+    justify-content: space-around;
+    min-height: 118px;
+    animation: twin 0.35s ease-out;
+  }
+  .topwidget li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    transform: rotate(calc(var(--i) * 4deg));
+  }
+  .topwidget .thand {
+    display: block;
+    position: relative;
+    width: 66px;
+    aspect-ratio: 63 / 88;
+    border-radius: 4px;
+    overflow: hidden;
+    background: #333;
+    box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.7);
+  }
+  .topwidget .thand img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .topwidget .tw.price {
+    font-size: 11px;
+    padding: 0 5px;
+    white-space: nowrap;
+    color: #0a0a0a;
+    transform: rotate(-2deg);
+  }
+}
+@media (min-width: 701px) {
+  .topwidget ul {
+    align-items: center;
+    gap: 16px;
+  }
+  .topwidget li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .topwidget .thand {
+    width: 54px;
+  }
+  .topwidget .tw.price {
+    position: static;
+    transform: rotate(-2deg);
+    font-size: 11px;
+    padding: 0 5px;
+  }
+}
+

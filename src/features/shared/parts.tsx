@@ -5,7 +5,7 @@ import { meterCells } from '../../lib/parts';
 
 /**
  * THE OVERHAUL's seven parts (docs/THE_OVERHAUL.md, rule 5). Content is quiet: flat, hairline borders, the 4·8·12·16·24·32·48
- * scale (styles in src/ui.css). Button, Chip and Sticker are plain class names (`u-btn`, `u-chip`, `u-sticker`) so any
+ * scale (styles in src/styles/ui-01-overhaul-parts.css). Button, Chip and Sticker are plain class names (`u-btn`, `u-chip`, `u-sticker`) so any
  * element can wear them; Panel, Sheet, Menu and Meter carry behaviour or markup and live here.
  */
 

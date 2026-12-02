@@ -9,7 +9,7 @@ const postcss = require(root + '/node_modules/postcss');
 const fs = require('fs');
 const path = require('path');
 const own = new Set(list.split(','));
-const files = ['src/styles.css', 'src/ui.css', 'src/polish.css'];
+const files = [...fs.readFileSync(root + '/src/legacy.css', 'utf8').matchAll(/@import '\.\/(.+?)' layer\(legacy\);/g)].map((m) => 'src/' + m[1]); // the old styles.css, ui.css, polish.css, in parts
 const owned = (sel) =>
   sel.split(',').every((part) => [...part.matchAll(/\.([a-zA-Z_][\w-]*)/g)].some((m) => own.has(m[1])));
 // --- order safety: moving a rule to the end of the legacy layer only changes what wins against a LATER legacy rule

@@ -1,5 +1,5 @@
 // Removes declarations that are provably overridden by a LATER declaration of the same property, for the SAME selector,
-// in the SAME at-rule context, in the SAME cascade layer (legacy: styles.css → ui.css → polish.css, in that order).
+// in the SAME at-rule context, in the SAME cascade layer (legacy: the old styles.css → ui.css → polish.css, now the parts src/legacy.css imports, in that order).
 // A later declaration with identical selector text and context wins over an earlier one whenever their !important-ness
 // is the same (same specificity, same layer, later in order); when the earlier one is !important and the later is not,
 // the earlier wins, so it is kept. Nothing else is touched.
@@ -7,7 +7,7 @@
 const postcss = require(process.argv[2] + '/node_modules/postcss');
 const fs = require('fs');
 const root = process.argv[2];
-const files = ['src/styles.css', 'src/ui.css', 'src/polish.css'].map((f) => root + '/' + f);
+const files = [...fs.readFileSync(root + '/src/legacy.css', 'utf8').matchAll(/@import '\.\/(.+?)' layer\(legacy\);/g)].map((m) => 'src/' + m[1]).map((f) => root + '/' + f);
 const asts = files.map((f) => postcss.parse(fs.readFileSync(f, 'utf8'), { from: f }));
 const ctx = (node) => {
   const parts = [];

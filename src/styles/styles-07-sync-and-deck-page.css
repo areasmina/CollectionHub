@@ -1,0 +1,169 @@
+/* ---------- automatic sync status ---------- */
+@keyframes syncpulse {
+  to {
+    opacity: 0.3;
+  }
+}
+.syncstate {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.syncstate.conflict {
+  border: 2px dashed var(--accent);
+  padding: 10px;
+  display: block;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 14px;
+}
+.syncdot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--text);
+  flex: none;
+}
+.syncdot.s-synced {
+  background: #3ecf6e;
+}
+.syncdot.s-syncing {
+  background: var(--hazard);
+}
+.syncdot.s-error {
+  background: var(--accent);
+}
+.linkbtn {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline wavy var(--accent);
+  text-underline-offset: 4px;
+  cursor: pointer;
+  padding: 4px;
+  margin-left: auto;
+}
+
+/* Deck page toolbar: GROUP (with a show-only filter) + SORT, right above the cards */
+.lists > .dtools {
+  margin: 0 0 14px;
+}
+.deckmenu li > button {
+  font-size: 16px;
+}
+/* Right-click / hold the deck header for the same menu */
+
+/* Grid / list: two small icon buttons in the first card section, beside the commander */
+/* a lone card (the commander): sit in the empty space beside it without narrowing the grid */
+details.cat {
+  position: relative;
+}
+@media (max-width: 700px) {
+  /* GROUP + SORT side by side, label tag + choice on one line */
+  .dtools {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+    .dtools .sbox.pick {
+    min-width: 0;
+    min-height: 40px;
+    border-width: 2px;
+  }
+  .dtools .sbox.pick .tab {
+    font-size: 12px;
+    letter-spacing: 1px;
+    padding: 0 6px;
+  }
+  .dtools .sbox.pick select {
+    width: auto;
+    flex: 1;
+    font-size: 13px;
+    padding: 0 26px 0 6px;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+  .dtools .sbox.pick .arrow {
+    width: 26px;
+    background: none;
+  }
+  .dtools .sbox.pick .arrow span {
+    width: 18px;
+    height: 18px;
+    font-size: 10px;
+  }
+}
+.deckmenu li > button {
+  flex-wrap: wrap;
+  align-content: center;
+  column-gap: 6px;
+  row-gap: 0;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+/* Group value in each card section header: a strip of yellow tape */
+.cat > summary .gval {
+  align-self: center;
+  flex: none;
+  margin-right: 10px;
+  white-space: nowrap;
+}
+@media (max-width: 700px) {
+  .cat > summary .h {
+    padding: 0 10px;
+  }
+  .cat > summary .gval {
+    padding: 2px 6px 1px;
+    margin-right: 4px;
+  }
+  .cat > summary .n {
+    padding: 0 10px;
+  }
+}
+/* A deck's name that opens the deck (copies warning, commander page) */
+.decklink {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.decklink:hover,
+.decklink:focus-visible {
+  color: var(--accent);
+}
+.decklink:has(.btn) {
+  text-decoration: none;
+}
+
+/* Analysis heading is a fold toggle on phones / tablets; on desktop it's a plain heading */
+
+/* Result of the haptics test buzz, under the hub buttons */
+.hapnote {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border: 2px dashed var(--accent);
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  line-height: 1.4;
+  max-width: 320px;
+}
+
+/* Bracket fallback note under the bracket switch (no EDHREC page for that bracket). */
+
+/* Phones: less scrolling before the cards. The eye art is a smaller band, and the commander page's settings strip
+   puts two controls per row (bracket | budget, missing | save) with lower switches. */
+
+/* Discover, first run: three taped steps and one button to the import box. */
+

@@ -1,0 +1,216 @@
+/* Card menu (deck page): right-click / press and hold a card */
+.hasmenu {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.menuback {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: transparent;
+}
+.cardmenu {
+  position: fixed;
+  z-index: 61;
+  width: min(300px, calc(100vw - 16px));
+  -webkit-touch-callout: none !important;
+  user-select: none;
+  padding: 14px 10px 10px;
+  background: #f4efe2;
+  color: #141414;
+  box-shadow: 6px 6px 0 var(--accent), 0 0 0 3px #141414;
+  transform: rotate(-0.6deg);
+  animation: drop 0.18s ease-out;
+}
+.cardmenu .mh {
+  font-family: var(--an);
+  font-size: 18px;
+  line-height: 1.1;
+  padding: 0 6px 8px;
+  border-bottom: 2px dashed #9a9a9a;
+  margin-bottom: 4px;
+}
+.cardmenu ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.cardmenu li > button,
+.cardmenu li > a {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 8px;
+  background: none;
+  border: 0;
+  color: #141414;
+  font-family: var(--se);
+  font-size: 15px;
+  text-align: left;
+  text-decoration: none;
+}
+.cardmenu li > button:hover,
+.cardmenu li > a:hover,
+.cardmenu li > button:focus-visible,
+.cardmenu li > a:focus-visible {
+  background: #141414;
+  color: #f4efe2;
+}
+.cardmenu small {
+  font-size: 12px;
+  color: #6b6b6b;
+}
+.cardmenu button:hover small {
+  color: #c9c9c9;
+}
+.cardmenu .danger {
+  color: #b00c18;
+}
+.cardmenu .sep {
+  height: 0;
+  margin: 4px 0;
+  border-top: 1px dashed #b5b5b5;
+}
+.cardmenu .qtyrow {
+  gap: 8px;
+}
+.cardmenu .qtyrow span {
+  flex: 1;
+}
+.cardmenu .qtyrow button {
+  width: 40px;
+  font-family: var(--an);
+}
+/* Phones: the menu is a bottom sheet above the tab bar */
+@media (max-width: 700px) {
+  .cardmenu {
+    left: 8px !important;
+    right: 8px;
+    top: auto !important;
+    bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+  .cardmenu li > button,
+  .cardmenu li > a {
+    min-height: 46px;
+    font-size: 16px;
+  }
+}
+.toast {
+  position: fixed;
+  z-index: 70;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: calc(100vw - 24px);
+  padding: 8px 8px 8px 16px;
+  background: #141414;
+  color: #fff;
+  border: 2px solid #fff;
+  box-shadow: 5px 5px 0 var(--accent);
+  font-family: var(--se);
+  font-size: 15px;
+}
+.toast button {
+  min-height: 40px;
+  padding: 0 14px;
+  background: var(--hazard);
+  color: #141414;
+  border: 0;
+  font-family: var(--an);
+  font-size: 17px;
+}
+@media (max-width: 899px) {
+  .toast {
+    bottom: calc(100px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Swap note: readable viewer (the card being replaced, or the suggestion you hover) + suggestions with reason tags */
+.swapnote .swapbody {
+  margin-top: 12px;
+}
+.swapnote .viewer small,
+.swapnote .picks .hint {
+  font-family: var(--se);
+  font-size: 13px;
+  color: #5c5c5c;
+}
+.swapnote .picks ul {
+  margin-top: 6px;
+}
+.whys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 5px;
+}
+.whys > span {
+  font-family: var(--se);
+  font-size: 12px;
+  line-height: 1.2;
+  padding: 2px 6px;
+  background: #f4efe2;
+  border: 1px solid #141414;
+}
+.whys > span:first-child {
+  background: var(--hazard);
+}
+/* Combo notes (Commander Spellbook): a broken or forbidden combo is a real warning (red); a new combo is info (violet) */
+.combowarn {
+  margin: 8px 0 0;
+  padding: 6px 8px;
+  font-family: var(--se);
+  font-size: 12px;
+  line-height: 1.3;
+  color: #141414;
+  background: var(--paper);
+  border: 3px solid transparent;
+  border-image: repeating-linear-gradient(-45deg, var(--hazard) 0 6px, var(--ink) 6px 12px) 3;
+}
+/* Desktop: the note is a wide centred card in both grid and list view */
+@media (min-width: 701px) {
+  .note-pop.swapnote,
+  .zgrid .note-pop.swapnote {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    right: auto;
+    width: min(760px, 94vw);
+    max-width: none;
+    max-height: 90dvh;
+    overflow: auto;
+    transform: translate(-50%, -50%) rotate(-0.8deg);
+    animation: none;
+    z-index: 46;
+  }
+}
+/* Phones: suggestions only (hold one to see it big), the card being replaced as a small strip on top */
+@media (max-width: 700px) {
+  .swapnote .viewer small {
+    flex: 1;
+  }
+  .swapnote .viewer .whys {
+    flex-basis: 100%;
+  }
+}
+@media (max-width: 700px) {
+  .note-pop.swapnote {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    right: auto;
+    width: min(440px, 94vw);
+    max-width: none;
+    max-height: 82dvh;
+    overflow: auto;
+    transform: translate(-50%, -50%) rotate(-1deg);
+    animation: none;
+    z-index: 46;
+  }
+}
+
