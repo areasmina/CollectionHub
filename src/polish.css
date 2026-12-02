@@ -370,37 +370,6 @@
   /* sacred card rule: a card picture is never tilted (the tilt lives on the tape and stamps, not on the card) */
   transform: none;
 }
-.dpage .wildcard .wacts .btn {
-  border-radius: 0 !important;
-}
-.dpage .wildcard .wacts .btn-swap-in {
-  border-radius: 0 !important;
-  border: 2px solid #e60012 !important;
-}
-.dpage .wildcard .wacts .wreroll {
-  background: #2bd65a !important;
-  color: #0a0a0a !important;
-  border: 2px solid #2bd65a !important;
-  box-shadow: 3px 3px 0 #0a0a0a !important;
-  transform: rotate(-1.5deg);
-  font-family: var(--u-display, 'Anton', sans-serif) !important;
-  letter-spacing: 0.06em;
-}
-.dpage .wildcard .wacts .woff {
-  background: #0a0a0a !important;
-  color: #ff4d5a !important;
-  border: 2px solid #e60012 !important;
-  box-shadow: 3px 3px 0 #e60012 !important;
-  transform: rotate(1.5deg);
-  font-family: var(--u-display, 'Anton', sans-serif) !important;
-  letter-spacing: 0.06em;
-  text-decoration: line-through;
-  text-decoration-thickness: 2px;
-}
-.dpage .wildcard .wacts .wreroll:hover,
-.dpage .wildcard .wacts .woff:hover {
-  transform: rotate(0) translateY(-1px);
-}
 
 /* ---------- 11. Collection: the lists + order panel sits snug, every row lined up ---------- */
 @media (max-width: 700px) {
@@ -695,7 +664,6 @@
   .acts .swapbtn, .acts .morebtn, .morebtn,
   ul.zcompact > li.zrow .acts .swapbtn, ul.zcompact > li.zrow .acts .morebtn { width: 44px !important; min-width: 44px !important; height: 44px !important; min-height: 44px !important; }
   /* text-style buttons: the words stay small, the tap area is a full row high */
-  .decklink:not(.shortpop .decklink):not(.mydecks .decklink) { min-height: 44px !important; display: inline-flex !important; align-items: center !important; margin-block: -13px !important; }
   .shortpop .shortitem-deck-tag button.decklink { min-height: 44px !important; display: inline-flex !important; align-items: center !important; margin-block: 0 !important; text-align: left !important; line-height: 1.25 !important; text-decoration: none !important; color: #f2f2f2 !important; }
   /* the suggestions drawer's grab bar: the bar looks the same, the strip you can grab is 44px */
   .tagpill { min-width: 44px !important; justify-content: center !important; }
@@ -722,10 +690,6 @@
   .fchips.setchips .fclear { position: sticky !important; right: 0 !important; z-index: 1; background: #0a0a0a !important; box-shadow: -8px 0 0 0 #0a0a0a; }
   /* PIN gets the whole first row beside APPLY, WITHOUT the second, so both hints read in full */
   .tbar .fbody .cf-row { flex-wrap: wrap !important; }
-  .tbar .fbody .cf-row > .cglance-wrap:first-child { order: 1; flex: 1 1 0 !important; }
-  .tbar .fbody .cf-row > .cf-apply-btn { order: 2; }
-  .tbar .fbody .cf-row > .cf-clear-btn { order: 3; }
-  .tbar .fbody .cf-row > .cglance-wrap:nth-child(2) { order: 4; flex: 1 1 100% !important; }
   /* the theme row slides sideways: a fade on the right edge says there is more */
   /* tick boxes in the sheet: a 24px box on a 44px row */
   .tbar .fbody label.check { display: flex !important; align-items: center !important; gap: 10px !important; min-height: 44px !important; }
@@ -1018,9 +982,6 @@ html.scrolling .pillnav:not(.open):not(.floating):not(.collapsed):not(.stretchin
 .vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 
 /* BEST FOR MY CARDS (roadmap 5.1): the scan result sits under the deck strip, the same note + theme chips as elsewhere */
-.bestfit-row { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 10px; min-width: 0; }
-.bestfit-row .bnote { display: block; margin: 0; }
-.bestfit-row .themes { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
 .bestfit-row .themes .u-chip { flex: 0 0 auto; white-space: nowrap; min-height: 44px; }
 
 /* Outside links (EDHREC, COMBOS, ARCHIDEKT): one group, same order and spacing on the commander page and a saved deck */
@@ -1693,8 +1654,6 @@ html.scrolling .pillnav:not(.open):not(.floating):not(.collapsed):not(.stretchin
 
 /* The footer: always on the bottom edge of the sheet, APPLY taking the width it deserves */
 /* the PIN / WITHOUT fields now own their row entirely, one under the other */
-.tbar .fbody .cf-row { flex-wrap: wrap !important; }
-.tbar .fbody .cf-row > .cglance-wrap { flex: 1 1 100% !important; }
 
 /* ── ROUND 5 · THE COLLECTION TOP IS ONE BLOCK, NOT FIVE (Guillermo, Nov 15) ───────────────────────────
    The circled area: tabs, + DECK / IMPORT, the list ribbon, the search and the tool row each kept their own
@@ -1944,22 +1903,6 @@ main.dpage:not(.forgemain) .dstrip:not(:has(.dacts > *)):not(:has(.dstatus > *))
 }
 /* "your decks:" never runs past one line, however many you keep with this commander. The names wrap rather than
    running off a phone's screen, so the +N more button is always reachable. */
-.vhero .vmeta .mydecks {
-  white-space: normal !important;
-  overflow-wrap: anywhere;
-}
-.vhero .vmeta .mydecks-more {
-  background: transparent;
-  border: 1px dashed var(--u-line2, #2c2c34);
-  border-radius: 3px;
-  color: var(--u-muted, #9a9aa6);
-  font: 400 11px var(--u-mono, monospace);
-  cursor: pointer;
-}
-.vhero .vmeta .mydecks-more:hover {
-  color: var(--u-text, #fff);
-  border-color: var(--u-text, #fff);
-}
 
 /* The chart cards lose their white outline too (same note): a chart is read, not framed. They keep the ink, the
    halftone dots, the hard shadow and the tilt that tie them to the stat tiles — only the white line goes. */
@@ -2276,110 +2219,9 @@ main.dpage:not(.forgemain) .dstrip:not(:has(.dacts > *)):not(:has(.dstatus > *))
   gap: 14px 18px !important;
   padding: 14px 16px !important;
 }
-.dpage .wildcard .wtag {
-  align-self: center !important;
-}
-.dpage .wildcard .wbody {
-  align-items: center !important;
-  gap: 14px !important;
-}
 /* the picture is a button: it says so, and it opens the card big enough to read */
-.dpage .wildcard .wthumb-btn {
-  position: relative;
-  display: block;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: zoom-in;
-  flex: 0 0 auto;
-  line-height: 0;
-}
-.dpage .wildcard .wthumb-btn > .wzoom {
-  position: absolute;
-  left: 50%;
-  bottom: 4px;
-  transform: translateX(-50%);
-  padding: 2px 6px;
-  border-radius: 3px;
-  background: rgba(8, 8, 10, 0.86);
-  color: #fff824;
-  font: 400 9px/1 var(--u-mono, 'Space Mono', monospace);
-  letter-spacing: 0.08em;
-  opacity: 0.92;
-  pointer-events: none;
-  white-space: nowrap;
-}
-.dpage .wildcard .wthumb-btn:hover > .wthumb,
-.dpage .wildcard .wthumb-btn:focus-visible > .wthumb {
-  border-color: #fff !important;
-}
 /* the text: the name leads, the evidence sits under it as one quiet line */
-.dpage .wildcard .wtxt {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: flex-start !important;
-  gap: 6px !important;
-  min-width: 0 !important;
-}
-.dpage .wildcard .wtxt > .wname {
-  font: 400 19px/1.05 var(--u-display, 'Anton', sans-serif) !important;
-  letter-spacing: 0.02em !important;
-  color: #fff !important;
-}
-.dpage .wildcard .wmeta {
-  display: flex !important;
-  align-items: center !important;
-  flex-wrap: wrap !important;
-  gap: 8px !important;
-}
-.dpage .wildcard .wmeta > .wbadge {
-  background: rgba(255, 248, 36, 0.14) !important;
-  border: 1px solid rgba(255, 248, 36, 0.45) !important;
-  border-radius: 3px !important;
-  padding: 3px 8px !important;
-  color: #fff824 !important;
-  font: 400 11.5px/1.25 var(--u-mono, 'Space Mono', monospace) !important;
-  letter-spacing: 0.02em !important;
-}
-.dpage .wildcard .wmeta > .wfor {
-  color: #c9c9d2 !important;
-  font: 400 11.5px/1.25 var(--u-mono, 'Space Mono', monospace) !important;
-}
 /* the three answers: one straight row, same height, loudest first */
-.dpage .wildcard .wacts {
-  align-items: center !important;
-  gap: 8px !important;
-  flex-wrap: nowrap !important;
-  align-self: center !important;
-}
-.dpage .wildcard .wacts .btn {
-  height: 40px !important;
-  min-height: 40px !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  padding: 0 14px !important;
-  transform: none !important;
-  box-shadow: 3px 3px 0 #0a0a0a !important;
-  font-size: 13px !important;
-}
-.dpage .wildcard .wacts .btn-swap-in {
-  min-width: 108px !important;
-  box-shadow: 3px 3px 0 #f4efe4 !important;
-}
-.dpage .wildcard .wacts .woff {
-  min-width: 56px !important;
-  padding: 0 10px !important;
-}
-.dpage .wildcard .wacts .btn:hover {
-  transform: translateY(-1px) !important;
-}
-@media (max-width: 700px) {
-  .dpage .wildcard .wacts { flex-wrap: wrap !important; width: 100% !important; }
-  .dpage .wildcard .wacts .btn-swap-in { flex: 1 1 140px !important; }
-  .dpage .wildcard .wacts .btn { height: 44px !important; min-height: 44px !important; }
-  .dpage .wildcard .wtxt > .wname { font-size: 17px !important; }
-}
 
 /* The options panel hangs from the bar's LEFT edge now that ⋮ is the first thing on the bar (Nov 16). Between phone
    and desktop widths it used to hang from the right edge, which put it off the screen once the button moved. */
