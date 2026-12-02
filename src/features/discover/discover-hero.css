@@ -1,49 +1,11 @@
 /* Moved from src/tokens.css (cleanup Phase A, Nov 28): imported in its original order from src/app.css,
    unlayered as before, so nothing changes on screen. */
-/* Discover Hero: 5-mana-color floating card fan + balanced spacing/composition */
-@keyframes mana-card-float {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-4px); }
-}
-@keyframes card-eye-blink {
-  0%, 92%, 100% { opacity: 0; }
-  95%, 97% { opacity: 0.92; }
-}
-.eyedoodle .mana-card-bob {
-  animation: mana-card-float 3.8s ease-in-out infinite;
-}
-.eyedoodle .mana-card-bob.mc1 { animation-delay: -0.75s; }
-.eyedoodle .mana-card-bob.mc2 { animation-delay: -1.5s; }
-.eyedoodle .mana-card-bob.mc3 { animation-delay: -2.25s; }
-.eyedoodle .mana-card-bob.mc4 { animation-delay: -3s; }
-.eyedoodle .card-eye-lid {
-  opacity: 0;
-  animation: card-eye-blink 6.5s ease-in-out infinite;
-}
-.eyedoodle .mana-card-bob.mc1 .card-eye-lid { animation-delay: -1.3s; }
-.eyedoodle .mana-card-bob.mc2 .card-eye-lid { animation-delay: -2.7s; }
-.eyedoodle .mana-card-bob.mc3 .card-eye-lid { animation-delay: -4.1s; }
-.eyedoodle .mana-card-bob.mc4 .card-eye-lid { animation-delay: -5.4s; }
-.eyedoodle .card-iris {
-  transition: transform 0.14s ease-out;
-}
-@media (prefers-reduced-motion: reduce) {
-  .eyedoodle .mana-card-bob,
-  .eyedoodle .card-eye-lid {
-    animation: none !important;
-  }
-}
-
+/* Discover hero: balanced spacing. The header art is the flaming eye again (Dec 2, Guillermo); it keeps the size and
+   place it had before the floating mana cards (styles-09 / styles-11 / ui-05), so no eye position overrides here. */
 @media (min-width: 701px) {
   .discohero {
     padding: 14px 18px 12px !important;
     margin: 4px 0 10px !important;
-  }
-  .titlewrap > .eyedoodle {
-    left: 75% !important;
-    top: 50% !important;
-    width: 48% !important;
-    max-width: 400px !important;
   }
 }
 
@@ -52,12 +14,6 @@
   .discohero {
     padding: 6px 8px 8px !important;
     margin: 4px 0 6px !important;
-  }
-  .titlewrap > .eyedoodle {
-    left: 73% !important;
-    top: 50% !important;
-    width: 92% !important;
-    opacity: 0.92;
   }
   .discohero .ztitle {
     gap: 4px !important;

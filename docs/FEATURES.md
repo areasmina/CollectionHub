@@ -208,3 +208,4 @@ Status: **Live** (merged to `main`, CI green) · **Partial** (live, known gaps l
 | Forge suggestions drop the "✓ yours" price and the "owned" tag (every suggestion is already a card of yours) | Live | #88 | `e2e/deck-head.spec.ts` |
 | Analysis panel: the two-card combos the deck finishes and the ones one card from your binder away, live with every swap | Live | #88 | `e2e/deck-head.spec.ts` (panel renders), `brain/combos` unit tests |
 | "your decks:" on a commander page shows three decks and a +N more count that opens the rest | Live | #88 | `e2e/deck-head.spec.ts` ("your decks shows three and a count") |
+| Discover header: the flaming eye is back in place of the five floating mana cards (same spot, old size; title, tagline and bar unchanged) | Live | eye restore, Dec 2 | `e2e/hero-eye.spec.ts` (3 sizes) |
