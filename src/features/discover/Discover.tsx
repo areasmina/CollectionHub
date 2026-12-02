@@ -17,7 +17,7 @@ import { SearchBox } from '../shared/ToolBar';
 import { useMenuPress } from '../shared/CardItems';
 import { BarChips, Choice, DisplayBtn, FilterBtn, OneBar, Sheet } from '../shared/OneBar';
 import { TileMenu, type TileToast } from './TileMenu';
-import { Pips, Ransom, Title, EyeDoodle, ManaIcon, PageDecor } from '../shared/zine';
+import { Pips, Title, EyeDoodle, ManaIcon, PageDecor } from '../shared/zine';
 import { Meter } from '../shared/parts';
 import { OsHead, teleLine } from '../os/OsHead';
 
