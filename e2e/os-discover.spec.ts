@@ -33,10 +33,12 @@ test('TOP FIT dossier: the best-owned commander, crop-marked, and one tap opens 
 test('slim rows: card, name, colours + decks avg, then % and dots on the right', async ({ page }) => {
   const row = page.locator('.cgrid.os-rows .ccard').first();
   await expect(row).toBeVisible();
-  const [art, info, match] = await Promise.all([row.locator('.os-rthumb'), row.locator('.cinfo'), row.locator('.cmatch')].map((l) => l.boundingBox()));
+  // measured once the row has settled (the thumb and fonts load after the row first shows, which moved it on slow runs)
+  const boxes = () => Promise.all([row.locator('.os-rthumb'), row.locator('.cinfo'), row.locator('.cmatch')].map((l) => l.boundingBox()));
+  await expect.poll(async () => { const [a, , m] = await boxes(); return Math.abs(a!.y + a!.height / 2 - (m!.y + m!.height / 2)); }).toBeLessThan(12); // one line, centred
+  const [art, info, match] = await boxes();
   expect(art!.x).toBeLessThan(info!.x);
   expect(info!.x).toBeLessThan(match!.x);
-  expect(Math.abs(art!.y + art!.height / 2 - (match!.y + match!.height / 2))).toBeLessThan(12); // one line, centred
   await expect(row.locator('.cfoot')).toContainText(/DECKS AVG/i);
   expect(await row.locator('.cmatch b').evaluate((e) => getComputedStyle(e).fontFamily)).toContain('Space Mono');
   expect(await row.evaluate((e) => getComputedStyle(e).borderBottomStyle)).toBe('dashed');
