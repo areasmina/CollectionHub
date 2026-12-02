@@ -1,0 +1,83 @@
+/* OVERRIDE // OS step 6: the commander page as the mockup's "COMMANDER DOSSIER" (screen 02 and the desktop command
+   center). A chassis box with the zine offset edge, yellow crop marks around the card, a volt kicker, the ransom name
+   on its red slash (kept), a mono telemetry line, the big mono % with the 10-dot matrix, and the action strip in the
+   mockup's buttons: ghost TO BUY, volt FORGE with the BrandMark fire. In layer(legacy), last. Also the saved deck's hero. */
+
+html main.dpage .vhero {
+  position: relative !important;
+  background: var(--os-chassis) !important;
+  border: 1px solid var(--os-line) !important;
+  border-radius: 6px !important;
+  padding: 14px !important;
+  margin: 4px 0 12px !important;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.9), 4px 4px 0 rgba(230, 0, 18, 0.65) !important;
+  overflow: visible !important;
+}
+/* yellow crop marks on the card's corners */
+html main.dpage .vhero .vcard { position: relative !important; }
+html main.dpage .vhero .vcard::before,
+html main.dpage .vhero .vcard::after {
+  content: ''; position: absolute; width: 12px; height: 12px; border: 0 solid var(--os-volt); pointer-events: none; z-index: 3;
+}
+html main.dpage .vhero .vcard::before { left: -5px; top: -5px; border-width: 2px 0 0 2px; }
+html main.dpage .vhero .vcard::after { right: -5px; bottom: -5px; border-width: 0 2px 2px 0; }
+
+.os-dkick { margin: 0 0 4px !important; color: var(--os-volt) !important; position: relative; z-index: 2; }
+
+/* telemetry line: colours · NO. · decks · links, all mono */
+html main.dpage .vhero .vmeta {
+  font: 700 10.5px/1.5 var(--os-mono) !important; letter-spacing: 0.06em !important; text-transform: uppercase !important;
+  color: var(--os-mute) !important;
+}
+html main.dpage .vhero .vmeta a { color: var(--os-mute) !important; }
+html main.dpage .vhero .vmeta a:hover { color: var(--os-paper) !important; }
+
+/* the match: big mono green %, the dots, the owned line in mono */
+html main.dpage .vhero .vmatch .num {
+  font: 700 40px/1 var(--os-mono) !important; color: var(--os-owned) !important; letter-spacing: -0.02em !important;
+}
+html main.dpage .vhero .vmatch small {
+  font: 700 10px/1.4 var(--os-mono) !important; letter-spacing: 0.06em !important; text-transform: uppercase !important; color: var(--os-mute) !important;
+}
+@media (max-width: 700px) { html main.dpage .vhero .vmatch .num { font-size: 30px !important; } }
+
+/* the readiness tiles become dossier telemetry cells */
+html main.dpage .vhero .vtile:not(.vnote) {
+  background: var(--os-chassis-2) !important; border: 1px solid var(--os-line) !important; border-radius: 4px !important; box-shadow: none !important;
+}
+html main.dpage .vhero .vtile summary,
+html main.dpage .vhero .vtile .lbl,
+html main.dpage .vhero .vtiles .vnote .lbl {
+  font-family: var(--os-mono) !important; letter-spacing: 0.06em !important;
+}
+
+/* the action strip: the mockup's zbtn (mono, 5px corners); FORGE in signal volt with the hard red edge */
+html main.dpage .dstrip .dacts .u-btn {
+  min-height: 44px !important; border-radius: 5px !important; border: 1px solid var(--os-line) !important;
+  background: var(--os-chassis-2) !important; color: var(--os-paper) !important; box-shadow: none !important;
+  font: 700 11.5px/1 var(--os-mono) !important; letter-spacing: 0.04em !important; text-transform: uppercase !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 6px !important;
+  padding: 0 14px !important; transform: none !important;
+}
+html main.dpage .dstrip .dacts .u-btn:hover { border-color: var(--os-paper) !important; }
+html main.dpage .dstrip .dacts .u-btn.tobuy b::before { content: '· '; }
+html main.dpage .dstrip .dacts .u-btn.tobuy .u-sticker { margin-left: 4px; }
+html main.dpage .dstrip .dacts .u-btn.forge {
+  background: var(--os-volt) !important; border-color: var(--os-volt) !important; color: var(--os-ink) !important;
+  box-shadow: 2px 2px 0 var(--os-red) !important;
+}
+html main.dpage .dstrip .dacts .u-btn.forge .brandmark2 { flex: none; }
+html main.dpage .dstrip .dstatus { font: 700 10px/1.4 var(--os-mono) !important; letter-spacing: 0.06em; text-transform: uppercase; color: var(--os-mute) !important; }
+
+/* Phone: .vinfo is display:contents, so the kicker becomes a grid child. Give it its own top row. */
+@media (max-width: 700px) {
+  html .vhero .os-dkick {
+    grid-column: 1 / -1 !important;
+    grid-row: 1 !important;
+    margin: 0 !important;
+  }
+  html .vhero .vname,
+  html .vhero .vcard {
+    grid-row: 2 !important;
+  }
+}
