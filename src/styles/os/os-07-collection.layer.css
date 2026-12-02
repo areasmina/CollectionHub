@@ -4,28 +4,28 @@
    yellow signal button. Shared with My Decks, which uses the same tab row (.dlist), so the two pages keep one look. */
 
 /* ── the title band ── */
-html .coll .chead2.os-chero { margin: 2px 0 8px !important; padding: 0 !important; }
-html .coll .chead2 .titlewrap.os-ctw {
+html :is(.coll .chead2, .dlist .decksbar).os-chero { margin: 2px 0 8px !important; padding: 0 !important; }
+html :is(.coll .chead2, .dlist .decksbar) .titlewrap.os-ctw {
   position: relative !important;
   display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 8px 12px !important;
   padding: 14px 0 10px !important; margin: 0 !important; min-height: 0 !important;
   background: none !important; transform: none !important;
 }
-html .coll .chead2 .titlewrap.os-ctw > .slash {
+html :is(.coll .chead2, .dlist .decksbar) .titlewrap.os-ctw > .slash {
   position: absolute !important;
   left: -34px !important; right: 30% !important; top: 18% !important; bottom: auto !important; height: 64px !important;
   background: radial-gradient(rgba(0, 0, 0, 0.42) 1px, transparent 1.6px) 0 0 / 4px 4px, var(--os-red) !important;
   clip-path: polygon(0 16%, 100% 0, 95% 100%, 0 88%) !important;
   z-index: 0 !important; transform: none !important;
 }
-html .coll .chead2 .titlewrap.os-ctw > .slash::before,
-html .coll .chead2 .titlewrap.os-ctw > .slash::after { display: none !important; }
-html .coll .chead2 .titlewrap.os-ctw > .ztitle { position: relative; z-index: 2; margin: 0 !important; }
-html .coll .chead2 .titlewrap.os-ctw > .bindermenu { position: relative; z-index: 2; }
+html :is(.coll .chead2, .dlist .decksbar) .titlewrap.os-ctw > .slash::before,
+html :is(.coll .chead2, .dlist .decksbar) .titlewrap.os-ctw > .slash::after { display: none !important; }
+html :is(.coll .chead2, .dlist .decksbar) .titlewrap.os-ctw > .ztitle { position: relative; z-index: 2; margin: 0 !important; }
+html :is(.coll .chead2, .dlist .decksbar) .titlewrap.os-ctw > .bindermenu { position: relative; z-index: 2; }
 @media (max-width: 700px) {
-  html .coll .chead2 .titlewrap.os-ctw > .slash { right: 18% !important; height: 48px !important; }
+  html :is(.coll .chead2, .dlist .decksbar) .titlewrap.os-ctw > .slash { right: 18% !important; height: 48px !important; }
   /* the binder tag stays on the right: its menu opens leftward from it, so a left-edge tag would push it off screen */
-  html .coll .chead2 .titlewrap.os-ctw > .bindermenu { margin-left: auto !important; }
+  html :is(.coll .chead2, .dlist .decksbar) .titlewrap.os-ctw > .bindermenu { margin-left: auto !important; }
 }
 
 /* ── CARDS · ANALYTICS / DECKS · STATS: the mockup's .seg ── */

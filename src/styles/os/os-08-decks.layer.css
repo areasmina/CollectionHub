@@ -1,0 +1,37 @@
+/* OVERRIDE // OS step 8, My Decks (mockup screen 04). In layer(legacy), last. The 3D stacks stay exactly as they are;
+   the facts under each stack become the mockup's flat box: chassis, a 3px rail in the deck's own colour (--dc, the deck
+   colour association), the name in the UI face, the match % in owned green beside the 10 dots, mono small print, and
+   NOT LEGAL as a crimson tape. No card art is touched. */
+html .dgrid > .dtile .cinfo {
+  background: var(--os-chassis) !important;
+  border: 1px solid var(--os-line) !important;
+  border-left: 3px solid var(--dc, var(--os-line)) !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
+  transform: none !important;
+  padding: 8px 10px !important;
+}
+html .dgrid > .dtile:hover .cinfo { border-color: var(--os-paper) !important; border-left-color: var(--dc, var(--os-paper)) !important; }
+html .dgrid > .dtile.off .cinfo { border-left-color: var(--os-line) !important; }
+html .dgrid > .dtile .cinfo .nm b {
+  font: 700 14px/1.2 var(--os-ui) !important; letter-spacing: 0.02em !important; text-transform: uppercase;
+  color: var(--os-paper) !important;
+}
+html .dgrid > .dtile .cmatch > b {
+  font: 700 12px/1 var(--os-mono) !important; color: var(--os-owned) !important; letter-spacing: 0 !important;
+}
+html .dgrid > .dtile .cmatch-chev { color: var(--os-mute) !important; font-style: normal; }
+html .dgrid > .dtile .cfoot,
+html .dgrid > .dtile .cfoot > span {
+  font: 400 10.5px/1.3 var(--os-mono) !important; letter-spacing: 0.04em !important; color: var(--os-mute) !important;
+}
+html .dgrid > .dtile .cfoot .cstate { color: var(--os-paper) !important; font-weight: 700 !important; }
+html .dgrid > .dtile .cfoot .cstate.ready { color: var(--os-owned) !important; }
+/* NOT LEGAL: the mockup's taped crimson alert ("!! NOT LEGAL") */
+html .dgrid > .dtile .dlegal {
+  background: var(--os-tape-detail), var(--os-red) !important; color: #fff !important;
+  font: 700 10px/1 var(--os-mono) !important; letter-spacing: 0.06em !important;
+  border-radius: 0 !important; box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.85) !important;
+}
+html .dgrid > .dtile .dlegal i { font: inherit !important; font-style: normal !important; }
+html .dgrid > .dtile .dlegal > span[aria-hidden]::before { content: '!! '; }
