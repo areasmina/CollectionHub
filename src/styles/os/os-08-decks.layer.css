@@ -14,7 +14,7 @@ html .dgrid > .dtile .cinfo {
 html .dgrid > .dtile:hover .cinfo { border-color: var(--os-paper) !important; border-left-color: var(--dc, var(--os-paper)) !important; }
 html .dgrid > .dtile.off .cinfo { border-left-color: var(--os-line) !important; }
 html .dgrid > .dtile .cinfo .nm b {
-  font: 700 13px/1.2 var(--os-ui) !important; letter-spacing: 0.02em !important; text-transform: uppercase;
+  font: 700 14px/1.2 var(--os-ui) !important; letter-spacing: 0.02em !important; text-transform: uppercase;
   color: var(--os-paper) !important;
 }
 html .dgrid > .dtile .cmatch > b {
