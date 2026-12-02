@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { NAV_FONTS, NAV_PAPERS, navTiles } from './navRansom';
+import { NAV_FONTS, NAV_PAPERS, navTiles } from './navRansomGlyphs';
 
 describe('navTiles (active nav tab ransom letters)', () => {
   it('gives one tile per letter, in order', () => {

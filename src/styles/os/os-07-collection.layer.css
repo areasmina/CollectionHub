@@ -72,6 +72,7 @@ html :is(.coll, .dlist) :is(.ctab, .slip-btn):focus-visible { outline: 2px solid
 
 /* the one-time "swipe ⇄" hint reads as a small mono tape-tag, not a red sticker */
 html :is(.coll, .dlist) .ctab-hint {
+  margin: 4px 0 6px !important;
   background: var(--os-tape-detail), var(--os-volt) !important; color: var(--os-ink) !important;
   font: 700 10px/1 var(--os-mono) !important; letter-spacing: 0.06em !important; box-shadow: 2px 2px 0 var(--os-red) !important;
 }
@@ -87,6 +88,12 @@ html .coll .setgrp > summary {
   background: var(--os-chassis) !important; color: var(--os-paper) !important;
   border: 1px solid var(--os-line) !important; border-left: 3px solid var(--sb, var(--os-line)) !important; border-radius: 4px !important;
   box-shadow: none !important; transform: none !important; cursor: pointer; list-style: none;
+}
+html .coll .setgrp[open] > summary {
+  position: sticky;
+  top: var(--island-h, 52px);
+  z-index: 6;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.75) !important;
 }
 html .coll .setgrp > summary::-webkit-details-marker { display: none; }
 html .coll .setgrp > summary:hover { border-color: var(--os-paper) !important; border-left-color: var(--sb, var(--os-paper)) !important; }

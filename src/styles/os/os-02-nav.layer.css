@@ -73,3 +73,44 @@ html.scrolling .pillnav.pillnav:not(.open):not(.floating):not(.collapsed):not(.s
   backdrop-filter: none !important;
   box-shadow: none !important;
 }
+
+.syncpill .sync-cardspin {
+  width: 14px;
+  height: 20px;
+  object-fit: contain;
+  flex-shrink: 0;
+  border-radius: 2px;
+}
+
+.os-imp-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 4px 8px;
+  border: 1px dashed rgba(255, 229, 0, 0.35);
+  border-radius: 6px;
+  background: rgba(18, 18, 22, 0.72);
+  font-family: var(--os-mono, 'Space Mono', monospace);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.os-imp-hint img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.os-imp-hint .os-imp-x {
+  margin-left: auto;
+  background: none;
+  border: 0;
+  color: rgba(255, 255, 255, 0.5);
+  cursor: pointer;
+  padding: 2px 4px;
+  font-size: 10px;
+  line-height: 1;
+}

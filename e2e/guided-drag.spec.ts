@@ -31,11 +31,16 @@ test('drag with a mouse moves a card to another pile; M puts it back', async ({ 
   const have = await page.getByRole('group', { name: 'Ramp target' }).getByText(/Have:/).textContent();
   await pile(page, 'Ramp').evaluate((e) => e.scrollIntoView({ block: 'start' }));
   const from = await center(card(page, 'Ramp', 'Sol Ring'));
-  const to = await center(pile(page, 'Removal').locator('header'));
   await page.mouse.move(from.x, from.y);
   await page.mouse.down();
   await page.mouse.move(from.x + 20, from.y + 5, { steps: 3 });
+  // Re-measure target after drag starts in case the layout shifted on tablet
+  let to = await center(pile(page, 'Removal').locator('header'));
   await page.mouse.move(to.x, to.y, { steps: 8 });
+  if (!(await pile(page, 'Removal').evaluate((el) => el.className.includes('pileDropOk')))) {
+    to = await center(pile(page, 'Removal').locator('header'));
+    await page.mouse.move(to.x, to.y, { steps: 4 });
+  }
   await expect(pile(page, 'Removal')).toHaveClass(/pileDropOk/);
   await page.mouse.up();
 

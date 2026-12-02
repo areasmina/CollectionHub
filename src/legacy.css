@@ -1,4 +1,4 @@
-@layer legacy, tokens, features;
+@layer legacy, tokens, features, override;
 /* The old big stylesheets (styles.css, ui.css, polish.css), each cut into its chapters (tidy-up step 7b, Dec 2). Every
    part is one contiguous piece of the old file, imported here in the old order into the same layer, so the cascade is
    unchanged. Rules that belong to one feature move to that feature's own stylesheet over time. */
@@ -31,15 +31,15 @@
 @import './styles/polish-02-analytics-and-island-glass.css' layer(legacy);
 @import './styles/polish-03-rounds-5-and-6.css' layer(legacy);
 @import './styles/polish-04-round-7.css' layer(legacy);
-@import './styles/os/os-01-tape.layer.css' layer(legacy);
-@import './styles/os/os-02-nav.layer.css' layer(legacy);
-@import './styles/os/os-03-mana.layer.css' layer(legacy);
-@import './styles/os/os-04-parts.layer.css' layer(legacy);
-@import './styles/os/os-05-discover.layer.css' layer(legacy);
-@import './styles/os/os-06-commander.layer.css' layer(legacy);
-@import './styles/os/os-07-collection.layer.css' layer(legacy);
-@import './styles/os/os-08-decks.layer.css' layer(legacy);
-@import './styles/os/os-09-forge.layer.css' layer(legacy);
-@import './styles/os/os-10-sheets.layer.css' layer(legacy);
-@import './styles/os/os-11-card-tilt.layer.css' layer(legacy);
-@import './styles/os/os-12-backdrop.layer.css' layer(legacy);
+@import './styles/os/os-01-tape.layer.css' layer(override);
+@import './styles/os/os-02-nav.layer.css' layer(override);
+@import './styles/os/os-03-mana.layer.css' layer(override);
+@import './styles/os/os-04-parts.layer.css' layer(override);
+@import './styles/os/os-05-discover.layer.css' layer(override);
+@import './styles/os/os-06-commander.layer.css' layer(override);
+@import './styles/os/os-07-collection.layer.css' layer(override);
+@import './styles/os/os-08-decks.layer.css' layer(override);
+@import './styles/os/os-09-forge.layer.css' layer(override);
+@import './styles/os/os-10-sheets.layer.css' layer(override);
+@import './styles/os/os-11-card-tilt.layer.css' layer(override);
+@import './styles/os/os-12-backdrop.layer.css' layer(override);

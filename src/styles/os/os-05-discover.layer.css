@@ -60,8 +60,17 @@ html .os-dhero .os-deye > .eyedoodle {
   font: 700 10px/1 var(--os-mono); letter-spacing: 0.04em; transform: rotate(-1.8deg); box-shadow: 2px 2px 0 var(--os-red);
 }
 @media (min-width: 701px) {
-  .os-topfit { grid-template-columns: 120px minmax(0, 1fr); gap: 18px; padding: 14px; max-width: 760px; }
+  .os-topfit { grid-template-columns: 120px minmax(0, 1fr); gap: 18px; padding: 14px; }
   .os-tf-name { font-size: 24px; }
+}
+@media (max-width: 700px) {
+  html .cgrid.os-rows .ccard .cfoot {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
 }
 
 /* ── slim rows (mockup .lrow): card · name + colours + decks · % and dots ── */

@@ -302,6 +302,7 @@ export default function App() {
   const prevSyncRef = useRef<SyncStatus>(syncSt.status);
   const [forgeNavMode, setForgeNavMode] = useState(false);
   const [forgeActionsOpen, setForgeActionsOpen] = useState(true);
+  const [impHintDismissed, setImpHintDismissed] = useState(false);
   useEffect(() => onForgeIslandChange(() => {
     const next = getForgeIsland();
     setForgeState(next);
@@ -562,6 +563,20 @@ export default function App() {
                   ))}
                 </div>
               )}
+              {forgeActionsOpen && !impHintDismissed && (
+                <div className="os-imp-hint" role="status">
+                  <img src="/imp.png" alt="" width={16} height={16} aria-hidden="true" />
+                  <span>IMP // TAP SUGGESTIONS FOR SPARE UPGRADES</span>
+                  <button
+                    type="button"
+                    className="os-imp-x"
+                    aria-label="Dismiss Imp hint"
+                    onClick={() => setImpHintDismissed(true)}
+                  >
+                    ✕
+                  </button>
+                </div>
+              )}
             </div>
           ) : (
             <>
@@ -647,6 +662,16 @@ export default function App() {
                   setIslandOpen((prev) => !prev);
                 }}
               >
+                {dotClass === 'syncing' && (
+                  <img
+                    src="/card-spin.webp"
+                    alt=""
+                    width={14}
+                    height={20}
+                    className="sync-cardspin"
+                    aria-hidden="true"
+                  />
+                )}
                 <span
                   role="button"
                   tabIndex={0}
