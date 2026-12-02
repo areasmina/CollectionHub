@@ -109,7 +109,7 @@ function mergeEntries(base: Entry[] | null, mine: Entry[], theirs: Entry[], r: M
       if (!b || m.qty !== b.qty || !base) pick(m, m.qty);
       else r.taken++;
     } else if (t) {
-      if (!b || t.qty !== b.qty || !base) (pick(t, t.qty), r.taken++);
+      if (!b || t.qty !== b.qty || !base) { pick(t, t.qty); r.taken++; }
     }
   }
   return out;
@@ -128,7 +128,7 @@ function mergeDecks(base: Deck[] | null, mine: Deck[], theirs: Deck[], r: MergeR
     // no common copy: keep every deck, the same deck on both sides once
     const have = new Set(mine.map(deckBody));
     out.push(...mine.map((d) => ({ ...d })));
-    for (const t of theirs) if (!have.has(deckBody(t))) (theirsAsNew(t), r.taken++);
+    for (const t of theirs) if (!have.has(deckBody(t))) { theirsAsNew(t); r.taken++; }
     return out;
   }
   const B = new Map(base.map((d) => [d.id, d]));
@@ -146,13 +146,13 @@ function mergeDecks(base: Deck[] | null, mine: Deck[], theirs: Deck[], r: MergeR
     if (!b) {
       // new on both sides under the same number: two different decks
       out.push({ ...m });
-      if (deckBody(t) !== deckBody(m)) (theirsAsNew(t), r.taken++);
+      if (deckBody(t) !== deckBody(m)) { theirsAsNew(t); r.taken++; }
       continue;
     }
     const mc = deckBody(m) !== deckBody(b);
     const tc = deckBody(t) !== deckBody(b);
     if (!tc || deckBody(m) === deckBody(t)) out.push({ ...m });
-    else if (!mc) (out.push({ ...t }), r.taken++);
+    else if (!mc) { out.push({ ...t }); r.taken++; }
     else {
       out.push({ ...m });
       theirsAsNew(t, t.name.endsWith(OTHER) ? t.name : t.name + OTHER);
@@ -163,7 +163,7 @@ function mergeDecks(base: Deck[] | null, mine: Deck[], theirs: Deck[], r: MergeR
     if (M.has(t.id)) continue;
     const b = B.get(t.id);
     // new in the cloud, or removed here but changed in the cloud: kept
-    if (!b || deckBody(t) !== deckBody(b)) (theirsAsNew(t), r.taken++);
+    if (!b || deckBody(t) !== deckBody(b)) { theirsAsNew(t); r.taken++; }
   }
   return out;
 }

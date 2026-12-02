@@ -332,7 +332,7 @@ export async function resolveRows(rows: Row[], onProgress: (done: number, total:
         if (!card) still.push(r);
         else {
           matched.push({ row: r, card });
-          if (!known.has(card.id)) (fresh.push(card), known.add(card.id));
+          if (!known.has(card.id)) { fresh.push(card); known.add(card.id); }
         }
       }
       if (fresh.length) await db.cards.bulkPut(fresh);

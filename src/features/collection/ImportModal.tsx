@@ -191,8 +191,8 @@ export function ImportModal({ profile, name, entriesCount, onClose }: ImportModa
                 if (!f) return;
                 const t = await f.text();
                 setResult(null);
-                if (t.length > BIG_FILE) (setBig({ name: f.name, text: t, lines: t.split('\n').filter((l) => l.trim()).length }), setText(''));
-                else (setBig(null), setText(t));
+                if (t.length > BIG_FILE) { setBig({ name: f.name, text: t, lines: t.split('\n').filter((l) => l.trim()).length }); setText(''); }
+                else { setBig(null); setText(t); }
               }}
             />
           </label>

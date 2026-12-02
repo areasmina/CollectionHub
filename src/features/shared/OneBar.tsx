@@ -124,7 +124,7 @@ export function Sheet({ title, seed, label, onClose, children, foot, className =
     const d = drag.current;
     if (!d || d.id !== e.pointerId) return;
     drag.current = null;
-    if (swipeCloses(e.clientY - d.y, e.timeStamp - d.t)) (haptic('tap'), onClose());
+    if (swipeCloses(e.clientY - d.y, e.timeStamp - d.t)) { haptic('tap'); onClose(); }
     else setDy(0);
   };
 

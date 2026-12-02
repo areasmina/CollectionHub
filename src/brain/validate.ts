@@ -230,7 +230,7 @@ export function bracketFit(call: BracketCall, aim: number): BracketFit {
     for (const k of call.combos) if (cap <= 2 || (cap === 3 && k.early)) over.push(`${k.cards.join(' + ')} (${k.early ? 'early ' : ''}two-card combo)`);
   }
   const fit: BracketFit['fit'] = est === 0 ? 'under' : est > cap ? 'over' : est < cap && aim < 5 ? 'under' : 'fits';
-  let says = '';
+  let says: string;
   if (est === 0) {
     says = 'No bracket yet. Add cards to your deck to calculate its bracket based on Game Changers, two-card combos, and power rules.';
   } else if (fit === 'over') {

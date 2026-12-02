@@ -40,7 +40,7 @@ export async function importCollection(profile: number, text: string, replace: b
         added,
       };
       const prev = existing.get(entryKey(e));
-      if (prev) (prev.qty += row.qty), (prev.added = Math.min(prev.added ?? added, added));
+      if (prev) { prev.qty += row.qty; prev.added = Math.min(prev.added ?? added, added); }
       else existing.set(entryKey(e), e);
     }
     await db.entries.bulkPut([...existing.values()]);

@@ -22,13 +22,14 @@ lives in `src/brain` (data files in `public/brain`, built by `scripts/`). No run
 npm ci
 npm run dev            # http://localhost:5173
 npx tsc -b             # type check
+npm run lint           # code checker (ESLint): errors fail CI, warnings are parked for later
 npm test               # unit tests (vitest, src/**/*.test.ts)
 npm run test:screens   # browser checks (Playwright, e2e/): phone, tablet, desktop; Scryfall/EDHREC mocked
 npm run test:speed     # big-collection speed test (perf/, by hand, not in CI): see docs/SPEED.md
 npm run build
 ```
 
-CI (`.github/workflows/ci.yml`) runs all four checks on every pull request.
+CI (`.github/workflows/ci.yml`) runs the type check, code checker, unit tests, build and browser checks on every pull request.
 
 ## How we work
 

@@ -260,7 +260,7 @@ export function ForgeSuggest({
       onDrop={(e) => {
         const n = e.dataTransfer.getData(DRAG_TYPE);
         dragEnd();
-        if (n && onCut && fromOf(e) === 'deck') (e.preventDefault(), haptic('warn'), onCut(n));
+        if (n && onCut && fromOf(e) === 'deck') { e.preventDefault(); haptic('warn'); onCut(n); }
       }}
     >
       <button className="fgrab" aria-expanded={sheet} aria-label={sheet ? 'Lower the suggestions' : 'Show all suggestions'} onClick={() => (haptic('open'), setSheet(!sheet))}>

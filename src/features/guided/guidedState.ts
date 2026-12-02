@@ -138,8 +138,8 @@ export function autoFillBasics(
 ): DeckCard[] {
   const resolve = withBasicFallback(cardOf as (name: string) => Card | undefined);
   let next = cards.map((c) => ({ ...c }));
-  let currentLands = next.reduce((n, c) => n + (isLand(resolve(c.name)?.type) ? c.qty : 0), 0);
-  let total = totalCardsIn(next);
+  const currentLands = next.reduce((n, c) => n + (isLand(resolve(c.name)?.type) ? c.qty : 0), 0);
+  const total = totalCardsIn(next);
 
   const basics: string[] = identity
     .filter((c): c is 'W' | 'U' | 'B' | 'R' | 'G' => c in BASIC_LAND_FOR)
