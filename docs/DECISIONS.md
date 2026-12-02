@@ -446,3 +446,18 @@ Status: **decided** · **rejected** · **parked**. Deck-building engine decision
   later parts win. A new style goes in its feature's own stylesheet, never into `src/styles/`.
 
 - Press and hold (2026-12-02): after a hold opens a menu, the click from lifting the finger is swallowed, wherever it lands (`swallowReleaseClick` in `src/features/shared/CardItems.tsx`). Menus open under the finger, so without this the release closed the menu or ran an item. Never for the mouse right-click or keyboard menu key, whose next click is real.
+
+## 2026-12-02: OVERRIDE // OS hybrid art direction (Guillermo)
+- Guillermo approved applying the OVERRIDE // OS mockup (Midnight Override x Cyber Zine) to the live app, in nine small
+  phases, one pull request each, every merge asked first. Plan: https://claude.ai/artifact/541oxrn9DYmvPUMYEL9NZe
+- Palette tokens `--os-*` in `src/tokens.css` (ink #09090b, chassis #121216, paper #f4f1ea, volt #fff824, red #e60012,
+  owned #2bd65a). Type: Syne 800 for dossier headings (new package `@fontsource/syne`, approved), Archivo for the
+  interface, Space Mono for telemetry. Nav: only the active tab gets ransom letters; inactive tabs are Space Mono.
+- Every tape wears one detailed texture (`--os-tape-detail`: fibres, grain, sheen, crinkle, torn ends) over its own
+  colour; never over a card picture.
+- Answers to the plan's open questions ("defaults OK"): real mana symbols are Scryfall's official symbol pictures saved
+  inside the app (offline, no new package); the set view gets ManaBox-style headers (set symbol, name, year, owned
+  count with a progress bar, value; folding, sticky); a six-step first-run tutorial, offered once to people who already
+  have cards, with an off switch in Options and the sync menu.
+- Unchanged by this work: recommendation logic, ownership numbers, deck legality, sync, the One Bar rule, card
+  integrity, the island's state logic, deck colour associations, Theme Chips, Live Suggestions, the 3D deck stacks.

@@ -19,6 +19,8 @@ import '@fontsource/shippori-mincho-b1/latin-800.css';
 import '@fontsource/space-mono/latin-400.css';
 import '@fontsource/space-mono/latin-700.css';
 import '@fontsource/special-elite/latin-400.css';
+import '@fontsource/syne/latin-700.css';
+import '@fontsource/syne/latin-800.css';
 import './legacy.css';
 import './tokens.css';
 import './app.css';

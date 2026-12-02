@@ -1,0 +1,55 @@
+/* OVERRIDE // OS, phase 1 (Dec 2): every tape in the app wears the same detailed texture (Guillermo: "tapes across
+   the app should have a high detailed texture"). Each rule keeps the tape's own colour, stripes, shape and tilt, and
+   only lays --os-tape-detail (tokens.css) on top. Loaded last so it sits over the older tape rules; nothing here
+   touches a card picture (the sacred card rule). */
+
+/* grey masking tape */
+.tape {
+  background: var(--os-tape-detail), repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.1) 0 2px, transparent 2px 7px),
+    linear-gradient(180deg, rgba(208, 208, 204, 0.92), rgba(140, 140, 138, 0.92));
+}
+
+/* yellow price tape, its four cuts (torn, crinkled, halftone, frayed) */
+.price.tapey {
+  background: var(--os-tape-detail), var(--tp, var(--hazard, #ffcc00));
+}
+.price.tapey.t0 {
+  background: var(--os-tape-detail), var(--tp);
+}
+.price.tapey.t1 {
+  background: var(--os-tape-detail),
+    linear-gradient(100deg, transparent 0 30%, rgba(255, 255, 255, 0.35) 32%, transparent 36% 64%, rgba(0, 0, 0, 0.12) 66%, transparent 70%), var(--tp);
+}
+.price.tapey.t2 {
+  background: var(--os-tape-detail), radial-gradient(rgba(0, 0, 0, 0.18) 1px, transparent 1.5px) 0 0 / 5px 5px, var(--tp);
+}
+.price.tapey.t3 {
+  background: var(--os-tape-detail), repeating-linear-gradient(90deg, transparent 0 9px, rgba(255, 255, 255, 0.28) 9px 11px), var(--tp);
+}
+/* the list row's flat price sticker */
+ul.zlist:not(.zcompact) > li.zrow .acts .price.tapey {
+  background: var(--os-tape-detail), #fff824 !important;
+}
+
+/* the shared sticker part, the shortfall pop-up's tape, NOT LEGAL on a deck tile */
+.u-sticker {
+  background: var(--os-tape-detail), var(--u-yellow, #fff824);
+}
+.shortpop-tape {
+  background: var(--os-tape-detail), #fff824;
+}
+.dgrid .dtile .dlegal {
+  background: var(--os-tape-detail), var(--accent, #e60012);
+}
+
+/* hazard tape on a card that is not legal in Commander: the stripes stay, the tape gets its grain */
+.ztile .bannedtape {
+  background: var(--os-tape-detail), repeating-linear-gradient(-45deg, #ffd400 0 12px, #141414 12px 24px);
+}
+
+/* the coloured tape strip on an analytics chart's corner */
+.apanel .acard::before {
+  background: var(--os-tape-detail), var(--ac);
+}
+/* Discover's tagline on black electrical tape: its rule is an !important one inside the legacy layer, which an
+   unlayered rule can't outrank, so it lives in os-01-tape.layer.css (imported into that layer, last). */

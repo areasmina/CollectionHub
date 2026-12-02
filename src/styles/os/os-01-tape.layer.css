@@ -1,0 +1,6 @@
+/* OVERRIDE // OS phase 1: the tape texture for the one tape whose colour is set with !important inside the legacy layer
+   (an !important rule in a layer beats an unlayered one, so this sits in the same layer, after it). See os-01-tape.css. */
+.discohero .tagline,
+.titlewrap > .tagline {
+  background: var(--os-tape-detail), #0a0a0a !important;
+}
