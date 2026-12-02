@@ -42,6 +42,7 @@ import './Decks.css';
 import { addDeck, setDeckActive } from '../../lib/decks';
 import { ManaSymbol } from '../shared/Mana';
 import { COLOUR_NAMES } from '../../lib/mana';
+import { OsHead, teleLine } from '../os/OsHead';
 
 const PasteCheck = lazy(() => import('../check/PasteCheck').then((m) => ({ default: m.PasteCheck })));
 
@@ -340,6 +341,7 @@ export function Decks(s: Shared) {
     <>
       <PageDecor seed={333} rays="24% 20%" sheet={{ side: 'left', top: 320, rot: -4 }} />
       <main className="dpage dlist">
+        <OsHead tele={teleLine(s.binderName, [...s.mine.values()].reduce((a, b) => a + b, 0))} kicker={`04 // GARAGE [${String(decks.length).padStart(2, '0')}]`} aside={<span className="u-sticker os-stamp">3D STACKS</span>} />
         {/* THE OVERHAUL, my decks: loud title → one ribbon of facts → flat deck tiles → the add form. */}
         {/* The title band carries the page's two faces and its two actions, exactly as Collection's does: tabs on the
             left, + NEW DECK (ink) and IMPORT (red) on the right. A phone has no room beside the ransom letters, so there

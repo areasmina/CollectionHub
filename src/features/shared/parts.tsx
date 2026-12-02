@@ -51,14 +51,15 @@ export function Sheet({ label, onClose, children }: { label: string; onClose: ()
  * 'discover' runs red (0%) to green (100%); 'deck' runs blue to purple as the deck fills.
  */
 export function Meter({ pct, label, tone }: { pct: number; label: string; tone?: 'discover' | 'deck' }) {
+  // OVERRIDE // OS (step 4): the 10-dot ownership matrix. Lit dots are owned green, all ten turn signal volt at 100%;
+  // `tone` only tells the CSS where the meter sits (its sizes), never a colour.
   const cells = meterCells(pct);
+  const full = cells.every(Boolean);
   return (
-    <span className="u-meter" role="img" aria-label={label}>
-      {cells.map((on, i) => {
-        const f = (i + 0.5) / cells.length;
-        const hue = tone === 'discover' ? 120 * f : tone === 'deck' ? 215 + 65 * f : undefined;
-        return <i key={i} className={on ? 'on' : ''} style={on && hue !== undefined ? { background: `hsl(${hue.toFixed(0)} 85% 55%)` } : undefined} />;
-      })}
+    <span className={`u-meter os-dots${full ? ' full' : ''}`} data-tone={tone} role="img" aria-label={label}>
+      {cells.map((on, i) => (
+        <i key={i} className={on ? 'on' : ''} />
+      ))}
     </span>
   );
 }

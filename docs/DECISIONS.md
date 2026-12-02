@@ -469,3 +469,7 @@ Status: **decided** · **rejected** · **parked**. Deck-building engine decision
 - Colour identity rule (step 3, app-wide, Guillermo's ask): a mana colour or cost is always Scryfall's real symbol via
   `ManaSymbol`, WUBRG order, named in words for screen readers. Decorative accents (volt, red, deck colours) never stand
   in for a mana colour, and a symbol never changes colour with state.
+- 2026-12-02, Guillermo: the app should match the OVERRIDE // OS mockup almost exactly (mockup HTML in project files,
+  uploads/hearth/003f5f9e-…); only the most distinctive punk zine details (ransom letters, masking tape, the eye, the
+  flat nav bar) fill the last 3 to 5%. Kept over the mockup on his earlier asks: flat nav bar, 3D deck stacks, real
+  mana symbols, tab order. Merges: each step merges itself once GitHub's checks are green ("tune up later").

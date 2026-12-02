@@ -19,6 +19,7 @@ import { BarChips, Choice, DisplayBtn, FilterBtn, OneBar, Sheet } from '../share
 import { TileMenu, type TileToast } from './TileMenu';
 import { Pips, Ransom, Title, EyeDoodle, ManaIcon, PageDecor } from '../shared/zine';
 import { Meter } from '../shared/parts';
+import { OsHead, teleLine } from '../os/OsHead';
 
 export const isCommander = (type: string, text: string) => (/legendary/i.test(type) && /creature/i.test(type)) || /can be your commander/i.test(text);
 const SORTS: [string, string][] = [
@@ -289,6 +290,10 @@ export function Discover(s: Shared) {
         }}
       />
       <main className="dpage disc">
+      <OsHead
+        tele={teleLine(s.binderName, [...s.mine.values()].reduce((a, b) => a + b, 0))}
+        kicker={`01 // DISCOVER COMMANDERS${commanders.length ? ` · ${[...stats.values()].filter((v) => v && v.missing === 0).length} READY` : ''}`}
+      />
       <section className="discohero" aria-label="What can I build?">
         {/* Up to tablets the eye blazes behind the title letters; wide screens give it its own cell. */}
         <Title
