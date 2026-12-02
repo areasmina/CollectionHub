@@ -265,7 +265,7 @@ export function CommanderView({ name, s, onBack: back, no }: { name: string; s: 
     const go = leaving!;
     setLeaving(null);
     if (choice === 'save') await live.current.saveDeck(false);
-    if (choice === 'drop') (haptic('undo'), await live.current.clearSwaps());
+    if (choice === 'drop') { haptic('undo'); await live.current.clearSwaps(); }
     go(choice !== 'stay');
   };
 

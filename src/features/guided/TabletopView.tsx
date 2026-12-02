@@ -153,18 +153,18 @@ export function TabletopView({
             if (!started) return; // a plain tap: the click below does what it always did
             swallowClick.current = true;
             if (!p.mouse && still) setMenu({ name, from, home }, true);
-            else if (over && MOVABLE.has(over) && over !== from) (haptic('success'), onMoveCard!(name, over, home));
+            else if (over && MOVABLE.has(over) && over !== from) { haptic('success'); onMoveCard!(name, over, home); }
           },
           onPointerCancel: (e: ReactPointerEvent<HTMLElement>) => {
             // A long press can end as a cancel (the browser's own press menu): a hold that never moved opens MOVE TO.
             const p = press.current;
             const held = !!p && p.started && !p.mouse && Math.hypot(e.clientX - p.x0, e.clientY - p.y0) <= 10;
             endPress();
-            if (held) (swallowClick.current = true), setMenu({ name, from, home }, true);
+            if (held) { swallowClick.current = true; setMenu({ name, from, home }, true); }
           },
           onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
           onKeyDown: (e: React.KeyboardEvent) => {
-            if (e.key === 'm' || e.key === 'M') (e.preventDefault(), setMenu({ name, from, home }));
+            if (e.key === 'm' || e.key === 'M') { e.preventDefault(); setMenu({ name, from, home }); }
           },
           'aria-keyshortcuts': 'M',
         }

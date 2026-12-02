@@ -1,4 +1,4 @@
-# Checks every pull request and every push to main before it can go live: type check, unit tests, build,
+# Checks every pull request and every push to main before it can go live: type check, code checker, unit tests, build,
 # and the browser checks (e2e/, phone + tablet + desktop, Scryfall/EDHREC mocked).
 name: CI
 on:
@@ -24,6 +24,8 @@ jobs:
       - run: npm ci
       - name: Type check
         run: npx tsc -b
+      - name: Code checker (ESLint)
+        run: npm run lint
       - name: Unit tests
         run: npm test
       - name: Build

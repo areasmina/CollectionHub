@@ -124,7 +124,7 @@ export function Decks(s: Shared) {
   useEffect(() => {
     const name = takeDeck((n) => decks.some((d) => d.name === n));
     const d = name && decks.find((x) => x.name === name);
-    if (d) (setOpen(d.id!), scrollTo(0, 0));
+    if (d) { setOpen(d.id!); scrollTo(0, 0); }
   }, [decks, navTick]);
 
   // Deck Arsenal Overview Stats
