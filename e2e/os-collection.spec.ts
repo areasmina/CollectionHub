@@ -27,3 +27,27 @@ test('Collection head: slash title, mono seg tabs, signal IMPORT; My Decks wears
   const [deckImp] = await look('.dlist .slip-btn.import');
   expect(deckImp).toBe(impBg);
 });
+
+// Step 7b: BY SET, ManaBox-style. One flat row per set: symbol, name over CODE · year · ≈value, owned/size with a
+// progress bar, ×copies. Display only: the numbers come from the binder and Scryfall's set size.
+test('BY SET rows: name, code and year, owned of set size with a bar, copies', async ({ page }) => {
+  await mockWorld(page);
+  await seed(page);
+  await page.evaluate(() => localStorage.setItem('ch:tab', 'collection'));
+  await page.reload();
+  await page.getByRole('button', { name: /^Display:/ }).click();
+  await page.getByRole('dialog', { name: 'Display' }).getByRole('group', { name: 'Group' }).getByRole('button', { name: 'BY SET' }).click();
+  await page.keyboard.press('Escape');
+  const row = page.locator('.setgrp > summary').first();
+  await expect(row.locator('.h')).toContainText('Test Set');
+  await expect(row.locator('.os-setsub')).toHaveText(/^TST · 2024 · ≈CA\$[\d,.]+$/);
+  // the seed holds 8 different cards (20 copies) from a 280-card set
+  await expect(row.locator('.os-setprog')).toHaveAttribute('aria-label', '8 of 280 cards in this set');
+  await expect(row.locator('.os-setn')).toHaveText('8/280');
+  await expect(row.locator('.n')).toHaveText('×20');
+  const name = (await row.locator('.h').boundingBox())!;
+  expect(name.width).toBeGreaterThan(80); // the name gets the room, never squeezed to a few letters
+  await fits(page, ['.setgrp > summary']);
+  await row.click();
+  await expect(page.locator('.setgrp .ctile').first()).toBeVisible();
+});

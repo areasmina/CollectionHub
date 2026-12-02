@@ -43,7 +43,7 @@ export async function mockWorld(page: Page) {
       const ids = JSON.parse(r.request().postData() ?? '{}').identifiers ?? [];
       return r.fulfill({ json: { data: ids.map((i: any) => (i.id ? cards.find((c) => c.id === i.id) : byName.get((i.name ?? '').toLowerCase()))).filter(Boolean).map(sc), not_found: [] } });
     }
-    if (u.pathname === '/sets') return r.fulfill({ json: { data: [{ code: 'tst', name: 'Test Set', released_at: '2024-01-01', set_type: 'core', digital: false }] } });
+    if (u.pathname === '/sets') return r.fulfill({ json: { data: [{ code: 'tst', name: 'Test Set', released_at: '2024-01-01', set_type: 'core', digital: false, card_count: 280 }] } });
     const names = [...(u.searchParams.get('q') ?? '').matchAll(/!"([^"]+)"/g)].map((m) => m[1].toLowerCase());
     return r.fulfill({ json: { data: names.map((n) => byName.get(n)).filter(Boolean).map(sc), has_more: false } });
   });

@@ -1,7 +1,8 @@
 import { haptic } from '../../lib/haptics';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { db, type Card, type Entry } from '../../lib/db';
-import { EmptyState, priced } from '../shared/helpers';
+import { EmptyState, priced, priceSum } from '../shared/helpers';
+import { cad } from '../../lib/prices';
 import { PriceLink, Thumb } from '../shared/CardPreview';
 import { SearchBox } from '../shared/ToolBar';
 import { useMenuPress } from '../shared/CardItems';
@@ -69,7 +70,7 @@ function usePref<T extends string>(key: string, initial: T): [T, (v: T) => void]
   return [v, set];
 }
 
-type SetInfo = { code: string; name: string; released: string; icon?: string };
+type SetInfo = { code: string; name: string; released: string; icon?: string; size?: number };
 const SKIP_TYPES = ['token', 'memorabilia', 'minigame', 'alchemy', 'treasure_chest', 'vanguard'];
 
 /** Paper Magic sets from Scryfall (one request, cached a week). */
@@ -81,7 +82,7 @@ function useSets(enabled: boolean) {
     if (!enabled || sets.length) return;
     setFailed(false);
     (async () => {
-      const hit = await db.edhrec.get('scryfall:sets:v2'); // v2: with set icons
+      const hit = await db.edhrec.get('scryfall:sets:v3'); // v3: with set icons and set sizes
       if (hit && Date.now() - hit.at < 7 * 864e5) return setSets(hit.data as SetInfo[]);
       const j = await fetch('https://api.scryfall.com/sets', { headers: { Accept: 'application/json' } })
         .then((r) => r.json())
@@ -90,9 +91,9 @@ function useSets(enabled: boolean) {
       if (!j?.data) return hit ? setSets(hit.data as SetInfo[]) : setFailed(true);
       const list: SetInfo[] = j.data
         .filter((x: any) => !x.digital && !SKIP_TYPES.includes(x.set_type))
-        .map((x: any) => ({ code: x.code, name: x.name, released: x.released_at ?? '', icon: x.icon_svg_uri }))
+        .map((x: any) => ({ code: x.code, name: x.name, released: x.released_at ?? '', icon: x.icon_svg_uri, size: x.card_count || undefined }))
         .sort((a: SetInfo, b: SetInfo) => b.released.localeCompare(a.released));
-      await db.edhrec.put({ path: 'scryfall:sets:v2', data: list, at: Date.now() });
+      await db.edhrec.put({ path: 'scryfall:sets:v3', data: list, at: Date.now() });
       setSets(list);
     })();
   }, [enabled, again]);
@@ -330,8 +331,8 @@ export function CardsView({ entries, cards, profile, binderName, q = '', setQ, t
     bySet.get(k)!.push(e);
   }
   const known = new Map(sets.map((x) => [x.code, x]));
-  const groups: { code: string; name: string; year?: string; icon?: string; list: Entry[] }[] = [
-    ...(hideEmpty === 'on' ? sets.filter((x) => bySet.has(x.code)) : sets).map((x) => ({ code: x.code, name: x.name, year: x.released.slice(0, 4), icon: x.icon, list: bySet.get(x.code) ?? [] })),
+  const groups: { code: string; name: string; year?: string; icon?: string; size?: number; list: Entry[] }[] = [
+    ...(hideEmpty === 'on' ? sets.filter((x) => bySet.has(x.code)) : sets).map((x) => ({ code: x.code, name: x.name, year: x.released.slice(0, 4), icon: x.icon, size: x.size, list: bySet.get(x.code) ?? [] })),
     ...[...bySet.keys()].filter((k) => !known.has(k)).sort().map((k) => ({ code: k, name: k === '?' ? 'Unknown set' : k.toUpperCase(), list: bySet.get(k)! })),
   ];
   const tone = (list: Entry[]) => toneOf(list, cards);
@@ -397,14 +398,36 @@ export function CardsView({ entries, cards, profile, binderName, q = '', setQ, t
             ))}
           {groups.map((g) => {
             const n = g.list.reduce((s, e) => s + e.qty, 0);
+            // ManaBox-style set row (Override OS step 7b): how much of the set you hold and what it is worth. Display only;
+            // "unique" counts different cards (by name), so two printings or a foil and a plain copy count once.
+            const uniq = new Set(g.list.map((e) => norm(e.name))).size;
+            const pct = g.size ? Math.min(100, Math.round((uniq / g.size) * 100)) : 0;
+            const worth = priceSum(g.list.map((e) => ({ card: priced(cards.get(e.cardId), e.foil), qty: e.qty })));
             return (
               <details key={g.code} data-col={tone(g.list)} className={`cat setgrp${n ? '' : ' empty'}`} open={open.has(g.code)} onToggle={(ev) => (ev.currentTarget.open !== open.has(g.code) ? toggle(g.code) : null)}>
                 <summary title={g.year ? `${g.name} (${g.year})` : g.name}>
                   <span className="pm" aria-hidden="true" />
                   {g.icon ? <img className="seticon" src={g.icon} alt="" loading="lazy" /> : <span className="seticon" aria-hidden="true" />}
-                  <span className="h">{g.name}</span>
-                  <span className="n">
-                    {g.code.toUpperCase()} · {n}
+                  <span className="h">
+                    {g.name}
+                    <small className="os-setsub">
+                      {g.code.toUpperCase()}
+                      {g.year ? ` · ${g.year}` : ''}
+                      {worth > 0 ? ` · ≈${cad(worth)}` : ''}
+                    </small>
+                  </span>
+                  {g.size ? (
+                    <span className="os-setprog" role="img" aria-label={`${uniq} of ${g.size} cards in this set`}>
+                      <span className="os-setn">
+                        {uniq}/{g.size}
+                      </span>
+                      <span className="os-setbar" aria-hidden="true">
+                        <i style={{ width: `${pct}%` }} />
+                      </span>
+                    </span>
+                  ) : null}
+                  <span className="n" title={`${n} ${n === 1 ? 'copy' : 'copies'} from this set`}>
+                    ×{n}
                   </span>
                 </summary>
                 {open.has(g.code) && (g.list.length ? <Items list={g.list} cards={cards} view={view} onMenu={onMenu} onPick={onPick} used={used} tints={tints} freeOf={freeOf} /> : <p className="count" style={{ padding: '0 14px 12px' }}>No cards from this set.</p>)}

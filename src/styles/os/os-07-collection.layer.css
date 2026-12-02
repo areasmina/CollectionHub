@@ -75,3 +75,41 @@ html :is(.coll, .dlist) .ctab-hint {
   background: var(--os-tape-detail), var(--os-volt) !important; color: var(--os-ink) !important;
   font: 700 10px/1 var(--os-mono) !important; letter-spacing: 0.06em !important; box-shadow: 2px 2px 0 var(--os-red) !important;
 }
+
+/* ── BY SET, ManaBox-style (step 7b): one flat row per set ──
+   set symbol · name over CODE · year · ≈value · owned/size with a progress bar · ×copies. The set's colour tone, which
+   used to fill the whole band, is kept as a 3px rail on the left. */
+html .coll .setgroups { display: grid; gap: 6px; margin-top: 10px !important; }
+html .coll .setgrp { margin: 0 !important; border: 0 !important; background: none !important; }
+html .coll .setgrp > summary {
+  display: grid !important; grid-template-columns: 18px 26px minmax(0, 1fr) auto auto !important; align-items: center !important;
+  gap: 10px !important; min-height: 56px; padding: 8px 12px 8px 10px !important; margin: 0 !important;
+  background: var(--os-chassis) !important; color: var(--os-paper) !important;
+  border: 1px solid var(--os-line) !important; border-left: 3px solid var(--sb, var(--os-line)) !important; border-radius: 4px !important;
+  box-shadow: none !important; transform: none !important; cursor: pointer; list-style: none;
+}
+html .coll .setgrp > summary::-webkit-details-marker { display: none; }
+html .coll .setgrp > summary:hover { border-color: var(--os-paper) !important; border-left-color: var(--sb, var(--os-paper)) !important; }
+html .coll .setgrp[open] > summary { background: var(--os-chassis-2) !important; }
+html .coll .setgrp > summary .seticon { display: block !important; width: 26px; height: 26px; filter: invert(1) !important; opacity: 0.92; }
+html .coll .setgrp > summary .h {
+  display: grid !important; gap: 3px; min-width: 0; margin: 0 !important; padding: 0 !important; background: none !important;
+  font: 700 14px/1.2 var(--os-ui) !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--os-paper) !important;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transform: none !important;
+  width: auto !important; max-width: none !important; flex: none !important;
+}
+html .coll .setgrp .os-setsub { font: 400 10.5px/1.2 var(--os-mono); letter-spacing: 0.06em; color: var(--os-mute); overflow: hidden; text-overflow: ellipsis; }
+html .coll .setgrp .os-setprog { display: grid; justify-items: end; gap: 4px; }
+html .coll .setgrp .os-setn { font: 700 11px/1 var(--os-mono); color: var(--os-paper); }
+html .coll .setgrp .os-setbar { display: block; width: 64px; height: 5px; background: var(--os-line); border-radius: 1px; overflow: hidden; }
+html .coll .setgrp .os-setbar > i { display: block; height: 100%; min-width: 2px; background: var(--os-owned); }
+html .coll .setgrp > summary .n {
+  font: 700 11px/1 var(--os-mono) !important; color: var(--os-mute) !important; background: none !important; padding: 0 !important;
+  min-width: 30px; text-align: right; transform: none !important;
+}
+html .coll .setgrp.empty > summary { opacity: 0.55; }
+html .coll .setgrp[open] > :not(summary) { margin-top: 10px; }
+@media (max-width: 420px) {
+  html .coll .setgrp > summary { grid-template-columns: 14px 22px minmax(0, 1fr) auto auto !important; gap: 8px !important; padding: 8px !important; }
+  html .coll .setgrp .os-setbar { width: 48px; }
+}
