@@ -114,10 +114,12 @@ test('Huge binder: search finds a card from the far end, and clearing it brings 
 
 test('A list of up to 400 cards is drawn whole, exactly as before', async ({ page }) => {
   await hugeBinder(page);
-  // narrow the 1,000 cards down to a hundred or so with a search: every match is drawn, with no spacers
+  // narrow the 1,000 cards down to about 120 with a search: every match is drawn, with no spacers
   await page.getByLabel('Search cards by name or rules text').fill('Huge Binder Card 03');
   const tiles = page.locator('.cgrid2 > .ctile');
-  await expect.poll(() => tiles.count()).toBeLessThan(N);
+  // the search has been applied once its first match (0003: the search also finds "03" inside a number) leads the grid;
+  // the number of cards drawn can't tell, it was already small
+  await expect(tiles.first().locator('.tname')).toHaveText(name(3));
   const more = page.locator('button.more');
   while (await more.count()) await more.click();
   const n = await tiles.count();
