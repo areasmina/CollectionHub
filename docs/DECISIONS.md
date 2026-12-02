@@ -466,3 +466,6 @@ Status: **decided** · **rejected** · **parked**. Deck-building engine decision
   have cards, with an off switch in Options and the sync menu.
 - Unchanged by this work: recommendation logic, ownership numbers, deck legality, sync, the One Bar rule, card
   integrity, the island's state logic, deck colour associations, Theme Chips, Live Suggestions, the 3D deck stacks.
+- Colour identity rule (step 3, app-wide, Guillermo's ask): a mana colour or cost is always Scryfall's real symbol via
+  `ManaSymbol`, WUBRG order, named in words for screen readers. Decorative accents (volt, red, deck colours) never stand
+  in for a mana colour, and a symbol never changes colour with state.

@@ -40,6 +40,8 @@ import {
 } from './deckOrg';
 import './Decks.css';
 import { addDeck, setDeckActive } from '../../lib/decks';
+import { ManaSymbol } from '../shared/Mana';
+import { COLOUR_NAMES } from '../../lib/mana';
 
 const PasteCheck = lazy(() => import('../check/PasteCheck').then((m) => ({ default: m.PasteCheck })));
 
@@ -373,8 +375,8 @@ export function Decks(s: Shared) {
                     {(['W', 'U', 'B', 'R', 'G'] as const)
                       .filter((c) => colorCounts[c])
                       .map((c) => (
-                        <span key={c} className={`ov-pip pip-${c.toLowerCase()}`} title={`${colorCounts[c]} decks include ${c}`}>
-                          {c} <b>{colorCounts[c]}</b>
+                        <span key={c} className={`ov-pip pip-${c.toLowerCase()}`} title={`${colorCounts[c]} decks include ${COLOUR_NAMES[c]}`}>
+                          <ManaSymbol sym={c} size={14} quiet /> <span className="vh">{COLOUR_NAMES[c]}</span> <b>{colorCounts[c]}</b>
                         </span>
                       ))}
                   </div>

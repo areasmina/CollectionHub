@@ -6,6 +6,8 @@ import { haptic } from '../../lib/haptics';
 import { norm } from '../../lib/names';
 import { PriceLink, Thumb } from './CardPreview';
 import type { Shared } from './helpers';
+import { ManaSymbol } from './Mana';
+import { costSymbols } from '../../lib/mana';
 
 /**
  * After a press and hold opens a menu, the finger lifting off still ends in a click, and that click lands on whatever
@@ -64,29 +66,15 @@ export function useMenuPress(onMenu?: (x: number, y: number) => void) {
   };
 }
 
-/** Mana cost rendered as circular MTG mana pips. */
-export function ManaPips({ mana }: { mana?: string }) {
-  if (!mana) return null;
-  const matches = [...mana.matchAll(/\{([^}]+)\}/g)].map((m) => m[1]);
-  if (!matches.length) return null;
+/** Mana cost drawn with Scryfall's real mana symbols (colour identity rule); the cost is also said in words. */
+export function ManaPips({ mana, size = 15 }: { mana?: string; size?: number }) {
+  const syms = costSymbols(mana);
+  if (!syms.length) return null;
   return (
-    <span className="manapips" aria-label={`Mana cost: ${mana}`}>
-      {matches.map((p, i) => {
-        const s = p.toLowerCase();
-        let cls = 'generic';
-        if (s === 'w') cls = 'w';
-        else if (s === 'u') cls = 'u';
-        else if (s === 'b') cls = 'b';
-        else if (s === 'r') cls = 'r';
-        else if (s === 'g') cls = 'g';
-        else if (s === 'c') cls = 'c';
-        else if (s.includes('/')) cls = 'hybrid';
-        return (
-          <span key={i} className={`manapip pip-${cls}`} title={p}>
-            {p}
-          </span>
-        );
-      })}
+    <span className="manapips" role="img" aria-label={`Mana cost: ${mana}`}>
+      {syms.map((p, i) => (
+        <ManaSymbol key={i} sym={p} size={size} quiet className="manapip" />
+      ))}
     </span>
   );
 }
