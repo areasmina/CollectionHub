@@ -1,0 +1,40 @@
+/* The tour card (Override OS step 10): the mockup's dossier box. Chassis, hard red-black shadow, volt crop marks,
+   mono kicker, Syne title, plain readable body, 10-dot progress, BACK ghost and NEXT volt. Above the island. */
+.os-tour { position: fixed; inset: 0; z-index: 2000; display: grid; place-items: end center; padding: 16px 16px calc(96px + env(safe-area-inset-bottom)); }
+.os-tour-scrim { position: absolute; inset: 0; background: rgba(9, 9, 11, 0.62); }
+.os-tour-card {
+  position: relative; width: min(440px, 100%); padding: 18px 18px 16px;
+  background: var(--os-chassis, #121216); color: var(--os-paper, #f4f1ea);
+  border: 1px solid var(--os-line, #2a2a34); border-radius: 6px;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.9), 4px 4px 0 rgba(230, 0, 18, 0.65);
+}
+@media (min-width: 701px) { .os-tour { place-items: center; padding: 24px; } }
+.os-tour-card .os-crop { width: 12px; height: 12px; }
+.os-tour-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.os-tour-kick { margin: 0; font: 700 11px/1.2 var(--os-mono, monospace); letter-spacing: 0.1em; color: var(--os-volt, #fff824); }
+.os-tour-skip {
+  min-height: 44px; min-width: 44px; padding: 0 6px; background: none; border: 0; color: var(--os-mute, #8e8e98);
+  font: 700 11px/1 var(--os-mono, monospace); letter-spacing: 0.08em; cursor: pointer;
+}
+.os-tour-skip:hover { color: var(--os-paper, #f4f1ea); }
+.os-tour-title {
+  display: flex; align-items: center; gap: 8px; margin: 6px 0 8px;
+  font: 800 20px/1.15 var(--os-dossier, sans-serif); text-transform: uppercase; letter-spacing: 0.01em;
+}
+.os-tour-body { margin: 0 0 14px; font: 400 15px/1.5 var(--os-ui, sans-serif); color: #d9d6cf; }
+.os-tour-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.os-tour-prog { display: inline-flex; align-items: center; gap: 8px; }
+.os-tour-n { font: 700 11px/1 var(--os-mono, monospace); color: var(--os-mute, #8e8e98); }
+.os-tour-acts { display: inline-flex; flex-wrap: wrap; gap: 8px; margin-left: auto; justify-content: flex-end; }
+.os-tour-btn {
+  min-height: 44px; padding: 0 14px; border-radius: 4px; cursor: pointer;
+  font: 700 12px/1 var(--os-mono, monospace); letter-spacing: 0.08em;
+}
+.os-tour-btn.ghost { background: transparent; color: var(--os-paper, #f4f1ea); border: 1px solid var(--os-line, #2a2a34); }
+.os-tour-btn.ghost:hover { border-color: var(--os-paper, #f4f1ea); }
+.os-tour-btn.sig { background: var(--os-volt, #fff824); color: var(--os-ink, #09090b); border: 0; box-shadow: 2px 2px 0 var(--os-red, #e60012); }
+.os-tour-btn:focus-visible, .os-tour-skip:focus-visible { outline: 2px solid var(--os-volt, #fff824); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .os-tour-card { animation: os-tour-in 0.18s ease-out; }
+  @keyframes os-tour-in { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+}

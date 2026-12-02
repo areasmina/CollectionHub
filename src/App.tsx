@@ -39,6 +39,7 @@ import { UNASSIGNED_NAME, UNASSIGNED_PROFILE } from './lib/deckedit';
 import { savedProfile } from './lib/ownership';
 import { startKeepOnScreen } from './lib/onscreen';
 import { startAutoSync } from './lib/autosync';
+import { Tour } from './features/tour/Tour';
 startKeepOnScreen(); // pop-ups under buttons never run off the screen
 
 // Pages other than Discover, and the sync panel, load on first use so the first open is quick.
@@ -706,6 +707,7 @@ export default function App() {
       )}
       <PreviewLayer />
       <JumpBar profile={profile} mine={mine} onSwitchTab={(t) => setTab(t)} />
+      <Tour onTab={(t) => void canLeave().then((ok) => ok && setTab(t))} />
       {tab === 'discover' && <Discover key={home} {...shared} />}
       <Suspense fallback={<CardSpin page />}>
         {tab === 'collection' && (

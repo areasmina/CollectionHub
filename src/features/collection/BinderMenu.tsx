@@ -3,6 +3,7 @@ import { resetProfile } from '../../lib/actions';
 import { db } from '../../lib/db';
 import { UNASSIGNED_NAME, UNASSIGNED_PROFILE } from '../../lib/deckedit';
 import { allBindersCsv, allBindersText, binderFile, binderShareText, collectionCsv, collectionText, download, EXPORT_FORMATS, type ExportFormat } from '../../lib/export';
+import { TourControls } from '../tour/TourControls';
 import { haptic as buzz, HAPTIC_NOTE, hapticsOn, hapticsSupported, setHaptics } from '../../lib/haptics';
 import { useStored } from '../shared/helpers';
 import { addBinder, deleteBinder, renameBinder } from '../../lib/binders';
@@ -192,6 +193,7 @@ export function BinderMenu({
               {hapt ? '◉' : '○'} Haptics {hapt ? 'on' : 'off'}
             </button>
           )}
+          <TourControls variant="menu" onReplay={() => setOpen(false)} />
           {note && (
             <p className="small hapnote" role="status">
               {note}
