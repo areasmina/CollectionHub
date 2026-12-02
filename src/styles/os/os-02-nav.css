@@ -1,0 +1,160 @@
+/* OVERRIDE // OS, phase 2 (Dec 2): the island's nav letters and the sync button.
+   - Only the active tab is cut out of ransom paper (NavRansom); the other tabs are crisp Space Mono, so the tabs read as
+     one quiet row with one loud word instead of 23 jittering tiles.
+   - Every tab's width is worked out from its letter count (--n, set on the button): Space Mono is monospaced and every
+     ransom tile is the same width, so the island knows each tab's size ahead and glides between them when the active
+     tab changes, instead of jumping (Guillermo: "proper spacing and composition for when the animated letters extend").
+   - The sync button shows the sync symbol instead of the word SYNC.
+   Island states, docking, dragging and taps are untouched (App.tsx logic is the same). */
+
+.pillnav .pill {
+  gap: 2px;
+}
+.pillnav .pill button {
+  --tab-pad: 10px;
+  --tile: 11px;
+  --tile-gap: 1px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--n, 6) * 0.65em + 2 * var(--tab-pad));
+  padding: 0;
+  font: 700 10.5px/1 var(--os-mono);
+  letter-spacing: 0.05em;
+  color: var(--os-mute);
+  background: transparent;
+  box-shadow: none;
+  transition: width 0.34s var(--mo-ease-spring), color 0.18s ease, background-color 0.18s ease;
+}
+.pillnav .pill button:hover {
+  color: var(--os-paper);
+  background: rgba(255, 255, 255, 0.06);
+}
+.pillnav .pill button[aria-current='page'] {
+  width: calc(var(--n, 6) * (var(--tile) + var(--tile-gap)) - var(--tile-gap) + 2 * var(--tab-pad));
+  color: var(--os-paper);
+  background: transparent;
+  box-shadow: none;
+}
+/* the plain label stays in the button for readers and search; on the active tab the tiles show instead */
+.pillnav .pill button[aria-current='page'] .navtx {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.navransom {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tile-gap, 1px);
+}
+.navransom i {
+  display: inline-grid;
+  place-items: center;
+  width: var(--tile, 11px);
+  height: 17px;
+  font-style: normal;
+  font-size: 11.5px;
+  line-height: 1;
+  letter-spacing: 0;
+  box-shadow: 1px 1.5px 0 rgba(0, 0, 0, 0.9);
+  animation: os-nav-jit 2.6s steps(2, end) infinite;
+}
+.navransom i::before {
+  content: attr(data-l);
+}
+/* the red rule under the active word: the one red mark on the bar */
+.navransom::after {
+  content: '';
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  bottom: -5px;
+  height: 2px;
+  background: var(--os-red);
+}
+@keyframes os-nav-jit {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  50% {
+    translate: 0 -1.5px;
+    rotate: 1.5deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .navransom i {
+    animation: none;
+  }
+  .pillnav .pill button {
+    transition: none;
+  }
+}
+
+/* Side docks: the tabs run down the edge as vertical text, so they keep the plain label (no tiles) and their own size. */
+.pillnav:is(.dock-left, .dock-right) .navransom {
+  display: none;
+}
+.pillnav:is(.dock-left, .dock-right) .pill button[aria-current='page'] .navtx {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+}
+.pillnav:is(.dock-left, .dock-right) .pill button[aria-current='page'] {
+  color: #fff;
+  background: var(--os-red);
+}
+
+/* Sync button: the symbol, not the word */
+.pillnav .syncpill .sync-ico {
+  flex: none;
+  margin: 0 4px 0 3px;
+  color: var(--os-paper);
+  opacity: 0.85;
+}
+.pillnav .syncpill:hover .sync-ico {
+  opacity: 1;
+}
+.pillnav .syncpill.act-err .sync-ico {
+  color: var(--os-red);
+}
+.pillnav .syncpill .sync-ico.spin {
+  animation: os-sync-spin 1.1s linear infinite;
+}
+@keyframes os-sync-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pillnav .syncpill .sync-ico.spin {
+    animation: none;
+  }
+}
+.pillnav:is(.dock-left, .dock-right) .syncpill .sync-ico {
+  display: none;
+}
+/* the folded island is only its light */
+.pillnav.collapsed .syncpill .sync-ico {
+  display: none;
+}
+/* phones: the button was a 28px circle around the light alone; it now holds light + symbol, so it becomes a short pill */
+@media (max-width: 700px) {
+  .pillnav:not(.collapsed, .dock-left, .dock-right) .syncpill {
+    width: auto;
+    height: 32px;
+    padding: 0 4px 0 8px;
+  }
+}
+/* the state word stays for screen readers only (.vh), with no padding left to peek out */
+.pillnav .syncpill .sync-lbl.vh {
+  padding: 0;
+}
