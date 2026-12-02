@@ -100,3 +100,7 @@ html .onebar + .fchips .fchip {
 }
 html .onebar + .fchips .fclear { font: 700 10.5px var(--os-mono) !important; text-transform: uppercase; }
 html .onebar + .fchips .fcounts { font: 700 10.5px var(--os-mono) !important; color: var(--os-mute) !important; }
+
+/* My Decks: the bar's own 3px chassis padding sits inside the deck toolbar's 8px, so trim the toolbar's top by the same
+   amount and the pinned search keeps its place near the top of the screen (search-reach: input under 70px). */
+html .dpage.dlist > .decktoolbar { padding-top: 4px !important; }
