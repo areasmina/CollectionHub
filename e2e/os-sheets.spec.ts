@@ -38,12 +38,15 @@ test('DISPLAY // MATRIX: chosen option on paper, long sort names wrap inside the
   }
 });
 
-// Guillermo (Dec 2): SHOW and MANA VALUE stay on one line; when they don't fit they scroll sideways.
-test('FILTER: SHOW and MANA VALUE are one line each and scroll sideways when they do not fit', async ({ page }) => {
+// Guillermo (Dec 2): every FILTER option row stays on one line; when it doesn't fit it scrolls sideways.
+test('FILTER: every option row is one line and scrolls sideways when it does not fit', async ({ page }) => {
   await page.getByRole('button', { name: /^Filter/ }).first().click();
   const sheet = page.locator('.ob-sheet');
-  for (const sel of ['.fs-row.shows', '.fs-row.mvs']) {
-    const row = sheet.locator(sel);
+  const rows = sheet.locator('.fs-group:not(.ob-choice) > .fs-row');
+  expect(await rows.count()).toBeGreaterThanOrEqual(6);
+  for (let i = 0; i < (await rows.count()); i++) {
+    const row = rows.nth(i);
+    const sel = `row ${i}`;
     const tops = await row.locator('.u-chip').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
     expect(new Set(tops).size, sel).toBe(1);
     const { sw, cw } = await row.evaluate((e) => ({ sw: e.scrollWidth, cw: e.clientWidth }));
