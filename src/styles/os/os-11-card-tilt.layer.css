@@ -1,0 +1,8 @@
+/* OVERRIDE // OS step 10: single-card tilt at a quarter of the deck stacks' strength (src/lib/cardTilt.ts sets
+   --ctx / --cty under a mouse only). Flat at rest, so a grid never shows a rotated card; no tilt with reduced motion. */
+html .ctile .cart { transition: transform 0.18s ease-out; }
+/* only while a mouse tilts it: a transform at rest would change how the stickers and pop-ups inside are positioned */
+html .ctile .cart[style*='--ctx'] { transform: perspective(900px) rotateX(var(--ctx)) rotateY(var(--cty, 0deg)); }
+@media (prefers-reduced-motion: reduce) {
+  html .ctile .cart { transform: none !important; transition: none !important; }
+}
