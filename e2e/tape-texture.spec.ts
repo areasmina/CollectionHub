@@ -13,7 +13,7 @@ const bg = (e: Element) => getComputedStyle(e).backgroundImage;
 test('tapes carry the detailed texture; card pictures stay clean', async ({ page }) => {
   await page.evaluate(() => localStorage.setItem('ch:tab', 'discover'));
   await page.reload();
-  const tagline = page.locator('.discohero .titlewrap > .tagline');
+  const tagline = page.locator('.os-dhero .titlewrap > .tagline');
   await expect(tagline).toBeVisible();
   const tb = await tagline.evaluate(bg);
   expect(tb).toContain('data:image/svg+xml'); // fibre / grain / sheen layers

@@ -17,7 +17,7 @@ import { SearchBox } from '../shared/ToolBar';
 import { useMenuPress } from '../shared/CardItems';
 import { BarChips, Choice, DisplayBtn, FilterBtn, OneBar, Sheet } from '../shared/OneBar';
 import { TileMenu, type TileToast } from './TileMenu';
-import { Pips, Ransom, Title, EyeDoodle, ManaIcon, PageDecor } from '../shared/zine';
+import { Pips, Title, EyeDoodle, ManaIcon, PageDecor } from '../shared/zine';
 import { Meter } from '../shared/parts';
 import { OsHead, teleLine } from '../os/OsHead';
 
@@ -33,6 +33,10 @@ const SORTS: [string, string][] = [
 ];
 /** Discover's DISPLAY (one bar, Nov 28): card size. */
 const DISCO_SIZES = [['s', 'S'], ['m', 'M'], ['l', 'L']] as const;
+// OVERRIDE // OS (step 5): commanders list as the mockup's slim rows by default; the tile grid stays one tap away.
+const DISCO_VIEWS = [['rows', 'ROWS'], ['grid', 'GRID']] as const;
+/** 31,204 → "31.2K", the mockup's telemetry style for deck counts. */
+export const compactCount = (n: number) => new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(n).toUpperCase();
 const COLOURS: [string, string, string][] = [
   ['W', 'White', '#F3E7B0'],
   ['U', 'Blue', '#2F7FD8'],
@@ -83,6 +87,33 @@ function PressTile({ onMenu, children, ...props }: { onMenu: (x: number, y: numb
   );
 }
 
+/** The mockup's TOP FIT dossier: the card with yellow crop marks, TOP FIT // %, a READY stamp when you own it all,
+ *  the name in Syne, colours + EDHREC decks, the 10-dot matrix. One tap opens the commander, as its row does. */
+function TopFit({ c, st, onOpen, onWarm }: { c: Cmdr; st: NonNullable<SavedStat['stat']>; onOpen: () => void; onWarm: () => void }) {
+  const ready = st.missing === 0;
+  return (
+    <button type="button" className="os-topfit" onClick={() => (haptic('open'), onOpen())} onPointerEnter={onWarm} onTouchStart={onWarm} aria-label={`Top fit: ${c.name}, ${st.pct}% of the average deck owned`}>
+      <span className="os-tf-card">
+        {c.img && <img src={c.img} alt="" draggable={false} />}
+        <i className="os-crop tl" />
+        <i className="os-crop br" />
+      </span>
+      <span className="os-tf-info">
+        <span className="os-tf-row">
+          <span className="os-mono os-money">TOP FIT // {st.pct}%</span>
+          {ready && <span className="os-stamp">READY</span>}
+        </span>
+        <b className="os-tf-name">{c.name.split(' // ')[0]}</b>
+        <span className="os-mono os-tf-meta">
+          <Pips ci={c.ci} size={15} />
+          {st.decks != null && <span>{compactCount(st.decks)} DECKS AVG</span>}
+        </span>
+        <Meter pct={st.pct} label={`${st.pct}% of the average deck owned`} tone="discover" />
+      </span>
+    </button>
+  );
+}
+
 export function Discover(s: Shared) {
   const [subTab, setSubTab] = useState<DiscoverSubTab>(() => takeDiscoverSub() ?? 'commanders');
   const [open, setOpen] = useState<string | null>(null);
@@ -119,6 +150,7 @@ export function Discover(s: Shared) {
   const [sort, setSort] = useState('match'); // most owned first
   const [colours, setColours] = useState<string[]>([]);
   const [zoom, setZoom] = useStored<'s' | 'm' | 'l'>('ch:discozoom', 'm', ['s', 'm', 'l']);
+  const [view, setView] = useStored<'rows' | 'grid'>('ch:discoview', 'rows', ['rows', 'grid']);
   const [sheet, setSheet] = useState<'filter' | 'display' | null>(null);
   const closeSheet = useCallback(() => setSheet(null), []);
   const [phone, setPhone] = useState(() => (typeof matchMedia === 'function' ? matchMedia('(max-width: 700px)').matches : window.innerWidth <= 700));
@@ -274,6 +306,13 @@ export function Discover(s: Shared) {
     void cachedPage(pagePath('commander', sSlug));
   };
 
+  // TOP FIT: the commander whose average deck you own most of (ties: the most played), the mockup's dossier box
+  const top = commanders.reduce<{ c: Cmdr; st: NonNullable<SavedStat['stat']> } | null>((best, c) => {
+    const st = stats.get(c.key);
+    if (!st) return best;
+    if (!best || st.pct > best.st.pct || (st.pct === best.st.pct && (st.decks ?? 0) > (best.st.decks ?? 0))) return { c, st };
+    return best;
+  }, null);
   const sortName = (SORTS.find(([v]) => v === sort)?.[1] ?? '').split(':')[0];
   const open1 = () => q.trim() && (setOpenNo(shown[0] ? 1 : undefined), setOpen(shown[0]?.name ?? q.trim()));
 
@@ -294,27 +333,41 @@ export function Discover(s: Shared) {
         tele={teleLine(s.binderName, [...s.mine.values()].reduce((a, b) => a + b, 0))}
         kicker={`01 // DISCOVER COMMANDERS${commanders.length ? ` · ${[...stats.values()].filter((v) => v && v.missing === 0).length} READY` : ''}`}
       />
-      <section className="discohero" aria-label="What can I build?">
-        {/* Up to tablets the eye blazes behind the title letters; wide screens give it its own cell. */}
+      {/* OVERRIDE // OS hero (the mockup's "WHAT CAN I BUILD?"): small ransom letters on a red halftone slash, the
+          flaming eye at its end (Guillermo's eye, Dec 2: one of the zine details kept), the count said to screen readers. */}
+      <section className="os-dhero" aria-label="What can I build?">
         <Title
           text="WHAT CAN I BUILD?"
           label="What can I build?"
-          size={phone ? 26 : 44}
+          size={phone ? 20 : 34}
           seed={7}
-          behind={<EyeDoodle bare />}
+          className="os-dtw"
+          behind={
+            <span className="os-deye" aria-hidden="true">
+              <EyeDoodle bare />
+            </span>
+          }
           after={
             <>
               {commanders.length > 0 && (
-                // The answer to the title, in the same cut-out letters: how many commander decks this binder can build.
-                <p className="tanswer" aria-live="polite" aria-label={shown.length === commanders.length ? `${commanders.length} commander decks you can build` : `${shown.length} of ${commanders.length} commanders shown`}>
-                  <Ransom text={shown.length === commanders.length ? `${commanders.length} DECK${commanders.length === 1 ? '' : 'S'}` : `${shown.length} OF ${commanders.length}`} size={phone ? 18 : 30} seed={23} />
-                </p>
+              <p className="tanswer vh" aria-live="polite" aria-label={shown.length === commanders.length ? `${commanders.length} commander decks you can build` : `${shown.length} of ${commanders.length} commanders shown`}>
+                {shown.length === commanders.length ? `${commanders.length} DECK${commanders.length === 1 ? '' : 'S'}` : `${shown.length} OF ${commanders.length}`}
+              </p>
               )}
+              {/* the textured black tape tagline: one of the zine details kept beside the mockup's look */}
               <p className="tagline">Your collection. Real decks. No guesswork.</p>
             </>
           }
         />
       </section>
+      {subTab === 'commanders' && top && !q.trim() && !colours.length && (
+        <TopFit
+          c={top.c}
+          st={top.st}
+          onOpen={() => (setOpenNo(shown.findIndex((x) => x.id === top.c.id) + 1 || 1), setOpen(top.c.name))}
+          onWarm={() => warmCmdr(top.c.name)}
+        />
+      )}
 
       {/* Discover finds the commander (journey step 4, Nov 28). Guided and the tag graph are stops on the deck's journey
           (START · EXPLORE · TUNE), reached from that bar, + GUIDED and Ctrl/Cmd+K; from either, this goes back. */}
@@ -353,7 +406,7 @@ export function Discover(s: Shared) {
           label="Commanders: filter, search and display"
           filter={<FilterBtn what="commanders" count={colours.length} open={sheet === 'filter'} onClick={() => setSheet('filter')} />}
           search={<SearchBox q={q} setQ={setQ} placeholder="search commanders_" ariaLabel="Search commander" />}
-          display={<DisplayBtn now={`SIZE ${zoom.toUpperCase()}`} open={sheet === 'display'} onClick={() => setSheet('display')} changed={sort === 'match' ? undefined : `sorted ${sortName.toLowerCase()}`} />}
+          display={<DisplayBtn now={view === 'rows' ? 'ROWS' : `GRID · ${zoom.toUpperCase()}`} open={sheet === 'display'} onClick={() => setSheet('display')} changed={sort === 'match' ? undefined : `sorted ${sortName.toLowerCase()}`} />}
         />
       </form>
       {sheet === 'filter' && (
@@ -407,7 +460,8 @@ export function Discover(s: Shared) {
             </button>
           }
         >
-          <Choice label="Card size" now={zoom.toUpperCase()} value={zoom} options={DISCO_SIZES} onChange={setZoom} />
+          <Choice label="View" now={view.toUpperCase()} value={view} options={DISCO_VIEWS} onChange={setView} />
+          {view === 'grid' && <Choice label="Card size" now={zoom.toUpperCase()} value={zoom} options={DISCO_SIZES} onChange={setZoom} />}
           <Choice label="Sort" now={sortName} value={sort} options={SORTS} onChange={setSort} />
         </Sheet>
       )}
@@ -437,7 +491,7 @@ export function Discover(s: Shared) {
           {q.trim() ? `None of your ${commanders.length} commanders matches “${q.trim()}”. Press Enter to open any commander by name.` : 'None of your commanders has all of these colours.'}
         </EmptyState>
       )}
-      <ul className="cgrid" data-zoom={zoom} ref={gridRef}>
+      <ul className={`cgrid${view === 'rows' ? ' os-rows' : ''}`} data-zoom={zoom} data-view={view} ref={gridRef}>
         {shown.map((c, i) => {
           const st = stats.get(c.key);
           const ready = st && st.missing === 0; // READY is kept for the build checks; this is ownership
@@ -450,25 +504,49 @@ export function Discover(s: Shared) {
                 onClick={() => (setOpenNo(i + 1), setOpen(c.name))}
                 aria-label={`${c.name}${st ? `, ${st.pct}% owned of the average EDHREC deck, ${st.missing} cards missing` : ''}`}
               >
-                <span className="cart">{c.img && <img src={c.img.replace('/small/', '/art_crop/')} alt="" loading="lazy" draggable={false} />}</span>
-                <span className="cinfo">
-                  <span className={`nm${c.ci.length >= 4 ? ' wide-pips' : ''}`}>
-                    <span>{c.name.split(' // ')[0]}</span>
-                    <Pips ci={c.ci} size={zoom === 's' ? (c.ci.length >= 4 ? 12 : 14) : zoom === 'l' ? 22 : 17} />
-                  </span>
-                  {st ? (
-                    <span className="cmatch">
-                      <b>{st.pct}%</b>
-                      <Meter pct={st.pct} label={`${st.pct}% of the average deck owned`} tone="discover" />
+                {view === 'rows' ? (
+                  <>
+                    <span className="cart os-rthumb">{c.img && <img src={c.img} alt="" loading="lazy" draggable={false} />}</span>
+                    <span className="cinfo">
+                      <span className="nm">
+                        <span>{c.name.split(' // ')[0]}</span>
+                      </span>
+                      <span className="cfoot os-mono">
+                        <Pips ci={c.ci} size={14} />
+                        <span>{st?.decks != null ? `${compactCount(st.decks)} decks avg` : st === null ? 'no EDHREC deck yet' : 'checking EDHREC…'}</span>
+                        {st && <span className={`cstate${ready ? ' ready' : ''}`}>{ready ? 'ALL OWNED' : `${st.missing} MISSING`}</span>}
+                      </span>
                     </span>
-                  ) : (
-                    <span className="own">{st === null ? 'No EDHREC deck yet' : 'Checking EDHREC…'}</span>
-                  )}
-                  <span className="cfoot">
-                    <span>{[st?.decks != null ? `${st.decks.toLocaleString()} decks avg` : '', usd(c)].filter(Boolean).join(' · ')}</span>
-                    {st && <span className={`cstate${ready ? ' ready' : ''}`}>{ready ? 'ALL OWNED' : `${st.missing} MISSING`}</span>}
-                  </span>
-                </span>
+                    {st && (
+                      <span className="cmatch">
+                        <b>{st.pct}%</b>
+                        <Meter pct={st.pct} label={`${st.pct}% of the average deck owned`} tone="discover" />
+                      </span>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <span className="cart">{c.img && <img src={c.img.replace('/small/', '/art_crop/')} alt="" loading="lazy" draggable={false} />}</span>
+                    <span className="cinfo">
+                      <span className={`nm${c.ci.length >= 4 ? ' wide-pips' : ''}`}>
+                        <span>{c.name.split(' // ')[0]}</span>
+                        <Pips ci={c.ci} size={zoom === 's' ? (c.ci.length >= 4 ? 12 : 14) : zoom === 'l' ? 22 : 17} />
+                      </span>
+                      {st ? (
+                        <span className="cmatch">
+                          <b>{st.pct}%</b>
+                          <Meter pct={st.pct} label={`${st.pct}% of the average deck owned`} tone="discover" />
+                        </span>
+                      ) : (
+                        <span className="own">{st === null ? 'No EDHREC deck yet' : 'Checking EDHREC…'}</span>
+                      )}
+                      <span className="cfoot">
+                        <span>{[st?.decks != null ? `${st.decks.toLocaleString()} decks avg` : '', usd(c)].filter(Boolean).join(' · ')}</span>
+                        {st && <span className={`cstate${ready ? ' ready' : ''}`}>{ready ? 'ALL OWNED' : `${st.missing} MISSING`}</span>}
+                      </span>
+                    </span>
+                  </>
+                )}
               </PressTile>
             </li>
           );

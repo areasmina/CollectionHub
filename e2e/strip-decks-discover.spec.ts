@@ -25,11 +25,14 @@ test('Discover on the one bar: FILTER · search · DISPLAY; sort in DISPLAY with
   await expect(disp.locator('.ob-dot')).toHaveCount(0);
   await disp.click();
   const display = page.getByRole('dialog', { name: 'Display' });
+  // the tile grid is one tap away (View: GRID), then its card size
+  await display.getByRole('group', { name: 'View' }).getByRole('button', { name: 'GRID', exact: true }).click();
+  await expect(page.locator('.cgrid')).toHaveAttribute('data-view', 'grid');
   await display.getByRole('group', { name: 'Card size' }).getByRole('button', { name: 'L', exact: true }).click();
   await expect(page.locator('.cgrid')).toHaveAttribute('data-zoom', 'l');
   await display.getByRole('group', { name: 'Sort' }).getByRole('button', { name: 'NAME A→Z' }).click();
   await display.getByRole('button', { name: 'DONE' }).click();
-  await expect(disp).toHaveText(/SIZE L/);
+  await expect(disp).toHaveText(/GRID · L/);
   await expect(disp.locator('.ob-dot')).toBeVisible();
 
   // FILTER: colour, counted on the button, a chip with N of M under the bar
