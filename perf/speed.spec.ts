@@ -87,23 +87,26 @@ test('big collection: how long the main screens take', async ({ page, context },
   const more = page.locator('button.more');
   // each SHOW MORE adds 200 cards; time the first and the last press on their own (the list grows in between)
   const tiles = page.locator('.cgrid2 > .ctile');
+  // done when the cards left went down (or the button is gone) and the new cards are drawn: a big binder draws only the
+  // cards near the screen (rowWindow.ts), so the number of cards on the page no longer tells
+  const left = async () => ((await more.count()) ? Number((await more.textContent())?.match(/\((\d+) LEFT\)/)?.[1] ?? 0) : 0);
   const press = async () => {
-    const n = await tiles.count();
+    const before = await left();
     await more.click();
-    await expect(tiles).not.toHaveCount(n);
+    await expect.poll(left, { timeout: 120_000, intervals: [50] }).toBeLessThan(before);
+    await page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)))); // drawn on screen
   };
   let presses = 0;
   await time('Collection: first SHOW MORE (+200 cards)', r, async () => {}, async () => (await press(), presses++));
   await time('Collection: SHOW MORE until every card shows', r, async () => {}, async () => {
     while (await more.isVisible()) {
-      const left = Number((await more.textContent())?.match(/\((\d+) LEFT\)/)?.[1] ?? 0);
-      if (left > 200) await press();
+      if ((await left()) > 200) await press();
       else await time('Collection: last SHOW MORE', r, async () => {}, press);
       presses++;
     }
   });
   r['Collection: SHOW MORE presses'] = presses;
-  r['Collection: cards on screen at the end'] = await tiles.count();
+  r['Collection: cards drawn at the end'] = await tiles.count();
   await time('Collection: search one card (every card showing)', r, () => search.fill('Speed Card 4321'), () =>
     expect(page.locator('.cgrid2 > .ctile')).toHaveCount(1),
   );

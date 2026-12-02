@@ -452,6 +452,13 @@ Status: **decided** · **rejected** · **parked**. Deck-building engine decision
 
 - Press and hold (2026-12-02): after a hold opens a menu, the click from lifting the finger is swallowed, wherever it lands (`swallowReleaseClick` in `src/features/shared/CardItems.tsx`). Menus open under the finger, so without this the release closed the menu or ran an item. Never for the mouse right-click or keyboard menu key, whose next click is real.
 
+- Big binders draw only the cards near the screen (2026-12-02, Guillermo chose "Faster big Collection"): once the
+  Collection grid shows more than 400 cards it keeps the rows around the screen (8 extra rows above and below) and two
+  empty spacers of exactly the right height stand in for the rest, so the page, the scroll bar and every card stay
+  where they were (`src/features/collection/rowWindow.ts`). Up to 400 cards nothing changes. List view and the
+  grouped-by-set view are not windowed yet. Trade-off: the browser's own find-in-page (Ctrl+F) only finds drawn cards;
+  the app's search finds every card. No new library: about 120 lines of our own.
+
 ## 2026-12-02: OVERRIDE // OS hybrid art direction (Guillermo)
 - Guillermo approved applying the OVERRIDE // OS mockup (Midnight Override x Cyber Zine) to the live app, in nine small
   phases, one pull request each, every merge asked first. Plan: https://claude.ai/artifact/541oxrn9DYmvPUMYEL9NZe

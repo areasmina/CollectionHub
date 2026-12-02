@@ -28,7 +28,25 @@ before and after any change that could slow big binders, and compare against the
 | Deck page: the deck's cards | 1.4 s | 0.5 s |
 | Memory in use at the end (all 10,000 cards drawn) | 464 MB | 414 MB |
 
-## What it shows
+## Faster big Collection (Dec 2): before and after
+
+Once the Collection grid shows more than 400 cards, it draws only the rows near the screen; two empty spacers of the
+right height stand in for the rest, so the page looks and scrolls the same (`src/features/collection/rowWindow.ts`,
+checked by `e2e/huge-binder.spec.ts`). Both columns were run the same day, same machine, with the same test; the test now
+waits for the cards-left count to drop instead of counting cards on the page, since that count no longer grows.
+
+| What you wait for | Phone before | Phone after | Desktop before | Desktop after |
+| --- | --- | --- | --- | --- |
+| Collection: last SHOW MORE (9,800 to 10,000 cards) | 12.6 s | 0.8 s | 2.5 s | 0.5 s |
+| Collection: SHOW MORE 50 times until all 10,000 show | 413 s | 52 s | 89 s | 26 s |
+| Collection: search one card (all 10,000 showing) | 11.5 s | 0.6 s | 1.7 s | 0.1 s |
+| Collection: first SHOW MORE (+200 cards) | 1.2 s | 1.2 s | 1.0 s | 0.6 s |
+| Cards actually drawn with all 10,000 showing | 10,000 | 66 | 10,000 | 168 |
+| Memory in use at the end | 239 MB | 62 MB | 335 MB | 51 MB |
+
+Discover, My Decks and the deck page did not change (differences are run-to-run noise, up to about a second).
+
+## What it shows (before the fix)
 
 - Discover, My Decks and the deck page stay quick even with a big binder.
 - The slow spot is the Collection once thousands of cards are on screen. Every SHOW MORE gets slower as the list
