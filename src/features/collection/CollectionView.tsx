@@ -509,11 +509,12 @@ export function Collection({
       <PageDecor seed={821} rays="18% 18%" sheet={{ side: 'right', top: 140, rot: 6 }} />
       <main className={`dpage coll${hint ? ' swipehint' : ''}`} ref={page}>
         <OsHead tele={teleLine(name, total)} kicker="03 // ARCHIVE" aside={value > 0 ? <span className="os-mono os-money">≈{money(value).replace(' est.', '')}</span> : undefined} />
-        <section className="chead2">
+        <section className="chead2 os-chero">
           <Title
-            text="COLLECTION"
+            text="YOUR COLLECTION"
             label="Collection"
-            size={phone ? 21 : 60}
+            className="os-ctw"
+            size={phone ? 19 : 34}
             seed={21}
             after={
               <>

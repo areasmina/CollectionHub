@@ -1,0 +1,77 @@
+/* OVERRIDE // OS step 7, Collection and My Decks tab rows (mockup screens 03 and 04). In layer(legacy), last.
+   YOUR COLLECTION in small ransom letters on the red halftone slash (same band as Discover), CARDS · ANALYTICS as the
+   mockup's segmented control (chassis, paper for the open tab, Space Mono), + DECK as a ghost button and IMPORT as the
+   yellow signal button. Shared with My Decks, which uses the same tab row (.dlist), so the two pages keep one look. */
+
+/* ── the title band ── */
+html .coll .chead2.os-chero { margin: 2px 0 8px !important; padding: 0 !important; }
+html .coll .chead2 .titlewrap.os-ctw {
+  position: relative !important;
+  display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 8px 12px !important;
+  padding: 14px 0 10px !important; margin: 0 !important; min-height: 0 !important;
+  background: none !important; transform: none !important;
+}
+html .coll .chead2 .titlewrap.os-ctw > .slash {
+  position: absolute !important;
+  left: -34px !important; right: 30% !important; top: 18% !important; bottom: auto !important; height: 64px !important;
+  background: radial-gradient(rgba(0, 0, 0, 0.42) 1px, transparent 1.6px) 0 0 / 4px 4px, var(--os-red) !important;
+  clip-path: polygon(0 16%, 100% 0, 95% 100%, 0 88%) !important;
+  z-index: 0 !important; transform: none !important;
+}
+html .coll .chead2 .titlewrap.os-ctw > .slash::before,
+html .coll .chead2 .titlewrap.os-ctw > .slash::after { display: none !important; }
+html .coll .chead2 .titlewrap.os-ctw > .ztitle { position: relative; z-index: 2; margin: 0 !important; }
+html .coll .chead2 .titlewrap.os-ctw > .bindermenu { position: relative; z-index: 2; }
+@media (max-width: 700px) {
+  html .coll .chead2 .titlewrap.os-ctw > .slash { right: 18% !important; height: 48px !important; }
+  /* the binder tag stays on the right: its menu opens leftward from it, so a left-edge tag would push it off screen */
+  html .coll .chead2 .titlewrap.os-ctw > .bindermenu { margin-left: auto !important; }
+}
+
+/* ── CARDS · ANALYTICS / DECKS · STATS: the mockup's .seg ── */
+html :is(.coll, .dlist) .ctabset {
+  display: inline-flex !important; gap: 0 !important; padding: 0 !important;
+  background: var(--os-chassis) !important; border: 1px solid var(--os-line) !important; border-radius: 4px !important;
+  overflow: hidden;
+}
+html :is(.coll, .dlist) .ctab,
+html .titlewrap > .titleacts .ctab {
+  min-height: 44px !important; padding: 0 14px !important; margin: 0 !important;
+  background: transparent !important; color: var(--os-mute) !important;
+  border: 0 !important; border-radius: 0 !important; box-shadow: none !important; transform: none !important;
+  font: 700 11px/1 var(--os-mono) !important; letter-spacing: 0.08em !important; text-transform: uppercase;
+}
+html :is(.coll, .dlist) .ctab + .ctab { border-left: 1px solid var(--os-line) !important; }
+html :is(.coll, .dlist) .ctab:hover { color: var(--os-paper) !important; }
+html :is(.coll, .dlist) .ctab.on,
+html .titlewrap > .titleacts .ctab.on {
+  background: var(--os-paper) !important; color: var(--os-ink) !important; border: 0 !important; box-shadow: none !important;
+}
+html :is(.coll, .dlist) .ctab .ctab-n,
+html .titlewrap > .titleacts .ctab .ctab-n {
+  background: transparent !important; color: inherit !important; padding: 0 !important; opacity: 0.7;
+  font: 700 11px/1 var(--os-mono) !important;
+}
+html :is(.coll, .dlist) .ctab .ctab-n::before { content: '· '; }
+
+/* ── page actions: + DECK ghost, IMPORT signal (mockup .zbtn.gh / .zbtn.sig) ── */
+html :is(.coll, .dlist) .slip-btn,
+html .titlewrap > .titleacts .slip-btn {
+  min-height: 44px !important; padding: 0 12px !important;
+  background: transparent !important; color: var(--os-paper) !important;
+  border: 1px solid var(--os-line) !important; border-radius: 4px !important; box-shadow: none !important;
+  font: 700 11px/1 var(--os-mono) !important; letter-spacing: 0.08em !important; transform: none !important;
+}
+html :is(.coll, .dlist) .slip-btn:hover { border-color: var(--os-paper) !important; }
+html :is(.coll, .dlist) .slip-btn.import,
+html .titlewrap > .titleacts .slip-btn.import {
+  background: var(--os-volt) !important; color: var(--os-ink) !important; border-color: var(--os-volt) !important;
+  box-shadow: 2px 2px 0 var(--os-red) !important;
+}
+html :is(.coll, .dlist) :is(.ctab, .slip-btn):focus-visible { outline: 2px solid var(--os-volt) !important; outline-offset: 2px; }
+
+/* the one-time "swipe ⇄" hint reads as a small mono tape-tag, not a red sticker */
+html :is(.coll, .dlist) .ctab-hint {
+  background: var(--os-tape-detail), var(--os-volt) !important; color: var(--os-ink) !important;
+  font: 700 10px/1 var(--os-mono) !important; letter-spacing: 0.06em !important; box-shadow: 2px 2px 0 var(--os-red) !important;
+}
