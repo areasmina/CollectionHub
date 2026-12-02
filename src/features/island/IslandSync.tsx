@@ -6,6 +6,7 @@ import { useSyncCode, useSyncState } from '../../lib/syncstate';
 import { haptic } from '../../lib/haptics';
 import { OfflinePics } from '../sync/OfflinePics';
 import { SyncBackups } from '../sync/SyncBackups';
+import { TourControls } from '../tour/TourControls';
 
 type Result = { cards: number; decks: number };
 
@@ -276,6 +277,8 @@ export function IslandSync({ onDone }: { onDone?: () => void }) {
       <SyncBackups busy={busy} />
 
       <OfflinePics />
+
+      <TourControls variant="island" onReplay={onDone} />
 
       {msg && (
         <div className="id-sync-msg-bar" role="status">

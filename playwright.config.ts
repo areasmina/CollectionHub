@@ -13,7 +13,15 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   fullyParallel: true,
   reporter: [['list']],
-  use: { baseURL: 'http://localhost:4173', serviceWorkers: 'block', colorScheme: 'dark', launchOptions },
+  // The first-run tour (src/lib/tour.ts) starts switched off in every check, so its card never covers the page under
+  // test; e2e/os-tour.spec.ts clears it to test the tour itself.
+  use: {
+    baseURL: 'http://localhost:4173',
+    serviceWorkers: 'block',
+    colorScheme: 'dark',
+    launchOptions,
+    storageState: { cookies: [], origins: [{ origin: 'http://localhost:4173', localStorage: [{ name: 'ch:tutorial', value: 'off' }] }] },
+  },
   projects: [
     { name: 'phone', use: { ...devices['Pixel 7'], launchOptions } },
     { name: 'tablet', use: { viewport: { width: 820, height: 1180 }, hasTouch: true, launchOptions } },
