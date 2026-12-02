@@ -207,7 +207,7 @@ export function mergeDeckFolders(
     const folders: string[] = [];
     for (const f of [...(m?.folders ?? []), ...(t?.folders ?? [])]) {
       const low = f.toLowerCase();
-      if (!seen.has(low)) (seen.add(low), folders.push(f));
+      if (!seen.has(low)) { seen.add(low); folders.push(f); }
     }
     const assignByName = { ...(t?.assignByName ?? {}), ...(m?.assignByName ?? {}) };
     if (folders.length || Object.keys(assignByName).length) {

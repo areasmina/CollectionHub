@@ -440,6 +440,10 @@ Status: **decided** · **rejected** · **parked**. Deck-building engine decision
   (binders, copies, swaps, bought marks) to save.
 - Every screen and part lives in `src/features/<name>/` with its styles; parts used by several screens live in
   `src/features/shared/`. `src/views/` is gone; import the real file, never a pointer file that re-exports another.
+- Code checker (step 8, Dec 2): ESLint (`eslint.config.js`, `npm run lint`) runs in CI's check job. Errors fail the
+  build; keep them at 0. Warnings (hook dependency lists, React Compiler advice, `any` on raw Scryfall/EDHREC answers)
+  are parked: fix one only with a test, because a "fix" can change behaviour. `cond && go()` and ternaries are the house
+  style; write several statements as a `{ }` block, not as a comma list. Tool versions are pinned exactly.
 - A screen file that grows past about 700 lines is split along its own parts (Guided builder: one file per step,
   `guidedDraft.ts` for what is kept between visits), without changing what the screen does.
 - The old shared stylesheets (`styles.css`, `ui.css`, `polish.css`, about 11,600 lines) are cut into 29 chapter files in

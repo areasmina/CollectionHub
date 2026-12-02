@@ -292,7 +292,6 @@ export const EyeDoodle = memo(function EyeDoodle({ bare = false }: { bare?: bool
   const yellow = '#f2c63e';
   const cream = '#f3e6c9';
   const lid = '#a8231a'; // eye lids and lashes, red like the reference
-  const iris = '#4f86c0';
   const cx = 180;
   const cy = 134;
   const tongues = (r1: number, rLong: number, rShort: number, n: number, rot: number, wob: number) =>

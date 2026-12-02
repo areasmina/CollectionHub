@@ -55,7 +55,7 @@ const GZIP = 1;
 export async function seal(data: unknown, k: Keys): Promise<Uint8Array> {
   let body = enc.encode(JSON.stringify(data));
   let flags = 0;
-  if (typeof CompressionStream === 'function') (body = await pipe(body, new CompressionStream('gzip'))), (flags |= GZIP);
+  if (typeof CompressionStream === 'function') { body = await pipe(body, new CompressionStream('gzip')); flags |= GZIP; }
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: enc.encode(k.id) }, k.key, body as BufferSource));
   const out = new Uint8Array(2 + 12 + ct.length);

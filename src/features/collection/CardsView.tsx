@@ -207,7 +207,7 @@ const RemoveBtn = ({ e }: { e: Entry }) => (
 function Items({ list, cards, view, onMenu, onPick, used, tints, freeOf }: { list: Entry[]; cards: Map<string, Card>; view: string; onMenu?: MenuFn; onPick?: (e: Entry) => void; used?: Map<string, string[]>; tints?: Map<string, string[]>; freeOf?: (name: string) => number }) {
   const pick = (e: Entry) => (onPick ? () => (haptic('open'), onPick(e)) : undefined);
   // In your active decks: a small mark under the name ("in 2 decks · 1 free", the deck names on hover).
-  const useMark = (e: Entry) => {
+  const markOf = (e: Entry) => {
     const ds = used?.get(norm(e.name));
     if (!ds?.length) return null;
     const free = freeOf?.(e.name);
@@ -243,7 +243,7 @@ function Items({ list, cards, view, onMenu, onPick, used, tints, freeOf }: { lis
               {/* Can lead a deck: a crown on the price sticker, nothing else (Guillermo, Nov 15 — the COMMANDER tape
                   repeated what Discover already tells you, and took a corner of the art to say it) */}
               <PriceLink card={priced(cards.get(e.cardId), e.foil)} tape={e.cardId} crown={cmd(e)} />
-              {useMark(e)}
+              {markOf(e)}
               <Tally e={e} />
             </span>
           </MenuLi>
@@ -267,7 +267,7 @@ function Items({ list, cards, view, onMenu, onPick, used, tints, freeOf }: { lis
             <span className="cn">
               <b>{e.name}</b>
               <span>{setLine(e)}</span>
-              {useMark(e)}
+              {markOf(e)}
             </span>
             <PriceLink card={priced(cards.get(e.cardId), e.foil)} tape={e.cardId} />
             <RemoveBtn e={e} />

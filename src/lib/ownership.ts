@@ -56,7 +56,7 @@ export function calculateDeckOwnership(
     ownedElsewhere += elsewhere;
     missingToBuy += toBuy;
 
-    let status: CardOwnershipBreakdown['status'] = 'complete';
+    let status: CardOwnershipBreakdown['status'];
     if (here === needed) {
       status = 'complete';
     } else if (here > 0) {

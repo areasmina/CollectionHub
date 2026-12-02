@@ -5,7 +5,7 @@ import { CardSpin } from './features/shared/CardSpin';
 import { BrandMark } from './features/brand/BrandMark';
 import { NavRansom } from './features/brand/NavRansom';
 import { ownedMap } from './lib/compare';
-import { db, type Card } from './lib/db';
+import { db } from './lib/db';
 import { norm } from './lib/names';
 import { Discover } from './features/discover/Discover';
 import {
@@ -330,14 +330,15 @@ export default function App() {
   const goTab = (t: Tab) => void canLeave().then((ok) => ok && (setTab(t), window.scrollTo(0, 0)));
   const profiles = useLiveQuery(() => db.profiles.toArray(), []) ?? [];
   const myDecks = useLiveQuery(() => db.decks.where('profile').equals(profile).toArray(), [profile]) ?? [];
-  const cmdrCards =
-    useLiveQuery(
-      async () =>
-        new Map(
-          (await db.cards.where('key').anyOf(myDecks.map((d) => norm(d.commander ?? '')).filter(Boolean)).toArray()).map((c) => [c.key, c]),
-        ),
-      [myDecks],
-    ) ?? new Map<string, Card>();
+  // Unused, but kept on purpose (tidy-up audit, Dec 1): taking this live query out shifts the desktop commander hero by
+  // about 1px, because it changes when the first render settles. Remove it only together with a screenshot check.
+  useLiveQuery(
+    async () =>
+      new Map(
+        (await db.cards.where('key').anyOf(myDecks.map((d) => norm(d.commander ?? '')).filter(Boolean)).toArray()).map((c) => [c.key, c]),
+      ),
+    [myDecks],
+  );
   const entries = useLiveQuery(() => db.entries.toArray(), []) ?? [];
   // Binders: one by default, more when you add them (Collection's binder menu). The "other" binder is the next one,
   // for "in Binder 2" marks; with one binder there is none.

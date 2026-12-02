@@ -31,17 +31,17 @@ export function parseCsv(text: string, delim = ','): string[][] {
   for (let i = 0; i < text.length; i++) {
     const ch = text[i];
     if (quoted) {
-      if (ch === '"' && text[i + 1] === '"') (cell += '"'), i++;
+      if (ch === '"' && text[i + 1] === '"') { cell += '"'; i++; }
       else if (ch === '"') quoted = false;
       else cell += ch;
     } else if (ch === '"') quoted = true;
-    else if (ch === delim) row.push(cell), (cell = '');
+    else if (ch === delim) { row.push(cell); cell = ''; }
     else if (ch === '\n' || ch === '\r') {
       if (ch === '\r' && text[i + 1] === '\n') i++;
-      row.push(cell), out.push(row), (row = []), (cell = '');
+      row.push(cell); out.push(row); row = []; cell = '';
     } else cell += ch;
   }
-  if (cell || row.length) row.push(cell), out.push(row);
+  if (cell || row.length) { row.push(cell); out.push(row); }
   return out.filter((r) => r.some((c) => c.trim()));
 }
 
@@ -115,7 +115,7 @@ function parseText(text: string): Parsed {
     // "Commander: Thrasios, Triton Hero + Tymna the Weaver" (one line, one or two commanders)
     const cl = /^commanders?:\s*(.+)$/i.exec(s);
     if (cl) {
-      for (const n of cl[1].split(/\s+\+\s+/)) rows.push({ name: n.trim(), qty: 1, section: 'Commander' }), blockOf.push(block);
+      for (const n of cl[1].split(/\s+\+\s+/)) { rows.push({ name: n.trim(), qty: 1, section: 'Commander' }); blockOf.push(block); }
       return;
     }
     // MTGO / Arena sideboard prefix: "SB: 1 Force of Will"
@@ -160,7 +160,7 @@ function parseText(text: string): Parsed {
 
 /** Detects ManaBox CSV, other CSVs with a name column, or a text list (Moxfield / Archidekt / plain). */
 export function parseImport(input: string): Parsed {
-  const text = input.replace(/^﻿/, '');
+  const text = input.replace(/^\uFEFF/, '');
   const first = text.split(/\r?\n/, 1)[0] ?? '';
   const delim = first.includes('\t') ? '\t' : first.includes(';') && !first.includes(',') ? ';' : ',';
   return parseCsvImport(text, delim) ?? parseText(text);

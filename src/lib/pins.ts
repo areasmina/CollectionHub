@@ -125,7 +125,7 @@ export function withPins(f: { inc: string[]; exc: string[] }, p: Pins, max = PIN
   const add = (list: string[], more: string[]) => {
     const seen = new Set(list.map(norm));
     const out = [...list];
-    for (const n of more.filter((x) => !BASIC.test(x) && !seen.has(norm(x))).slice(0, max)) (seen.add(norm(n)), out.push(n));
+    for (const n of more.filter((x) => !BASIC.test(x) && !seen.has(norm(x))).slice(0, max)) { seen.add(norm(n)); out.push(n); }
     return out;
   };
   return { inc: add(f.inc, p.in), exc: add(f.exc, p.out) };

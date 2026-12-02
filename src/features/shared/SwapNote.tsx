@@ -147,8 +147,8 @@ export function SwapNote({
       const f = [...box.current.querySelectorAll<HTMLElement>('button:not([disabled]), input, a[href]')];
       if (!f.length) return;
       const [first, last] = [f[0], f[f.length - 1]];
-      if (e.shiftKey && (document.activeElement === first || document.activeElement === box.current)) (e.preventDefault(), last.focus());
-      else if (!e.shiftKey && document.activeElement === last) (e.preventDefault(), first.focus());
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === box.current)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     };
     document.addEventListener('keydown', key);
     return () => (document.removeEventListener('keydown', key), back?.focus?.({ preventScroll: true }));
@@ -204,7 +204,7 @@ export function SwapNote({
           onDrop={(e) => {
             const card = e.dataTransfer.getData('text/x-card');
             setOver(false);
-            if (card) (e.preventDefault(), haptic('success'), setQ(''), onPick(card));
+            if (card) { e.preventDefault(); haptic('success'); setQ(''); onPick(card); }
           }}
         >
           {shown && <img src={shown} alt="" />}

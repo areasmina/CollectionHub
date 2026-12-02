@@ -344,9 +344,9 @@ export function balanceDeck(o: {
 
       const best = scored[0];
       let addName: string | undefined = best?.sub.name;
-      let parts: Part[] = best?.res.parts ?? [];
-      let incl = best?.sub.incl;
-      let lift = best?.sub.lift;
+      const parts: Part[] = best?.res.parts ?? [];
+      const incl = best?.sub.incl;
+      const lift = best?.sub.lift;
 
       if (!addName && cat.key === 'lands') {
         addName = pickBasic(identity, basicIdx++);

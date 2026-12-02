@@ -153,7 +153,7 @@ function planRepath(lists: string[], entries: Entry[], from: string, to: string)
   const next: string[] = [];
   for (const l of lists) {
     const p = isWithin(l, from) ? swap(l) : l;
-    if (!seen.has(p.toLowerCase())) seen.add(p.toLowerCase()), next.push(p);
+    if (!seen.has(p.toLowerCase())) { seen.add(p.toLowerCase()); next.push(p); }
   }
   const moves = new Map<number, string | undefined>();
   for (const e of entries) if (e.id != null && isWithin(e.list, from)) moves.set(e.id, swap(e.list!));
