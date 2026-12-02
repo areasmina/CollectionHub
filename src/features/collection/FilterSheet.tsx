@@ -80,7 +80,7 @@ export function FilterButton({
           </div>
           <div className="fs-group">
             <span className="lbl">Show</span>
-            <div className="fs-row">
+            <div className="fs-row shows">
               {(Object.keys(SHOW_LABEL) as Show[]).filter((s) => s !== 'all').map((s) => (
                 <button key={s} type="button" className="u-chip" aria-pressed={filter.show === s} onClick={() => pick('show', s)}>
                   {SHOW_LABEL[s]}

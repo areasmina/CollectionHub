@@ -65,3 +65,16 @@ html .ob-sheet .fs-foot .u-btn.ghost:disabled { color: var(--os-mute) !important
 html .ob-sheet .fs-foot .u-btn.primary {
   background: var(--os-volt) !important; color: var(--os-ink) !important; border: 0 !important; box-shadow: 2px 2px 0 var(--os-red) !important;
 }
+
+/* SHOW and MANA VALUE keep to one line (Guillermo, Dec 2): when the chips don't fit they scroll sideways, with a
+   fade on the right edge as the hint that there is more. No visible scrollbar; touch, trackpad and Shift+wheel scroll it. */
+html .ob-sheet .fs-body { grid-template-columns: minmax(0, 1fr) !important; } /* the scrolling rows must not widen the sheet */
+html .ob-sheet .fs-row:is(.shows, .mvs) {
+  display: flex !important; flex-wrap: nowrap !important; overflow-x: auto !important; overflow-y: hidden !important;
+  scroll-snap-type: x proximity; overscroll-behavior-x: contain; scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+  padding-right: 28px !important;
+}
+html .ob-sheet .fs-row:is(.shows, .mvs)::-webkit-scrollbar { display: none; }
+html .ob-sheet .fs-row:is(.shows, .mvs) > .u-chip { flex: 0 0 auto !important; white-space: nowrap !important; scroll-snap-align: start; }

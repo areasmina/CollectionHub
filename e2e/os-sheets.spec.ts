@@ -37,3 +37,25 @@ test('DISPLAY // MATRIX: chosen option on paper, long sort names wrap inside the
     expect(fits, `${await b.textContent()} spills out of its cell`).toBe(true);
   }
 });
+
+// Guillermo (Dec 2): SHOW and MANA VALUE stay on one line; when they don't fit they scroll sideways.
+test('FILTER: SHOW and MANA VALUE are one line each and scroll sideways when they do not fit', async ({ page }) => {
+  await page.getByRole('button', { name: /^Filter/ }).first().click();
+  const sheet = page.locator('.ob-sheet');
+  for (const sel of ['.fs-row.shows', '.fs-row.mvs']) {
+    const row = sheet.locator(sel);
+    const tops = await row.locator('.u-chip').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+    expect(new Set(tops).size, sel).toBe(1);
+    const { sw, cw } = await row.evaluate((e) => ({ sw: e.scrollWidth, cw: e.clientWidth }));
+    if (sw > cw) {
+      await row.evaluate((e) => (e.scrollLeft = e.scrollWidth));
+      expect(await row.evaluate((e) => e.scrollLeft), sel).toBeGreaterThan(0);
+      const last = row.locator('.u-chip').last();
+      await expect(last).toBeInViewport();
+      await last.click(); // the last chip is reachable and still works
+      await expect(last).toHaveAttribute('aria-pressed', 'true');
+    }
+  }
+  const ruler = await sheet.evaluate((e) => e.scrollWidth <= e.clientWidth + 1);
+  expect(ruler).toBe(true); // the sheet itself never scrolls sideways
+});
