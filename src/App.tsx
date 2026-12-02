@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { CardSpin } from './features/shared/CardSpin';
 import { BrandMark } from './features/brand/BrandMark';
+import { NavRansom } from './features/brand/NavRansom';
 import { ownedMap } from './lib/compare';
 import { db, type Card } from './lib/db';
 import { norm } from './lib/names';
@@ -57,6 +58,8 @@ idle(() => {
 type Tab = 'discover' | 'collection' | 'decks';
 // Three core sections: DISCOVER (commanders you can build), DECKS (your saved decks and the Forge), and COLLECTION (your binder).
 const NAV: [Tab, string][] = [['discover', 'DISCOVER'], ['decks', 'DECKS'], ['collection', 'COLLECTION']];
+/** Each tab's ransom tiles are seeded, so the active tab always gets the same cut-outs. */
+const NAV_SEEDS: Record<string, number> = { discover: 11, decks: 47, collection: 29 };
 // Opened with a sync link (…/#sync/<code>): offer to link this device. The code is taken out of the address bar right away.
 const incomingCode = typeof location !== 'undefined' ? codeFromHash(location.hash) : '';
 if (incomingCode) history.replaceState(null, '', location.pathname + location.search);
@@ -477,6 +480,9 @@ export default function App() {
             />
           )}
         </div>
+        {/* OVERRIDE // OS: two strips of masking tape hold the flat paper bar down (decoration only) */}
+        <span className="os-navtape l" aria-hidden="true" />
+        <span className="os-navtape r" aria-hidden="true" />
 
         {/* Crisp text content container (never distorted) */}
         <div className="island-content">
@@ -586,6 +592,7 @@ export default function App() {
                 {NAV.map(([t, label]) => (
                   <button
                     key={t}
+                    style={{ '--n': label.length } as React.CSSProperties}
                     aria-current={here(t) ? 'page' : undefined}
                     onPointerDown={onIslandDown(t)}
                     onClick={() => {
@@ -596,7 +603,8 @@ export default function App() {
                       else goTab(t);
                     }}
                   >
-                    {label}
+                    <span className="navtx">{label}</span>
+                    {here(t) && <NavRansom text={label} seed={NAV_SEEDS[t]} />}
                   </button>
                 ))}
               </div>
@@ -660,7 +668,21 @@ export default function App() {
                     }
                   }}
                 />
-                <span className="sync-lbl">{syncLabel}</span>
+                {islandActivity ? (
+                  <span className="sync-lbl">{syncLabel}</span>
+                ) : (
+                  <>
+                    {/* OVERRIDE // OS: the sync symbol says it in less room than the word; the state stays readable
+                        in the light's colour, the spinning symbol while syncing, and the label for screen readers. */}
+                    <svg className={`sync-ico${currentCode && syncSt.status === 'syncing' ? ' spin' : ''}`} width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+                      <path d="M21 12a9 9 0 0 0-15.5-6.36L3 8" />
+                      <path d="M3 3v5h5" />
+                      <path d="M3 12a9 9 0 0 0 15.5 6.36L21 16" />
+                      <path d="M16 16h5v5" />
+                    </svg>
+                    <span className="sync-lbl vh">{syncLabel}</span>
+                  </>
+                )}
               </div>
             );
           })()}
