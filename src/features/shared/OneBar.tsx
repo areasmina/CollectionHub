@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { haptic } from '../../lib/haptics';
 import { swipeCloses, swipeOffset } from '../../lib/swipe';
-import { Ransom } from './zine';
 import './one-bar.css';
 
 /*
@@ -102,12 +101,15 @@ export function Choice<T extends string>({ label, value, options, onChange, now 
 
 const PHONE = '(max-width: 700px)';
 
+/** The mockup's sheet heads: FILTER … → "FILTER // PARAMS", DISPLAY → "DISPLAY // MATRIX"; anything else as given. */
+const sheetHead = (title: string) => (/^FILTER\b/.test(title) ? 'FILTER // PARAMS' : /^DISPLAY\b/.test(title) ? 'DISPLAY // MATRIX' : title);
+
 /**
  * The one sheet both buttons open: in the page body (not inside the sticky bar, whose layer would put it under the
  * bottom nav), over a dimmed page. ✕, Escape or a tap on the dimmed page closes it; on a phone so does a swipe down
  * on its top edge. Focus moves into it and goes back to the button that opened it.
  */
-export function Sheet({ title, seed, label, onClose, children, foot, className = '' }: { title: string; seed: number; label: string; onClose: () => void; children: ReactNode; foot?: ReactNode; className?: string }) {
+export function Sheet({ title, seed: _seed, label, onClose, children, foot, className = '' }: { title: string; seed: number; label: string; onClose: () => void; children: ReactNode; foot?: ReactNode; className?: string }) {
   const closeBtn = useRef<HTMLButtonElement>(null);
   const drag = useRef<{ y: number; t: number; id: number } | null>(null);
   const [dy, setDy] = useState(0);
@@ -148,9 +150,10 @@ export function Sheet({ title, seed, label, onClose, children, foot, className =
       >
         <div className="nh ob-grab" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
           <span className="ob-handle" aria-hidden="true" />
-          <span aria-hidden="true">
-            <Ransom text={title} size={24} seed={seed} />
-          </span>
+          {/* OVERRIDE // OS (step 9): the mockup's mono sheet head, "FILTER // PARAMS" and "DISPLAY // MATRIX" */}
+          <b className="ob-ttl" aria-hidden="true">
+            {sheetHead(title)}
+          </b>
           <button ref={closeBtn} type="button" className="close" onClick={onClose} aria-label={`Close ${label.toLowerCase()}`}>
             ✕
           </button>
