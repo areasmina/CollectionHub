@@ -1,0 +1,484 @@
+/* ---------- Collection analytics (roadmap P2.5): same zine frame as the rest — torn cards, Anton numbers,
+   typewriter labels. Quiet content, loud frame ---------- */
+.apanel .agrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+.apanel .acard h3 {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--u-red, #e60012);
+  font: 400 16px/1 var(--an, Anton, sans-serif);
+  letter-spacing: 0.08em;
+  color: #fff;
+}
+.apanel .abars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.apanel .abar {
+  display: grid;
+  grid-template-columns: minmax(66px, auto) minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 26px;
+}
+.apanel .atrend {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+.apanel .atrend b {
+  font: 400 clamp(30px, 4vw, 42px)/1 var(--an, Anton, sans-serif);
+  color: #fff;
+}
+/* Readings (Phase 2, Nov 23): a row of label + number pairs, the number loud, the label quiet; used by AT A GLANCE
+   and beside the WORTH OVER TIME line. Money stays plain white here: the yellow tape belongs to price stickers. */
+.apanel .areads {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: 8px 24px;
+  margin: 0 0 12px;
+}
+
+/* ---------- Collection: CARDS | ANALYTICS tabs (Guillermo, Nov 15) ----------
+   The binder is what this page promises, so cards open first and nothing pushes them down the screen. The tab bar is
+   one torn strip: two stamps on the left, + DECK and IMPORT on the right, all on one line at every width. */
+:is(.coll, .dlist) .ctabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 12px;
+  padding: 4px;
+  background: #0d0d10;
+  background-image: none;
+  border: 1px solid #23232a;
+  border-radius: 6px;
+  box-shadow: none;
+}
+:is(.coll, .dlist) .ctabset {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  min-width: 0;
+}
+:is(.coll, .dlist) .ctab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: #a8a8b6;
+  font: 400 14px var(--an, 'Anton', sans-serif);
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transform: none;
+  transition: color 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+}
+:is(.coll, .dlist) .ctab + .ctab {
+  transform: none;
+}
+:is(.coll, .dlist) .ctab:hover,
+:is(.coll, .dlist) .ctab:focus-visible {
+  color: #fff;
+  border-color: var(--u-red, #e60012);
+}
+:is(.coll, .dlist) .ctab.on {
+  background: #e60012;
+  border-color: #e60012;
+  color: #ffffff;
+  box-shadow: none;
+}
+:is(.coll, .dlist) .ctab .ctab-n {
+  font: 400 11px var(--u-mono, monospace);
+  letter-spacing: 0.04em;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.35);
+  color: #ffffff;
+}
+:is(.coll, .dlist) .ctab:not(.on) .ctab-n {
+  background: #1c1c24;
+  color: #9a9aa8;
+}
+:is(.coll, .dlist) .ctab-acts {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+@media (max-width: 420px) {
+  :is(.coll, .dlist) .ctab {
+    padding: 0 10px;
+    font-size: 14px;
+  }
+  :is(.coll, .dlist) .ctab-acts .slip-btn {
+    padding: 0 10px;
+  }
+}
+
+/* ── Dynamic Island: frosted glass by default (Guillermo, Nov 15) ──
+   Not pure black any more: a matte, slightly glossy pane you can see the page through, so the island reads as a thing
+   floating over the cards rather than a hole punched in them. The gloss is one soft highlight along the top edge and a
+   hairline rim; where a browser cannot blur behind an element, it falls back to near-solid ink so the text stays
+   readable. Everything else about the island (its shape, its moves, its dock, its content) is untouched. */
+.pillnav .island-membrane {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.03) 44%, rgba(0, 0, 0, 0.14)),
+    rgba(12, 12, 14, 0.56) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+  backdrop-filter: blur(18px) saturate(1.35);
+  box-shadow:
+    0 14px 34px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.3),
+    0 0 0 1px rgba(255, 255, 255, 0.1) !important;
+}
+/* Open (a panel with words in it) leans denser, so reading never fights the page behind it. */
+.pillnav.open .island-membrane {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02) 44%, rgba(0, 0, 0, 0.16)),
+    rgba(10, 10, 12, 0.82) !important;
+}
+@supports not ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) {
+  .pillnav .island-membrane,
+  .pillnav.open .island-membrane {
+    background: rgba(13, 13, 15, 0.94) !important;
+  }
+}
+
+/* ── The section rail, ManaBox style (Guillermo, Nov 15) ──
+   Icons instead of CRE / INS / SOR, a narrower lane so the cards get the width back (reading the cards is what matters
+   while building), see-through so a card never disappears behind it, and dormant until the list moves: it comes up on
+   scroll, on hover and on focus, then fades back. Height stays a full tap target. */
+/* Round 3: no lane at all. The rail floats over the cards, see-through enough to read a card through it, and is
+   barely there until the list moves, so the full width belongs to the cards. */
+.jrail > button > .jicon {
+  width: 15px;
+  height: 15px;
+  display: block;
+}
+
+/* ── Collection: lists, search and view controls as one block (Guillermo, Nov 15) ──
+   The ALL / UNLISTED / + NEW LIST ribbon used to float on its own, with a gap before the search bar and another before
+   the view row: three separate things doing one job. They now share a frame, divided by hairlines, so the eye reads
+   one control panel and the cards start higher up the screen. */
+
+/* ── Deck colour: one rainbow wheel (Guillermo, Nov 15) ──
+   The block of swatches and the separate CUSTOM SHADE box are gone. The circle is the whole control: hue round the
+   rim, white in the middle, the deck's current colour as the dot at its centre, and its hex underneath so a colour can
+   be read back. Big enough to hit with a thumb at every width. */
+
+/* ── The Forge toolbar, one cohesive bar (Guillermo, Nov 15) ──
+   In the Forge the card list shares the width with ANALYSIS and SUGGESTIONS, so the one bar had more in it than it
+   could hold: the ownership chips spilled over the ⋮ button, the search box was squeezed to a sliver (its magnifier
+   ended up sitting on the sort menu) and nothing lined up. It now takes the shape it already takes on phones: a first
+   row of ⋮ · search · sort, and one quiet row under it for the chips, the view buttons and SIZE, which slides
+   sideways when there is more than fits. */
+
+/* ── The deck header: tighter around the ACTIVE badge (Guillermo, Nov 15) ──
+   The name, the ACTIVE badge, the facts line and the links stood a full step apart, which left a band of dead space
+   beside the badge and made the four lines read as four separate things instead of one header. They close up by a
+   notch each: still four lines, one block. */
+.forgemain .vhero .vname,
+.dhero .vname {
+  gap: 6px !important;
+}
+.dhero .vinfo {
+  gap: var(--s2, 8px);
+}
+.dhero .vmeta {
+  gap: 6px 14px;
+}
+.dhero .vmatch {
+  margin-top: 2px;
+}
+
+/* ── My Decks: a calmer deck tile and one control row (Guillermo, Nov 15) ──
+   The tile said the same deck five times over: name, match, tags, facts, ALL OWNED, NOT LEGAL, each on a line of its
+   own. Now the facts and the owned mark share one line, the tags keep to one line, and NOT LEGAL is a tape on the
+   card's corner where the warning belongs — the picture gets the room back. SIZE joins the filter row instead of
+   floating over the decks. */
+.dgrid .dtile .cfoot {
+  flex-wrap: nowrap;
+  min-width: 0;
+  justify-content: space-between;
+}
+.dgrid .dtile .dtags {
+  flex-wrap: nowrap;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent);
+}
+.dgrid .dtile .dtags > * {
+  flex: 0 0 auto;
+}
+/* NOT LEGAL moves onto the card's corner: a tape, like COMMANDER on a collection card */
+/* On a phone the deck tiles are three across, so the facts line gets its own row again rather than being cut, and the
+   NOT LEGAL tape keeps just the warning (the reason is still read out and shown on a press). */
+@media (max-width: 700px) {
+  .dgrid .dtile .dlegal i + i {
+    display: none;
+  }
+}
+/* SIZE stays in reach on the right while the status chips slide beside it without overlap */
+
+/* ── The ⋮ on a card tile (Guillermo, Nov 15) ──
+   The three dots stay where they are, on the art's right edge, but they no longer wait to be found: they sit on a
+   narrow opaque strip hard against the card's border, quiet enough to ignore while reading the card and solid enough
+   to see on any art. */
+.ztile > .morebtn,
+.ztile .tacts > .morebtn,
+.ztile:not(.ctile) .tacts > .morebtn,
+.ztile.ctile > .morebtn {
+  right: 0;
+  background: none;
+  text-shadow: none;
+  font-size: 22px;
+  isolation: isolate;
+}
+/* the dark strip is only as wide as the dots; the button itself stays a full 44px to tap */
+.ztile > .morebtn::before,
+.ztile .tacts > .morebtn::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 1px;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 38px;
+  border-radius: 3px;
+  background: #0b0b0d;
+  z-index: -1;
+}
+.ztile:hover > .morebtn,
+.ztile:focus-within > .morebtn,
+.ztile:hover .tacts > .morebtn,
+.ztile:focus-within .tacts > .morebtn {
+  opacity: 1;
+}
+@media (hover: none) {
+  .ztile > .morebtn,
+  .ztile .tacts > .morebtn {
+    opacity: 0.72;
+    transform: none;
+  }
+}
+
+/* ---------- Forge, phones (Guillermo, Nov 15: "bar breaks when you move up looks bad") ----------
+   The FORGE bar pins at the top the moment you scroll, but the CARDS · ANALYSIS · TO BUY tabs only pin once they
+   reach the bar's underside. For those few pixels of travel a window opened between the two, and the deck's cost
+   line slid through it, which read as a broken second bar. The cost line now parks behind the bar instead, so the
+   two bars meet as one block and nothing passes between them. */
+
+/* ── Collection: one cohesive top block, ManaBox style (Guillermo, Nov 15) ──
+   "The menu and boxes there should be more cohesive… that marked area is using space we can use for our cards."
+   The tabs, the list ribbon and the search/view row were three framed boxes with gaps between them, and the title
+   took a third of a phone screen before the binder even started. They are now one panel: a single frame around the
+   stack, hairlines instead of three borders, and everything a notch tighter, so the cards start near the top the way
+   they do in ManaBox. Nothing was removed: every control is still on the same screen. */
+:is(.coll, .dlist) .ctabs:has(+ .coll-listbar) {
+  margin-bottom: 0;
+  border-bottom: 0;
+  box-shadow: none;
+}
+:is(.coll, .dlist) .ctabs:has(+ .coll-listbar) + .coll-listbar {
+  margin: 0 !important;
+  border-top: 1px solid #2a2a33;
+  border-bottom: 0;
+  box-shadow: none;
+}
+@media (max-width: 700px) {
+  /* The title keeps its ransom letters, at the size a phone can spare, and the binder tag moves up beside them
+     instead of taking a line of its own. */
+  .coll .chead2 .titlewrap {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    max-width: 100%;
+    overflow: visible;
+  }
+  /* The tag names the binder; the word BINDER above it only said the same thing twice. */
+  /* The tag now sits at the right end of the title, so its menu hangs from that end and stays on the screen. */
+}
+
+/* ── Collection: swipe between CARDS and ANALYTICS (Guillermo, Nov 15) ──
+   "How will people know they can do that?" The tabs stay on screen, so the swipe is only ever a shortcut; and the
+   first time a binder opens on a device the block leans once and says swipe, which shows the move instead of hiding
+   it in a help page. A tap on either tab, or one swipe, and the hint never returns. */
+:is(.coll, .dlist) .ctabs {
+  position: relative;
+}
+:is(.coll, .dlist) .ctab-hint {
+  position: absolute;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  background: var(--u-red, #e60012);
+  color: #fff;
+  font: 400 11px var(--u-mono, monospace);
+  letter-spacing: 0.1em;
+  transform: rotate(-1.5deg);
+  animation: collhintin 0.3s ease both;
+}
+@keyframes collhintin {
+  from {
+    opacity: 0;
+    transform: rotate(-1.5deg) translateX(-6px);
+  }
+}
+@keyframes collnudge {
+  0%,
+  62%,
+  100% {
+    transform: translateX(0);
+  }
+  22% {
+    transform: translateX(-14px);
+  }
+  44% {
+    transform: translateX(4px);
+  }
+}
+
+/* ── The island really is glass now, and its panel is a bubble of the same stuff (Guillermo, Nov 15) ──
+   "I don't see frosted glass applied, looks black still": the bar itself and each docked shape were still painting
+   solid black behind the frosted pane, so the blur had nothing to show. The nav is clear, every dock shares one
+   frosted membrane, and the sync panel is that same glass with a little tail pointing back at the island, so the two
+   read as one thing rather than a black box floating near a black bar. */
+.pillnav {
+  background: transparent !important;
+}
+.pillnav.dock-top .island-membrane,
+.pillnav.dock-bottom .island-membrane,
+.pillnav.dock-left .island-membrane,
+.pillnav.dock-right .island-membrane,
+.pillnav.floating .island-membrane,
+.pillnav.collapsed .island-membrane {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.03) 44%, rgba(0, 0, 0, 0.14)),
+    rgba(12, 12, 14, 0.56) !important;
+}
+.pillnav.open.dock-top .island-membrane,
+.pillnav.open.dock-bottom .island-membrane,
+.pillnav.open.dock-left .island-membrane,
+.pillnav.open.dock-right .island-membrane,
+.pillnav.open.floating .island-membrane {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02) 44%, rgba(0, 0, 0, 0.16)),
+    rgba(10, 10, 12, 0.82) !important;
+}
+@supports not ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) {
+  .pillnav .island-membrane,
+  .pillnav.dock-top .island-membrane,
+  .pillnav.dock-bottom .island-membrane,
+  .pillnav.dock-left .island-membrane,
+  .pillnav.dock-right .island-membrane,
+  .pillnav.floating .island-membrane,
+  .pillnav.collapsed .island-membrane,
+  .pillnav.open .island-membrane {
+    background: rgba(13, 13, 15, 0.94) !important;
+  }
+}
+/* The panel: the island's own glass, a hair denser because it holds words, with a tail into the bar. */
+.island-drawer {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02) 40%, rgba(0, 0, 0, 0.18)),
+    rgba(12, 12, 14, 0.74) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(1.3);
+  backdrop-filter: blur(22px) saturate(1.3);
+}
+.island-drawer::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  background: inherit;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  pointer-events: none;
+}
+.pillnav.dock-bottom .island-drawer {
+  bottom: calc(100% + 7px);
+}
+.pillnav.dock-bottom .island-drawer::after {
+  bottom: -9px;
+  transform: translateX(-50%) rotate(45deg);
+  border-top: 0;
+  border-left: 0;
+}
+.pillnav.dock-top .island-drawer {
+  top: calc(100% + 7px);
+}
+.pillnav.dock-top .island-drawer::after {
+  top: -9px;
+  transform: translateX(-50%) rotate(45deg);
+  border-bottom: 0;
+  border-right: 0;
+}
+.pillnav.dock-left .island-drawer::after,
+.pillnav.dock-right .island-drawer::after,
+.pillnav.floating .island-drawer::after {
+  display: none;
+}
+@supports not ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) {
+  .island-drawer {
+    background: rgba(13, 13, 15, 0.96) !important;
+  }
+}
+/* The docked shapes and the two corner "ears" painted their own black, which is what the glass was sitting on. */
+.pillnav.dock-top,
+.pillnav.dock-bottom,
+.pillnav.dock-left,
+.pillnav.dock-right,
+.pillnav.floating,
+.pillnav.collapsed {
+  background: transparent !important;
+}
+.pillnav.dock-top::before {
+  background: radial-gradient(circle at 0 16px, transparent 16px, rgba(12, 12, 14, 0.62) 16px);
+}
+.pillnav.dock-top::after {
+  background: radial-gradient(circle at 16px 16px, transparent 16px, rgba(12, 12, 14, 0.62) 16px);
+}
+.pillnav.dock-bottom::before {
+  background: radial-gradient(circle at 0 0, transparent 16px, rgba(12, 12, 14, 0.62) 16px);
+}
+.pillnav.dock-bottom::after {
+  background: radial-gradient(circle at 16px 0, transparent 16px, rgba(12, 12, 14, 0.62) 16px);
+}
+
+/* ── The Forge bar and the suggestions tab, slimmer (Guillermo, Nov 15) ──
+   Both were thick bands of mostly empty ink across a phone screen. The bar is now as tall as the buttons it holds,
+   and the suggestions sheet lost its empty pull strip: the handle moved onto the tab row itself (still a 44px pull
+   area, in the gap between SUGGESTIONS and TO BUY), with a small arrow when the sheet is down so it is plain that
+   there is a panel to pull up. Everything they held is still there. */
+@media (max-width: 700px) {
+  html.forging .fsugg .fgrab {
+    min-height: 44px !important;
+    margin: 0 !important;
+    padding-top: 3px !important;
+    justify-content: flex-start !important;
+    gap: 1px !important;
+  }
+}
+

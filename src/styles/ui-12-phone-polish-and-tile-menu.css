@@ -1,0 +1,161 @@
+/* ==========================================================================
+   Phone polish, Nov 11 (Guillermo's screenshots): the Collection header
+   spaces evenly on every device, the sort and tag rows scroll sideways, and
+   deck tiles get the punk look (tape labels, Anton names).
+   ========================================================================== */
+
+/* Collection header: no tilt on phones (the tilts made the tiles look misaligned),
+   and nothing wider than the screen. Inline transforms need !important to lose. */
+@media (max-width: 700px) {
+  :is(.coll, .dlist) .stat,
+  .coll .slip {
+    transform: none !important;
+  }
+}
+
+/* Sort row (Discover) and tag row (Decks): one line that scrolls side to side. */
+.disc .sorts,
+.decktagpills {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  padding-bottom: 6px;
+}
+.disc .sorts > *,
+.decktagpills > * {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+}
+
+/* Deck tiles: a clear grid, Anton names, tape labels for the state. */
+.dgrid.cgrid {
+  gap: var(--s4);
+}
+.dgrid .dtile .nm b {
+  font-family: var(--u-display);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  line-height: 1.05;
+}
+
+/* ==========================================================================
+   Deck section on phones (Guillermo, Nov 11, round 2): the new-deck buttons sit in
+   the ribbon section, a size button, three cards across at small size, the deck
+   page starts higher, and nothing runs off the phone screen.
+   ========================================================================== */
+/* Inside the info panel: the buttons take their own full-width row, no box of their own. */
+
+@media (max-width: 700px) {
+  /* Small cards: three across, less text on each tile. */
+
+  /* The deck page starts right under the header: no big gap above the card and title. */
+  /* The status row wraps instead of running off the screen. */
+  .dstrip,
+  .dstrip > * {
+    max-width: 100%;
+    min-width: 0;
+  }
+  .dacts {
+    flex-wrap: wrap;
+  }
+  .vhero .vname h1 {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* Pictures and icons never wider than the phone. */
+  main img,
+  main svg {
+    max-width: 100%;
+  }
+}
+
+
+/* Collection on phones: the SIZE button stays on the bar (the view pills still go to the ⋮ menu). */
+
+/* Jump rail (ManaBox idea, Interface precision): a slim column of section tags beside a long card list. Content, not
+   frame: flat carbon, hairline outline, condensed mono tags, no tape or tilt. The lit tag is inverse (not red: red is
+   the one primary action). It rides beside the list (sticky) so it never covers a card row. */
+.lists:has(> .jrail-wrap) {
+  position: relative;
+}
+.lists > .jrail-wrap {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+.jrail > button {
+  min-height: var(--tap);
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--u-line);
+  background: transparent;
+  color: var(--u-muted);
+  font: 700 10px/1 'Space Mono', monospace;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+.jrail > button:first-child {
+  border-top: 0;
+}
+.jrail > button:hover,
+.jrail > button:focus-visible {
+  color: var(--u-text);
+}
+.jrail > button[aria-current='true'] {
+  background: var(--u-text);
+  color: var(--u-ink);
+}
+/* Many sections (mana value groups) on a short phone: tighter rows so the whole rail stays on screen. */
+/* Phones: the deck list lives in the swipe cube, which is its own scroller, so sticky can't hold the rail there. It is
+   pinned to the screen's right edge instead and shows only while the CARDS face is on screen. */
+
+/* ==========================================================================
+   Discover tile menu (right-click / press and hold a commander tile): the card menu's look (.cardmenu), plus the
+   tile's stat line under the name and the three outside sites on one row.
+   ========================================================================== */
+.disc .ccard {
+  -webkit-touch-callout: none; /* press and hold opens the tile menu, not the browser's image menu */
+  -webkit-user-select: none;
+  user-select: none;
+}
+.tilemenu .mh .mstat {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--u-mono, monospace);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #fffa55;
+}
+.tilemenu li > button:disabled {
+  opacity: 0.45 !important;
+  cursor: not-allowed !important;
+}
+.tilemenu li > button:disabled:hover {
+  background: transparent !important;
+  color: #e0e0ea !important;
+}
+.tilemenu li.tlinks {
+  display: flex;
+  gap: 6px;
+}
+.tilemenu li.tlinks > a {
+  flex: 1 1 0;
+  min-width: 0;
+  justify-content: center !important;
+  gap: 4px;
+  padding-left: 4px !important;
+  padding-right: 4px !important;
+  border-color: #343444 !important;
+}
+.tilemenu li.tlinks > a .cmenu-main {
+  font-size: 12px !important;
+  letter-spacing: 0.01em !important;
+}
+

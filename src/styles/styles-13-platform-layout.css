@@ -1,0 +1,181 @@
+/* ===== Platform Space & Layout Pass (Phone / Tablet / Desktop) ===== */
+
+/* 4. Add a Deck entry points: always reachable even when 0 decks exist */
+
+/* 1. Desktop (1200px+): wider stage, denser commander grid, multi-column open card categories, scrollable workbench */
+@media (min-width: 1200px) {
+  main {
+    /* The stage follows the screen instead of stopping at a fixed column: never narrower than the old 1640px frame,
+       otherwise the viewport minus a 56px breathing gutter on each side, capped at 2280px so a 4K screen does not
+       stretch a row past reading comfort. The decorative sheets and sprays sit behind this (main is z-index 1), so
+       they cost no usable space. (Guillermo, Nov 15: "we need to ensure maximum space capabilities in any type of screen".) */
+    max-width: max(1640px, min(calc(100vw - 112px), 2280px));
+    padding: 0 32px calc(var(--sp6, 32px) + 96px);
+  }
+
+  /* Open grid categories flow side-by-side (Moxfield-style) so 1–3 card groups share rows; collapsed groups or list views stay full-width */
+  .deckgrid > .lists > details.cat[open]:has(> ul.zgrid) {
+    flex: 1 1 auto;
+    min-width: 280px;
+    max-width: 100%;
+  }
+  .deckgrid > .lists > details.cat:not([open]) {
+    flex: 1 1 100%;
+    min-width: 100%;
+  }
+  /* Workbench sidebar: wider, sticky, and independently scrollable for long suggestion lists */
+  .dside {
+    flex: 0 0 380px;
+    position: sticky;
+    top: 16px;
+  }
+
+  /* Collection stats strip: 4 columns in a single clean row */
+
+  /* Commander settings strip: Match, Readiness/Fit, and Built Around share the top row cleanly */
+
+}
+
+/* 2. Tablet & Small Laptop (701px–1199px): side-by-side split workbench instead of stacking 20 suggestions above the deck */
+@media (min-width: 701px) and (max-width: 1199px) {
+  .deckgrid {
+    flex-wrap: nowrap;
+    gap: 16px;
+  }
+  .deckgrid > .lists {
+    flex: 1 1 0;
+    min-width: 0;
+    column-gap: 12px;
+    row-gap: 14px;
+  }
+  .dside,
+  .deckgrid > .receipt {
+    order: 0;
+    flex: 0 0 250px;
+    max-width: 250px;
+    position: sticky;
+    top: 14px;
+  }
+
+  /* Open grid categories can also share rows on tablet when small */
+  .deckgrid > .lists > details.cat[open]:has(> ul.zgrid) {
+    flex: 1 1 calc(50% - 16px);
+    min-width: 160px;
+    max-width: calc(50% - 6px);
+  }
+  .deckgrid > .lists > details.cat > summary {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .deckgrid > .lists > details.cat:not([open]) {
+    flex: 1 1 100%;
+    min-width: 100%;
+  }
+  /* Collection stats: 2x2 grid on tablet */
+
+}
+
+/* 3. Phones (<= 700px): un-cramp the Forge viewport, rescue card visibility, clean headers */
+@media (max-width: 700px) {
+  /* Suppress native browser long-press menu overlay */
+  .cardmenu,
+.cardmenu *,
+.ctile,
+.crow,
+.ztile,
+.xart,
+.timg {
+    -webkit-touch-callout: none !important;
+    user-select: none;
+  }
+
+  /* Compact header on Collection and My Decks */
+
+  /* Compact My Decks action row */
+
+  .shortalert {
+    margin: 8px 0;
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+  .shortalert.chip summary {
+    min-height: 32px;
+    padding: 4px 10px;
+    gap: 6px;
+    font-size: 12px;
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .shortalert.chip summary b {
+    font-size: 13px;
+  }
+  .shortalert.chip summary span {
+    display: inline !important;
+    font-size: 11px;
+    opacity: 0.9;
+  }
+
+  /* Pill navigation: sleek 42px on phones so it never dominates screen */
+
+  /* RESCUE THE FORGE: Compact header on mobile (title stays visible for tests & navigation) */
+
+  /* In the Forge, place the analysis box below the cards instead of squishing them */
+  html.forging .deckgrid > .dside {
+    order: 1;
+    margin-top: 16px;
+  }
+  /* Slim 28px forge hint */
+
+  /* When forging, .forgetop and .fmeters stick; toolbar scrolls naturally */
+  html.forging .dtools.tbar,
+  html.forging .lists > .dtools.tbar {
+    position: relative;
+    top: auto;
+    z-index: 10;
+  }
+
+  /* Tighter Commander strip on phones */
+
+  .vtiles {
+    margin: 2px 0;
+  }
+  .vtile > summary {
+    min-height: 48px;
+    padding: 4px 8px;
+  }
+
+}
+
+/* 5. Separate MY DECKS from Collection Import + Deck-list guard in Collection Import */
+
+/* ==========================================================================
+   6. Cohesive UI & UX Overhaul:
+      - Commander & Forge action bar (.cactions)
+      - Instant 1-click toolbar controls (.tquick / .qsegs)
+      - MY DECKS top workbench bar (.decksbar / .decksactions)
+   ========================================================================== */
+
+/* Commander strip primary actions (Forge & Edit, Build 100 from Binder, Owned Only) */
+
+/* Quick 1-click segmented pills right inside .tbar on desktop/tablet (> 900px) */
+
+/* Keep .tbar strictly single-row (<= 52px) on narrower viewports */
+/* Keep quick buttons visible and horizontally scrollable */
+
+/* MY DECKS top header bar + instant actions */
+
+
+/* Said aloud, never drawn: the live copy count inside the quantity pill (the diamonds carry it on screen). */
+.u-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

@@ -1,0 +1,243 @@
+/* ── ROUND 5 · ONE PANEL, ONE LANGUAGE (Guillermo, Nov 15) ─────────────────────────────────────────────
+   The options sheet ended in a row of three dropdowns that repeated the bar's own buttons and spoke a
+   different visual language from everything above them. The dropdowns are gone. Every setting in the sheet
+   is now a line of chips that scrolls sideways, so the panel reads as one list of choices top to bottom,
+   and the sheet's one commit button sits on a fixed footer instead of floating beside a text field. */
+/* the same fade the theme row uses, so a row that runs past the edge says so */
+/* the chosen one is the only loud thing in the row: red tape, black letters */
+/* on a phone every chip is still a full thumb target (the sheet's own rule) */
+/* SHOW is the bar's ALL / OWNED / MISSING buttons wherever the bar has room for them: there it is not repeated here */
+
+/* The footer: always on the bottom edge of the sheet, APPLY taking the width it deserves */
+/* the PIN / WITHOUT fields now own their row entirely, one under the other */
+
+/* ── ROUND 5 · THE COLLECTION TOP IS ONE BLOCK, NOT FIVE (Guillermo, Nov 15) ───────────────────────────
+   The circled area: tabs, + DECK / IMPORT, the list ribbon, the search and the tool row each kept their own
+   air, so the binder began a third of the way down the screen. They are now four lanes of the same height
+   inside the one frame, divided by hairlines instead of gaps, and the lane that was empty on the right of
+   the tools (the sort) takes that space so its words read in full. Nothing moved out of reach. */
+@media (max-width: 700px) {
+  :is(.coll, .dlist) .ctabs { margin: 4px 0 0 !important; padding: 3px 4px !important; gap: 4px !important; }
+  :is(.coll, .dlist) .ctab { min-height: 44px !important; padding: 0 8px !important; font-size: 13px !important; }
+  :is(.coll, .dlist) .ctab-acts { gap: 4px !important; }
+  :is(.coll, .dlist) .ctab-acts .slip-btn { min-height: 44px !important; padding: 0 8px !important; font-size: 12.5px !important; }
+  /* the tool lane: view, size, ⋮, filter, then the sort taking the rest of the line */
+}
+/* The lanes are flush now, so the first-run tag can't hang on a seam without covering a control: while it shows,
+   the tabs lane opens a strip of its own for it, at every width, and that strip goes away with the tag. */
+
+/* The GEAR and BUY UNDER tiles kept the full-size segmented control's 58px frame while their buttons were shrunk to
+   28px inside the sheet, which left an empty white band under each one. The frame now takes the height of the tiles. */
+.tbar .fbody .segs button { height: 36px !important; min-height: 36px !important; border: 1px solid #2c2c36 !important; border-radius: 999px !important; }
+@media (max-width: 699px) {
+  .tbar .fbody .segs button { height: 44px !important; min-height: 44px !important; }
+}
+
+/* Tablet and desktop keep the same four flush lanes; only the air inside them is larger than a phone's. */
+@media (min-width: 701px) {
+  :is(.coll, .dlist) .ctabs { margin: 8px 0 0 !important; padding: 5px 6px !important; }
+}
+
+/* A panel longer than the screen scrolls inside itself, with its footer riding the bottom edge, rather than running
+   off the window (the options sheet gained rows when the dropdowns became chip lines). */
+
+/* ── ROUND 6 · THE TITLE BAND CARRIES THE PAGE'S OWN BUTTONS (Guillermo, Nov 15) ──────────────────────
+   "Make those buttons part of My Decks, like the binder button in Collection." The ransom band is wide and
+   mostly empty on a desktop, so the page's own actions ride it: Collection's CARDS / ANALYTICS and
+   + DECK / IMPORT, and My Decks' + NEW BLANK DECK / IMPORT DECK / SHOW STATS. Each page gets a whole row
+   back. On a phone there is no room beside the letters, so Collection keeps its own lane there. */
+.titlewrap .titleacts {
+  position: relative; /* the red band is absolutely placed, so the buttons must be painted over it */
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-left: 18px;
+  vertical-align: middle;
+}
+/* SHOW STATS is a real button up here: ui.css turns .dfold inert on wide screens for the deck panel's static
+   DETAILS label, and the overview's button used to be rescued by a .dribbon rule it no longer sits inside. */
+.titlewrap > .titleacts .dfold {
+  pointer-events: auto !important;
+  cursor: pointer !important;
+}
+.titlewrap > .titleacts :is(.u-btn, .slip-btn, .dfold, .ctab) {
+  min-height: 44px; /* the app's tap target, band or no band */
+  font-size: 12.5px;
+  letter-spacing: 0.06em;
+}
+/* the title line becomes one row: letters on the left, buttons after them, everything on the band.
+   Collection only moves its tabs and buttons up there above 700px, so a phone's title block keeps its own layout. */
+@media (min-width: 701px) {
+  .coll .chead2 .titlewrap > .ztitle { flex: 0 0 auto; }
+}
+@media (max-width: 700px) {
+  /* a phone reads the title first and the buttons under it, still inside the band */
+  .titlewrap .titleacts { margin-left: 0; gap: 6px; }
+  .titlewrap > .titleacts :is(.u-btn, .slip-btn, .dfold) { min-height: 44px; font-size: 12px; }
+}
+
+/* On the red band the buttons read as taped labels, not as buttons on a dark page: ink for the loud one, paper for
+   the quiet ones, so every word keeps its contrast against the red. */
+.titlewrap > .titleacts { flex-wrap: nowrap; }
+.titlewrap > .titleacts .u-btn.primary,
+.titlewrap > .titleacts .ctab.on,
+.titlewrap > .titleacts .slip-btn.import {
+  background: #e60012 !important;
+  color: #ffffff !important;
+  border: 1px solid #ff4d5a !important;
+  border-radius: 4px !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45) !important;
+}
+.titlewrap > .titleacts :is(.u-btn, .slip-btn, .dfold, .ctab):not(.primary):not(.on):not(.import) {
+  background: #111115 !important;
+  color: #e4e4ee !important;
+  border: 1px solid #2e2e3a !important;
+  border-radius: 4px !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45) !important;
+}
+.titlewrap > .titleacts > * + *,
+.titlewrap > .titleacts .ctabset { gap: 6px; }
+.titlewrap > .titleacts .ctab { transform: none; }
+.titlewrap > .titleacts .ctab .ctab-n { background: #1c1c24; color: #9a9aa8; }
+.titlewrap > .titleacts .ctab.on .ctab-n { background: rgba(0, 0, 0, 0.35); color: #ffffff; }
+
+/* The white outline around the Collection block goes (Guillermo, Nov 15, image 3, and again for phones on his
+   merge note: "I still see the white line charts in mobile"): the frame was drawing a box around a toolbar.
+   The lanes keep their hairlines and their ink, at every width. */
+@media (max-width: 700px) {
+  :is(.coll, .dlist) .ctabs,
+  .coll .coll-listbar,
+  .dpage.coll #cpane-cards .collbar {
+    border: 0 !important;
+    border-top: 1px solid #23232a !important;
+    box-shadow: none !important;
+    background: #0d0d10 !important;
+  }
+  :is(.coll, .dlist) .ctabs { border-top: 0 !important; border-radius: 6px 6px 0 0 !important; }
+  .dpage.coll #cpane-cards .collbar { border-radius: 0 0 6px 6px !important; }
+}
+@media (min-width: 701px) {
+  :is(.coll, .dlist) .ctabs:has(+ .coll-listbar) + .coll-listbar,
+  .coll .coll-listbar,
+  .dpage.coll .ctabs:has(+ .coll-listbar) ~ #cpane-cards .collbar,
+  .dpage.coll #cpane-cards .collbar {
+    border: 0 !important;
+    border-top: 1px solid #23232a !important;
+    box-shadow: none !important;
+    background: #0d0d10 !important;
+  }
+}
+
+/* ── ROUND 6 · THE SYNC BUBBLE READS LIKE THE ISLAND (Guillermo, Nov 15: "the font here is hard to read") ──
+   The sync drawer already used the island's two faces, but at 10–12px in four shades of grey, so the sentences in it
+   (last synced, what the code is for, what sync does) were the quietest text in the app. Same faces, same ink, one
+   step up in size and contrast: display for the things you press, mono for the things you read. Nothing moves. */
+.id-sync-status-title {
+  font-size: 13px !important;
+  letter-spacing: 0.06em !important;
+}
+.id-sync-status-sub {
+  font-size: 12.5px !important;
+  line-height: 1.35 !important;
+  color: #c9c9d4 !important;
+}
+.id-sync-desc {
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+  color: #d4d4de !important;
+}
+.id-sync-code-label {
+  font-size: 11.5px !important;
+  color: #c2c2d0 !important;
+}
+.id-sync-privacy {
+  font-size: 11px !important;
+  color: #8f8f9e !important;
+}
+.id-code-mono {
+  font-size: 15px !important;
+}
+.id-sync-divider span,
+.id-sync-conflict-box p,
+.id-sync-msg {
+  font-size: 12.5px !important;
+  line-height: 1.45 !important;
+  color: #cccdd8 !important;
+}
+
+/* ── ROUND 6 · THE DECK HEADER LOSES ITS BLACK BAR ──────────────────────────────────────────────
+   Guillermo, Nov 15: "price value can be moved below to the squares… remove black bar… we can move the forge bar
+   to where the price bar is now, we can save some space that way."
+   The stand-ins count and the deck's price are now a fourth square beside READINESS · BRACKET FIT · SALT LEVEL,
+   so the full-width ink band under the hero is gone and everything below it — the Forge bar included — rises into
+   its place. The strip itself stays (it still carries TO BUY, BEST FOR MY CARDS and FORGE) but it is now just a row
+   of buttons on the page, with no band, no borders and no height of its own. */
+@media (min-width: 900px) {
+  .vhero .vtiles.hasnote {
+    grid-auto-flow: row !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(230px, 1.25fr) !important;
+    max-width: 1000px !important;
+  }
+}
+@media (max-width: 899px) {
+  .vhero .vtiles.hasnote {
+    grid-auto-flow: row !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+/* the band is gone on the commander's deck page: no ink, no rules, no fixed height, and nothing to stick to.
+   A saved deck's own page keeps its strip for now: its price and shortage lines still live there. */
+main.dpage:not(.forgemain) .dstrip {
+  background: transparent !important;
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  position: static !important;
+  padding: 8px 0 0 !important;
+}
+/* nothing in the row at all (the Forge hides the buttons and the status line is empty): no row */
+main.dpage:not(.forgemain) .dstrip:not(:has(.dacts > *)):not(:has(.dstatus > *)) {
+  display: none !important;
+}
+
+/* ── ROUND 6 · THE TWO SIDE PANELS, OPEN AND CLOSED ─────────────────────────────────────────────
+   Guillermo, Nov 15: "expand and contract buttons… where they are positioned are messing up with the value and info
+   in the charts"; "when contracted it is hard to read or understand at all".
+   Open: the title keeps its own line with the button beside it, and the number (MATCH 61%, how many cards fit) drops
+   to the line under it, so nothing is ever printed on top of a value.
+   Closed: the rail is wide enough to read — a stack of labelled numbers, not squeezed display letters. */
+
+/* the closed rail: wide enough for words, and quiet */
+
+/* the combo lines under the meters: the deck's own text, quiet, two to a line at most */
+.fm-combos li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font: 400 12px/1.3 var(--u-mono, monospace);
+  color: var(--u-text, #fff);
+  border-left: 2px solid var(--u-line2, #2c2c34);
+  padding-left: 8px;
+}
+/* "your decks:" never runs past one line, however many you keep with this commander. The names wrap rather than
+   running off a phone's screen, so the +N more button is always reachable. */
+
+/* The chart cards lose their white outline too (same note): a chart is read, not framed. They keep the ink, the
+   halftone dots, the hard shadow and the tilt that tie them to the stat tiles — only the white line goes. */
+
+/* An island that has gone away is see-through and slid off its edge, but a sliver of it stays inside the screen (it
+   rests a few px in from the edge). Invisible, it must not eat the tap meant for the button underneath it. */
+.pillnav.away,
+.pillnav.away * {
+  pointer-events: none !important;
+}
+/* …and it slides the whole way out, so no part of it is left inside the screen at all. */
+.pillnav.dock-top.away { transform: translate(-50%, calc(-100% - 24px)) !important; }
+.pillnav.dock-bottom.away { transform: translate(-50%, calc(100% + 24px)) !important; }
+.pillnav.dock-left.away { transform: translate(calc(-100% - 24px), -50%) !important; }
+.pillnav.dock-right.away { transform: translate(calc(100% + 24px), -50%) !important; }
+

@@ -1,0 +1,654 @@
+/* ===== One toolbar everywhere (Nov 6): SEARCH · GROUP / SORT / FILTERS · grid / list, in one frame, the same bar as the
+   Collection's. Segments are split by thin rules; dropdowns open below the bar. ===== */
+.lists > .dtools {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 0;
+  position: relative;
+  margin: 0 0 var(--sp3);
+  border: 3px solid var(--text);
+  background: var(--bg);
+}
+.lists > .dtools > * {
+  margin: 0;
+}
+.lists > .dtools > * + * {
+  border-left: 1px solid #3a3a3a;
+}
+.lists > .dtools > .tsearch {
+  flex: 1 1 auto;
+  min-width: 140px;
+  border-top: 0;
+  border-bottom: 0;
+  border-right: 0;
+  box-shadow: none;
+}
+.lists > .dtools > .sbox.pick {
+  flex: 0 1 auto;
+  min-width: 0;
+  border-top: 0;
+  border-bottom: 0;
+  border-right: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.lists > .dtools > .sbox.pick select {
+  background: transparent;
+  color: var(--text);
+}
+.lists > .dtools > .sbox.pick .arrow {
+  background: transparent;
+}
+@media (max-width: 700px) {
+  /* phones: SEARCH takes the first row, the rest share the second */
+  .lists > .dtools {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .lists > .dtools > .tsearch {
+    flex-basis: 100%;
+    border-left: 0;
+    border-bottom: 1px solid #3a3a3a;
+  }
+  .lists > .dtools > .tsearch .tab {
+    display: none;
+  }
+  .lists > .dtools > .tsearch + * {
+    border-left: 0;
+  }
+  .lists > .dtools > .sbox.pick {
+    flex: 1 1 0;
+  }
+}
+/* commander header: the rank strip sits in the same row as the colour pips */
+
+/* Compact strip (Nov 6): match bar and built-around share a row on wide screens; tighter padding; slimmer bar */
+
+/* One price sticker everywhere: deck and commander tiles use Collection's yellow tape on the art's top-right corner.
+   Cards you own: folded back, it peels on while you hover or focus the card. Cards to buy: always on. */
+.ztile > .price.tapey {
+  position: absolute;
+  z-index: 5;
+  top: -10px;
+  right: -8px;
+  font-size: 12px;
+  padding: 1px 8px;
+  color: #141414;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.6);
+  transform: rotate(4deg);
+}
+.ztile.owned > .price.tapey {
+  transform-origin: 100% 50%;
+  transform: perspective(240px) rotate(4deg) rotateY(-95deg);
+  clip-path: inset(0 0 0 100%);
+  transition: transform 0.32s cubic-bezier(0.2, 1.4, 0.4, 1), clip-path 0.22s ease-out;
+}
+.ztile.owned:hover > .price.tapey,
+.ztile.owned:focus-within > .price.tapey {
+  transform: perspective(240px) rotate(4deg) rotateY(0deg);
+  clip-path: inset(0 0 0 0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ztile.owned > .price.tapey { transition: none; }
+}
+@media (hover: none) {
+  .ztile.owned > .price.tapey {
+    transform: rotate(4deg) scale(0.85);
+    clip-path: none;
+  }
+}
+/* ⋯ moves to the art's top-left so it never sits under the sticker (same as Collection) */
+.ztile:not(.ctile) .tacts > .morebtn {
+  left: 8px;
+  right: auto;
+}
+/* list rows: the tape sits inline, like Collection's list */
+
+/* Owner's rule (Nov 6), app-wide: a card tile has no name title outside the card; the name is read on the card itself.
+   (The name stays for screen readers.) Price and copy pips sit on the card, shown on hover or when the card is selected. */
+.ztile > .tname,
+.ctile > .tname {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+/* price: hidden at rest everywhere (cards to buy too), peels on with hover / selection */
+.ztile > .price.tapey,
+.ztile.owned > .price.tapey,
+.ctile .cart > .price {
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: 100% 50%;
+  transform: perspective(240px) rotate(4deg) rotateY(-95deg);
+  clip-path: inset(0 0 0 100%);
+  transition: transform 0.32s cubic-bezier(0.2, 1.4, 0.4, 1), clip-path 0.22s ease-out, opacity 0.1s linear;
+}
+.ztile:hover > .price.tapey,
+.ztile:focus-within > .price.tapey,
+.ctile:hover .cart > .price,
+.ctile:focus-within .cart > .price {
+  opacity: 1;
+  pointer-events: auto;
+  transform: perspective(240px) rotate(4deg) rotateY(0deg);
+  clip-path: inset(0 0 0 0);
+}
+@media (hover: none) {
+  .ztile:hover > .price.tapey,
+  .ctile:hover .cart > .price {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .ztile:focus-within > .price.tapey,
+  .ctile:focus-within .cart > .price {
+    opacity: 1;
+    pointer-events: auto;
+    transform: rotate(4deg);
+    clip-path: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ztile > .price.tapey,
+  .ctile .cart > .price {
+    transition: opacity 0.1s linear;
+  }
+}
+/* copy pips: inside the card, over the bottom of the art, on hover / selection */
+
+/* Card Collection on a phone held upright: the title wraps onto two lines, search gets a full row, tools a row below */
+@media (max-width: 600px) {
+  .collbar > .colltitle {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .collbar > .cardopts.tools1 {
+    flex-wrap: wrap;
+  }
+  .collbar > .cardopts.tools1 > .sbox {
+    flex: 1 1 100%;
+    border-bottom: 1px solid #3a3a3a;
+  }
+  .collbar > .cardopts.tools1 > .sbox input {
+    font-size: 16px; /* readable, and stops iOS zooming in */
+    min-height: 44px;
+  }
+  }
+/* the binder switch next to the binder's name */
+/* $$$ never wraps onto two lines */
+
+/* WILDCARD: one seeded pick with evidence, on the commander page */
+
+/* Cards not legal in Commander (Scryfall's legality): a hazard tape on the tile, a tag on the line */
+.ztile .bannedtape { position: absolute; left: -6px; right: -6px; top: 42%; z-index: 3; padding: 3px 0; text-align: center; font-weight: 900; letter-spacing: 0.14em; color: #141414; background: repeating-linear-gradient(-45deg, #ffd400 0 12px, #141414 12px 24px); transform: rotate(-8deg); pointer-events: none; text-shadow: 0 0 3px #ffd400, 0 0 3px #ffd400; }
+/* Cross-device round (brief items 16–20) */
+/* 16. The floating pill nav never covers the end of a page (welcome step 3 on phones) */
+main {
+  padding-bottom: calc(var(--sp6, 48px) + 96px);
+}
+/* 17–18. Decoration never sits behind text: the empty-binder line sits on paper, the credits and the tagline on ink */
+
+.credits {
+  z-index: 3;
+  background: var(--bg);
+  margin-bottom: 120px; /* clear of the pill nav */
+}
+
+/* 19. With nothing to filter, only the search shows (no FILTERS heading, sort or colours) */
+
+/* 20. Tablets: the eye on the logo, behind the letters, kept to the title's height */
+@media (min-width: 701px) and (max-width: 1024px) {
+  .titlewrap > .eyedoodle {
+    width: 46%;
+    left: 74%;
+    top: 50%;
+  }
+}
+
+/* ===== Clean-up round (Nov 6, owner's phone feedback): one slim tool bar, stacked groups, quiet ⋮, binder menu ===== */
+/* Card groups: every group is a full-width row (collapsed ones no longer squeeze side by side); one line each:
+   ▸ NAME (count) ……… ≈price · owned */
+.deckgrid > .lists > details.cat,
+.deckgrid > .lists > details.cat:has(> ul.zlist) {
+  flex: 1 1 100%;
+  min-width: 100%;
+}
+.deckgrid > .lists > details.cat > summary,
+.cat > summary {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--sp2, 8px);
+  width: auto;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 0 4px;
+  border-bottom: 1px solid #555;
+}
+.cat > summary .h,
+.cat > summary .h + * {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cat > summary .h {
+  font-size: 18px;
+  flex: 0 1 auto;
+}
+.cat > summary .dots {
+  flex: 1 1 8px;
+}
+.cat > summary .gval,
+.cat > summary .n {
+  flex: none;
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--muted);
+}
+@media (max-width: 700px) {
+  .cat > summary .h + * {
+    margin-left: 0;
+    flex-basis: auto;
+  }
+}
+
+/* The one tool bar: a single slim row everywhere: [ search ……… ][ now ⋮ ] */
+.dtools.tbar,
+.lists > .dtools.tbar {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 0;
+  position: sticky;
+  top: 6px;
+  z-index: 30;
+  width: 100%;
+  margin: 0 0 var(--sp3, 12px);
+  border: 2px solid var(--text);
+  background: var(--bg);
+  box-shadow: 4px 4px 0 var(--accent);
+}
+.dtools.tbar > .tsearch input {
+  height: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 16px;
+  width: 100%;
+}
+@keyframes tbdrop {
+  from {
+    transform: translateY(-6px);
+    opacity: 0;
+  }
+}
+.optrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.optrow > .lbl {
+  flex: 0 0 64px;
+  font-family: var(--an);
+  font-size: 14px;
+  letter-spacing: 1px;
+  color: var(--muted);
+}
+.tbar .fbody .cfilter {
+  flex-wrap: wrap;
+}
+/* the Collection bar sits under the CARD COLLECTION title, one row */
+.collbar {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+/* ⋮ on cards: no circle, three small vertical dots on the art's right edge, only on hover or when the card is selected */
+.ztile > .morebtn,
+.ztile .tacts > .morebtn,
+.ztile:not(.ctile) .tacts > .morebtn,
+.ztile.ctile > .morebtn {
+  position: absolute;
+  top: 28%;
+  left: auto;
+  width: 28px;
+  height: 40px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  backdrop-filter: none;
+  box-shadow: none;
+  color: #fff;
+  line-height: 40px;
+  font-weight: 900;
+  transform: none;
+  z-index: 4;
+}
+@media (hover: none) {
+  .ztile:focus-within > .morebtn,
+  .ztile:focus-within .tacts > .morebtn {
+    opacity: 1;
+  }
+}
+
+/* BUILT AROUND: the chips wrap onto a second line instead of running off the edge */
+
+/* Group by set: one slim line per set: ▸ icon NAME …… CODE · count */
+.setgroups {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.cat.setgrp > summary {
+  min-height: 40px;
+  padding: 0 4px;
+  border: 0;
+  border-bottom: 1px solid #333;
+  background: none;
+  gap: 10px;
+}
+.cat.setgrp > summary:hover {
+  background: #161616;
+}
+.cat.setgrp[open] > summary {
+  border-bottom-color: var(--accent);
+}
+.cat.setgrp > summary .seticon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  filter: invert(1);
+  opacity: 0.85;
+}
+.cat.setgrp > summary .h {
+  flex: 1 1 auto;
+  font-size: 15px;
+  letter-spacing: 0.5px;
+}
+.cat.setgrp > summary .n {
+  font-family: var(--se);
+  font-size: 12px;
+}
+.cat.setgrp.empty > summary {
+  opacity: 0.5;
+}
+
+/* The binder control: name ▾ opens switch / new / rename / sync / haptics / reset / delete */
+.bindermenu {
+  position: relative;
+  display: inline-block;
+  margin-top: 10px;
+  max-width: 100%;
+}
+.bmbtn {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 4px 14px;
+  background: var(--kraft, #c9a77c);
+  color: #141414;
+  border: 2px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--accent);
+  cursor: pointer;
+  transform: rotate(-1deg);
+}
+.bmbtn .lbl {
+  font-family: var(--an);
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+.bmbtn b {
+  font-family: var(--se);
+  font-weight: 400;
+  font-size: 20px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ADD / REPLACE: one slim row */
+
+/* The pill: no hamburger; the back arrow grows out of the pill when needed; the page you're on pops in */
+
+@keyframes pbackin {
+  from {
+    width: 0;
+    opacity: 0;
+  }
+  to {
+    width: 48px;
+    opacity: 1;
+  }
+}
+
+@keyframes pillpop {
+  from {
+    transform: scale(0.8) skewX(-8deg);
+  }
+}
+
+/* the bar's own sizes win over older .fsheet / .sbox widths on every page */
+.tbar .fbody .segs button {
+  font-size: 16px;
+}
+.cat.setgrp > summary .seticon:not(img) {
+  display: none;
+}
+
+/* Collection dashboard fold (Nov 6): counts, worth, decks and import in one closed-by-default fold */
+
+@keyframes dashin {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+/* the decks row scrolls sideways and ends with SEE ALL */
+
+/* Phones: the eye sits a little further right so its art shows past the letters */
+/* Phones: the logo moves up, no empty black band above it (owner's call, Nov 6) */
+
+/* A) Coverage line under the tool bar: where the 99 comes from */
+.lists > .bnote {
+  flex: 1 1 100%;
+  width: 100%;
+  margin: 6px 0 10px;
+  font-family: var(--se);
+  font-size: 13px;
+  color: var(--text, #f1ebdc);
+  opacity: 0.85;
+}
+
+/* D) BUY UNDER: a buy suggestion over the cap stays listed, struck lightly and marked */
+.receipt li.over .nm {
+  opacity: 0.6;
+}
+.receipt li.over .overcap {
+  font-weight: 700;
+}
+/* C) "in <deck>" chip on a swap suggestion: small, grey, the deck's colour dot; only when another deck uses the copy */
+.inchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  padding: 1px 6px;
+  border: 1px solid #555;
+  background: #222;
+  color: #bbb;
+  font-family: var(--se);
+  font-size: 11px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.inchip > i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--dc, #888);
+}
+/* B) The receipt flips: TO BUY on the front, PULL (cards to take from your binder) on the back, plus PRINT */
+.receipt .rflip {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  gap: 6px;
+  margin: 0 0 8px;
+}
+.receipt .rflip button {
+  min-height: 36px;
+  padding: 2px 10px;
+  border: 2px solid #141414;
+  background: transparent;
+  color: #141414;
+  font-family: var(--an);
+  font-size: 14px;
+  cursor: pointer;
+}
+.receipt .rflip button[aria-pressed='true'] {
+  background: #141414;
+  color: #f1ebdc;
+}
+@keyframes rflip {
+  from {
+    transform: rotateY(90deg);
+  }
+}
+@media print {
+  html.printing body * {
+    visibility: hidden !important;
+  }
+  html.printing .receipt {
+    position: absolute !important;
+    inset: 0 auto auto 0 !important;
+    width: 100% !important;
+    transform: none !important;
+    box-shadow: none !important;
+    background: #fff !important;
+    color: #000 !important;
+  }
+  html.printing .receipt .rflip {
+    display: none !important;
+  }
+}
+/* Collection top, round 2 (Nov 6): the binder's name is a tag on the COLLECTION title; IMPORT sits in the MY DECKS bar;
+   the overview's numbers show once (summary line only while closed) */
+
+/* the binder menu opens over the sticky tool bar below the title */
+main > .chead2 {
+  position: relative;
+  z-index: 40;
+}
+/* Build Readiness + Bracket Fit tiles beside Collection Match (logic: brain/validate.ts); tap for the checks */
+.vtiles {
+  display: flex;
+  gap: 10px;
+  margin: 8px 0 4px;
+}
+.vtile {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.vtile > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 56px;
+  padding: 6px 10px;
+  background: #141414;
+  color: #f1ebdc;
+  border: 2px solid #141414;
+  box-shadow: 3px 3px 0 var(--r, #e5141f);
+}
+.vtile .lbl {
+  font-family: var(--an);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  opacity: 0.7;
+}
+.vtile b {
+  font-family: var(--an);
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 1;
+}
+.vtile small {
+  font-family: var(--se);
+  font-size: 11px;
+  opacity: 0.8;
+}
+.vtile.v-ready b,
+.vtile.f-fits b,
+.vtile.f-under b {
+  color: #3ddc5a;
+}
+.vtile.f-empty b {
+  color: #888888;
+}
+.vtile.v-almost b {
+  color: var(--y, #ffd400);
+}
+.vtile.v-not-ready b,
+.vtile.v-not-legal b,
+.vtile.f-over b {
+  color: #ff4a4a;
+}
+.vtile .vpop {
+  position: absolute;
+  z-index: 50;
+  top: calc(100% + 6px);
+  left: 0;
+  width: min(360px, calc(100vw - 32px));
+  max-height: 60vh;
+  overflow: auto;
+  padding: 10px 12px;
+  background: #f1ebdc;
+  color: #141414;
+  border: 2px solid #141414;
+  box-shadow: 4px 4px 0 #141414;
+  font-family: var(--se);
+  font-size: 13px;
+}
+.vtile .vpop ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.vtile .vpop li {
+  display: flex;
+  gap: 8px;
+  padding: 5px 0;
+  border-bottom: 1px dashed #999;
+}
+.vtile .vpop li .mk {
+  flex: none;
+  width: 16px;
+  font-weight: 700;
+}
+.vtile .vpop li.ok .mk {
+  color: #1f9a3a;
+}
+.vtile .vpop li.no .mk {
+  color: var(--r, #e5141f);
+}
+.vtile .vpop p {
+  margin: 0 0 6px;
+}
+/* "Why this card?" in the swap window */

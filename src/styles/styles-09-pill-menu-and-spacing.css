@@ -1,0 +1,505 @@
+/* ---------- Pill menu (phones and desktop): back · DISCOVER · COLLECTION + the hub button; the hub is a sheet above it ---------- */
+
+/* The hub (logo, binder, theme, haptics, sync): a sheet that rises above the pill */
+
+.toast {
+  bottom: calc(96px + env(safe-area-inset-bottom));
+}
+
+/* Spacing pass: a card tile keeps name, mark and one action row (swap + price); ⋯ sits on the card's corner */
+.ztile.hasmenu {
+  position: relative;
+}
+.ztile .tacts {
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+.ztile .tacts > .morebtn {
+  position: absolute;
+  z-index: 3;
+  background: var(--ink);
+  color: var(--white);
+  border-color: var(--white);
+  opacity: 0.9;
+}
+
+/* Spacing scale (4 · 8 · 12 · 16 · 24 · 32 · 48): new and touched rules use these, not one-off numbers. */
+:root {
+  --sp1: 4px;
+  --sp2: 8px;
+  --sp3: 12px;
+  --sp4: 16px;
+  --sp5: 24px;
+  --sp6: 32px;
+  --sp7: 48px;
+}
+
+/* Loading card: the black-and-white pixel card spin from card-hunt (CardSpin.tsx) */
+.cardspin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px 0;
+}
+.cardspin.pageload {
+  min-height: 60vh;
+}
+.cardspin img {
+  display: block;
+  width: 92px;
+  height: 134px;
+  image-rendering: pixelated;
+  filter: drop-shadow(4px 4px 0 var(--accent));
+}
+.cardspin .count {
+  margin: 0;
+  font-family: var(--se);
+}
+
+/* Phone round (Nov 5): a deck card is its own swap button (tap the card; hold or ⋯ for more).
+   Under it: the name (2 lines at most, so rows line up) and a small price. */
+.ztile {
+  position: relative;
+}
+.ztile .tname {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.2em;
+  line-height: 1.1;
+}
+.ztile .tacts {
+  position: static;
+  min-height: 0;
+}
+.ztile .tacts > .price {
+  position: relative;
+  z-index: 3;
+}
+.ztile .tacts > .price {
+  margin-left: 0;
+  font-size: 13px;
+  padding: 0 6px;
+  transform: none;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--raised);
+}
+.ztile .tacts > a.price {
+  border-color: var(--hazard);
+  color: var(--hazard);
+}
+.ztile .tacts > .morebtn {
+  min-width: 36px;
+  min-height: 36px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: 16px;
+  top: 6px;
+  right: 6px;
+}
+/* Collection match: bar from the left, % inside the red burst on the right */
+.match {
+  padding: 0 0 0 12px;
+  gap: 10px;
+}
+
+.match .num {
+  flex: 0 0 auto;
+  min-width: 78px;
+  text-align: center;
+  font-size: 30px;
+  z-index: 1;
+  padding-right: 4px;
+  text-shadow: 2px 2px 0 var(--ink);
+}
+/* Copies: a small chip that opens the list */
+.shortalert.chip {
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+.shortalert.chip summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 12px;
+  background: var(--hazard);
+  color: var(--ink);
+  font-family: var(--se);
+  font-size: 13px;
+  cursor: pointer;
+  list-style: none;
+  box-shadow: 3px 3px 0 var(--accent);
+}
+.shortalert.chip summary::-webkit-details-marker {
+  display: none;
+}
+.shortalert.chip summary b {
+  font-family: var(--an);
+  font-weight: 400;
+  font-size: 15px;
+}
+.shortalert.chip ul {
+  margin: 10px 0 0;
+  padding: 12px 16px 12px 28px;
+  background: var(--paper);
+  color: var(--ink);
+}
+/* One FILTERS button above the cards; its sheet holds sort, show and the EDHREC filters */
+
+/* Section headers: same columns on every row (name + count | price | owned), never wrapping */
+.cat > summary {
+  display: grid;
+  align-items: center;
+  column-gap: var(--sp3, 12px);
+}
+.cat > summary .dots {
+  display: none;
+}
+.cat > summary .h {
+  display: block;
+  padding: 0 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.cat > summary .gval {
+  justify-self: end;
+}
+.cat > summary .n {
+  min-width: 7.5ch;
+  text-align: right;
+  white-space: nowrap;
+}
+@media (max-width: 700px) {
+  .cat > summary .pm {
+    width: 36px;
+    height: 36px;
+  }
+  .cat > summary .gval {
+    font-size: 13px;
+  }
+  .cat > summary .n {
+    font-size: 12px;
+  }
+}
+
+/* Phones: the eye blazes behind the title letters, between the red slash and the tiles */
+.titlewrap {
+  position: relative;
+}
+/* the big eye may bleed past the letters, never past the screen */
+.titlewrap:has(> .eyedoodle) {
+  overflow-x: clip;
+}
+.titlewrap > .eyedoodle {
+  position: absolute;
+  z-index: 0;
+  left: 68%;
+  top: 48%;
+  width: 108%;
+  max-width: none;
+  height: auto;
+  margin: 0;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.titlewrap > .ztitle {
+  position: relative;
+  z-index: 1;
+}
+
+/* Collection tools: search | List / Grid | ⋯ (group by set, exports) on one row */
+
+/* Copies, Arena style: four pips centred under the card, filled per copy you own; "+N" past four */
+.tally {
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+}
+.tally .marks {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 16px;
+  background: var(--ink);
+  border: 2px solid var(--raised, #444);
+  transform: none;
+  text-shadow: none;
+  font-family: var(--an);
+  font-size: 13px;
+  letter-spacing: 0;
+  color: var(--white);
+}
+.tally .marks::before,
+.tally .marks::after {
+  display: none;
+}
+.tally .marks i {
+  width: 9px;
+  height: 9px;
+  transform: rotate(45deg);
+  border: 1.5px solid #8a8a8a;
+  background: transparent;
+}
+.tally .marks i.on {
+  background: var(--hazard);
+  border-color: var(--hazard);
+  box-shadow: 0 0 5px rgba(255, 204, 0, 0.6);
+}
+.tally .marks small {
+  font-size: 13px;
+  margin-left: 2px;
+  color: var(--hazard);
+}
+/* pips sit on the card's lower edge, clear of the name */
+/* Collection tile ⋯: the same small round badge as in decks, under the price tape */
+.ztile.ctile > .morebtn {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 50%;
+  font-size: 16px;
+  background: var(--ink);
+  color: var(--white);
+  border: 2px solid var(--white);
+}
+
+/* Built around: EDHREC's top 6 tags as slim chips, the rest behind +N MORE (24 big tags buried the header) */
+
+/* Copies warning lives in the strip's bottom line: the line turns hazard yellow and leads with ⚠ N SHORT (tap = list) */
+.shortin > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  cursor: pointer;
+  list-style: none;
+  margin-right: var(--sp2);
+}
+.shortin > summary b {
+  font-family: var(--an);
+  font-weight: 400;
+  font-size: 16px;
+  letter-spacing: 0.5px;
+  background: var(--ink);
+  color: var(--hazard);
+  padding: 2px 8px;
+}
+
+/* Clean tiles (Nov 6): the art stays readable. ⋯ fades in on hover / focus (faint on touch screens); prices are
+   plain small text under the name; collection copies (pips) sit under the name; active-deck cards glow green. */
+.ztile > .morebtn,
+.ztile .tacts > .morebtn {
+  opacity: 0;
+  transform: scale(0.85);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  background: rgba(20, 20, 20, 0.72);
+  border: 1.5px solid rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(2px);
+}
+.ztile:hover > .morebtn,
+.ztile:focus-within > .morebtn,
+.ztile:hover .tacts > .morebtn,
+.ztile:focus-within .tacts > .morebtn {
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ztile > .morebtn,
+  .ztile .tacts > .morebtn {
+    transition: none;
+  }
+}
+.ztile .tacts > .price,
+.ztile .tacts > a.price {
+  border: 0;
+  padding: 0;
+  font-family: var(--se);
+  font-size: 12px;
+  color: #9a9a9a;
+}
+.ctile.live .cart {
+  border-radius: 10px;
+}
+
+/* The commander's card is its menu: lifts on hover, ⋯ OPTIONS corner, one-time "tap for options" tape */
+.cmdrbtn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.cmdrbtn img {
+  display: block;
+  width: 100%;
+}
+.cmdrbtn:hover,
+.cmdrbtn:focus-visible {
+  transform: translateY(-3px) rotate(-0.6deg);
+}
+.cmdrmore {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 16px;
+  background: rgba(20, 20, 20, 0.78);
+  border: 1.5px solid rgba(255, 255, 255, 0.75);
+  color: var(--white);
+  font-size: 16px;
+  opacity: 0.6;
+  transition: opacity 0.15s ease;
+}
+.cmdrmore b {
+  font-family: var(--an);
+  font-weight: 400;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+  max-width: 0;
+  overflow: hidden;
+  transition: max-width 0.2s ease;
+}
+
+/* Forge: collection match sits on top of the ANALYSIS panel (the commander header stays clean) */
+
+/* My decks shelf: every tile the same width. A flex item's default min-width is its content, so a long deck name
+   (kept on one line) used to stretch its tile; now the name is cut with … instead. */
+
+/* Save this deck? — compact: spinning card beside the title, one row of buttons, "keep forging" as a quiet link */
+.note-pop.leavenote {
+  width: min(380px, calc(100vw - 32px));
+  padding: var(--sp4);
+}
+.leavenote .lhead {
+  display: flex;
+  align-items: center;
+  gap: var(--sp3);
+  text-align: left;
+}
+.leavenote .lhead img {
+  margin: 0;
+}
+.leavenote .lhead p {
+  margin: var(--sp1) 0 0;
+  line-height: 1.35;
+}
+.leavenote .leavebtns {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: var(--sp2);
+  margin-top: var(--sp3);
+}
+.leavenote .btn {
+  min-height: 44px;
+  font-size: 18px;
+  padding: 0 var(--sp3);
+}
+.leavenote .lkeep {
+  grid-column: 1 / -1;
+  justify-self: center;
+  min-height: 36px;
+  background: none;
+  border: 0;
+  font-family: var(--se);
+  font-size: 13px;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* Discover search reads like the Collection one: SEARCH tab + typewriter text */
+
+/* WHAT CAN I BUILD? → the answer in the same cut-out letters, stuck on under the title like a reply */
+.tanswer {
+  position: relative;
+  z-index: 2;
+  display: inline-block;
+  margin: calc(-1 * var(--sp3)) 0 0 var(--sp6);
+  padding: var(--sp1) var(--sp2);
+  background: var(--hazard);
+  box-shadow: 4px 4px 0 var(--ink);
+  transform: rotate(-4deg);
+}
+.tanswer::before {
+  content: '→';
+  position: absolute;
+  left: -34px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--an);
+  font-size: 30px;
+  color: var(--hazard);
+}
+@media (max-width: 700px) {
+  .tanswer {
+    margin-left: var(--sp6);
+  }
+}
+
+/* Collection tools = one bar: search | ZOOM (card size) | list / grid | ⋯, inside one frame */
+.collbar[data-zoom='s'] ~ * .cgrid2,
+.collbar[data-zoom='s'] ~ .cgrid2 {
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+}
+
+/* Commander card: halftone dots 30% lighter; the hint tape and ⋯ corner sit on top of the dots */
+
+.cmdrbtn .cmdrhint,
+.cmdrbtn .cmdrmore {
+  z-index: 4;
+}
+
+/* Card menu: Change artwork — a small grid of your card's printings, the one you own outlined */
+.cardmenu .artgrid {
+  list-style: none;
+  margin: 6px 0 4px;
+}
+.cardmenu .artgrid button {
+  gap: 2px;
+  width: 100%;
+}
+.cardmenu .artgrid button[aria-pressed='true'] {
+  border-color: var(--r, #e60012);
+}
+.cardmenu .artsload {
+  margin: 4px 0;
+}
+
+/* Built around now lives in the settings strip, full width under Power / Budget / Match */
+
+/* Commander rank + deck count: a black label-maker strip right after the name */
+
+/* Deck tools: FILTERS and grid / list share one row (no line of their own) */
+/* FILTERS sheet: With card / Without card (EDHREC) */
+.cfilter {
+  display: grid;
+  gap: var(--sp2);
+  margin-top: var(--sp2);
+  padding-top: var(--sp2);
+  border-top: 1px dashed #9a9a9a;
+}
+.cfilter .btn {
+  min-height: 40px;
+  margin: 0;
+}
+.cfilter .cfnote {
+  margin: 0;
+}
+

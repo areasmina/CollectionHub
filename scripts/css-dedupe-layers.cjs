@@ -15,9 +15,7 @@ const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 const appImports = [...read('src/app.css').matchAll(/@import '\.\/(.+?)';/g)].map((m) => 'src/' + m[1]);
 // [file, default layer, order group]
 const plan = [
-  ['src/styles.css', 'legacy', 'legacy'],
-  ['src/ui.css', 'legacy', 'legacy'],
-  ['src/polish.css', 'legacy', 'legacy'],
+  ...[...read('src/legacy.css').matchAll(/@import '\.\/(.+?)' layer\(legacy\);/g)].map((m) => ['src/' + m[1], 'legacy', 'legacy']),
   ['src/tokens.css', 'unlayered', 'unlayered'],
   ...appImports.map((f) => [f, 'unlayered', 'unlayered']),
   ...['src/features/collection/Collection.css', 'src/features/decks/Decks.css', 'src/features/forge/Forge.css', 'src/features/commander/Commander.css'].map((f) => [f, 'unlayered', 'file:' + f]),

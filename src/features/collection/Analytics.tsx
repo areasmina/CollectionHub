@@ -28,7 +28,7 @@ function Bar({ s, of, tone }: { s: Slice; of: number; tone?: string }) {
 }
 
 /** A chart's heading: its figure number (an editor's mark, like a magazine's FIG. 03), its name and a quiet note.
- *  The rule under it and the tab on its corner wear the chart's own colour (`ak-<kind>` in polish.css). */
+ *  The rule under it and the tab on its corner wear the chart's own colour (`ak-<kind>` in collection.legacy.css). */
 function Head({ fig, title, note }: { fig: number; title: string; note?: string }) {
   return (
     <h3>

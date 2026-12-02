@@ -1,0 +1,595 @@
+/* ---------- 4. Deck page: hero → one strip → one toolbar → flat grid ---------- */
+main.dpage {
+  z-index: 4; /* above the credits footer (z 3), so the page's popups (swap window, menus) are never covered by it */
+  padding-left: var(--gutter);
+  padding-right: var(--gutter);
+}
+
+/* Hero: the loud frame. One red slash behind the name, ransom letters; the card flat. */
+.vhero {
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s5);
+  padding: var(--s6) 0 var(--s5);
+}
+.vname {
+  position: relative;
+  isolation: isolate;
+}
+.vslash {
+  position: absolute;
+  z-index: -1;
+  left: -20px;
+  right: calc(-1 * var(--gutter));
+  background: var(--u-red);
+  clip-path: polygon(0 30%, 100% 0, 99% 64%, 1% 100%);
+  pointer-events: none;
+}
+.vcard .cmdrbtn {
+  display: block;
+  width: 100%;
+  transform: none;
+  box-shadow: none;
+}
+.vcard .cmdrbtn img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 63 / 88;
+  object-fit: cover;
+  background: var(--u-carbon);
+  outline: 1px solid var(--u-line);
+  border-radius: 4.75% / 3.5%;
+  border: 0;
+  filter: none;
+}
+.vinfo {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+.vinfo h1 {
+  margin: 0;
+}
+.vmeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s4);
+  margin: 0;
+  font: 400 13px/1.4 var(--u-mono);
+  color: var(--u-muted);
+}
+.vmeta > span {
+  white-space: nowrap;
+}
+.vmeta a,
+.vmeta .decklink {
+  color: var(--u-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-transform: none;
+}
+.vmeta .decklink {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+.vmeta .pips {
+  gap: var(--s1);
+}
+/* salt: a quiet line in the meta row (its saltiest cards one tap away) */
+.vmeta .scrap:is(.salt, .bracket) {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  transform: none;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  filter: none;
+  clip-path: none;
+}
+.vmeta .scrap:is(.salt, .bracket)::before,
+.vmeta .scrap:is(.salt, .bracket)::after {
+  display: none;
+}
+.vmeta .scrap:is(.salt, .bracket) > summary {
+  min-height: 0;
+  transform: none;
+  border: 0;
+  box-shadow: none;
+  clip-path: none;
+  display: inline-flex;
+  gap: var(--s1);
+  align-items: baseline;
+  padding: 0;
+  font: inherit;
+  color: var(--u-muted);
+  background: none;
+}
+.vmeta .scrap:is(.salt, .bracket) .k,
+.vmeta .scrap:is(.salt, .bracket) .amt {
+  font: inherit;
+  color: inherit;
+  letter-spacing: 0;
+  text-transform: lowercase;
+  background: none;
+  transform: none;
+  text-shadow: none;
+}
+.vmeta .scrap:is(.salt, .bracket) .amt {
+  color: var(--u-text);
+}
+.vmeta .scrap:is(.salt, .bracket) .popnote {
+  background: var(--u-carbon);
+  color: var(--u-text);
+  border: 1px solid var(--u-line2);
+  box-shadow: none;
+  transform: none;
+  font: 400 12px/1.5 var(--u-mono);
+  text-transform: none;
+}
+.vmatch {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+}
+.vmatch .num {
+  font: 400 48px/1 var(--u-display);
+  color: var(--u-text);
+  font-weight: 400;
+}
+.vmatch .vbar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  min-width: 0;
+}
+.vmatch small {
+  font: 400 12px/1.3 var(--u-mono);
+  color: var(--u-muted);
+}
+/* Readiness + Bracket Fit: quiet outlined tiles; tap for the checks */
+.vhero .vtiles {
+  gap: var(--s2);
+  margin: 0;
+  max-width: 640px;
+}
+.vhero .vtile > summary {
+  min-height: var(--tap);
+  padding: var(--s1) var(--s3);
+  gap: 0;
+  background: transparent;
+  color: var(--u-text);
+  border: 1px solid var(--u-line2);
+  box-shadow: none;
+}
+.vhero .vtile b {
+  font-size: 17px;
+}
+.vhero .vtile small {
+  font: 400 11px var(--u-mono);
+  color: var(--u-muted);
+}
+.vhero .vtile .vpop li {
+  border-bottom: 1px solid var(--u-line);
+}
+@media (max-width: 700px) {
+  .vhero {
+    grid-template-columns: 112px minmax(0, 1fr);
+    align-items: start;
+  }
+  .vhero .vinfo {
+    display: contents;
+  }
+  .vhero .vname {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .vhero .vcard {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .vhero .vmeta,
+  .vhero .vmatch,
+  .vhero .vtiles {
+    grid-column: 1 / -1;
+  }
+  .vmatch .num {
+    font-size: 40px;
+  }
+  .vhero .vtiles {
+    max-width: none;
+  }
+}
+
+/* The one strip: POWER | status | short · TO BUY · FORGE */
+.dstrip {
+  position: sticky;
+  top: var(--navh);
+  z-index: 32;
+  display: flex;
+  align-items: center;
+  height: 56px;
+  padding: 0;
+  background: var(--u-ink);
+  border-top: 1px solid var(--u-line);
+  border-bottom: 1px solid var(--u-line);
+}
+.dstrip .power .k {
+  color: var(--u-muted);
+  font-size: 12px;
+}
+.dstrip .power .segs {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: auto !important;
+  min-height: 0;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+.dstrip .power .segs button {
+  min-height: 38px;
+  height: 38px;
+  width: 100%;
+  padding: 0 var(--s3);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--u-text);
+  font: 400 14px/38px var(--u-display);
+  letter-spacing: 0.04em;
+  text-align: left;
+  transform: none;
+  box-shadow: none;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.dstrip .power .segs button:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+.dstrip .power .segs button[aria-checked='true'] {
+  border-color: var(--u-red);
+  background: rgba(230, 0, 18, 0.15);
+  color: #ffffff;
+}
+.dstatus {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font: 400 13px/1.3 var(--u-mono);
+  color: var(--u-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dstatus > span + span::before {
+  content: ' · ';
+  color: var(--u-line2);
+}
+.dstatus > span {
+  white-space: nowrap;
+}
+.dstatus .dcost {
+  color: var(--u-text);
+}
+.dacts {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  flex: none;
+}
+.dacts .u-btn {
+  min-height: 40px;
+}
+.dacts .tobuy b {
+  font-weight: 400;
+}
+/* Copies warning: one compact zine button, its breakdown one tap away */
+.shortin-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 var(--s3, 12px);
+  border: 1px solid var(--u-line2, #3d3d3d);
+  color: var(--u-text, #f2f2f2);
+  background: var(--u-carbon, #121212);
+  font: 400 13px var(--u-display, 'Anton', sans-serif);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 #000;
+  transition: transform 0.1s ease, border-color 0.1s ease, background 0.1s ease, color 0.1s ease;
+}
+.shortin-caret {
+  font-size: 10px;
+  opacity: 0.8;
+  margin-left: 2px;
+}
+
+/* Copies chip for overview pages (Decks) */
+.shortalert.chip {
+  position: relative;
+  display: block;
+  margin: var(--s3, 12px) 0;
+}
+.shortchip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 14px;
+  background: #fff824;
+  color: #0a0a0a;
+  border: 2px solid #000;
+  box-shadow: 3px 3px 0 #000;
+  font: 400 13px var(--u-display, 'Anton', sans-serif);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+.shortchip-btn b {
+  font-size: 14px;
+  letter-spacing: 0.06em;
+}
+.shortchip-btn span {
+  font-family: var(--u-mono, monospace);
+  font-size: 12px;
+  text-transform: none;
+}
+
+/* Dim backdrop for shortfall dialog */
+.backdrop.shortback {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(2px);
+  cursor: pointer;
+}
+
+/* Zine Copies Shortfall Popover */
+.shortpop {
+  position: fixed;
+  width: min(480px, calc(100vw - 28px));
+  max-height: min(580px, calc(80vh - 40px));
+  display: flex;
+  flex-direction: column;
+  background: #121214;
+  border: 2px solid var(--u-line2, #3d3d3d);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.98), 0 0 0 1px #000;
+  z-index: 1001;
+  color: var(--u-text, #f2f2f2);
+  animation: shortpop-in 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes shortpop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.shortpop-header {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  background: #000;
+  border-bottom: 2px solid var(--u-line2, #3d3d3d);
+  min-height: 38px;
+}
+.shortpop-summary-info b {
+  color: #fff;
+  font-family: var(--u-display, 'Anton', sans-serif);
+  font-size: 14px;
+  letter-spacing: 0.04em;
+}
+.shortpop-search-bar input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 28px 6px 10px;
+  background: #0e0e10;
+  border: 1px solid var(--u-line2, #3d3d3d);
+  color: #fff;
+  font: 400 12px var(--u-mono, monospace);
+  outline: none;
+  border-radius: 0;
+}
+.shortpop-search-bar input:focus {
+  border-color: #fff824;
+  box-shadow: 0 0 0 1px #fff824;
+}
+.shortpop-search-clear {
+  position: absolute;
+  right: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: var(--u-muted, #9a9a9a);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.shortpop-list {
+  margin: 0;
+  padding: 8px 10px;
+  list-style: none;
+  overflow-y: auto;
+  max-height: calc(580px - 160px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--u-line2, #3d3d3d) transparent;
+}
+
+.shortitem-badge {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  padding: 4px 2px;
+  background: #fff824;
+  color: #0a0a0a;
+  border: 1px solid #000;
+  box-shadow: 2px 2px 0 #000;
+}
+
+.shortitem-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.shortitem-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.shortitem-arrow {
+  font-size: 11px;
+  opacity: 0.6;
+}
+
+.shortitem-decks-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.shortitem-deck-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.shortitem-deck-tag button.decklink {
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  cursor: pointer;
+  text-underline-offset: 2px;
+}
+@media (max-width: 700px) {
+  .dstrip {
+    position: relative;
+    top: auto;
+    flex-wrap: wrap;
+    gap: var(--s2);
+  }
+  .dstatus {
+    order: 3;
+    flex-basis: 100%;
+    white-space: normal;
+  }
+  .dacts {
+    margin-left: auto;
+  }
+  .dacts .forge {
+    padding: 0 var(--s3);
+  }
+}
+
+
+/* The one toolbar under the strip */
+.dpage .themes {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  gap: var(--s2);
+}
+
+/* Flat grid: the deck takes the full width (TO BUY is a drawer now) */
+.dpage .deckgrid {
+  margin-top: 0;
+}
+
+/* the commander card's one-time hint: flat, on the card's foot */
+.dpage .ztile .timg {
+  border: 0;
+  border-radius: 4.75% / 3.5%;
+  box-shadow: none;
+  background: var(--u-carbon);
+  outline: 1px solid var(--u-line);
+}
+.dpage .timg > .pen,
+.dpage .thumb > .pen {
+  display: none;
+}
+.vslash {
+  top: 14%;
+  bottom: -2%;
+}
+@media (max-width: 700px) {
+  .dstatus {
+    display: flex;
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+}
+/* quick filters and views in the toolbar: symmetric widths, clean outlines */
+
+/* Options menu (⋮) overhaul: clean scrolling, no overlapping theme chips, tamed select dropdowns */
+/* Dropdown popup anchors directly underneath the clicked button */
+.dtools .fbody .themes button,
+.dpage .themes button,
+.dpage .themes .u-chip {
+  width: auto !important;
+  min-width: 0 !important;
+  height: 30px !important;
+  padding: 0 12px !important;
+  border-radius: 999px !important;
+  font: 600 12px/1 var(--u-display, sans-serif) !important;
+  letter-spacing: 0.04em !important;
+  white-space: nowrap !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  background: #202020 !important;
+  color: #e0e0e0 !important;
+  border: 1px solid #383838 !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+.dtools .fbody .themes small,
+.dpage .themes small {
+  opacity: 0.65;
+  font-size: 11px;
+}
+.tbar .fbody .sbox.pick select {
+  background: transparent !important;
+  color: #ffffff !important;
+  font-family: var(--u-mono, monospace) !important;
+}
+.tbar .fbody .cfilter .sbox input {
+  background: transparent;
+  color: #fff;
+  font-size: 13px;
+}
+/* missing = grey, flat (red is for the one primary action); the tile itself is already dimmed */
