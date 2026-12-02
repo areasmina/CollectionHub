@@ -7,17 +7,42 @@ import { norm } from '../../lib/names';
 import { PriceLink, Thumb } from './CardPreview';
 import type { Shared } from './helpers';
 
+/**
+ * After a press and hold opens a menu, the finger lifting off still ends in a click, and that click lands on whatever
+ * the new menu now puts under the finger: its backdrop (the menu closed again at once) or one of its items (it ran).
+ * Which one depended on where the menu landed, so the hold seemed to work on some tiles and not others. This swallows
+ * that one click, wherever it lands; the next press starts clean.
+ */
+function swallowReleaseClick() {
+  let timer: number | undefined;
+  const stop = (e: Event) => (e.stopPropagation(), e.preventDefault(), done());
+  const later = () => (clearTimeout(timer), (timer = window.setTimeout(done, 400)));
+  function done() {
+    clearTimeout(timer);
+    removeEventListener('click', stop, true);
+    removeEventListener('pointerdown', done, true);
+    removeEventListener('pointerup', later, true);
+    removeEventListener('pointercancel', later, true);
+  }
+  addEventListener('click', stop, true);
+  addEventListener('pointerdown', done, true); // a new press: nothing left to swallow
+  addEventListener('pointerup', later, true); // the release's click follows its pointerup at once; give up soon after
+  addEventListener('pointercancel', later, true);
+}
+
 /** Right-click or 0.5s press-and-hold opens a card menu at that spot. */
 export function useMenuPress(onMenu?: (x: number, y: number) => void) {
   const timer = useRef<number>(undefined);
   const start = useRef<{ x: number; y: number } | null>(null);
-  const fired = useRef(false);
   if (!onMenu) return {};
   const cancel = () => (clearTimeout(timer.current), (start.current = null));
   return {
     onContextMenu: (e: React.MouseEvent) => {
       e.preventDefault();
       cancel();
+      // a phone's own press and hold ends here, and its release can click the menu the same way (never for the mouse or the
+      // keyboard's menu key: their next click is a real one)
+      if ((e.nativeEvent as PointerEvent).pointerType === 'touch') swallowReleaseClick();
       if (e.clientX === 0 && e.clientY === 0) {
         const r = e.currentTarget.getBoundingClientRect();
         return onMenu(r.left + r.width / 2, r.top + r.height / 2);
@@ -26,10 +51,9 @@ export function useMenuPress(onMenu?: (x: number, y: number) => void) {
     },
     onPointerDown: (e: React.PointerEvent) => {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
-      fired.current = false;
       start.current = { x: e.clientX, y: e.clientY };
       timer.current = window.setTimeout(() => {
-        fired.current = true;
+        swallowReleaseClick();
         haptic('open');
         onMenu(start.current!.x, start.current!.y);
       }, 500);
@@ -37,9 +61,6 @@ export function useMenuPress(onMenu?: (x: number, y: number) => void) {
     onPointerMove: (e: React.PointerEvent) => start.current && Math.hypot(e.clientX - start.current.x, e.clientY - start.current.y) > 10 && cancel(),
     onPointerUp: cancel,
     onPointerCancel: cancel,
-    onClickCapture: (e: React.MouseEvent) => {
-      if (fired.current) (e.stopPropagation(), e.preventDefault(), (fired.current = false));
-    },
   };
 }
 
