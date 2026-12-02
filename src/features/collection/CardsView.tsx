@@ -15,6 +15,7 @@ import { colourByCard } from '../../lib/deckcolor';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { isCommander } from '../discover/Discover';
 import { removeEntry, setEntryQty } from '../../lib/binders';
+import { useRowWindow } from './rowWindow';
 
 type MenuFn = (e: Entry, x: number, y: number) => void;
 /** A card row / tile with the card menu: right-click, press and hold, or its ⋯ button. */
@@ -205,6 +206,9 @@ const RemoveBtn = ({ e }: { e: Entry }) => (
 );
 
 function Items({ list, cards, view, onMenu, onPick, used, tints, freeOf }: { list: Entry[]; cards: Map<string, Card>; view: string; onMenu?: MenuFn; onPick?: (e: Entry) => void; used?: Map<string, string[]>; tints?: Map<string, string[]>; freeOf?: (name: string) => number }) {
+  // a big binder draws only the rows near the screen (rowWindow.ts); short lists are drawn whole
+  const grid = useRef<HTMLUListElement>(null);
+  const win = useRowWindow(view === 'grid' ? list.length : 0, grid);
   const pick = (e: Entry) => (onPick ? () => (haptic('open'), onPick(e)) : undefined);
   // In your active decks: a small mark under the name ("in 2 decks · 1 free", the deck names on hover).
   const markOf = (e: Entry) => {
@@ -230,8 +234,9 @@ function Items({ list, cards, view, onMenu, onPick, used, tints, freeOf }: { lis
   const setLine = (e: Entry) => [e.set?.toUpperCase(), e.cn, e.finish === 'etched' ? 'etched' : e.foil && 'foil', e.condition, e.lang && e.lang !== 'en' && e.lang.toUpperCase()].filter(Boolean).join(' ');
   if (view === 'grid')
     return (
-      <ul className="zgrid cgrid2">
-        {list.map((e) => (
+      <ul className="zgrid cgrid2" ref={grid}>
+        {win && win.before > 0 && <li data-spacer="" aria-hidden="true" style={{ gridColumn: '1 / -1', height: win.before, padding: 0, margin: 0, border: 0, background: 'none' }} />}
+        {(win ? list.slice(win.from, win.to) : list).map((e) => (
           <MenuLi key={e.id} e={e} onMenu={onMenu} className={`ztile owned ctile${used?.get(norm(e.name))?.length ? ' live' : ''}`} tint={tints?.get(norm(e.name))?.[0]}>
             {/* The card is its own title (owner's rule, Nov 6: names are read on the card). Price sticker, "in N decks"
                 and the Arena-style copy pips sit on the card and show on hover, or when the card is tapped (selected). */}
@@ -248,6 +253,7 @@ function Items({ list, cards, view, onMenu, onPick, used, tints, freeOf }: { lis
             </span>
           </MenuLi>
         ))}
+        {win && win.after > 0 && <li data-spacer="" aria-hidden="true" style={{ gridColumn: '1 / -1', height: win.after, padding: 0, margin: 0, border: 0, background: 'none' }} />}
       </ul>
     );
   return (
