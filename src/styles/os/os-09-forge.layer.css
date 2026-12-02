@@ -1,0 +1,98 @@
+/* OVERRIDE // OS step 8b, The Forge (mockup screen 05). In layer(legacy), last. Look only: no change to the role
+   counts, the suggestion order or the Live Suggestions / Theme Chips behaviour.
+   The analysis and suggestion panels become chassis boxes with the zine shadow; headings, role meters and reasons in
+   Space Mono; the role bar fills volt (green when in range, red when short); suggestion rows read thumb · name · mono
+   reason. The island's Forge mode wears the mockup's pill: red FORGE stamp, CARDS · STATS · BUY as a seg, SAVE volt. */
+
+/* ── panels ── */
+html .dside.forge-analysis,
+html .dside.forge-suggestions,
+html .dside.forge-buy {
+  background: var(--os-chassis) !important;
+  border: 1px solid var(--os-line) !important;
+  border-radius: 4px !important;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.9), 4px 4px 0 rgba(230, 0, 18, 0.65) !important;
+  outline: 0 !important;
+  transform: none !important;
+}
+html .fmeters-header h3,
+html .fm-sec-title,
+html .fsugg-header .fpanes > button {
+  font: 700 11px/1.2 var(--os-mono) !important; letter-spacing: 0.1em !important; text-transform: uppercase;
+  color: var(--os-paper) !important;
+}
+html .fsugg-header .fpanes > button:not([aria-selected='true']) { color: var(--os-mute) !important; }
+html .fsugg-header .fpanes > button[aria-selected='true'] { box-shadow: inset 0 -2px 0 var(--os-volt) !important; border-color: transparent !important; }
+html .fmeters-header .fmatch { font: 400 10.5px/1.2 var(--os-mono) !important; color: var(--os-owned) !important; letter-spacing: 0.06em; }
+
+/* ── role meters (RAMP 11/10 style) ── */
+html .fmeters li.fm > .fl,
+html .fmeters li.fm > b {
+  font: 700 11px/1 var(--os-mono) !important; letter-spacing: 0.06em !important; color: var(--os-paper) !important;
+}
+html .fmeters li.fm > .fl { color: var(--os-mute) !important; }
+html .fmeters li.fm > .fbar { background: var(--os-line) !important; border: 0 !important; border-radius: 1px !important; height: 6px !important; }
+html .fmeters li.fm > .fbar > i { background: var(--os-volt) !important; border-radius: 1px !important; }
+html .fmeters li.fm.ok > .fbar > i { background: var(--os-owned) !important; }
+html .fmeters li.fm.low > .fbar > i { background: var(--os-red) !important; }
+html .fmeters .fdelta { font: 700 10px/1 var(--os-mono) !important; }
+html .fmeters .fdelta.up { color: var(--os-owned) !important; }
+
+/* ── suggestion rows: thumb · name · mono reason (mockup .lrow) ── */
+html .forge-suggestions .frows > li {
+  border: 0 !important; border-bottom: 1px dashed var(--os-line) !important; border-radius: 0 !important;
+  background: transparent !important; box-shadow: none !important; transform: none !important;
+}
+html .forge-suggestions .frow .fbody > b { font: 700 13px/1.25 var(--os-ui) !important; color: var(--os-paper) !important; letter-spacing: 0 !important; }
+html .forge-suggestions .frow .whys,
+html .forge-suggestions .frow .whys > span {
+  font: 400 10.5px/1.35 var(--os-mono) !important; letter-spacing: 0.04em !important; text-transform: uppercase; color: var(--os-mute) !important;
+}
+html .forge-suggestions .frow .whys .cgain { color: var(--os-owned) !important; font-weight: 700 !important; }
+html .forge-suggestions .fadd {
+  font: 700 11px/1 var(--os-mono) !important; letter-spacing: 0.06em !important;
+  background: transparent !important; color: var(--os-paper) !important; border: 1px solid var(--os-line) !important; border-radius: 4px !important;
+  box-shadow: none !important;
+}
+html .forge-suggestions .fadd:hover { border-color: var(--os-volt) !important; color: var(--os-volt) !important; }
+/* EDHREC theme chips in the suggestion sheet: volt outline when on (mockup .chip.on) */
+html .ob-sugg-sheet .u-chip.theme { font: 700 11px/1 var(--os-mono) !important; letter-spacing: 0.04em !important; border-radius: 3px !important; }
+html .ob-sugg-sheet .u-chip.theme[aria-pressed='true'] { background: rgba(255, 248, 36, 0.12) !important; border-color: var(--os-volt) !important; color: var(--os-volt) !important; }
+
+/* JUST BUILD IT: a quiet chassis strip with a volt action, not a red alarm */
+html .forge-suggestions .just-build-banner { background: transparent !important; border: 0 !important; box-shadow: none !important; }
+html .forge-suggestions .just-build-banner .build-arrow { color: var(--os-volt) !important; font-family: var(--os-mono) !important; }
+html .just-build-banner .btn-just-build {
+  background: var(--os-chassis-2) !important; border: 1px solid var(--os-line) !important; border-left: 3px solid var(--os-volt) !important;
+  border-radius: 4px !important; box-shadow: none !important;
+}
+html .just-build-banner .btn-just-build:hover { border-color: var(--os-volt) !important; }
+html .just-build-banner .btn-just-build .build-text strong { font: 700 12px/1.2 var(--os-mono) !important; letter-spacing: 0.06em !important; color: var(--os-paper) !important; }
+html .just-build-banner .btn-just-build .build-text small { font: 400 10.5px/1.3 var(--os-mono) !important; color: var(--os-mute) !important; }
+html .just-build-banner .btn-just-build .build-arrow { color: var(--os-volt) !important; font: 700 11px/1 var(--os-mono) !important; }
+
+/* ── the island in Forge mode ── */
+html .forge-island-wrap .fstamp {
+  background: var(--os-red) !important; color: #fff !important; border: 0 !important; border-radius: 4px !important;
+  font: 700 11px/1 var(--os-mono) !important; letter-spacing: 0.06em !important; box-shadow: none !important;
+}
+html .forge-island-wrap .fcube {
+  background: var(--os-chassis) !important; border: 1px solid var(--os-line) !important; border-radius: 4px !important;
+  box-shadow: none !important; overflow: hidden; gap: 0 !important; padding: 0 !important;
+}
+html .forge-island-wrap .fcube > button {
+  background: transparent !important; color: var(--os-mute) !important; border: 0 !important; border-radius: 0 !important;
+  box-shadow: none !important; font: 700 11px/1 var(--os-mono) !important; letter-spacing: 0.06em !important;
+}
+html .forge-island-wrap .fcube > button + button { border-left: 1px solid var(--os-line) !important; }
+html .forge-island-wrap .fcube > button:is([aria-pressed='true'], [aria-selected='true'], .on) {
+  background: var(--os-paper) !important; color: var(--os-ink) !important;
+}
+html .forge-island-wrap .fcube .fc-long { font: inherit !important; }
+html .forge-island-wrap .forgetop .u-btn.primary.forge {
+  background: var(--os-volt) !important; color: var(--os-ink) !important; border: 0 !important; border-radius: 4px !important;
+  box-shadow: 2px 2px 0 var(--os-red) !important; font: 700 11px/1 var(--os-mono) !important; letter-spacing: 0.06em !important;
+}
+html .forge-island-wrap .forgetop .fleave { font: 700 11px/1 var(--os-mono) !important; letter-spacing: 0.06em !important; }
+/* the analysis section's own 3px paper frame goes: the panel's chassis box is the frame now */
+html .dside.forge-analysis .fmeters { border: 0 !important; box-shadow: none !important; background: transparent !important; }
