@@ -69,6 +69,40 @@ test('press and hold on touch opens the menu, and the hold does not open the com
   await expect(page.locator('.vcard')).toHaveCount(0);
 });
 
+// Guillermo, Dec 2: "on mobile when pressing a deck on discovery some of them show the menu and some of them do not".
+// The finger lifting after the hold still ends in a click, and it landed on whatever the new menu put under the finger:
+// the backdrop (the menu closed at once) or an item (it ran). Which one depended on where the menu landed. A real
+// press and hold (touch on phone and tablet, the mouse held down on desktop) on the picture and on the text: the menu
+// is still open after the release, and nothing in it ran.
+for (const spot of ['.cart', '.cinfo']) {
+  test(`a real press and hold on the tile's ${spot === '.cart' ? 'picture' : 'text'}: the menu stays open after the release`, async ({ page, context }, info) => {
+    await expect(tile(page).locator('.cmatch b')).toHaveText(/%/);
+    const part = tile(page).locator(spot);
+    await part.scrollIntoViewIfNeeded();
+    const b = (await part.boundingBox())!;
+    const x = b.x + b.width / 2;
+    const y = b.y + b.height / 2;
+    if (info.project.name === 'desktop') {
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.waitForTimeout(700);
+      await page.mouse.up();
+    } else {
+      const cdp = await context.newCDPSession(page);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+      await page.waitForTimeout(700);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    }
+    await page.waitForTimeout(300); // the release's click, if any, has landed
+    await expect(page.locator('.tilemenu')).toBeVisible();
+    await expect(page.locator('.discohero')).toBeVisible(); // still on Discover: no item ran, no commander page
+    await expect(page.locator('.vcard')).toHaveCount(0);
+    // the next tap is a real one: it reaches the menu
+    await page.locator('.tilemenu').getByRole('menuitem', { name: 'OPEN COMMANDER PAGE' }).click();
+    await expect(page.locator('.vcard').first()).toBeVisible();
+  });
+}
+
 test('save the average deck to My Decks, with UNDO', async ({ page }) => {
   await expect(tile(page).locator('.cmatch b')).toHaveText(/%/);
   const before = await deckCount(page);

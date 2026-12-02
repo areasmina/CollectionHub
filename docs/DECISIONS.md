@@ -441,3 +441,5 @@ Status: **decided** · **rejected** · **parked**. Deck-building engine decision
   `src/features/shared/`. `src/views/` is gone; import the real file, never a pointer file that re-exports another.
 - A screen file that grows past about 700 lines is split along its own parts (Guided builder: one file per step,
   `guidedDraft.ts` for what is kept between visits), without changing what the screen does.
+
+- Press and hold (2026-12-02): after a hold opens a menu, the click from lifting the finger is swallowed, wherever it lands (`swallowReleaseClick` in `src/features/shared/CardItems.tsx`). Menus open under the finger, so without this the release closed the menu or ran an item. Never for the mouse right-click or keyboard menu key, whose next click is real.

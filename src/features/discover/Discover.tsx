@@ -445,7 +445,7 @@ export function Discover(s: Shared) {
                 onClick={() => (setOpenNo(i + 1), setOpen(c.name))}
                 aria-label={`${c.name}${st ? `, ${st.pct}% owned of the average EDHREC deck, ${st.missing} cards missing` : ''}`}
               >
-                <span className="cart">{c.img && <img src={c.img.replace('/small/', '/art_crop/')} alt="" loading="lazy" />}</span>
+                <span className="cart">{c.img && <img src={c.img.replace('/small/', '/art_crop/')} alt="" loading="lazy" draggable={false} />}</span>
                 <span className="cinfo">
                   <span className={`nm${c.ci.length >= 4 ? ' wide-pips' : ''}`}>
                     <span>{c.name.split(' // ')[0]}</span>
