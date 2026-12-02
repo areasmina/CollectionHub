@@ -23,9 +23,9 @@ const go = async (page: import('@playwright/test').Page, tab: 'discover' | 'coll
 };
 
 test('Discover (overhaul): loud title + eye + tagline, the one bar (colours in FILTER, size and sort in DISPLAY), flat commander grid', async ({ page }, info) => {
-  await expect(page.locator('.discohero .titlewrap')).toBeVisible();
+  await expect(page.locator('.os-dhero .titlewrap')).toBeVisible();
   await expect(page.locator('.eyedoodle')).toBeVisible();
-  await expect(page.locator('.discohero .tagline')).toHaveText('Your collection. Real decks. No guesswork.');
+  await expect(page.locator('.os-dhero .tagline')).toHaveText('Your collection. Real decks. No guesswork.');
   // the title answers itself: how many decks this binder can build
   await expect(page.locator('.titlewrap > .tanswer')).toHaveAttribute('aria-label', '1 commander decks you can build');
   // the one bar at every width: FILTER · search · DISPLAY (no FILTERS tag, no taped panel)
@@ -33,7 +33,7 @@ test('Discover (overhaul): loud title + eye + tagline, the one bar (colours in F
   await expect(bar.getByRole('searchbox', { name: 'Search commander' })).toBeVisible();
   await expect(page.locator('.ftag, .fpanel')).toHaveCount(0);
   expect(Math.round((await bar.boundingBox())!.height)).toBeLessThanOrEqual(52);
-  await expect(bar.getByRole('button', { name: /^Display:/ })).toHaveText(/SIZE M/);
+  await expect(bar.getByRole('button', { name: /^Display:/ })).toHaveText(/ROWS/);
   // flat tiles: no tilt, no tape; name, colour pips, match % with the green meter, decks · price, state
   const card = page.locator('.ccard').first();
   await expect(card).toBeVisible();
@@ -42,15 +42,16 @@ test('Discover (overhaul): loud title + eye + tagline, the one bar (colours in F
   await expect(card.locator('.nm')).toContainText(/TATYOVA/i);
   await expect(card.locator('.cmatch b')).toHaveText('100%');
   await expect(card.locator('.u-meter i.on')).toHaveCount(10);
-  await expect(card.locator('.cfoot')).toContainText('4,321 decks');
+  await expect(card.locator('.cfoot')).toContainText(/4\.3K decks/i); // the mockup's telemetry count (31.2K)
   await expect(card.locator('.cfoot')).toContainText('avg'); // the tile measures EDHREC's average deck, and says so
   await expect(card.locator('.cstate')).toHaveText('ALL OWNED'); // READY is kept for the build checks
-  // phones: two tiles across
+  // Override OS (Dec 2): the mockup's slim rows by default, one commander per row on phones
+  await expect(page.locator('.cgrid')).toHaveAttribute('data-view', 'rows');
   if (info.project.name === 'phone') {
     const cols = await page.locator('.cgrid').evaluate((e) => getComputedStyle(e).gridTemplateColumns.split(' ').length);
-    expect(cols).toBe(2);
+    expect(cols).toBe(1);
   }
-  await fits(page, ['.discohero', '.dfind', '.ccard']);
+  await fits(page, ['.os-dhero', '.dfind', '.ccard']);
   // FILTER holds COLOUR; picking a colour the commander lacks filters it out, the title answer says so
   await bar.getByRole('button', { name: 'Filter commanders' }).click();
   const filter = page.getByRole('dialog', { name: 'Filter commanders' });

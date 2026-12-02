@@ -41,7 +41,7 @@ test('right-click a commander tile: the menu, on screen, with its options', asyn
   await expect(menu.getByRole('menuitem', { name: /SAVE TO MY DECKS/ })).toBeEnabled();
   await fits(page, ['.tilemenu', '.tilemenu li']);
   // still on Discover: the right-click didn't open the commander page
-  await expect(page.locator('.discohero')).toBeVisible();
+  await expect(page.locator('.os-dhero')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(menu).toHaveCount(0);
 });
@@ -65,7 +65,7 @@ test('press and hold on touch opens the menu, and the hold does not open the com
   await tile(page).dispatchEvent('pointerup', at);
   await tile(page).dispatchEvent('click', at); // the click a hold ends in
   await expect(page.locator('.tilemenu')).toBeVisible();
-  await expect(page.locator('.discohero')).toBeVisible();
+  await expect(page.locator('.os-dhero')).toBeVisible();
   await expect(page.locator('.vcard')).toHaveCount(0);
 });
 
@@ -95,7 +95,7 @@ for (const spot of ['.cart', '.cinfo']) {
     }
     await page.waitForTimeout(300); // the release's click, if any, has landed
     await expect(page.locator('.tilemenu')).toBeVisible();
-    await expect(page.locator('.discohero')).toBeVisible(); // still on Discover: no item ran, no commander page
+    await expect(page.locator('.os-dhero')).toBeVisible(); // still on Discover: no item ran, no commander page
     await expect(page.locator('.vcard')).toHaveCount(0);
     // the next tap is a real one: it reaches the menu
     await page.locator('.tilemenu').getByRole('menuitem', { name: 'OPEN COMMANDER PAGE' }).click();

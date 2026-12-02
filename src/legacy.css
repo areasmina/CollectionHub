@@ -35,3 +35,4 @@
 @import './styles/os/os-02-nav.layer.css' layer(legacy);
 @import './styles/os/os-03-mana.layer.css' layer(legacy);
 @import './styles/os/os-04-parts.layer.css' layer(legacy);
+@import './styles/os/os-05-discover.layer.css' layer(legacy);

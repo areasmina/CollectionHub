@@ -1,0 +1,125 @@
+/* OVERRIDE // OS step 5, Discover (mockup screen 01). In layer(legacy), last, so it beats the older hero and tile rules.
+   Small ransom title on a red halftone slash with the flaming eye at its end → TOP FIT dossier → One Bar → slim rows. */
+
+/* ── the title band ── */
+.os-dhero { position: relative; margin: 2px 0 8px; }
+html .os-dhero .titlewrap.os-dtw {
+  position: relative !important;
+  padding: 14px 112px 10px 0 !important;
+  margin: 0 !important;
+  min-height: 0 !important;
+  display: block !important;
+}
+html .os-dhero .titlewrap.os-dtw > .slash {
+  position: absolute !important;
+  left: -34px !important; right: 8% !important; top: 22% !important; bottom: 14% !important;
+  background: radial-gradient(rgba(0, 0, 0, 0.42) 1px, transparent 1.6px) 0 0 / 4px 4px, var(--os-red) !important;
+  clip-path: polygon(0 16%, 100% 0, 95% 100%, 0 88%) !important;
+  z-index: 0 !important;
+}
+html .os-dhero .titlewrap.os-dtw > .slash::before,
+html .os-dhero .titlewrap.os-dtw > .slash::after { display: none !important; }
+html .os-dhero .titlewrap.os-dtw > .ztitle { position: relative; z-index: 2; margin: 0 !important; }
+/* the flaming eye sits at the end of the slash, as the mockup's eye does */
+html .os-dhero .os-deye {
+  position: absolute; z-index: 1; right: 0; top: 50%; transform: translateY(-50%);
+  width: 118px; height: 92px; pointer-events: none;
+}
+html .os-dhero .os-deye > .eyedoodle {
+  position: static !important; width: 100% !important; height: 100% !important; max-width: none !important;
+  margin: 0 !important; transform: none !important; opacity: 1 !important; left: auto !important; top: auto !important;
+}
+@media (min-width: 701px) {
+  html .os-dhero .titlewrap.os-dtw { padding: 20px 200px 16px 0 !important; }
+  html .os-dhero .os-deye { width: 190px; height: 140px; }
+}
+
+/* ── TOP FIT dossier (mockup .box.zine-shadow with crop marks) ── */
+.os-topfit {
+  position: relative; display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; align-items: center;
+  width: 100%; margin: 4px 0 2px; padding: 10px; text-align: left; cursor: pointer;
+  background: var(--os-chassis); border: 1px solid var(--os-line); border-radius: 6px; color: var(--os-paper);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.9), 4px 4px 0 rgba(230, 0, 18, 0.65);
+  font: inherit;
+}
+.os-topfit:hover { border-color: var(--os-paper); }
+.os-topfit:focus-visible { outline: 2px solid var(--os-volt); outline-offset: 3px; }
+.os-tf-card { position: relative; display: block; aspect-ratio: 63 / 88; }
+.os-tf-card img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 4px; }
+.os-crop { position: absolute; width: 10px; height: 10px; border: 0 solid var(--os-volt); pointer-events: none; }
+.os-crop.tl { left: -3px; top: -3px; border-width: 2px 0 0 2px; }
+.os-crop.br { right: -3px; bottom: -3px; border-width: 0 2px 2px 0; }
+.os-tf-info { display: grid; gap: 4px; min-width: 0; }
+.os-tf-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.os-money { color: #ffe14d !important; }
+.os-tf-name { display: block; font: 800 15px/1.15 var(--os-dossier); text-transform: uppercase; letter-spacing: 0.02em; }
+.os-tf-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.os-tf-meta .pips { display: inline-flex; gap: 3px; }
+.os-topfit .os-stamp {
+  display: inline-flex; padding: 3px 7px; background: var(--os-tape-detail), var(--os-volt); color: var(--os-ink);
+  font: 700 10px/1 var(--os-mono); letter-spacing: 0.04em; transform: rotate(-1.8deg); box-shadow: 2px 2px 0 var(--os-red);
+}
+@media (min-width: 701px) {
+  .os-topfit { grid-template-columns: 120px minmax(0, 1fr); gap: 18px; padding: 14px; max-width: 760px; }
+  .os-tf-name { font-size: 24px; }
+}
+
+/* ── slim rows (mockup .lrow): card · name + colours + decks · % and dots ── */
+html .cgrid.os-rows {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 0 !important;
+  padding: 0 !important;
+}
+@media (min-width: 1025px) { html .cgrid.os-rows { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; column-gap: 28px !important; } }
+html .cgrid.os-rows > li { min-width: 0; }
+html .cgrid.os-rows .ccard {
+  display: grid !important;
+  grid-template-columns: 42px minmax(0, 1fr) auto !important;
+  grid-template-rows: auto !important;
+  align-items: center !important;
+  gap: 10px !important;
+  width: 100% !important; height: auto !important; min-height: 64px;
+  padding: 8px 0 !important; margin: 0 !important;
+  background: transparent !important; border: 0 !important; border-bottom: 1px dashed var(--os-line) !important;
+  border-radius: 0 !important; box-shadow: none !important; transform: none !important; text-align: left;
+  aspect-ratio: auto !important;
+}
+html .cgrid.os-rows .ccard:hover { background: rgba(255, 255, 255, 0.03) !important; }
+html .cgrid.os-rows .ccard .cart.os-rthumb {
+  position: static !important; display: block !important; width: 42px !important; height: auto !important;
+  aspect-ratio: 63 / 88 !important; inset: auto !important; overflow: hidden; border-radius: 3px !important; background: var(--os-chassis-2);
+}
+html .cgrid.os-rows .ccard .cart.os-rthumb img { width: 100% !important; height: 100% !important; object-fit: cover !important; position: static !important; }
+html .cgrid.os-rows .ccard .cinfo {
+  position: static !important; display: grid !important; gap: 3px !important; min-width: 0 !important;
+  padding: 0 !important; background: none !important; inset: auto !important;
+}
+html .cgrid.os-rows .ccard .nm {
+  display: block !important; font: 700 12.5px/1.25 var(--os-ui) !important; text-transform: none !important;
+  letter-spacing: 0 !important; color: var(--os-paper) !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+html .cgrid.os-rows .ccard .cfoot {
+  display: flex !important; align-items: center !important; justify-content: flex-start !important; gap: 6px !important; flex-wrap: wrap;
+  width: auto !important; margin: 0 !important; padding: 0 !important;
+  font: 700 10px/1.35 var(--os-mono) !important; letter-spacing: 0.06em; text-transform: uppercase; color: var(--os-mute) !important;
+}
+html .cgrid.os-rows .ccard .cfoot .pips { display: inline-flex; gap: 3px; }
+html .cgrid.os-rows .ccard .cstate {
+  padding: 1px 5px !important; border: 1px solid currentColor !important; border-radius: 3px !important;
+  font: 700 9px/1.3 var(--os-mono) !important; background: none !important; color: var(--os-mute) !important;
+}
+html .cgrid.os-rows .ccard .cstate.ready { color: var(--os-owned) !important; }
+html .cgrid.os-rows .ccard .cmatch {
+  display: grid !important; justify-items: end !important; gap: 4px !important; margin: 0 !important;
+}
+html .cgrid.os-rows .ccard .cmatch b { font: 700 15px/1 var(--os-mono) !important; color: var(--os-owned) !important; letter-spacing: 0; }
+html .cgrid.os-rows .ccard .cfoot > * { flex: none !important; margin: 0 !important; }
+/* the kept zine tagline: a slim strip of textured black tape under the title */
+html .os-dhero .titlewrap.os-dtw > .tagline {
+  position: relative; z-index: 2; display: inline-block !important; margin: 8px 0 0 !important; padding: 3px 8px !important;
+  font: 400 11px/1.3 var(--os-mono) !important; color: var(--os-paper) !important; transform: rotate(-0.6deg);
+  max-width: 100%; width: auto !important;
+}
+/* phones: names stay at least 14px (audit rule), the row name included */
+@media (max-width: 700px) { html .cgrid.os-rows .ccard .nm { font-size: 14px !important; } }
