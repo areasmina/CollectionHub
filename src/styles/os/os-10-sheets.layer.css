@@ -1,0 +1,80 @@
+/* OVERRIDE // OS step 9, the FILTER and DISPLAY sheets (mockup "FILTER // PARAMS" and "DISPLAY // MATRIX").
+   In layer(legacy), last. Look only: every option, count and tap target (44px) stays as it was.
+   Chassis sheet, mono head, small mono labels; DISPLAY choices as a gridded segmented control (paper when chosen);
+   FILTER chips as mono outlines that turn volt when on; colour buttons fill with their mana colour; RESET ghost and
+   SHOW / DONE as the volt signal button. */
+html .ob-sheet.fsheet2 {
+  background: var(--os-chassis) !important;
+  border: 1px solid var(--os-line) !important; border-bottom: 0 !important;
+  border-radius: 10px 10px 0 0 !important;
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.55) !important;
+}
+html .ob-sheet .ob-grab { border-bottom: 1px solid var(--os-line) !important; background: transparent !important; }
+html .ob-sheet .ob-grab .ob-ttl { font: 700 12px/1 var(--os-mono); letter-spacing: 0.1em; color: var(--os-paper); text-transform: uppercase; }
+html .ob-sheet .ob-handle { background: var(--os-line) !important; }
+html .ob-sheet .ob-grab .close { color: var(--os-mute) !important; background: transparent !important; border: 0 !important; }
+html .ob-sheet .ob-grab .close:hover { color: var(--os-paper) !important; }
+
+/* labels: COLOR · TYPE · RARITY in small mono */
+html .ob-sheet .fs-group > .lbl {
+  font: 700 10.5px/1.2 var(--os-mono) !important; letter-spacing: 0.12em !important; text-transform: uppercase !important;
+  color: var(--os-mute) !important;
+}
+html .ob-sheet .fs-group > .lbl .ob-val { font: 700 10.5px/1.2 var(--os-mono) !important; color: var(--os-volt) !important; font-style: normal; }
+
+/* filter chips */
+html .ob-sheet .fs-row .u-chip {
+  min-height: 44px; border-radius: 3px !important; background: transparent !important;
+  border: 1px solid var(--os-line) !important; color: var(--os-paper) !important; box-shadow: none !important; transform: none !important;
+  font: 700 11px/1 var(--os-mono) !important; letter-spacing: 0.06em !important; text-transform: uppercase;
+}
+html .ob-sheet .fs-row .u-chip:hover { border-color: var(--os-paper) !important; }
+html .ob-sheet .fs-row .u-chip[aria-pressed='true'] {
+  background: rgba(255, 248, 36, 0.1) !important; border-color: var(--os-volt) !important; color: var(--os-volt) !important;
+}
+
+/* DISPLAY // MATRIX: each choice row as one gridded seg */
+html .ob-sheet .ob-choice > .fs-row {
+  display: grid !important; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)) !important; gap: 1px !important;
+  background: var(--os-chassis) !important; border: 1px solid var(--os-line) !important; border-radius: 4px !important; overflow: hidden;
+}
+html .ob-sheet .ob-choice > .fs-row > .u-chip {
+  border: 0 !important; border-radius: 0 !important; margin: 0 !important; background: var(--os-chassis) !important; color: var(--os-mute) !important;
+  outline: 1px solid var(--os-line); justify-content: center; text-align: center;
+  white-space: normal !important; line-height: 1.25 !important; padding: 6px 8px !important; min-width: 0 !important; overflow-wrap: anywhere;
+}
+html .ob-sheet .ob-choice > .fs-row > .u-chip:hover { color: var(--os-paper) !important; }
+html .ob-sheet .ob-choice > .fs-row > .u-chip[aria-pressed='true'] { background: var(--os-paper) !important; color: var(--os-ink) !important; }
+
+/* colour buttons fill with their own mana colour when on (mockup: W paper, U blue, B grey, R red, G green, C stone) */
+html .ob-sheet .mana-filter-btn[aria-pressed='true'] { border-width: 2px !important; color: var(--os-ink) !important; }
+html .ob-sheet .mana-filter-btn[data-c='W'][aria-pressed='true'] { background: #f8f6d8 !important; border-color: #f8f6d8 !important; }
+html .ob-sheet .mana-filter-btn[data-c='U'][aria-pressed='true'] { background: #2f7bd6 !important; border-color: #9cc8ff !important; }
+html .ob-sheet .mana-filter-btn[data-c='B'][aria-pressed='true'] { background: #5b5560 !important; border-color: #b9b0c0 !important; }
+html .ob-sheet .mana-filter-btn[data-c='R'][aria-pressed='true'] { background: #d3202a !important; border-color: #ff8a8f !important; }
+html .ob-sheet .mana-filter-btn[data-c='G'][aria-pressed='true'] { background: #1f8a4c !important; border-color: #7fe0a6 !important; }
+html .ob-sheet .mana-filter-btn[data-c='C'][aria-pressed='true'] { background: #8f8a82 !important; border-color: #d8d2c8 !important; }
+
+/* foot: RESET ghost · SHOW N / DONE signal */
+html .ob-sheet .fs-foot { background: var(--os-chassis) !important; border-top: 1px solid var(--os-line) !important; }
+html .ob-sheet .fs-foot .u-btn {
+  min-height: 48px; border-radius: 4px !important; font: 700 12px/1 var(--os-mono) !important; letter-spacing: 0.08em !important; text-transform: uppercase;
+}
+html .ob-sheet .fs-foot .u-btn.ghost { background: transparent !important; color: var(--os-paper) !important; border: 1px solid var(--os-line) !important; }
+html .ob-sheet .fs-foot .u-btn.ghost:disabled { color: var(--os-mute) !important; opacity: 0.6; }
+html .ob-sheet .fs-foot .u-btn.primary {
+  background: var(--os-volt) !important; color: var(--os-ink) !important; border: 0 !important; box-shadow: 2px 2px 0 var(--os-red) !important;
+}
+
+/* Every FILTER option row keeps to one line (Guillermo, Dec 2): when the chips don't fit they scroll sideways, with a
+   fade on the right edge as the hint that there is more. DISPLAY's choice grids (.ob-choice) keep their own layout. No visible scrollbar; touch, trackpad and Shift+wheel scroll it. */
+html .ob-sheet .fs-body { grid-template-columns: minmax(0, 1fr) !important; } /* the scrolling rows must not widen the sheet */
+html .ob-sheet .fs-group:not(.ob-choice) > .fs-row {
+  display: flex !important; flex-wrap: nowrap !important; overflow-x: auto !important; overflow-y: hidden !important;
+  scroll-snap-type: x proximity; overscroll-behavior-x: contain; scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+  padding-right: 28px !important;
+}
+html .ob-sheet .fs-group:not(.ob-choice) > .fs-row::-webkit-scrollbar { display: none; }
+html .ob-sheet .fs-group:not(.ob-choice) > .fs-row > .u-chip { flex: 0 0 auto !important; white-space: nowrap !important; scroll-snap-align: start; }
