@@ -63,7 +63,7 @@ export function FilterButton({
             <div className="fs-row colours">
               {COLOURS.map((c) => (
                 <button key={c} type="button" data-c={c} className="u-chip mana-filter-btn" aria-pressed={filter.colours.includes(c)} aria-label={COLOUR_NAME[c]} title={COLOUR_NAME[c]} onClick={() => pick('colours', c)}>
-                  {c === 'C' ? <b className="cless">◇</b> : <ManaIcon c={c} />}
+                  <ManaIcon c={c} />
                 </button>
               ))}
             </div>

@@ -1,0 +1,38 @@
+/* Override OS step 3, colour identity rule: every colour and cost is Scryfall's own round mana symbol. The old letter
+   tiles' frames (cream border, offset shadow, coloured fill) would box the picture in, so they are cleared here, inside
+   layer(legacy), where the old !important size rules live. Sizes still come from those rules (zoom, compact rows). */
+img.manasym {
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  object-fit: contain;
+  /* a hairline ring so the light symbols keep their edge on the dark paper and on volt/paper tapes alike */
+  filter: drop-shadow(0 0 0.5px rgba(0, 0, 0, 0.9)) drop-shadow(0 1px 0 rgba(0, 0, 0, 0.55));
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.manasym.text {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.2em;
+  height: 1.2em;
+  border-radius: 999px;
+  background: #cac5c0;
+  color: #111;
+  font: 700 0.7em/1 var(--os-mono, monospace);
+}
+.manapips { display: inline-flex; align-items: center; gap: 2px; }
+.pips { gap: 3px; }
+/* filter buttons: the picture is the label; pressed state stays the button's ring, the symbol never changes colour */
+.u-chip.mana-filter-btn img.manasym,
+.fs-row .u-chip img.manasym { width: 22px; height: 22px; }
+.u-chip.mana-filter-btn[aria-pressed='false'] img.manasym,
+.fs-row .u-chip[aria-pressed='false'] img.manasym { opacity: 0.55; filter: grayscale(0.35) drop-shadow(0 1px 0 rgba(0, 0, 0, 0.55)); }
+.stat.dcols .ov-pip,
+.fm-pip-chip { display: inline-flex; align-items: center; gap: 4px; }

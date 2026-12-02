@@ -3,6 +3,8 @@ import { deckCombos, nearCombos } from '../../brain/combos';
 import { isEarly, type DeckStats, type Role } from '../../lib/deckstats';
 import { haptic } from '../../lib/haptics';
 import { norm } from '../../lib/names';
+import { ManaSymbol } from '../shared/Mana';
+import { COLOUR_NAMES } from '../../lib/mana';
 
 const METERS: [Role | 'lands' | 'mv', string][] = [
   ['lands', 'LANDS'],
@@ -230,7 +232,7 @@ export function ForgeMeters({
               <div className="fm-pips-legend">
                 {pipColors.map((c) => (
                   <span key={c} className={`fm-pip-chip col-${c}`}>
-                    <b>{c}</b> {Math.round(((st.pips[c] ?? 0) / totalPips) * 100)}% <small>({st.pips[c]})</small>
+                    <ManaSymbol sym={c} size={13} quiet /><span className="vh">{COLOUR_NAMES[c]}</span> {Math.round(((st.pips[c] ?? 0) / totalPips) * 100)}% <small>({st.pips[c]})</small>
                   </span>
                 ))}
               </div>

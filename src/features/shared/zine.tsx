@@ -1,5 +1,7 @@
 // "Midnight Override" zine kit: ransom titles, marker doodles, page decor, pips (design/midnight-override-spec.md).
 import { memo, useEffect, useMemo, useRef } from 'react';
+import { ManaSymbol } from './Mana';
+import { identityLabel, identityOrder } from '../../lib/mana';
 
 const frac = (x: number) => x - Math.floor(x);
 
@@ -262,17 +264,17 @@ export function ZineDefs() {
   );
 }
 
-// Solid, crisp tiles (no worn filter, which blurred them): deep mana colours, white letters, cream frame.
-const PIP: Record<string, string> = { W: '#E9DDB5', U: '#3F6FC6', B: '#2A2A30', R: '#B5463A', G: '#2F7D4A', C: '#8A8A8A' };
-export const Pips = ({ ci, size = 20 }: { ci: string[]; size?: number }) => (
-  <span className="pips" aria-label={ci.length ? `Colours ${ci.join('')}` : 'Colourless'}>
-    {(ci.length ? ci : ['C']).map((c) => (
-      <span key={c} className="pip" style={{ width: size, height: size, fontSize: Math.round(size * 0.5), background: PIP[c] ?? '#8A8A8A', color: c === 'W' ? '#1A1A1A' : '#FFFFFF' }}>
-        {c}
-      </span>
-    ))}
-  </span>
-);
+// Colour identity rule (Override OS step 3): Scryfall's real mana symbols, WUBRG order, said in words for screen readers.
+export const Pips = ({ ci, size = 20 }: { ci: string[]; size?: number }) => {
+  const o = identityOrder(ci);
+  return (
+    <span className="pips" role="img" aria-label={`Colours: ${identityLabel(ci)}`}>
+      {(o.length ? o : ['C']).map((c) => (
+        <ManaSymbol key={c} sym={c} size={size} quiet className="pip" />
+      ))}
+    </span>
+  );
+};
 
 /** Ownership colour: red at 0%, yellow around 50%, green at 100%. */
 export const ownColour = (pct: number) => `hsl(${Math.round(Math.max(0, Math.min(100, pct)) * 1.25)}, 78%, 46%)`;
@@ -537,30 +539,7 @@ export const EyeDoodle = memo(function EyeDoodle({ bare = false }: { bare?: bool
   );
 });
 
-/** Mana symbols for the colour buttons (W sun, U drop, B skull, R fire swirl, G tree). */
-export function ManaIcon({ c }: { c: string }) {
-  const k = { width: 22, height: 22, viewBox: '0 0 24 24', 'aria-hidden': true as const, fill: 'currentColor' };
-  if (c === 'W')
-    return (
-      <svg {...k}>
-        <circle cx="12" cy="12" r="5" />
-        {Array.from({ length: 8 }, (_, i) => (
-          <rect key={i} x="11" y="1" width="2" height="5" rx="1" transform={`rotate(${i * 45} 12 12)`} />
-        ))}
-      </svg>
-    );
-  if (c === 'U') return <svg {...k}><path d="M12 2 C8 9 5 12 5 15.5 A7 7 0 0 0 19 15.5 C19 12 16 9 12 2Z" /></svg>;
-  if (c === 'B')
-    return (
-      <svg {...k}>
-        <path d="M12 3 C6.5 3 4 6.5 4 10.5 C4 13.5 6 15 7 15.5 L7 19 L17 19 L17 15.5 C18 15 20 13.5 20 10.5 C20 6.5 17.5 3 12 3Z M9 9 a2 2 0 1 1 0 4 a2 2 0 1 1 0 -4Z M15 9 a2 2 0 1 1 0 4 a2 2 0 1 1 0 -4Z" fillRule="evenodd" />
-        <path d="M9 19 v2 M12 19 v2 M15 19 v2" stroke="currentColor" strokeWidth="1.5" />
-      </svg>
-    );
-  if (c === 'R') return <svg {...k}><path d="M12 2 C13 6 17 7 17 12 A5 5 0 0 1 7 12 C7 9.5 8.5 8 9.5 6.5 C9.5 9 11 10 12 10 C10.5 7.5 11 4.5 12 2Z M12 14 a2.2 2.2 0 1 0 0.1 0Z" fillRule="evenodd" /><path d="M5 18 Q12 23 19 18 Q12 21 5 18Z" /></svg>;
-  return (
-    <svg {...k}>
-      <path d="M12 2 C7 2 4.5 5.5 5 9 C3 10.5 3.5 14 6.5 14.5 C7.5 16 10 16 11 15 L11 22 L13 22 L13 15 C14 16 16.5 16 17.5 14.5 C20.5 14 21 10.5 19 9 C19.5 5.5 17 2 12 2Z" />
-    </svg>
-  );
+/** Mana symbol for the colour filter buttons: Scryfall's own picture (the button carries the colour's name). */
+export function ManaIcon({ c, size = 22 }: { c: string; size?: number }) {
+  return <ManaSymbol sym={c} size={size} quiet />;
 }
