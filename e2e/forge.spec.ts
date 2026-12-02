@@ -84,7 +84,7 @@ test('Forge on a saved deck: focus mode, sorts, theme chips, own-card search, ta
   await expect(page.locator('.pillnav')).toBeVisible();
 });
 
-test('Forge on the commander page: the first swap opens it, with SUGGESTIONS and TO BUY panes', async ({ page }, info) => {
+test('Forge on the commander page: the first swap opens it, with SUGGESTIONS', async ({ page }, info) => {
   await addSignet(page);
   await page.locator('.ccard').first().click();
   await expect(page.locator('.forgetop')).toHaveCount(0);
@@ -92,16 +92,14 @@ test('Forge on the commander page: the first swap opens it, with SUGGESTIONS and
   await page.getByRole('dialog', { name: 'Swap Sol Ring' }).locator('.picks button', { hasText: 'Arcane Signet' }).click();
   await expect(page.locator('.forgetop')).toContainText('1 swap');
   const sugg = page.locator('.fsugg');
-  await expect(sugg.getByRole('tab', { name: /SUGGESTIONS/ })).toHaveAttribute('aria-selected', 'true');
+  await expect(sugg).toContainText('SUGGESTIONS');
+  await expect(sugg.getByRole('tab', { name: 'TO BUY' })).toHaveCount(0);
   await expect(page.locator('.fmeters')).toBeVisible();
   await page.screenshot({ path: `test-results/forge-cmdr-${info.project.name}.png` });
   // on phones the sheet peeks at the bottom; expand it so the TO BUY tab is reachable
   if (info.project.name === 'phone') {
     await page.locator('.fcube').getByRole('tab', { name: /TO BUY/ }).click();
     await expect(page.locator('.forge-buy .fbuylist')).toBeVisible();
-  } else {
-    await sugg.getByRole('tab', { name: 'TO BUY' }).click();
-    await expect(sugg.locator('.fbuy .receipt')).toBeVisible();
   }
   // undo the swap from the Forge bar
   await page.locator('.forgetop .fundo').click();

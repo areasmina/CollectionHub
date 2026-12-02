@@ -302,7 +302,6 @@ export default function App() {
   const prevSyncRef = useRef<SyncStatus>(syncSt.status);
   const [forgeNavMode, setForgeNavMode] = useState(false);
   const [forgeActionsOpen, setForgeActionsOpen] = useState(true);
-  const [impHintDismissed, setImpHintDismissed] = useState(false);
   useEffect(() => onForgeIslandChange(() => {
     const next = getForgeIsland();
     setForgeState(next);
@@ -561,20 +560,6 @@ export default function App() {
                       {lbl === 'TO BUY' && forgeCube.buyCount ? <small>{forgeCube.buyCount}</small> : null}
                     </button>
                   ))}
-                </div>
-              )}
-              {forgeActionsOpen && !impHintDismissed && (
-                <div className="os-imp-hint" role="status">
-                  <img src="/imp.png" alt="" width={16} height={16} aria-hidden="true" />
-                  <span>IMP // TAP SUGGESTIONS FOR SPARE UPGRADES</span>
-                  <button
-                    type="button"
-                    className="os-imp-x"
-                    aria-label="Dismiss Imp hint"
-                    onClick={() => setImpHintDismissed(true)}
-                  >
-                    ✕
-                  </button>
                 </div>
               )}
             </div>

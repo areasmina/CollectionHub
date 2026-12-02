@@ -28,16 +28,14 @@ import { rankSubs, recInfoOf, type SubCard } from '../../lib/subs';
 import { buildDeck } from '../../brain/build';
 import { binderCandidates } from '../../brain/candidates';
 import { inUseChip } from '../../brain/chips';
-import { comboBreaks, nearCombos } from '../../brain/combos';
 import { brainData } from '../../brain/data';
 import { identityGate, offIdentity } from '../../brain/identity';
 import { BUY_CAPS, coverage, coverageText, ownedOnly, type OwnMode } from '../../brain/modes';
-import { pinCard, recordTaste, setWild } from '../../brain/store';
+import { pinCard, recordTaste } from '../../brain/store';
 import { commanderThemes, detectCardSynergies, themeOf } from '../../brain/themes';
 import { bracketFit, karstenLands, readiness } from '../../brain/validate';
 import { whyCard } from '../../brain/why';
-import { pickWildcards, seedOf, wildcardCandidates, WILDCARD_DEFAULT } from '../../brain/wildcard';
-import { AGGRESSION, comboAllowed } from '../../brain/win';
+import { AGGRESSION } from '../../brain/win';
 import { CardMenu, type Toast } from '../shared/CardMenu';
 import { CardSpin } from '../shared/CardSpin';
 import { BuyList, ForgeCube, ForgeTop, useForgeMode } from '../forge/ForgeTop';
@@ -53,7 +51,7 @@ import { SwapNote } from '../shared/SwapNote';
 import { CommanderFilterForm } from './CommanderFilterForm';
 import { CommanderHero } from './CommanderHero';
 import { CommanderReceipt } from './CommanderReceipt';
-import { CommanderLeaveModal, CommanderWildcard } from './CommanderWildcard';
+import { CommanderLeaveModal } from './CommanderWildcard';
 import { useForgePanes } from '../forge/useForgePanes';
 import { useCommanderPages, usePageCards } from './useCommanderPages';
 import { usePinnedSuggestions } from '../forge/usePinnedSuggestions';
@@ -278,22 +276,7 @@ export function CommanderView({ name, s, onBack: back, no }: { name: string; s: 
     ? shortfalls([...decks.filter((d) => d.commander !== name), { name: thisDeck, cards: all.map((c) => ({ name: nameIn(c), qty: c.qty ?? 1 })) }], s.mine).filter((x) => x.decks.includes(thisDeck))
     : [];
   const bracketNum = Number(BRACKETS.find(([v]) => v === bracket)?.[2]) || 4;
-  const wildSet = profile?.brain?.wild?.[norm(name)] ?? {};
-  const wildOn = !wildSet.off && (profile?.brain?.wildcards ?? WILDCARD_DEFAULT) > 0;
   const deckNames = [name, ...[...eff.values()].map((x) => x.name)];
-  const wild = (() => {
-    if (!wildOn || !page) return undefined;
-    const binderKeys = new Set(binder.map((b) => b.key));
-    const near = nearCombos(deckNames, binderKeys)
-      .filter((n) => !never.has(norm(n.add)) && fits(n.add))
-      .map((n) => ({ add: n.add, owned: n.owned, allowed: comboAllowed(n.combo, bracketNum), cards: n.combo.cards }));
-    const pick = pickWildcards(wildcardCandidates(candidates, near), 1, seedOf(name) + (wildSet.roll ?? 0), inDeck)[0];
-    if (!pick) return undefined;
-    const slot = [...eff.entries()]
-      .filter(([k, v]) => k !== name && v.name === k && byName.has(k) && !/\bLand\b/.test(slotInfo(byName.get(k)!).type ?? '') && !pins.in.includes(k) && !comboBreaks(k, deckNames).length)
-      .sort((a, b) => (recInfo.get(norm(a[0]))?.incl ?? 1) - (recInfo.get(norm(b[0]))?.incl ?? 1))[0]?.[0];
-    return slot ? { ...pick, slot } : undefined;
-  })();
 
   const [gc, setGc] = useState<Set<string> | null>(null);
   useEffect(() => void gameChangers().then((g) => setGc(g ?? null)).catch(() => {}), []);
@@ -458,19 +441,6 @@ export function CommanderView({ name, s, onBack: back, no }: { name: string; s: 
         onStartForge={() => setManualForge(true)}
         onOpenMenu={(x, y) => setCtx({ slot: name, name, x, y })}
       />
-
-      {page && (
-        <CommanderWildcard
-          wild={wild}
-          off={wildSet.off}
-          roll={wildSet.roll}
-          img={wild ? (cardByName(wild.name)?.img ?? imgOf(recCard.get(norm(wild.name))?.id)) : undefined}
-          back={wild ? cardByName(wild.name)?.back : undefined}
-          onSwapIn={(slot, card) => void setSwap(slot, card)}
-          onReroll={(nextRoll) => void setWild(s.profile, name, { roll: nextRoll })}
-          onToggleOff={(offVal) => void setWild(s.profile, name, { off: offVal })}
-        />
-      )}
 
       {leaving && <CommanderLeaveModal changes={changes} label={label} onChoice={(c) => void leave(c)} />}
 

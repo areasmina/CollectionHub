@@ -52,7 +52,6 @@ export function ForgeSuggest({
   imgOf,
   themes = [],
   theme: pageTheme = '',
-  buy,
   cf,
   onCf,
   cfNote,
@@ -138,7 +137,7 @@ export function ForgeSuggest({
   const [role, setRole] = useState<Role | ''>('');
   const [more, setMore] = useState(false);
   const [sheet, setSheet] = useState(false);
-  const [pane, setPane] = useState<'sugg' | 'upgrades' | 'buy'>('sugg');
+  const [pane, setPane] = useState<'sugg' | 'upgrades'>('sugg');
   const [theme, setTheme] = useState(pageTheme);
   useEffect(() => setTheme(pageTheme), [pageTheme]);
   const tagOf = themes.find((t) => t.slug === theme);
@@ -268,21 +267,14 @@ export function ForgeSuggest({
       </button>
       <div className="fsugg-header">
         <div className="fpanes-wrap">
-          {buy || onSwap ? (
+          {onSwap ? (
             <div className="fpanes" role="tablist" aria-label="Forge panel">
               <button role="tab" aria-selected={pane === 'sugg'} onClick={() => (haptic('select'), setPane('sugg'))}>
                 SUGGESTIONS <small>{loading ? '…' : list.length}</small>
               </button>
-              {onSwap && (
-                <button role="tab" aria-selected={pane === 'upgrades'} onClick={() => (haptic('select'), setPane('upgrades'))}>
-                  UPGRADES <small>{upgrades.length}</small>
-                </button>
-              )}
-              {buy && (
-                <button role="tab" className="fpanes-buy" aria-selected={pane === 'buy'} onClick={() => (haptic('select'), setPane('buy'))}>
-                  TO BUY
-                </button>
-              )}
+              <button role="tab" aria-selected={pane === 'upgrades'} onClick={() => (haptic('select'), setPane('upgrades'))}>
+                UPGRADES <small>{upgrades.length}</small>
+              </button>
             </div>
           ) : (
             <h3>
@@ -410,8 +402,6 @@ export function ForgeSuggest({
             </ol>
           )}
         </div>
-      ) : pane === 'buy' && buy ? (
-        <div className="fbuy">{buy}</div>
       ) : (
         <>
           {/* The one bar here too (Guillermo, Nov 29: "filter and options clean all over the app"): FILTER (job, theme,

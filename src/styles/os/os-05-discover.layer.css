@@ -132,3 +132,33 @@ html .os-dhero .titlewrap.os-dtw > .tagline {
 }
 /* phones: names stay at least 14px (audit rule), the row name included */
 @media (max-width: 700px) { html .cgrid.os-rows .ccard .nm { font-size: 14px !important; } }
+
+/* ── Grid view: uniform 2-line commander names & bottom-aligned progress bars ── */
+html .cgrid:not(.os-rows) > li {
+  display: flex;
+}
+html .cgrid:not(.os-rows) .ccard {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+html .cgrid:not(.os-rows) .ccard .cinfo {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+}
+html .cgrid:not(.os-rows) .ccard .cinfo .nm {
+  min-height: 2.5em;
+  align-items: flex-start;
+}
+html .cgrid:not(.os-rows) .ccard .cinfo .nm > span:first-child {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.25;
+}
+html .cgrid:not(.os-rows) .ccard .cinfo .cmatch {
+  margin-top: auto;
+}

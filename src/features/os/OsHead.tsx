@@ -8,10 +8,8 @@ export function OsHead({ tele, kicker, aside }: { tele: string; kicker: string; 
     <div className="os-head">
       <div className="os-hd">
         <span className="os-wm" aria-hidden="true">
-          <BrandMark size={20} />
-          <span>
-            OVERRIDE<b>V2</b>
-          </span>
+          <BrandMark size={26} />
+          <span>COLLECTIONHUB</span>
         </span>
         <span className="os-mono os-tele">{tele}</span>
       </div>

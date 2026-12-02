@@ -22,8 +22,51 @@ html .u-meter.os-dots > i {
   box-shadow: none !important;
   flex: none !important;
 }
-html .u-meter.os-dots > i.on { background: var(--os-owned) !important; }
+html .u-meter.os-dots > i.on {
+  background: var(--os-owned) !important;
+  animation: osDotPulse 2.8s ease-in-out infinite;
+}
 html .u-meter.os-dots.full > i.on { background: var(--os-volt) !important; }
+html .u-meter.os-dots > i.on:nth-child(2) { animation-delay: 0.08s; }
+html .u-meter.os-dots > i.on:nth-child(3) { animation-delay: 0.16s; }
+html .u-meter.os-dots > i.on:nth-child(4) { animation-delay: 0.24s; }
+html .u-meter.os-dots > i.on:nth-child(5) { animation-delay: 0.32s; }
+html .u-meter.os-dots > i.on:nth-child(6) { animation-delay: 0.40s; }
+html .u-meter.os-dots > i.on:nth-child(7) { animation-delay: 0.48s; }
+html .u-meter.os-dots > i.on:nth-child(8) { animation-delay: 0.56s; }
+html .u-meter.os-dots > i.on:nth-child(9) { animation-delay: 0.64s; }
+html .u-meter.os-dots > i.on:nth-child(10) { animation-delay: 0.72s; }
+@keyframes osDotPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.76; transform: scale(1.12); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html .u-meter.os-dots > i.on { animation: none !important; }
+}
+
+/* Discover meter: red -> orange -> yellow (mid) -> lime -> green */
+html .u-meter.os-dots[data-tone='discover'] > i:nth-child(1).on { background: #ff2a3c !important; }
+html .u-meter.os-dots[data-tone='discover'] > i:nth-child(2).on { background: #ff5226 !important; }
+html .u-meter.os-dots[data-tone='discover'] > i:nth-child(3).on { background: #ff821a !important; }
+html .u-meter.os-dots[data-tone='discover'] > i:nth-child(4).on { background: #ffb314 !important; }
+html .u-meter.os-dots[data-tone='discover'] > i:nth-child(5).on { background: #ffe01a !important; }
+html .u-meter.os-dots[data-tone='discover'] > i:nth-child(6).on { background: #d4eb1f !important; }
+html .u-meter.os-dots[data-tone='discover'] > i:nth-child(7).on { background: #9be82a !important; }
+html .u-meter.os-dots[data-tone='discover'] > i:nth-child(8).on { background: #5ce03c !important; }
+html .u-meter.os-dots[data-tone='discover'] > i:nth-child(9).on { background: #2fd458 !important; }
+html .u-meter.os-dots[data-tone='discover'] > i:nth-child(10).on { background: #00e676 !important; }
+
+/* Decks meter: baby blue -> sky -> indigo -> violet -> deep purple */
+html .u-meter.os-dots[data-tone='deck'] > i:nth-child(1).on { background: #89d8ff !important; }
+html .u-meter.os-dots[data-tone='deck'] > i:nth-child(2).on { background: #6cc4ff !important; }
+html .u-meter.os-dots[data-tone='deck'] > i:nth-child(3).on { background: #58abff !important; }
+html .u-meter.os-dots[data-tone='deck'] > i:nth-child(4).on { background: #5c8fff !important; }
+html .u-meter.os-dots[data-tone='deck'] > i:nth-child(5).on { background: #6e73ff !important; }
+html .u-meter.os-dots[data-tone='deck'] > i:nth-child(6).on { background: #825cff !important; }
+html .u-meter.os-dots[data-tone='deck'] > i:nth-child(7).on { background: #9348f5 !important; }
+html .u-meter.os-dots[data-tone='deck'] > i:nth-child(8).on { background: #9d34e6 !important; }
+html .u-meter.os-dots[data-tone='deck'] > i:nth-child(9).on { background: #8c22d4 !important; }
+html .u-meter.os-dots[data-tone='deck'] > i:nth-child(10).on { background: #6b14b8 !important; }
 /* tablets and desktops have room for a slightly bigger dot; the small grid keeps the mockup's 5px */
 @media (min-width: 701px) { html .u-meter.os-dots { --os-dot: 7.5px; } }
 html .cgrid[data-zoom='s'] .u-meter.os-dots { --os-dot: 5px; --os-dot-gap: 2px; }
@@ -104,3 +147,34 @@ html .onebar + .fchips .fcounts { font: 700 10.5px var(--os-mono) !important; co
 /* My Decks: the bar's own 3px chassis padding sits inside the deck toolbar's 8px, so trim the toolbar's top by the same
    amount and the pinned search keeps its place near the top of the screen (search-reach: input under 70px). */
 html .dpage.dlist > .decktoolbar { padding-top: 4px !important; }
+
+/* ── Typography clarity on desktop UI controls (replace condensed Anton on small buttons/badges) ── */
+html .u-btn,
+html .seg button,
+html .dstrip button,
+html .ob-seg button,
+html .forgetop button,
+html .dwarn {
+  font-family: var(--os-mono) !important;
+  letter-spacing: 0.06em !important;
+}
+
+/* Any remaining display headings stay readable */
+html :is(.vname, .dtitle, .ztitle, h1, h2) {
+  letter-spacing: 0.04em;
+}
+
+/* Horizontal-scroll choice/sort chip rows inside Display/Filter sheets */
+html .u-sheet .segs,
+html .u-sheet .seg {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+html .u-sheet .segs > *,
+html .u-sheet .seg > button {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+}

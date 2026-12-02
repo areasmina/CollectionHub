@@ -5,7 +5,7 @@
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding-bottom: 7px; border-bottom: 1px solid var(--os-line);
 }
-.os-wm { display: inline-flex; align-items: center; gap: 7px; font: 800 15px/1 var(--os-dossier); letter-spacing: 0.03em; text-transform: uppercase; color: var(--os-paper); }
+.os-wm { display: inline-flex; align-items: center; gap: 9px; font: 800 15px/1 var(--os-dossier); letter-spacing: 0.04em; text-transform: uppercase; color: var(--os-paper); }
 .os-wm > span { display: inline-flex; align-items: center; gap: 2px; }
 .os-wm b { background: var(--os-volt); color: var(--os-ink); padding: 1px 4px; margin-left: 4px; font: 700 10px/1.2 var(--os-mono); }
 .os-mono { font: 700 10px/1.35 var(--os-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--os-mute); }
@@ -14,7 +14,7 @@
 .os-kick > .os-mono:first-child { color: var(--os-volt); }
 .os-kick .os-money { color: #ffe14d; }
 @media (min-width: 701px) {
-  .os-wm { font-size: 17px; }
+  .os-wm { font-size: 18px; }
   .os-mono { font-size: 11px; }
 }
 /* the mockup's tape-tag: a volt sticker, slightly turned, with the hard red edge */
