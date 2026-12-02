@@ -8,6 +8,7 @@ import type { Shortfall } from '../../lib/copies';
 import type { readiness } from '../../brain/validate';
 import type { bracketFit } from '../../brain/validate';
 import { Meter } from '../shared/parts';
+import { BrandMark } from '../brand/BrandMark';
 import { CmdrCard } from '../shared/CardPreview';
 import { DeckLink, OutsideLinks, type Shared } from '../shared/helpers';
 import { ShortAlert } from '../shared/ShortAlert';
@@ -131,6 +132,8 @@ export function CommanderHero({
       <section className="vhero" aria-label={`${label}: commander`}>
         <div className="vcard">{bigImg && <CmdrCard src={bigImg} name={label} onMenu={onOpenMenu} />}</div>
         <div className="vinfo">
+          {/* OVERRIDE // OS dossier kicker (mockup: "02 // COMMANDER DOSSIER · B3") */}
+          <p className="os-mono os-dkick">02 // COMMANDER DOSSIER{/^\d$/.test(bracket) ? ` · B${bracket}` : ''}</p>
           <div className="vname">
             <span className="vslash" aria-hidden="true" />
             <h1 aria-label={label}>
@@ -212,6 +215,7 @@ export function CommanderHero({
             )}
             {page && kind === 'average' && !forging && (
               <button type="button" className="u-btn primary forge" onClick={() => (haptic('open'), onStartForge())} title="Open The Forge: live role meters and ranked suggestions">
+                <BrandMark fire size={18} />
                 FORGE
               </button>
             )}

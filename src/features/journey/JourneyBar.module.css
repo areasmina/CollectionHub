@@ -8,8 +8,9 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  border: 1px solid var(--mo-line-2);
-  border-radius: var(--mo-r-sm);
+  border: 1px solid var(--os-line, #2a2a34);
+  border-radius: 5px;
+  background: var(--os-chassis, #121216);
   overflow: hidden;
 }
 .item {
@@ -17,7 +18,7 @@
   min-width: 0;
 }
 .item + .item {
-  border-left: 1px solid var(--mo-line-2);
+  border-left: 1px solid var(--os-line, #2a2a34);
 }
 .step {
   width: 100%;
@@ -28,10 +29,12 @@
   gap: 6px;
   padding: 0 var(--mo-s2);
   border: 0;
-  background: var(--mo-surface-2);
-  color: var(--mo-muted);
-  font: 400 14px/1 var(--mo-display);
-  letter-spacing: 0.08em;
+  /* OVERRIDE // OS (step 6): the mockup's .seg, Space Mono on chassis, the stop you are on in paper */
+  background: var(--os-chassis, #121216);
+  color: var(--os-mute, #8e8e98);
+  font: 700 11px/1 var(--os-mono, monospace);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   cursor: pointer;
 }
 .step:hover:not([aria-disabled='true']):not(.on) {
@@ -43,8 +46,8 @@
   outline-offset: -2px;
 }
 .step.on {
-  background: var(--mo-red);
-  color: #ffffff;
+  background: var(--os-paper, #f4f1ea);
+  color: var(--os-ink, #09090b);
   cursor: default;
 }
 .step.done {
@@ -60,9 +63,9 @@
   width: 18px;
   height: 18px;
   border-radius: 999px;
-  background: var(--mo-bg);
-  color: var(--mo-text);
-  font: 700 10px/1 var(--mo-mono);
+  background: transparent;
+  color: inherit;
+  font: 700 10px/1 var(--os-mono, monospace);
 }
 .done .num {
   color: var(--mo-ink);
