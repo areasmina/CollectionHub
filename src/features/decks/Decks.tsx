@@ -346,8 +346,8 @@ export function Decks(s: Shared) {
         {/* The title band carries the page's two faces and its two actions, exactly as Collection's does: tabs on the
             left, + NEW DECK (ink) and IMPORT (red) on the right. A phone has no room beside the ransom letters, so there
             the same row sits on its own lane under the title, again exactly as Collection's does. */}
-        <div className="decksbar">
-          <Title text="MY DECKS" label="My decks" size={narrow ? 26 : 56} seed={33} after={!narrow ? <span className="titleacts">{dtabrow}</span> : undefined} />
+        <div className="decksbar os-chero">
+          <Title text="MY DECKS" label="My decks" className="os-ctw" size={narrow ? 21 : 34} seed={33} after={!narrow ? <span className="titleacts">{dtabrow}</span> : undefined} />
         </div>
         {narrow && <nav className="ctabs dtabs" aria-label="My decks view">{dtabrow}</nav>}
         <ShortAlert items={short} />
