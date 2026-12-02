@@ -13,13 +13,13 @@ import { clearSwaps, saveSwaps, swapsFor, toggleBought } from '../../lib/binders
 import { deckColour } from '../../lib/deckcolor';
 import { ownShare } from '../../lib/deckshare';
 import { bracketOf, deckStats, groupOf } from '../../lib/deckstats';
-import { BRACKETS, GEARS, cachedPage, fetchFiltered, imgOf, NoPage, pagePath, showPage, type CardFilter, type EdhCard, type EdhPage } from '../../lib/edhrec';
+import { BRACKETS, GEARS, cachedPage, imgOf, NoPage, pagePath, showPage, type CardFilter, type EdhCard, type EdhPage } from '../../lib/edhrec';
 import { haptic } from '../../lib/haptics';
 import { canLeave, freeDeckName, openDeck, openDiscoverSub, openGuidedWithCommander, setBack, setLeaveGuard } from '../../lib/nav';
 import { exploreColours, sendToExplore } from '../../lib/journey';
 import { JourneyBar } from '../journey/JourneyBar';
 import { norm, slug as toSlug } from '../../lib/names';
-import { arrange, noPins, pinOf, PIN_FILTER_MIN_DECKS, withPins, type PinSide } from '../../lib/pins';
+import { arrange, noPins, pinOf, type PinSide } from '../../lib/pins';
 import { cad, toCad } from '../../lib/prices';
 import { cardsByIds, cheapest, gameChangers, withCheapest } from '../../lib/scryfall';
 import { searchByText } from '../../lib/search';
@@ -54,6 +54,8 @@ import { CommanderFilterForm } from './CommanderFilterForm';
 import { CommanderHero } from './CommanderHero';
 import { CommanderReceipt } from './CommanderReceipt';
 import { CommanderLeaveModal, CommanderWildcard } from './CommanderWildcard';
+import { useForgePanes } from '../forge/useForgePanes';
+import { usePinnedSuggestions } from '../forge/usePinnedSuggestions';
 
 // EDHREC's own order first on commander pages.
 const CSORTS: [SortKey, string][] = [['list', 'EDHREC ORDER'], ...SORTS];
@@ -85,7 +87,6 @@ export function CommanderView({ name, s, onBack: back, no }: { name: string; s: 
   const [recs, setRecs] = useState<EdhPage | null>(null);
   const [cf, setCf] = useState<CardFilter>({ inc: [], exc: [] });
   const [cfDraft, setCfDraft] = useState({ inc: '', exc: '' });
-  const [filtered, setFiltered] = useState<{ page: EdhPage; applied: boolean; pins?: boolean } | null>(null);
   const [tags, setTags] = useState<EdhPage['tags']>([]);
   const [error, setError] = useState('');
   const [saved, setSaved] = useState('');
@@ -103,23 +104,7 @@ export function CommanderView({ name, s, onBack: back, no }: { name: string; s: 
   const swaps = profile?.swaps?.[path] ?? {};
   const pins = profile?.pins?.[name] ?? noPins();
   const bought = new Set(profile?.bought ?? []);
-  const fq = withPins(cf, pins);
-  const fqKey = JSON.stringify(fq);
-  const pinned = fq.inc.length + fq.exc.length > cf.inc.length + cf.exc.length;
-
-  useEffect(() => {
-    setFiltered(null);
-    if (!recs || (!fq.inc.length && !fq.exc.length)) return;
-    let live = true;
-    const at = pagePath('commander', slug, bracket, tag, budget);
-    void (async () => {
-      const r = await fetchFiltered(at, fq, recs);
-      if (!pinned || (r.applied && (r.page.numDecks ?? 0) >= PIN_FILTER_MIN_DECKS)) return live && setFiltered({ ...r, pins: pinned });
-      const plain = cf.inc.length || cf.exc.length ? await fetchFiltered(at, cf, recs) : { page: recs, applied: false };
-      if (live) setFiltered(plain);
-    })();
-    return () => void (live = false);
-  }, [recs, fqKey, slug, bracket, tag, budget]); // eslint-disable-line react-hooks/exhaustive-deps
+  const filtered = usePinnedSuggestions(recs, cf, pins, pagePath('commander', slug, bracket, tag, budget));
   const sugg = filtered?.page ?? recs;
 
   useEffect(() => {
@@ -359,36 +344,7 @@ export function CommanderView({ name, s, onBack: back, no }: { name: string; s: 
   const changes = Object.keys(swapsOk).length;
   const forging = kind === 'average' && (changes > 0 || manualForge);
   const [allMine, setAllMine] = useState(false);
-  const [anExpanded, setAnExpanded] = useState(() => {
-    try {
-      return localStorage.getItem('ch:forge:an_expanded') !== 'false';
-    } catch {
-      return true;
-    }
-  });
-  const [sugExpanded, setSugExpanded] = useState(() => {
-    try {
-      return localStorage.getItem('ch:forge:sug_expanded') !== 'false';
-    } catch {
-      return true;
-    }
-  });
-  const toggleAn = () => {
-    setAnExpanded((v) => {
-      try {
-        localStorage.setItem('ch:forge:an_expanded', String(!v));
-      } catch {}
-      return !v;
-    });
-  };
-  const toggleSug = () => {
-    setSugExpanded((v) => {
-      try {
-        localStorage.setItem('ch:forge:sug_expanded', String(!v));
-      } catch {}
-      return !v;
-    });
-  };
+  const { anExpanded, toggleAn, sugExpanded, toggleSug } = useForgePanes();
   const [leaving, setLeaving] = useState<((go: boolean) => void) | null>(null);
   const live = useRef({ changes, saveDeck, clearSwaps: forgetSwaps });
   live.current = { changes, saveDeck, clearSwaps: forgetSwaps };

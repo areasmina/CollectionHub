@@ -130,3 +130,30 @@ export function withPins(f: { inc: string[]; exc: string[] }, p: Pins, max = PIN
   };
   return { inc: add(f.inc, p.in), exc: add(f.exc, p.out) };
 }
+
+/** What the suggestions come from once your filter and pins are applied (`pins`: your pins rode along on the filter). */
+export interface PinnedPage<P> {
+  page: P;
+  applied: boolean;
+  pins?: boolean;
+}
+
+/**
+ * Which EDHREC page the suggestions come from, given the With / Without boxes (`f`) and your pins. `fetchWith` asks
+ * EDHREC for the page filtered by a card list. With no filter and no pins there is nothing to ask: null (use the plain
+ * page). When the pins leave fewer than PIN_FILTER_MIN_DECKS decks (or EDHREC ignores them), the pins are dropped and
+ * only your typed filter is used, or the plain page when you typed nothing.
+ */
+export async function pinnedSuggestions<P extends { numDecks?: number }>(
+  f: { inc: string[]; exc: string[] },
+  p: Pins,
+  plain: P,
+  fetchWith: (f: { inc: string[]; exc: string[] }) => Promise<{ page: P; applied: boolean }>,
+): Promise<PinnedPage<P> | null> {
+  const fq = withPins(f, p);
+  if (!fq.inc.length && !fq.exc.length) return null;
+  const pinned = fq.inc.length + fq.exc.length > f.inc.length + f.exc.length;
+  const r = await fetchWith(fq);
+  if (!pinned || (r.applied && (r.page.numDecks ?? 0) >= PIN_FILTER_MIN_DECKS)) return { ...r, pins: pinned };
+  return f.inc.length || f.exc.length ? await fetchWith(f) : { page: plain, applied: false };
+}
