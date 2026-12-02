@@ -22,11 +22,12 @@ import { CardsView } from './CardsView';
 import { isCommander } from '../discover/Discover';
 import { FilterButton } from './FilterSheet';
 import { BarChips } from '../shared/OneBar';
-import { EmptyState, priced, priceSum, type Shared } from '../shared/helpers';
+import { EmptyState, money, priced, priceSum, type Shared } from '../shared/helpers';
 import { Doodles, PageDecor, Title } from '../shared/zine';
 import { BinderMenu, type SyncItem } from './BinderMenu';
 import { ImportModal } from './ImportModal';
 import { TopWidget } from './TopWidget';
+import { OsHead, teleLine } from '../os/OsHead';
 
 const Analytics = lazy(() => import('./Analytics'));
 
@@ -507,6 +508,7 @@ export function Collection({
     <>
       <PageDecor seed={821} rays="18% 18%" sheet={{ side: 'right', top: 140, rot: 6 }} />
       <main className={`dpage coll${hint ? ' swipehint' : ''}`} ref={page}>
+        <OsHead tele={teleLine(name, total)} kicker="03 // ARCHIVE" aside={value > 0 ? <span className="os-mono os-money">≈{money(value).replace(' est.', '')}</span> : undefined} />
         <section className="chead2">
           <Title
             text="COLLECTION"

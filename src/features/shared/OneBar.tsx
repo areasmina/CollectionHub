@@ -26,9 +26,15 @@ export function OneBar({ label, filter, search, display }: { label: string; filt
   );
 }
 
+// OVERRIDE // OS one bar (step 4): FLT · QUERY · DSP in Space Mono, the mockup's funnel and three-line marks.
 const FilterIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-    <path d="M2 4h14M5 9h8M7.5 14h3" fill="none" stroke="currentColor" strokeWidth="2" />
+  <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M3 4h18l-7 8.5V19l-4 2v-8.5z" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round" />
+  </svg>
+);
+const DisplayIcon = () => (
+  <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" strokeWidth="2.4" />
   </svg>
 );
 
@@ -45,7 +51,7 @@ export function FilterBtn({ count, onClick, what, open }: { count: number; onCli
       onClick={() => (haptic('open'), onClick())}
     >
       <FilterIcon />
-      <span className="flabel">FILTER</span>
+      <span className="flabel">FLT</span>
       {count > 0 && <b className="fcount">{count}</b>}
     </button>
   );
@@ -64,6 +70,8 @@ export function DisplayBtn({ now, onClick, open, changed }: { now: string; onCli
       title={changed ? `Display: ${changed}` : 'Display: view, size, sort'}
       onClick={() => (haptic('open'), onClick())}
     >
+      <DisplayIcon />
+      <span className="ob-dsp">DSP</span>
       <span className="ob-now">{now}</span>
       {changed && <i className="ob-dot" aria-hidden="true" />}
       <span className="ob-caret" aria-hidden="true">

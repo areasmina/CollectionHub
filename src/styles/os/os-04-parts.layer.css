@@ -1,0 +1,106 @@
+/* OVERRIDE // OS step 4: the mockup's shared parts (cyber-punk-zine-overhaul.html, "Hybrid Screen Primitives").
+   Imported last into layer(legacy), so these !important rules beat the older layered ones they restyle.
+   1. the 10-dot ownership matrix   2. the One Bar (FLT · QUERY · DSP)   3. the screen head (OVERRIDE V2 + kicker) */
+
+/* ── 1. 10-dot ownership matrix (Nothing OS): round dots, owned green, all ten volt at 100% ── */
+html .u-meter.os-dots {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: var(--os-dot-gap, 3px) !important;
+  padding: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  flex: none;
+}
+html .u-meter.os-dots > i {
+  width: var(--os-dot, 6.5px) !important;
+  height: var(--os-dot, 6.5px) !important;
+  min-width: 0 !important;
+  border-radius: 50% !important;
+  background: var(--os-line) !important;
+  transform: none !important;
+  box-shadow: none !important;
+  flex: none !important;
+}
+html .u-meter.os-dots > i.on { background: var(--os-owned) !important; }
+html .u-meter.os-dots.full > i.on { background: var(--os-volt) !important; }
+/* tablets and desktops have room for a slightly bigger dot; the small grid keeps the mockup's 5px */
+@media (min-width: 701px) { html .u-meter.os-dots { --os-dot: 7.5px; } }
+html .cgrid[data-zoom='s'] .u-meter.os-dots { --os-dot: 5px; --os-dot-gap: 2px; }
+
+/* ── 2. The One Bar: a chassis box with a hairline, two mono buttons and a mono query ── */
+html .dtools.tbar.onebar {
+  background: var(--os-chassis) !important;
+  border: 1px solid var(--os-line) !important;
+  border-radius: 6px !important;
+  padding: 3px !important; /* 44px buttons + 3px + hairline = the 52px slim bar */
+  gap: 4px !important;
+  box-shadow: none !important;
+  align-items: center !important;
+}
+html .dtools.tbar.onebar > :is(.ob-filter, .ob-display) {
+  min-height: 44px !important;
+  height: 44px !important;
+  padding: 0 10px !important;
+  gap: 6px !important;
+  border: 1px solid var(--os-line) !important;
+  border-radius: 4px !important;
+  background: var(--os-chassis-2) !important;
+  color: var(--os-paper) !important;
+  font: 700 11px/1 var(--os-mono) !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase;
+  box-shadow: none !important;
+  transition: border-color 0.14s, background 0.14s;
+}
+html .dtools.tbar.onebar > :is(.ob-filter, .ob-display):hover { border-color: var(--os-paper) !important; }
+html .dtools.tbar.onebar > .ob-filter .flabel { display: inline !important; }
+/* a filter on: signal volt with the hard red edge and a red square, the count in mono */
+html .dtools.tbar.onebar > .ob-filter.on {
+  background: var(--os-volt) !important;
+  border-color: var(--os-volt) !important;
+  color: var(--os-ink) !important;
+  box-shadow: 2px 2px 0 var(--os-red) !important;
+}
+html .dtools.tbar.onebar > .ob-filter .fcount {
+  display: inline-flex; align-items: center; gap: 4px;
+  min-width: 0 !important; padding: 0 !important; border-radius: 0 !important;
+  background: none !important; color: inherit !important; font: 700 11px var(--os-mono) !important;
+}
+html .dtools.tbar.onebar > .ob-filter .fcount::before { content: ''; width: 6px; height: 6px; background: var(--os-red); display: inline-block; }
+html .dtools.tbar.onebar > .ob-display .ob-dsp { color: var(--os-paper); }
+html .dtools.tbar.onebar > .ob-display .ob-now { color: var(--os-mute); font-weight: 700; }
+html .dtools.tbar.onebar > .ob-display .ob-now::before { content: '· '; }
+html .dtools.tbar.onebar > .ob-display .ob-caret { display: none !important; }
+html .dtools.tbar.onebar > .ob-display .ob-dot { width: 6px; height: 6px; border-radius: 0; background: var(--os-volt); }
+/* phones: FLT · query · DSP, as the mockup; the view and size stay in the label for screen readers */
+@media (max-width: 700px) {
+  html .dtools.tbar.onebar > .ob-display .ob-now {
+    position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+  }
+}
+html .dtools.tbar.onebar > .tsearch {
+  background: transparent !important;
+  border: 0 !important;
+  min-height: 44px !important;
+}
+html .dtools.tbar.onebar > .tsearch input {
+  font: 400 11.5px var(--os-mono) !important;
+  letter-spacing: 0.04em;
+  color: var(--os-paper) !important;
+  background: transparent !important;
+}
+html .dtools.tbar.onebar > .tsearch input::placeholder { color: var(--os-mute) !important; text-transform: uppercase; opacity: 1; }
+/* active filter chips under the bar: volt outline, mono, a ✕ to drop them (the mockup's chip.on) */
+html .onebar + .fchips .fchip {
+  height: 28px; min-height: 28px; padding: 0 9px !important;
+  border: 1px solid var(--os-volt) !important; border-radius: 4px !important;
+  background: rgba(255, 248, 36, 0.11) !important; color: var(--os-volt) !important;
+  font: 700 10.5px var(--os-mono) !important; letter-spacing: 0.04em; text-transform: uppercase; box-shadow: none !important;
+}
+html .onebar + .fchips .fclear { font: 700 10.5px var(--os-mono) !important; text-transform: uppercase; }
+html .onebar + .fchips .fcounts { font: 700 10.5px var(--os-mono) !important; color: var(--os-mute) !important; }
+
+/* My Decks: the bar's own 3px chassis padding sits inside the deck toolbar's 8px, so trim the toolbar's top by the same
+   amount and the pinned search keeps its place near the top of the screen (search-reach: input under 70px). */
+html .dpage.dlist > .decktoolbar { padding-top: 4px !important; }
