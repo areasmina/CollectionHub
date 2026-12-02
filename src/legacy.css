@@ -41,4 +41,5 @@
 @import './styles/os/os-08-decks.layer.css' layer(legacy);
 @import './styles/os/os-09-forge.layer.css' layer(legacy);
 @import './styles/os/os-10-sheets.layer.css' layer(legacy);
+@import './styles/os/os-11-card-tilt.layer.css' layer(legacy);
 @import './styles/os/os-12-backdrop.layer.css' layer(legacy);

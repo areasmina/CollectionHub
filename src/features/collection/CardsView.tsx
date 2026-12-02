@@ -1,8 +1,9 @@
-import { haptic } from '../../lib/haptics';
+import { haptic, reducedMotion } from '../../lib/haptics';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { db, type Card, type Entry } from '../../lib/db';
 import { EmptyState, priced, priceSum } from '../shared/helpers';
 import { cad } from '../../lib/prices';
+import { cardTilt } from '../../lib/cardTilt';
 import { PriceLink, Thumb } from '../shared/CardPreview';
 import { SearchBox } from '../shared/ToolBar';
 import { useMenuPress } from '../shared/CardItems';
@@ -68,6 +69,25 @@ function usePref<T extends string>(key: string, initial: T): [T, (v: T) => void]
     }
   };
   return [v, set];
+}
+
+/** Single-card tilt (Override OS step 10): the card under a mouse leans toward it at a quarter of the deck stacks'
+ *  strength, and goes flat again when the mouse leaves. Touch and reduced motion never tilt. */
+function tiltMove(e: React.PointerEvent<HTMLElement>) {
+  if (e.pointerType !== 'mouse' || reducedMotion()) return;
+  const art = (e.target as HTMLElement).closest<HTMLElement>('.ctile .cart');
+  if (!art) return;
+  const r = art.getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  const { rx, ry } = cardTilt((e.clientX - r.left) / r.width - 0.5, (e.clientY - r.top) / r.height - 0.5);
+  art.style.setProperty('--ctx', `${rx.toFixed(2)}deg`);
+  art.style.setProperty('--cty', `${ry.toFixed(2)}deg`);
+}
+function tiltOut(e: React.PointerEvent<HTMLElement>) {
+  const art = (e.target as HTMLElement).closest<HTMLElement>('.ctile .cart');
+  if (!art || art.contains(e.relatedTarget as Node | null)) return;
+  art.style.removeProperty('--ctx');
+  art.style.removeProperty('--cty');
 }
 
 type SetInfo = { code: string; name: string; released: string; icon?: string; size?: number };
@@ -235,7 +255,7 @@ function Items({ list, cards, view, onMenu, onPick, used, tints, freeOf }: { lis
   const setLine = (e: Entry) => [e.set?.toUpperCase(), e.cn, e.finish === 'etched' ? 'etched' : e.foil && 'foil', e.condition, e.lang && e.lang !== 'en' && e.lang.toUpperCase()].filter(Boolean).join(' ');
   if (view === 'grid')
     return (
-      <ul className="zgrid cgrid2" ref={grid}>
+      <ul className="zgrid cgrid2" ref={grid} onPointerMove={tiltMove} onPointerOut={tiltOut}>
         {win && win.before > 0 && <li data-spacer="" aria-hidden="true" style={{ gridColumn: '1 / -1', height: win.before, padding: 0, margin: 0, border: 0, background: 'none' }} />}
         {(win ? list.slice(win.from, win.to) : list).map((e) => (
           <MenuLi key={e.id} e={e} onMenu={onMenu} className={`ztile owned ctile${used?.get(norm(e.name))?.length ? ' live' : ''}`} tint={tints?.get(norm(e.name))?.[0]}>
