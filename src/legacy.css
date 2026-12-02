@@ -39,4 +39,5 @@
 @import './styles/os/os-06-commander.layer.css' layer(legacy);
 @import './styles/os/os-07-collection.layer.css' layer(legacy);
 @import './styles/os/os-08-decks.layer.css' layer(legacy);
+@import './styles/os/os-09-forge.layer.css' layer(legacy);
 @import './styles/os/os-12-backdrop.layer.css' layer(legacy);
