@@ -7,13 +7,13 @@ import { pickBest, scanBestFit, type FitResult } from '../../lib/bestfit';
 import { notOffered } from '../../lib/collsearch';
 import { BASICS, statusOf, summarize } from '../../lib/compare';
 import { shortfalls, takenBy } from '../../lib/copies';
-import { db, type Card } from '../../lib/db';
+import { db } from '../../lib/db';
 import { addDeck } from '../../lib/decks';
 import { clearSwaps, saveSwaps, swapsFor, toggleBought } from '../../lib/binders';
 import { deckColour } from '../../lib/deckcolor';
 import { ownShare } from '../../lib/deckshare';
 import { bracketOf, deckStats, groupOf } from '../../lib/deckstats';
-import { BRACKETS, GEARS, cachedPage, imgOf, NoPage, pagePath, showPage, type CardFilter, type EdhCard, type EdhPage } from '../../lib/edhrec';
+import { BRACKETS, GEARS, imgOf, pagePath, type CardFilter, type EdhCard } from '../../lib/edhrec';
 import { haptic } from '../../lib/haptics';
 import { canLeave, freeDeckName, openDeck, openDiscoverSub, openGuidedWithCommander, setBack, setLeaveGuard } from '../../lib/nav';
 import { exploreColours, sendToExplore } from '../../lib/journey';
@@ -21,7 +21,7 @@ import { JourneyBar } from '../journey/JourneyBar';
 import { norm, slug as toSlug } from '../../lib/names';
 import { arrange, noPins, pinOf, type PinSide } from '../../lib/pins';
 import { cad, toCad } from '../../lib/prices';
-import { cardsByIds, cheapest, gameChangers, withCheapest } from '../../lib/scryfall';
+import { gameChangers } from '../../lib/scryfall';
 import { searchByText } from '../../lib/search';
 import { orderSections, regroup } from '../../lib/sections';
 import { rankSubs, recInfoOf, type SubCard } from '../../lib/subs';
@@ -55,6 +55,7 @@ import { CommanderHero } from './CommanderHero';
 import { CommanderReceipt } from './CommanderReceipt';
 import { CommanderLeaveModal, CommanderWildcard } from './CommanderWildcard';
 import { useForgePanes } from '../forge/useForgePanes';
+import { useCommanderPages, usePageCards } from './useCommanderPages';
 import { usePinnedSuggestions } from '../forge/usePinnedSuggestions';
 
 // EDHREC's own order first on commander pages.
@@ -65,7 +66,6 @@ const AGGRESSION_OF: Record<string, 'patient' | 'hungry' | 'lethal'> = { '': 'hu
 const SHOW_AS_COMMANDER = false;
 type View = 'grid' | 'list' | 'compact';
 
-const ids = (p: EdhPage | null) => [p?.card?.id, ...(p?.lists.flatMap((l) => l.cards.map((c) => c.id)) ?? [])].filter(Boolean) as string[];
 
 export function CommanderView({ name, s, onBack: back, no }: { name: string; s: Shared; onBack: () => void; no?: number }) {
   const onBack = () => void canLeave().then((ok) => ok && back());
@@ -78,17 +78,11 @@ export function CommanderView({ name, s, onBack: back, no }: { name: string; s: 
   const slug = toSlug(name);
   const [kind] = useState<'commander' | 'average'>(SHOW_AS_COMMANDER ? 'commander' : 'average');
   const [bracket, setBracket] = useState(OPEN_BRACKET);
-  const [noBracket, setNoBracket] = useState(false);
   const [budget, setBudget] = useState(OPEN_BUDGET);
-  const [noBudget, setNoBudget] = useState(false);
   const [tag, setTag] = useState('');
   const [best, setBest] = useState<{ busy: boolean; done: number; results?: FitResult[] }>({ busy: false, done: 0 });
-  const [page, setPage] = useState<EdhPage | null>(null);
-  const [recs, setRecs] = useState<EdhPage | null>(null);
   const [cf, setCf] = useState<CardFilter>({ inc: [], exc: [] });
   const [cfDraft, setCfDraft] = useState({ inc: '', exc: '' });
-  const [tags, setTags] = useState<EdhPage['tags']>([]);
-  const [error, setError] = useState('');
   const [saved, setSaved] = useState('');
   const [menuFor, setMenuFor] = useState<string | null>(null);
   const [ctx, setCtx] = useState<{ slot: string; name: string; x: number; y: number } | null>(null);
@@ -99,7 +93,7 @@ export function CommanderView({ name, s, onBack: back, no }: { name: string; s: 
     return () => clearTimeout(t);
   }, [toast]);
 
-  const path = pagePath(kind, slug, bracket, tag, budget);
+  const { path, page, recs, tags, error, noBracket, noBudget } = useCommanderPages(kind, slug, bracket, tag, budget);
   const profile = useLiveQuery(() => db.profiles.get(s.profile), [s.profile]);
   const swaps = profile?.swaps?.[path] ?? {};
   const pins = profile?.pins?.[name] ?? noPins();
@@ -107,61 +101,8 @@ export function CommanderView({ name, s, onBack: back, no }: { name: string; s: 
   const filtered = usePinnedSuggestions(recs, cf, pins, pagePath('commander', slug, bracket, tag, budget));
   const sugg = filtered?.page ?? recs;
 
-  useEffect(() => {
-    let live = true;
-    setPage(null);
-    setRecs(null);
-    setError('');
-    setMenuFor(null);
-    setNoBracket(false);
-    setNoBudget(false);
-    if (bracket || budget) {
-      void (async () => {
-        const exact = await cachedPage(path);
-        if (exact) return;
-        const base = await cachedPage(pagePath(kind, slug, '', tag, ''));
-        if (live && base) {
-          setPage((cur) => cur ?? base.page);
-          if (base.page.tags?.length) setTags((cur) => (cur.length ? cur : base.page.tags));
-        }
-      })();
-    }
-    const onMainPage = (p: EdhPage) => {
-      if (!live) return;
-      setPage(p);
-      if (p.tags?.length) setTags((cur) => (cur.length ? cur : p.tags));
-    };
-    const onRecsPage = (p: EdhPage) => {
-      if (!live) return;
-      setRecs(p);
-      if (p.tags?.length) setTags((cur) => (cur.length ? cur : p.tags));
-    };
-    showPage(path, onMainPage)
-      .catch((e) => {
-        if (!(e instanceof NoPage) || !budget) throw e;
-        if (live) setNoBudget(true);
-        return showPage(pagePath(kind, slug, bracket, tag, ''), onMainPage);
-      })
-      .catch((e) => {
-        if (!(e instanceof NoPage) || !bracket) throw e;
-        if (live) setNoBracket(true);
-        return showPage(pagePath(kind, slug, '', tag, ''), onMainPage);
-      })
-      .catch((e) => live && setError(e.message));
-    if (kind === 'average')
-      showPage(pagePath('commander', slug, bracket, tag, budget), onRecsPage)
-        .catch(() => showPage(pagePath('commander', slug, bracket, tag, ''), onRecsPage))
-        .catch(() => showPage(pagePath('commander', slug, '', tag, budget), onRecsPage))
-        .catch(() => showPage(pagePath('commander', slug), onRecsPage))
-        .catch(() => {});
-    return () => {
-      live = false;
-    };
-  }, [path]);
+  useEffect(() => setMenuFor(null), [path]);
 
-  useEffect(() => {
-    showPage(pagePath('commander', slug), (p) => setTags(p.tags)).catch(() => setTags([]));
-  }, [slug]);
   useEffect(() => setBest({ busy: false, done: 0 }), [slug, tag]);
 
   const runBest = async () => {
@@ -177,39 +118,7 @@ export function CommanderView({ name, s, onBack: back, no }: { name: string; s: 
     setBudget(top.budget);
   };
 
-  const [cards, setCards] = useState<Map<string, Card>>(new Map());
-  useEffect(() => {
-    const want = ids(page);
-    let live = true;
-    if (want.length)
-      cardsByIds(want, undefined, (partial) => {
-        if (live) setCards((prev) => new Map([...prev, ...partial]));
-      })
-        .then(async (m) => {
-          if (!live) return;
-          setCards((prev) => new Map([...prev, ...m]));
-          const nonBasics = [...m.values()].map((c) => c.name).filter((n) => !BASICS.has(norm(n)));
-          await cheapest(nonBasics, (ch) => {
-            if (live) setCards((prev) => new Map([...prev, ...[...m].map(([id, c]) => [id, withCheapest(c, ch)!] as const)]));
-          });
-        })
-        .catch(() => {});
-    return () => {
-      live = false;
-    };
-  }, [page]);
-  useEffect(() => {
-    const pageSet = new Set(ids(page));
-    const want = ids(recs).filter((id) => !pageSet.has(id));
-    let live = true;
-    if (want.length)
-      cardsByIds(want, undefined, (partial) => {
-        if (live) setCards((prev) => new Map([...prev, ...partial]));
-      }).catch(() => {});
-    return () => {
-      live = false;
-    };
-  }, [recs]);
+  const cards = usePageCards(page, recs);
 
   const sections = page ? (kind === 'average' ? orderSections(page.lists, page.card ? { name, id: page.card.id, qty: 1 } : undefined) : page.lists) : [];
   const all = sections.flatMap((l) => l.cards);
