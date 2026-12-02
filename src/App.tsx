@@ -480,6 +480,9 @@ export default function App() {
             />
           )}
         </div>
+        {/* OVERRIDE // OS: two strips of masking tape hold the flat paper bar down (decoration only) */}
+        <span className="os-navtape l" aria-hidden="true" />
+        <span className="os-navtape r" aria-hidden="true" />
 
         {/* Crisp text content container (never distorted) */}
         <div className="island-content">

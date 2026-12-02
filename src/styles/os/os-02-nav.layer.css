@@ -1,0 +1,75 @@
+/* OVERRIDE // OS phase 2, round 2 (Dec 2, Guillermo: "the nav bar should have a more 2D-like design, punk zine style").
+   The island's body goes flat: a solid chassis panel with a paper rim and a hard red offset edge, held down by two
+   strips of masking tape. No gloss, no blur, no floating glow, no rounded pill. Shape changes only: the island's moves,
+   docks, pulls and states are the same.
+   The glass looks it replaces are !important rules inside the legacy layer (polish-02, ui-06) and unlayered files that
+   the layer outranks, so this file sits in that layer, last, with a little more specificity than each of them. */
+
+html .pillnav.pillnav:is(.dock-top, .dock-bottom, .dock-left, .dock-right, .floating, .collapsed),
+html .pillnav.pillnav.forging-island {
+  border: 0 !important;
+  border-radius: 6px !important;
+  background: transparent !important;
+  box-shadow: none !important; /* the soft floating shadow goes; the membrane's hard red edge replaces it */
+}
+html .pillnav.pillnav:is(.dock-top, .dock-bottom, .dock-left, .dock-right, .floating, .collapsed, .open) .island-membrane,
+html .pillnav.pillnav.forging-island .island-membrane,
+html.forging .pillnav.pillnav .island-membrane {
+  background: rgba(18, 18, 22, 0.94) !important; /* chassis, a hair see-through like the mockup */
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border: 1.5px solid var(--os-paper) !important;
+  border-radius: 6px !important;
+  box-shadow: 3px 3px 0 var(--os-red) !important;
+}
+/* side docks: flush against the screen edge, square on that side */
+html .pillnav.pillnav.dock-left .island-membrane {
+  border-left: 0 !important;
+  border-radius: 0 6px 6px 0 !important;
+}
+html .pillnav.pillnav.dock-right .island-membrane {
+  border-right: 0 !important;
+  border-radius: 6px 0 0 6px !important;
+  box-shadow: -3px 3px 0 var(--os-red) !important;
+}
+
+/* inside: flat parts, no glossy capsules */
+html .pillnav.pillnav .pill {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+html .pillnav.pillnav .pill button {
+  border-radius: 3px !important;
+}
+html .pillnav.pillnav:is(.dock-left, .dock-right) .pill button[aria-current='page'] {
+  border-radius: 3px !important;
+  box-shadow: 2px 2px 0 #000 !important;
+}
+html .pillnav.pillnav .pback {
+  border-radius: 4px !important;
+  background: var(--os-chassis-2) !important;
+  border: 1px solid var(--os-line) !important;
+  box-shadow: none !important;
+}
+html .pillnav.pillnav:not(.collapsed) .syncpill {
+  border-radius: 4px !important;
+  background: var(--os-chassis-2) !important;
+  border: 1px solid var(--os-line) !important;
+  box-shadow: none !important;
+}
+html .pillnav.pillnav:not(.collapsed) .syncpill:hover {
+  border-color: var(--os-volt) !important;
+}
+
+/* while the page moves the bar still turns see-through (Nov 15 behaviour); its paper rim stays as an outline */
+html.scrolling .pillnav.pillnav:not(.open):not(.floating):not(.collapsed):not(.stretching) .island-membrane {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html.scrolling .pillnav.pillnav:not(.open):not(.floating):not(.collapsed):not(.stretching) {
+  background-color: rgba(0, 0, 0, 0.35) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}

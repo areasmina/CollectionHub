@@ -158,3 +158,28 @@
 .pillnav .syncpill .sync-lbl.vh {
   padding: 0;
 }
+
+/* masking tape at the bar's top corners (top and bottom docks, open bar only); the detailed tape texture */
+.os-navtape {
+  display: none;
+  position: absolute;
+  z-index: 3;
+  top: -6px;
+  width: 34px;
+  height: 11px;
+  pointer-events: none;
+  background: var(--os-tape-detail), linear-gradient(90deg, rgba(255, 252, 240, 0.85), rgba(226, 208, 166, 0.92) 50%, rgba(255, 252, 240, 0.8));
+  clip-path: polygon(0 12%, 4% 0, 96% 4%, 100% 18%, 97% 46%, 100% 72%, 96% 94%, 100% 100%, 4% 96%, 0 100%, 3% 68%, 0 36%);
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.55));
+}
+.os-navtape.l {
+  left: 12px;
+  transform: rotate(-14deg);
+}
+.os-navtape.r {
+  right: 12px;
+  transform: rotate(13deg);
+}
+.pillnav:is(.dock-top, .dock-bottom):not(.collapsed, .forging-island) .os-navtape {
+  display: block;
+}
