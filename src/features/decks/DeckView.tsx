@@ -18,7 +18,7 @@ import { deckColour } from '../../lib/deckcolor';
 import { addToDeck, formatRecord, recordDeckResult, removeFromDeck, replaceInDeck } from '../../lib/deckedit';
 import { deckShareOf } from '../../lib/deckshare';
 import { analysis, bracketOf, deckStats, GROUPS, groupOf, isLand, refShapeOf, type RefShape } from '../../lib/deckstats';
-import { BRACKETS, fetchFiltered, pagePath, showPage, type CardFilter, type EdhPage } from '../../lib/edhrec';
+import { BRACKETS, pagePath, showPage, type CardFilter, type EdhPage } from '../../lib/edhrec';
 import { haptic } from '../../lib/haptics';
 import { norm, slug } from '../../lib/names';
 import { canLeave, openDiscoverSub, openGuidedWithDeck, openTagInNavigator, setBack } from '../../lib/nav';
@@ -26,7 +26,7 @@ import { exploreColours, journeyOn, nextTips, sendToExplore } from '../../lib/jo
 import { JourneyBar } from '../journey/JourneyBar';
 import { NextTips } from '../journey/NextTips';
 import { addCounts, calculateDeckOwnership } from '../../lib/ownership';
-import { noPins, pinOf, PIN_FILTER_MIN_DECKS, withPins } from '../../lib/pins';
+import { noPins, pinOf } from '../../lib/pins';
 import { cad, fetchedNote, PRICE_METHOD, toCad } from '../../lib/prices';
 import { cardsByIds, cheapest, gameChangers, peekMemCards, peekMemCheap, resolveRows, warmMemCards, warmMemCheap, withCheapest } from '../../lib/scryfall';
 import { searchByText } from '../../lib/search';
@@ -50,6 +50,8 @@ import { BracketStat, GROUPINGS, PickCommander, type Grouping } from './DeckMeta
 import { DeckBar } from '../shared/DeckBar';
 import { DeckPanel } from './DeckPanel';
 import { HistoryDrawer } from './HistoryDrawer';
+import { useForgePanes } from '../forge/useForgePanes';
+import { usePinnedSuggestions } from '../forge/usePinnedSuggestions';
 
 const HandSheet = lazy(() => import('../hand/HandSheet').then((m) => ({ default: m.HandSheet })));
 const RuleZeroModal = lazy(() => import('../rulezero/RuleZeroModal').then((m) => ({ default: m.RuleZeroModal })));
@@ -173,36 +175,7 @@ export function DeckView({
     return () => clearTimeout(t);
   }, [toast]);
   useForgeMode(true);
-  const [anExpanded, setAnExpanded] = useState(() => {
-    try {
-      return localStorage.getItem('ch:forge:an_expanded') !== 'false';
-    } catch {
-      return true;
-    }
-  });
-  const [sugExpanded, setSugExpanded] = useState(() => {
-    try {
-      return localStorage.getItem('ch:forge:sug_expanded') !== 'false';
-    } catch {
-      return true;
-    }
-  });
-  const toggleAn = () => {
-    setAnExpanded((v) => {
-      try {
-        localStorage.setItem('ch:forge:an_expanded', String(!v));
-      } catch {}
-      return !v;
-    });
-  };
-  const toggleSug = () => {
-    setSugExpanded((v) => {
-      try {
-        localStorage.setItem('ch:forge:sug_expanded', String(!v));
-      } catch {}
-      return !v;
-    });
-  };
+  const { anExpanded, toggleAn, sugExpanded, toggleSug } = useForgePanes();
   const pricesIn = byKey.size > 0;
   const st = deckStats(deck.cards, cardOf, deck.commander);
   const hydrating = deck.cards.length > 0 && ((cardsRaw === undefined && byKey.size === 0) || (st.total > 0 && st.unknown >= st.total));
@@ -250,23 +223,7 @@ export function DeckView({
   }, [cmdrSlug]);
   const pins = (deck.commander && prof?.pins?.[deck.commander]) || noPins();
   const [cf, setCf] = useState<CardFilter>({ inc: [], exc: [] });
-  const [filtered, setFiltered] = useState<{ page: EdhPage; applied: boolean; pins?: boolean } | null>(null);
-  const fq = withPins(cf, pins);
-  const fqKey = JSON.stringify(fq);
-  const pinned = fq.inc.length + fq.exc.length > cf.inc.length + cf.exc.length;
-  useEffect(() => {
-    setFiltered(null);
-    if (!recs || (!fq.inc.length && !fq.exc.length)) return;
-    let live = true;
-    const at = pagePath('commander', cmdrSlug);
-    void (async () => {
-      const r = await fetchFiltered(at, fq, recs);
-      if (!pinned || (r.applied && (r.page.numDecks ?? 0) >= PIN_FILTER_MIN_DECKS)) return live && setFiltered({ ...r, pins: pinned });
-      const plain = cf.inc.length || cf.exc.length ? await fetchFiltered(at, cf, recs) : { page: recs, applied: false };
-      if (live) setFiltered(plain);
-    })();
-    return () => void (live = false);
-  }, [recs, fqKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const filtered = usePinnedSuggestions(recs, cf, pins, pagePath('commander', cmdrSlug));
   const sugg = filtered?.page ?? recs;
   const [edhCards, setEdhCards] = useState<Map<string, Card>>(new Map());
   useEffect(() => {
