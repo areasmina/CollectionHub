@@ -24,6 +24,7 @@ npm run dev            # http://localhost:5173
 npx tsc -b             # type check
 npm test               # unit tests (vitest, src/**/*.test.ts)
 npm run test:screens   # browser checks (Playwright, e2e/): phone, tablet, desktop; Scryfall/EDHREC mocked
+npm run test:speed     # big-collection speed test (perf/, by hand, not in CI): see docs/SPEED.md
 npm run build
 ```
 
