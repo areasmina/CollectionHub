@@ -107,7 +107,7 @@ export function Thumb({ src, className = 'thumb xart', name, back, onPick, eager
 export function PriceLink({ card, plain, tape, crown }: { card?: Card; plain?: boolean; tape?: string; crown?: boolean }) {
   let h = 0;
   for (const ch of tape ?? '') h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  const cls = `price${plain ? ' plain' : ''}${tape ? ` tapey y${h % 5} t${(h >> 3) % 4}` : ''}`;
+  const cls = `price${plain ? ' plain' : ''}${tape ? ` tapey y${h % 5} t${(h >>> 3) % 4}` : ''}`;
   const mark = crown ? (
     <svg className="pcrown" viewBox="0 0 24 20" aria-hidden="true" focusable="false">
       <path d="M2 16 L1 4 L7 10 L12 2 L17 10 L23 4 L22 16 Z" />

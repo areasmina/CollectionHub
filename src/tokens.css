@@ -56,3 +56,33 @@
   --mo-z-pop: 400;
   --mo-z-sheet: 1010;
 }
+
+/* OVERRIDE // OS (Dec 2): the hybrid art direction's palette and the one detailed tape texture.
+   The palette names the mockup's colours; they match the Midnight Override values above within one hex step, so the
+   older --mo-* tokens keep working and new parts read these. */
+:root {
+  --os-ink: #09090b; /* matte ink: the page */
+  --os-chassis: #121216; /* panels */
+  --os-chassis-2: #1a1a21;
+  --os-line: #2a2a34;
+  --os-mute: #8e8e98;
+  --os-paper: #f4f1ea; /* zine paper */
+  --os-volt: #fff824; /* signal volt: money and the one loud highlight */
+  --os-red: #e60012; /* halftone red */
+  --os-owned: #2bd65a; /* owned dots */
+
+  /* type: Syne 800 for dossier headings, Archivo for the interface, Space Mono for telemetry (stats, counts) */
+  --os-dossier: 'Syne', 'Archivo', system-ui, sans-serif;
+  --os-ui: 'Archivo', system-ui, sans-serif;
+  --os-mono: 'Space Mono', ui-monospace, monospace;
+
+  /* Tape, high detail: paper fibres along the strip, fine grain, a soft crinkle sheen, a fold highlight and darker
+     torn ends. Layered over each tape's own colour (background: var(--os-tape-detail), <colour>), never over a card. */
+  --os-tape-fibre: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='180'%20height='48'%3E%3Cfilter%20id='f'%20x='0'%20y='0'%20width='100%25'%20height='100%25'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.011%200.85'%20numOctaves='3'%20seed='11'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20values='0%200%200%200%200.22%200%200%200%200%200.17%200%200%200%200%200.08%200%200%200%201.9%20-0.86'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url(%23f)'/%3E%3C/svg%3E") 0 0 / 180px 48px repeat;
+  --os-tape-grain: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='96'%20height='96'%3E%3Cfilter%20id='g'%20x='0'%20y='0'%20width='100%25'%20height='100%25'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='1.15'%20numOctaves='2'%20seed='3'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20values='0%200%200%200%200.10%200%200%200%200%200.08%200%200%200%200%200.05%200%200%200%202.6%20-1.38'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url(%23g)'/%3E%3C/svg%3E") 0 0 / 96px 96px repeat;
+  --os-tape-sheen: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='140'%20height='70'%3E%3Cfilter%20id='s'%20x='0'%20y='0'%20width='100%25'%20height='100%25'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.03%200.08'%20numOctaves='2'%20seed='29'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20values='0%200%200%200%201%200%200%200%200%201%200%200%200%200%200.96%200%200%200%201.2%20-0.74'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url(%23s)'/%3E%3C/svg%3E") 0 0 / 140px 70px repeat;
+  --os-tape-crinkle: linear-gradient(103deg, transparent 0 16%, rgba(255, 255, 255, 0.2) 19%, transparent 23% 57%, rgba(0, 0, 0, 0.09) 60%, transparent 64%) 0 0 / 100% 100% no-repeat;
+  --os-tape-ends: linear-gradient(90deg, rgba(0, 0, 0, 0.18), transparent 6% 94%, rgba(0, 0, 0, 0.18)) 0 0 / 100% 100% no-repeat,
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16), transparent 34% 72%, rgba(0, 0, 0, 0.1)) 0 0 / 100% 100% no-repeat;
+  --os-tape-detail: var(--os-tape-crinkle), var(--os-tape-ends), var(--os-tape-sheen), var(--os-tape-fibre), var(--os-tape-grain);
+}
