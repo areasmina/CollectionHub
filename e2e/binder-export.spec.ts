@@ -30,7 +30,7 @@ async function openMenu(page: Page) {
   await page.evaluate(() => localStorage.setItem('ch:tab', 'collection'));
   await page.reload();
   await expect(page.locator('.cgrid2 > .ctile').first()).toBeVisible();
-  await page.locator('.bmbtn').click();
+  await page.locator('.chead2.os-chero').click({ button: 'right' });
   const menu = page.getByRole('menu', { name: 'Binders' });
   await expect(menu).toBeVisible();
   return menu;

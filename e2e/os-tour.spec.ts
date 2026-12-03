@@ -52,7 +52,7 @@ test('binder menu: switch the tour off, and replay it', async ({ page }) => {
   await expect(card(page)).toHaveCount(0);
   await page.evaluate(() => localStorage.setItem('ch:tab', 'collection'));
   await page.reload();
-  const openMenu = () => page.locator('.coll .bindermenu > button').first().click();
+  const openMenu = () => page.locator('.chead2.os-chero').click({ button: 'right' });
   await openMenu();
   const sw = page.getByRole('menuitemcheckbox', { name: /Tour (on|off)/ });
   await expect(sw).toHaveAttribute('aria-checked', 'true');
@@ -71,7 +71,7 @@ test('a replay while switched off leaves the switch off', async ({ page }) => {
   await page.evaluate(() => localStorage.setItem('ch:tutorial', 'off'));
   await page.evaluate(() => localStorage.setItem('ch:tab', 'collection'));
   await page.reload();
-  await page.locator('.coll .bindermenu > button').first().click();
+  await page.locator('.chead2.os-chero').click({ button: 'right' });
   await page.getByRole('menuitem', { name: /REPLAY THE TOUR/ }).click();
   await page.getByRole('button', { name: 'SKIP' }).click();
   expect(await page.evaluate(() => localStorage.getItem('ch:tutorial'))).toBe('off');
