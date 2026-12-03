@@ -1,5 +1,6 @@
 import { haptic } from '../../lib/haptics';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { type PinSide } from '../../lib/pins';
 import { searchByText } from '../../lib/search';
 import { reasonsFor, whyIn, type SubCard } from '../../lib/subs';
@@ -176,7 +177,7 @@ export function SwapNote({
     ];
   };
   const row = (o: SwapOption) => <Option key={o.sub.name} o={o} missing={missing} ctx={ctx} needs={needs} notes={notesFor(o)} onPick={() => (setQ(''), onPick(o.sub.name))} onLook={setLook} />;
-  return (
+  return createPortal(
     <div ref={box} tabIndex={-1} className="note-pop swapnote" role="dialog" aria-modal="true" aria-label={`Swap ${now}`} onClick={(e) => e.stopPropagation()}>
       <div className="nh">
         <div className="swap-title-wrap">
@@ -290,6 +291,7 @@ export function SwapNote({
           </small>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

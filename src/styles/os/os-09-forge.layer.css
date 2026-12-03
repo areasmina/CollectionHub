@@ -509,37 +509,65 @@ html .note-pop.swapnote .viewer .scrylink {
   margin-top: 6px !important;
 }
 
-/* ── Collapsed Forge Side Panels (.is-contracted): un-obstruct + button beside ANALYSIS & SUGGESTIONS ── */
-html .dside.is-contracted :is(.fmeters-header, .fsugg-header) {
-  display: flex !important;
-  flex-direction: row !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 6px !important;
-  padding: 0 0 6px !important;
-  position: relative !important;
-}
-html .dside.is-contracted :is(.fmeters-header > button, .fsugg-header > button, .fpanel-toggle, .panel-toggle, .contract-btn) {
-  position: static !important;
-  width: 26px !important;
-  min-width: 26px !important;
-  height: 26px !important;
-  min-height: 26px !important;
-  padding: 0 !important;
-  flex: 0 0 auto !important;
-  display: inline-grid !important;
-  place-items: center !important;
-  margin: 0 !important;
-}
-html .dside.forge-suggestions.is-contracted .fsugg-header .fpanes {
-  display: flex !important;
-  flex-wrap: nowrap !important;
-  overflow: hidden !important;
-  min-width: 0 !important;
-  flex: 1 1 auto !important;
-}
-html .dside.forge-suggestions.is-contracted .fsugg-header .fpanes > button:not([aria-selected='true']) {
-  display: none !important;
+/* ── Pin / Unpin Forge Side Panels (.is-contracted): slim 36px vertical edge rail giving full width to deck/stacks ── */
+@media (min-width: 960px) {
+  html .deckgrid.forge-split.an-contracted {
+    grid-template-columns: 38px minmax(0, 1fr) 310px !important;
+  }
+  html .deckgrid.forge-split.sug-contracted {
+    grid-template-columns: 280px minmax(0, 1fr) 38px !important;
+  }
+  html .deckgrid.forge-split.an-contracted.sug-contracted {
+    grid-template-columns: 38px minmax(0, 1fr) 38px !important;
+  }
+  html .dside.is-contracted {
+    width: 38px !important;
+    min-width: 38px !important;
+    max-width: 38px !important;
+    padding: 8px 4px !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    cursor: pointer !important;
+  }
+  html .dside.is-contracted :is(.fmeters-mini, .fsugg-mini-body, .decknotes, .dpanel-notes, .curve-wrap) {
+    display: none !important;
+  }
+  html .dside.is-contracted :is(.fmeters-header, .fsugg-header) {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 0 !important;
+    width: 100% !important;
+  }
+  html .dside.is-contracted :is(.fmeters-header h3, .fsugg-header .fpanes) {
+    writing-mode: vertical-rl !important;
+    transform: rotate(180deg) !important;
+    white-space: nowrap !important;
+    font: 700 10.5px/1 var(--os-mono) !important;
+    letter-spacing: 0.14em !important;
+    color: var(--os-mute) !important;
+    margin: 4px 0 0 !important;
+  }
+  html .dside.is-contracted:hover :is(.fmeters-header h3, .fsugg-header .fpanes) {
+    color: var(--os-volt) !important;
+  }
+  html .dside.is-contracted :is(.fmeters-header > button, .fsugg-header > button, .fpanel-toggle, .panel-toggle, .contract-btn) {
+    position: static !important;
+    width: 26px !important;
+    min-width: 26px !important;
+    height: 26px !important;
+    min-height: 26px !important;
+    padding: 0 !important;
+    display: inline-grid !important;
+    place-items: center !important;
+    margin: 0 !important;
+  }
+  html .dside.forge-suggestions.is-contracted .fsugg-header .fpanes > button:not([aria-selected='true']) {
+    display: none !important;
+  }
 }
 
 /* ── Forge Fire / Fine Red-Black Woven Grid Texture (Image 6) ── */

@@ -19,7 +19,7 @@ type Zoom = 's' | 'm' | 'l';
 type Chip = { key: string; label: string; off: () => unknown };
 export type BarSheet = 'filter' | 'display' | null;
 
-const VIEWS = [['grid', '▦ GRID'], ['stacks', '▥ STACKS'], ['list', '☰ LIST'], ['compact', '≡ COMPACT']] as const;
+const VIEWS = [['stacks', '▥ STACKS'], ['grid', '▦ GRID'], ['list', '☰ TEXT'], ['compact', '≡ TABLE']] as const;
 const SIZES = [['s', 'S'], ['m', 'M'], ['l', 'L']] as const;
 
 /** One setting: its value, its choices, what to call it, and the page's usual value (no dot, no chip). */

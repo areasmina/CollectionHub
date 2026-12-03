@@ -319,6 +319,14 @@ export function DeckView({
       if (r.includes('wipes')) return 'Board Wipes';
       return 'Synergy / Other';
     }
+    if (grouping === 'rarity') {
+      const r = (card.rarity ?? 'common').toLowerCase();
+      return r === 'mythic' ? 'Mythic' : r === 'rare' ? 'Rare' : r === 'uncommon' ? 'Uncommon' : 'Common';
+    }
+    if (grouping === 'price') {
+      const p = Number(card.usd ?? 0);
+      return p >= 20 ? 'Premium ($20+)' : p >= 5 ? 'High ($5–$20)' : p >= 1 ? 'Mid ($1–$5)' : 'Budget (< $1)';
+    }
     if (grouping === 'color') {
       const ci = card.ci ?? [];
       if (ci.length === 0) return 'Colorless';
@@ -335,11 +343,15 @@ export function DeckView({
         ? ['Commander', 'Ramp', 'Card Draw', 'Removal', 'Board Wipes', 'Synergy / Other', 'Lands']
         : grouping === 'color'
           ? ['Commander', 'White', 'Blue', 'Black', 'Red', 'Green', 'Multicolor', 'Colorless', 'Lands']
-          : grouping === 'mv'
-            ? ['Commander', ...Array.from({ length: 7 }, (_, i) => `Mana value ${i}`), 'Mana value 7+', 'Lands', 'Other']
-            : grouping === 'own'
-              ? ['Owned', `In ${s.otherName}`, 'Missing']
-              : ['All cards'];
+          : grouping === 'rarity'
+            ? ['Commander', 'Mythic', 'Rare', 'Uncommon', 'Common', 'Lands', 'Other']
+            : grouping === 'price'
+              ? ['Commander', 'Premium ($20+)', 'High ($5–$20)', 'Mid ($1–$5)', 'Budget (< $1)', 'Lands', 'Other']
+              : grouping === 'mv'
+                ? ['Commander', ...Array.from({ length: 7 }, (_, i) => `Mana value ${i}`), 'Mana value 7+', 'Lands', 'Other']
+                : grouping === 'own'
+                  ? ['Owned', `In ${s.otherName}`, 'Missing']
+                  : ['All cards'];
   const sections = new Map<string, DeckCard[]>(order.map((k) => [k, []]));
   const shown = searchByText(deck.cards.filter((c) => shows(show, owned(c.name)) && onlyOk(only, { gc: !!gc?.has(norm(c.name)), cad: toCad(cardFor(c)?.usd) })), q, (c) => ({ name: c.name, type: cardOf(c.name)?.type, text: cardOf(c.name)?.text }));
   const sorted = sortBy(shown, sort, (c) => {

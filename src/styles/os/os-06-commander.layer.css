@@ -184,11 +184,11 @@ html main.dpage .vhero .vtile.f-over > summary {
   border-top-color: var(--os-red) !important;
 }
 
-/* ── Archidekt-Style Cascading Stacks View ── */
+/* ── Archidekt-Style Cascading Stacks View (with smooth parting hover reveal) ── */
 @media (min-width: 701px) {
   html main.dpage .lists.is-stacks {
     display: grid !important;
-    grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)) !important;
+    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)) !important;
     align-items: start !important;
     column-gap: 12px !important;
     row-gap: 16px !important;
@@ -204,17 +204,32 @@ html main.dpage .vhero .vtile.f-over > summary {
     margin: 0 !important;
   }
   html main.dpage .lists.is-stacks > details.cat > summary {
-    gap: 5px !important;
-    padding: 4px 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+    padding: 6px 9px !important;
+    background: var(--os-chassis) !important;
+    border: 1px solid var(--os-line) !important;
+    border-radius: 5px !important;
+    margin-bottom: 6px !important;
   }
   html main.dpage .lists.is-stacks > details.cat > summary .h {
-    font-size: 12px !important;
-    letter-spacing: 0.03em !important;
+    font-size: 11.5px !important;
+    letter-spacing: 0.04em !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
   }
-  html main.dpage .lists.is-stacks > details.cat > summary .gval,
   html main.dpage .lists.is-stacks > details.cat > summary .dots,
   html main.dpage .lists.is-stacks > details.cat > summary .owncnt {
     display: none !important;
+  }
+  html main.dpage .lists.is-stacks > details.cat > summary .gval {
+    display: inline-block !important;
+    font: 700 10px/1 var(--os-mono) !important;
+    color: var(--os-mute) !important;
+    white-space: nowrap !important;
   }
 }
 
@@ -222,42 +237,45 @@ html ul.zgrid.zstacks {
   display: flex !important;
   flex-direction: column !important;
   gap: 0 !important;
-  padding: 6px 0 24px !important;
+  padding: 2px 0 28px !important;
   overflow: visible !important;
 }
-html ul.zgrid.zstacks[data-zoom='s'] { --stack-peek: 28px; }
-html ul.zgrid.zstacks[data-zoom='m'] { --stack-peek: 32px; }
-html ul.zgrid.zstacks[data-zoom='l'] { --stack-peek: 36px; }
+html ul.zgrid.zstacks[data-zoom='s'] { --stack-peek: 26px; }
+html ul.zgrid.zstacks[data-zoom='m'] { --stack-peek: 30px; }
+html ul.zgrid.zstacks[data-zoom='l'] { --stack-peek: 34px; }
 html ul.zgrid.zstacks > li {
   position: relative;
   width: 100% !important;
   max-width: 240px !important;
   flex: none !important;
-  /* Never put transform on <li> itself so position:fixed modals (SwapNote/CardMenu) are never trapped */
   transform: none !important;
+  transition: margin-top 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 html ul.zgrid.zstacks > li + li {
   /* Card aspect-ratio is 63/88 (height = 139.68% of width); pull up so exactly --stack-peek of each title bar shows */
-  margin-top: calc(-139.68% + var(--stack-peek, 32px)) !important;
+  margin-top: calc(-139.68% + var(--stack-peek, 30px)) !important;
+}
+/* Archidekt parting-stack reveal: hovering a card smoothly parts the stack below it so the full card is readable in place */
+html ul.zgrid.zstacks > li:hover + li {
+  margin-top: 8px !important;
 }
 html ul.zgrid.zstacks > li:hover,
 html ul.zgrid.zstacks > li:focus-within {
-  z-index: 30 !important;
+  z-index: 20 !important;
 }
 html ul.zgrid.zstacks > li > .ztile {
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease;
 }
-html ul.zgrid.zstacks > li:hover > .ztile,
-html ul.zgrid.zstacks > li:focus-within > .ztile {
-  transform: translateY(-10px) scale(1.02);
-  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.78);
+html ul.zgrid.zstacks > li:hover > .ztile {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.78);
 }
 @media (prefers-reduced-motion: reduce) {
+  html ul.zgrid.zstacks > li,
   html ul.zgrid.zstacks > li > .ztile {
     transition: none !important;
   }
-  html ul.zgrid.zstacks > li:hover > .ztile,
-  html ul.zgrid.zstacks > li:focus-within > .ztile {
+  html ul.zgrid.zstacks > li:hover > .ztile {
     transform: none !important;
   }
 }

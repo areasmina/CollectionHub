@@ -8,14 +8,16 @@ import { getDraftCheckpoint, setDraftCheckpoint, clearDraftCheckpoint } from '..
 import { ROMAN } from '../../brain/brackets';
 import { addDeckTag, removeDeckTag, setDeckNote } from '../../lib/decks';
 
-export type Grouping = 'type' | 'role' | 'mv' | 'color' | 'own' | 'none';
+export type Grouping = 'type' | 'role' | 'mv' | 'color' | 'rarity' | 'price' | 'own' | 'none';
 export const GROUPINGS: [Grouping, string][] = [
   ['type', 'CARD TYPE'],
   ['role', 'ROLE / USE'],
   ['mv', 'MANA VALUE'],
   ['color', 'COLOR'],
+  ['rarity', 'RARITY'],
+  ['price', 'PRICE TIER'],
   ['own', 'OWNED / MISSING'],
-  ['none', 'NO GROUPS'],
+  ['none', 'FULL DECK'],
 ];
 
 /** A deck's own note and tags (saved on this device, synced on Push). */
