@@ -80,6 +80,10 @@ html .dtools.tbar.onebar {
   gap: 4px !important;
   box-shadow: none !important;
   align-items: center !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
 }
 html .dtools.tbar.onebar > :is(.ob-filter, .ob-display) {
   min-height: 44px !important;
@@ -126,12 +130,18 @@ html .dtools.tbar.onebar > .tsearch {
   background: transparent !important;
   border: 0 !important;
   min-height: 44px !important;
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  width: 0 !important;
 }
 html .dtools.tbar.onebar > .tsearch input {
   font: 400 11.5px var(--os-mono) !important;
   letter-spacing: 0.04em;
   color: var(--os-paper) !important;
   background: transparent !important;
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  width: 0 !important;
 }
 html .dtools.tbar.onebar > .tsearch input::placeholder { color: var(--os-mute) !important; text-transform: uppercase; opacity: 1; }
 /* active filter chips under the bar: volt outline, mono, a ✕ to drop them (the mockup's chip.on) */
