@@ -216,15 +216,27 @@ html main.dpage .vhero .vtile.f-over > summary {
   box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.9), 3px 3px 0 rgba(34, 197, 94, 0.5) !important;
 }
 
-/* ── Remove right-edge fade/mask on TOOLS bar (.dstrip .dacts) so box stays solid to the edge ── */
+/* ── Remove right-edge fade/mask on TOOLS bar (.dstrip .dacts) & align right edges of vhero, dstrip, onebar ── */
 html main.dpage .dstrip,
 html main.dpage .dstrip .dacts {
   -webkit-mask-image: none !important;
   mask-image: none !important;
   overflow: visible !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
 }
 html main.dpage .dstrip .dacts::after {
   display: none !important;
+}
+html main.dpage .onebar {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  min-width: 0 !important;
+}
+html main.dpage .onebar > * {
+  min-width: 0 !important;
 }
 
 /* ── Mobile .vhero.dhero: keep Commander Card + Ransom Title at the TOP, Meta below (matching CommanderHero) ── */
