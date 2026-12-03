@@ -469,7 +469,15 @@ html main.dpage .vhero .vtile.salt-tile {
     repeating-linear-gradient(45deg, rgba(192, 132, 252, 0.025) 0 1px, transparent 1px 8px),
     repeating-linear-gradient(-45deg, rgba(226, 232, 240, 0.02) 0 1px, transparent 1px 8px) !important;
 }
+html main.dpage .vhero .vtiles.hasnote > .vtile.vnote,
 html main.dpage .vhero .vtile.vnote {
+  grid-column: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  gap: 3px !important;
+  border-top: 2px solid var(--os-volt) !important;
   background-color: var(--os-chassis-2) !important;
   background-image:
     linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
