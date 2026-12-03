@@ -141,6 +141,29 @@ html .dtools.tbar.onebar > .ob-display .ob-dot { width: 6px; height: 6px; border
     position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
   }
 }
+@media (max-width: 380px) {
+  html .dtools.tbar.onebar > :is(.ob-filter, .ob-display) {
+    padding: 0 7px !important;
+    gap: 4px !important;
+    font-size: 10px !important;
+  }
+  html .dtools.tbar.onebar .ob-scope button {
+    padding: 0 6px !important;
+    min-width: 36px !important;
+    font-size: 10px !important;
+  }
+}
+@media (max-width: 340px) {
+  html .dtools.tbar.onebar > :is(.ob-filter, .ob-display) {
+    padding: 0 5px !important;
+    font-size: 9px !important;
+  }
+  html .dtools.tbar.onebar .ob-scope button {
+    padding: 0 4px !important;
+    min-width: 28px !important;
+    font-size: 9px !important;
+  }
+}
 html .dtools.tbar.onebar > .tsearch {
   background: transparent !important;
   border: 0 !important;

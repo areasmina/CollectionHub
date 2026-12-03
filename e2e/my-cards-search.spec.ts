@@ -27,6 +27,8 @@ async function addOwned(page: Page, name: string, ci: string[], type = 'Instant'
 
 /** MINE, the search's second side (the one bar, Nov 28: it replaced + MY CARDS), opens the Forge's search of my cards. */
 const openSearch = async (page: Page) => {
+  const rail = page.locator('.jrail-sug, [aria-label="Open Suggestions"]').first();
+  if (await rail.isVisible().catch(() => false)) await rail.click();
   const btn = page.locator('.lists .onebar').getByRole('button', { name: 'Search my cards to add' });
   await expect(btn).toBeVisible();
   await fits(page, ['.lists .onebar .ob-scope']);

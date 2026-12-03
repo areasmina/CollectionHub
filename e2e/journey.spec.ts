@@ -45,7 +45,9 @@ test('Deck page sits at TUNE; EXPLORE opens the tag graph in the deck’s colour
 test('Guided: TUNE waits for a commander, then saves the build as a deck and opens it at TUNE', async ({ page }) => {
   await page.evaluate(() => localStorage.setItem('ch:tab', 'decks'));
   await page.reload();
-  await page.getByRole('button', { name: '+ GUIDED' }).click();
+  const fold = page.locator('.dlist .decksbar.os-chero').first();
+  if ((await fold.getAttribute('aria-expanded')) === 'false') await fold.click();
+  await page.getByRole('button', { name: '+ GUIDED', exact: true }).click();
   await expect(bar(page).locator('[aria-current="step"]')).toHaveText(/START/);
   // no commander yet: TUNE says why and does nothing
   const tune = bar(page).getByRole('button', { name: /^TUNE/ });

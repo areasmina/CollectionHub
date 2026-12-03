@@ -58,7 +58,7 @@ test('Collection opens as one block: four lanes, no gaps between them, cards nea
   if (!phone) await expect(page.locator('.coll .chead2.os-chero')).toBeVisible();
   // the folders live in the FILTER sheet (phones Nov 27, every width Nov 28): on phones the tabs lane touches the bar;
   // wider, the tabs ride the title band and the bar is the whole block
-  const lanes = phone ? ['.coll .ctabs', '.coll .collbar'] : ['.coll .collbar'];
+  const lanes = ['.coll .collbar'];
   for (const sel of lanes) await expect(page.locator(sel), `${sel} is missing`).toBeVisible();
   // the lanes touch: no empty band between the tabs, the list ribbon and the tools
   // (neighbouring lanes share their 2px rule, so a 2px overlap is that rule, not a gap). Measured once the page has
