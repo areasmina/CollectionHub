@@ -66,8 +66,20 @@ export function CardMenu({
   // Keep the menu on screen: open left / up near the right / bottom edge.
   const [pos, setPos] = useState({ left: at.x, top: at.y });
   useLayoutEffect(() => {
-    const r = ref.current!.getBoundingClientRect();
-    setPos({ left: Math.max(16, Math.min(at.x, innerWidth - r.width - 16)), top: Math.max(8, Math.min(at.y, innerHeight - r.height - 8)) });
+    const el = ref.current;
+    if (!el) return;
+    const clamp = () => {
+      const r = el.getBoundingClientRect();
+      setPos({
+        left: Math.max(12, Math.min(at.x, innerWidth - r.width - 12)),
+        top: Math.max(8, Math.min(at.y, innerHeight - r.height - 8)),
+      });
+    };
+    clamp();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(clamp);
+    ro.observe(el);
+    return () => ro.disconnect();
   }, [at.x, at.y, adding, movingBinder, movingList]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -133,7 +145,7 @@ export function CardMenu({
   return (
     <>
       <div className="backdrop menuback" onClick={onClose} onContextMenu={(e) => (e.preventDefault(), onClose())} />
-      <div ref={ref} className="cardmenu" role="menu" aria-label={`${name} options`} style={pos} onContextMenu={(e) => e.preventDefault()} onClick={(e) => e.stopPropagation()}>
+      <div ref={ref} className="cardmenu" role="menu" aria-label={`${name} options`} style={{ ...pos, maxHeight: 'calc(100dvh - 16px)', overflowY: 'auto' }} onContextMenu={(e) => e.preventDefault()} onClick={(e) => e.stopPropagation()}>
         <div className="mh">{name}</div>
         <ul>
           {onSwap && (
