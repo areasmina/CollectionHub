@@ -86,7 +86,7 @@ html .pillnav.forging-island .forgetop {
   align-items: center !important;
 }
 
-/* ── One-screen compact Sync drawer with crisp mono & UI typography ── */
+/* ── One-screen No-Scroll Sync Bento Console with crisp mono & UI typography ── */
 html .island-drawer {
   padding: 10px 12px !important;
   gap: 6px !important;
@@ -101,6 +101,20 @@ html .island-drawer button {
   font-family: var(--os-mono) !important;
   letter-spacing: 0.05em !important;
 }
+html .island-drawer button {
+  min-height: 32px !important;
+  padding: 5px 9px !important;
+  font-size: 10.5px !important;
+}
+html .island-drawer .id-sync-status-card,
+html .island-drawer .id-sync-banner {
+  padding: 7px 10px !important;
+}
+html .island-drawer .id-sync-actions {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 6px !important;
+}
 html .island-drawer :is(.id-sync-head, .id-sync-code-section, .id-sync-actions, .id-sync-join) {
   gap: 5px !important;
   margin: 0 !important;
@@ -111,4 +125,27 @@ html .island-drawer span {
   font-family: var(--os-ui);
   letter-spacing: 0.015em;
   line-height: 1.3;
+}
+html .island-drawer p,
+html .island-drawer small {
+  font-size: 11px !important;
+  margin: 2px 0 !important;
+}
+@media (min-width: 701px) {
+  html .island-drawer {
+    width: min(740px, calc(100vw - 24px)) !important;
+    max-width: 740px !important;
+    overflow-y: visible !important;
+  }
+  html .island-drawer .id-sync-content {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    gap: 10px 14px !important;
+    align-items: start !important;
+  }
+  html .island-drawer .id-sync-content > .id-sync-head,
+  html .island-drawer .id-sync-content > .id-sync-status-card,
+  html .island-drawer .id-sync-content > .id-sync-banner {
+    grid-column: 1 / -1 !important;
+  }
 }
