@@ -239,3 +239,30 @@ html ul.zgrid.zstacks > li:focus-within {
     transform: none !important;
   }
 }
+
+/* ── Creative color-coding for READINESS (green/volt/red), BRACKET FIT (baby-blue/orange), SALT (lavender/silver) ── */
+html main.dpage .vhero .vtile.fit.f-fits > summary,
+html main.dpage .vhero .vtile.fit.f-under > summary {
+  border-top-color: #38bdf8 !important;
+}
+html main.dpage .vhero .vtile.fit:is(.f-fits, .f-under) > summary b {
+  color: #38bdf8 !important;
+}
+html main.dpage .vhero .vtile.fit.f-empty > summary {
+  border-top-color: #ff8c1a !important;
+}
+html main.dpage .vhero .vtile.fit.f-empty > summary b {
+  color: #ff8c1a !important;
+}
+html main.dpage .vhero .vtile.salt-tile > summary {
+  border-top-color: #c084fc !important;
+}
+html main.dpage .vhero .vtile.salt-tile .lbl {
+  color: #e2e8f0 !important;
+}
+html main.dpage .vhero .vtile.salt-tile > summary b {
+  color: #d8b4fe !important;
+}
+html main.dpage .vhero .vtile.salt-tile:is(.s-high, .s-extreme) > summary b {
+  color: #f0abfc !important;
+}

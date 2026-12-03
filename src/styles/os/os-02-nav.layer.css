@@ -85,3 +85,30 @@ html.scrolling .pillnav.pillnav:not(.open):not(.floating):not(.collapsed):not(.s
 html .pillnav.forging-island .forgetop {
   align-items: center !important;
 }
+
+/* ── One-screen compact Sync drawer with crisp mono & UI typography ── */
+html .island-drawer {
+  padding: 10px 12px !important;
+  gap: 6px !important;
+  max-height: calc(100dvh - 76px) !important;
+  font-family: var(--os-ui) !important;
+  letter-spacing: 0.02em !important;
+}
+html .island-drawer .id-sync-tag,
+html .island-drawer .id-sync-code-label,
+html .island-drawer .id-sync-privacy,
+html .island-drawer button {
+  font-family: var(--os-mono) !important;
+  letter-spacing: 0.05em !important;
+}
+html .island-drawer :is(.id-sync-head, .id-sync-code-section, .id-sync-actions, .id-sync-join) {
+  gap: 5px !important;
+  margin: 0 !important;
+}
+html .island-drawer p,
+html .island-drawer small,
+html .island-drawer span {
+  font-family: var(--os-ui);
+  letter-spacing: 0.015em;
+  line-height: 1.3;
+}

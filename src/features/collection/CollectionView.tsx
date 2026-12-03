@@ -58,6 +58,7 @@ export function Collection({
   const entries = list ?? [];
   const [importOpen, setImportOpen] = useState<boolean>(false);
   const [ctab, setCtab] = useState<'cards' | 'analytics'>('cards');
+  const [actionsOpen, setActionsOpen] = useState(true);
   const [phone, setPhone] = useState(() => (typeof matchMedia === 'function' ? matchMedia('(max-width: 700px)').matches : window.innerWidth <= 700));
   const page = useRef<HTMLElement>(null);
   const [hint, setHint] = useState(false);
@@ -510,23 +511,7 @@ export function Collection({
       <main className={`dpage coll${hint ? ' swipehint' : ''}`} ref={page}>
         <OsHead
           tele={teleLine(name, total)}
-          kicker={
-            <BinderMenu
-              profile={profile}
-              name={name}
-              count={total}
-              binders={binders}
-              onPick={onPick}
-              sync={sync}
-              actions={{
-                tab: ctab,
-                count: total,
-                onTab: (t) => (haptic('select'), seenSwipe(), setCtab(t)),
-                onNewDeck: () => (haptic('open'), openDeckList()),
-                onImport: () => (haptic('open'), setImportOpen(true)),
-              }}
-            />
-          }
+          kicker="03 // COLLECTION"
           aside={
             <span className="os-coll-aside">
               <span className="os-mono">{total.toLocaleString()} CARDS</span>
@@ -536,14 +521,41 @@ export function Collection({
         />
         <section className="chead2 os-chero">
           <Title
-            text="YOUR COLLECTION"
+            text={name.toUpperCase()}
             label="Collection"
             className="os-ctw"
             size={phone ? 19 : 34}
             seed={21}
             after={
               <>
-                <span className="os-mono os-archive-sub">03 // ARCHIVE</span>
+                <span className="os-coll-binder-bar">
+                  <BinderMenu
+                    profile={profile}
+                    name={name}
+                    count={total}
+                    binders={binders}
+                    onPick={onPick}
+                    sync={sync}
+                    actions={{
+                      tab: ctab,
+                      count: total,
+                      onTab: (t) => (haptic('select'), seenSwipe(), setCtab(t)),
+                      onNewDeck: () => (haptic('open'), openDeckList()),
+                      onImport: () => (haptic('open'), setImportOpen(true)),
+                    }}
+                  />
+                  {phone && (
+                    <button
+                      type="button"
+                      className="u-btn ghost os-coll-toggle"
+                      aria-expanded={actionsOpen}
+                      aria-label={actionsOpen ? 'Hide collection actions' : 'Show collection actions'}
+                      onClick={() => (haptic('tap'), setActionsOpen((o) => !o))}
+                    >
+                      {actionsOpen ? '▴' : '▾'}
+                    </button>
+                  )}
+                </span>
                 {!phone && (
                   <span className="titleacts">
                     {tabset}
@@ -560,7 +572,7 @@ export function Collection({
           />
         </section>
 
-        {phone && (
+        {phone && actionsOpen && (
           <nav className="ctabs" aria-label="Collection view">
             {tabset}
             {hint && (

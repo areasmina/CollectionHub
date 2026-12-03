@@ -98,8 +98,8 @@ test('Forge on the commander page: the first swap opens it, with SUGGESTIONS', a
   await page.screenshot({ path: `test-results/forge-cmdr-${info.project.name}.png` });
   // on phones the sheet peeks at the bottom; expand it so the TO BUY tab is reachable
   if (info.project.name === 'phone') {
-    await page.locator('.fcube').getByRole('tab', { name: /TO BUY/ }).click();
-    await expect(page.locator('.forge-buy .fbuylist')).toBeVisible();
+    await page.locator('.fcube').getByRole('tab', { name: /ANALYSIS/ }).click();
+    await expect(page.locator('.fmeters')).toBeVisible();
   }
   // undo the swap from the Forge bar
   await page.locator('.forgetop .fundo').click();

@@ -550,14 +550,13 @@ export default function App() {
               </div>
               {forgeCube && (
                 <div className="fcube" role="tablist" aria-label="Deck faces: swipe sideways">
-                  {(['CARDS', 'ANALYSIS', 'TO BUY'] as const).map((lbl, i) => (
+                  {(['CARDS', 'ANALYSIS'] as const).map((lbl, i) => (
                     <button key={lbl} type="button" role="tab" aria-label={lbl} aria-selected={forgeCube.face === i} onClick={() => forgeCube.onFace(i)}>
                       {/* narrow phones with UNDO and SAVE on the Island read the short word (Nov 28) */}
                       <span className="fc-long">{lbl}</span>
                       <span className="fc-short" aria-hidden="true">
-                        {lbl === 'ANALYSIS' ? 'STATS' : lbl === 'TO BUY' ? 'BUY' : lbl}
+                        {lbl === 'ANALYSIS' ? 'STATS' : lbl}
                       </span>
-                      {lbl === 'TO BUY' && forgeCube.buyCount ? <small>{forgeCube.buyCount}</small> : null}
                     </button>
                   ))}
                 </div>

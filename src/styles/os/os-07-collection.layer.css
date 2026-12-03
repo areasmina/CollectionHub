@@ -156,3 +156,111 @@ html .os-head .bindermenu .bmbtn {
 html .os-head .bindermenu .bmbtn:hover {
   border-color: var(--os-volt) !important;
 }
+
+/* ── Center three white dots (⋮) cleanly inside its corner button ── */
+html .ztile.ctile > .morebtn,
+html .ztile > .morebtn,
+html .ztile .tacts > .morebtn {
+  display: grid !important;
+  place-items: center !important;
+  padding: 0 !important;
+  text-align: center !important;
+  line-height: 1 !important;
+  right: 4px !important;
+}
+
+/* ── Collection List View Redesign (Image 7): crisp columns, dark mono qty stepper, no oversized white blocks ── */
+html .coll .colhead,
+html .coll .crow {
+  display: grid !important;
+  grid-template-columns: 88px 38px minmax(0, 1fr) 36px !important;
+  gap: 8px !important;
+  padding: 8px 10px !important;
+  align-items: center !important;
+}
+html .coll .crow {
+  background: var(--os-chassis) !important;
+  border: 0 !important;
+  border-bottom: 1px dashed var(--os-line) !important;
+}
+html .coll .crow:hover {
+  transform: none !important;
+  background: rgba(255, 255, 255, 0.03) !important;
+}
+html .coll .crow .qtyedit {
+  display: inline-flex !important;
+  align-items: center !important;
+  height: 32px !important;
+  background: var(--os-chassis-2) !important;
+  border: 1px solid var(--os-line) !important;
+  border-radius: 4px !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  gap: 0 !important;
+}
+html .coll .crow .qtyedit button {
+  width: 26px !important;
+  min-width: 26px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  color: var(--os-paper) !important;
+  border: 0 !important;
+  font: 700 13px/1 var(--os-mono) !important;
+}
+html .coll .crow .qtyedit input {
+  width: 32px !important;
+  min-width: 0 !important;
+  height: 30px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-left: 1px solid var(--os-line) !important;
+  border-right: 1px solid var(--os-line) !important;
+  background: var(--os-ink) !important;
+  color: var(--os-paper) !important;
+  font: 700 12px/1 var(--os-mono) !important;
+  text-align: center !important;
+}
+html .coll .crow .cn {
+  min-width: 0 !important;
+}
+html .coll .crow .cn b {
+  font-family: var(--os-ui) !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  color: var(--os-paper) !important;
+}
+html .coll .crow .cn span {
+  font-family: var(--os-mono) !important;
+  font-size: 10.5px !important;
+  color: var(--os-mute) !important;
+}
+html .coll .crow > .morebtn {
+  width: 36px !important;
+  min-width: 36px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  display: grid !important;
+  place-items: center !important;
+  background: var(--os-chassis-2) !important;
+  border: 1px solid var(--os-line) !important;
+  border-radius: 4px !important;
+  color: var(--os-paper) !important;
+}
+
+.os-coll-binder-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+.os-coll-toggle {
+  min-width: 32px !important;
+  width: 32px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 !important;
+  display: grid !important;
+  place-items: center !important;
+}

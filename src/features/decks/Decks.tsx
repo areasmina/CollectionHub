@@ -181,6 +181,7 @@ export function Decks(s: Shared) {
   // cohesive"). The page always opens on the decks, so the stat tiles start out of the way every time, like Collection's.
   // COMPARE (Nov 24) puts two of your decks side by side; it shows from two decks up and saves nothing.
   const [dtabPick, setDtab] = useState<'decks' | 'stats' | 'compare' | 'check'>('decks');
+  const [menuOpen, setMenuOpen] = useState(true);
   const dtab = dtabPick === 'compare' && decks.length < 2 ? 'decks' : dtabPick; // a deck deleted down to one: back to DECKS
   // Card size for the deck grid (S = three across on phones; the same S / M / L as the Collection).
   const [dzoom, setDzoomState] = useState<'s' | 'm' | 'l'>(() => {
@@ -341,16 +342,33 @@ export function Decks(s: Shared) {
     <>
       <PageDecor seed={333} rays="24% 20%" sheet={{ side: 'left', top: 320, rot: -4 }} />
       <main className="dpage dlist">
-        <OsHead tele={teleLine(s.binderName, [...s.mine.values()].reduce((a, b) => a + b, 0))} kicker={`04 // GARAGE [${String(decks.length).padStart(2, '0')}]`} aside={<span className="u-sticker os-stamp">3D STACKS</span>} />
+        <OsHead
+          tele={teleLine(s.binderName, [...s.mine.values()].reduce((a, b) => a + b, 0))}
+          kicker={`04 // GARAGE [${String(decks.length).padStart(2, '0')}]`}
+          aside={short.length > 0 ? <ShortAlert items={short} inline /> : undefined}
+        />
         {/* THE OVERHAUL, my decks: loud title → one ribbon of facts → flat deck tiles → the add form. */}
         {/* The title band carries the page's two faces and its two actions, exactly as Collection's does: tabs on the
             left, + NEW DECK (ink) and IMPORT (red) on the right. A phone has no room beside the ransom letters, so there
             the same row sits on its own lane under the title, again exactly as Collection's does. */}
-        <div className="decksbar os-chero">
-          <Title text="MY DECKS" label="My decks" className="os-ctw" size={narrow ? 21 : 34} seed={33} after={!narrow ? <span className="titleacts">{dtabrow}</span> : undefined} />
+        <div
+          className="decksbar os-chero"
+          onClick={narrow ? () => (haptic('tap'), setMenuOpen((o) => !o)) : undefined}
+          role={narrow ? 'button' : undefined}
+          tabIndex={narrow ? 0 : undefined}
+          aria-expanded={narrow ? menuOpen : undefined}
+          title={narrow ? (menuOpen ? 'Hide deck tabs & actions' : 'Show deck tabs & actions') : undefined}
+          onKeyDown={narrow ? (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              haptic('tap');
+              setMenuOpen((o) => !o);
+            }
+          } : undefined}
+        >
+          <Title text="MY DECKS" label="My decks" className={`os-ctw${narrow ? ' os-decks-toggle' : ''}`} size={narrow ? 21 : 34} seed={33} after={!narrow ? <span className="titleacts">{dtabrow}</span> : undefined} />
         </div>
-        {narrow && <nav className="ctabs dtabs" aria-label="My decks view">{dtabrow}</nav>}
-        <ShortAlert items={short} />
+        {narrow && menuOpen && <nav className="ctabs dtabs" aria-label="My decks view">{dtabrow}</nav>}
         {dtab === 'stats' && decks.length > 0 && (
           <div className="dribbonwrap" id="dpane-stats" role="tabpanel" aria-labelledby="dtab-stats">
             {/* The same tiles as the Collection header (Guillermo, Nov 11): one look, one feel. */}

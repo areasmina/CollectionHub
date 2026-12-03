@@ -59,3 +59,57 @@ html .dgrid > .dtile .dlegal {
 }
 html .dgrid > .dtile .dlegal i { font: inherit !important; font-style: normal !important; }
 html .dgrid > .dtile .dlegal > span[aria-hidden]::before { content: '!! '; }
+
+/* ── My Decks mobile cohesion: hide redundant .dlight dot, glossy 3px color rail, tight .cinfo, tidy expanded drawer ── */
+html .dgrid > .dtile > .dlight {
+  display: none !important;
+}
+html .dgrid > .dtile .cinfo {
+  margin-top: 6px !important;
+  padding: 8px 10px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  gap: 6px !important;
+  min-height: 0 !important;
+  text-align: left !important;
+}
+html .dgrid > .dtile:not(.off) .cinfo {
+  border-left: 3px solid var(--dc, var(--os-line)) !important;
+  box-shadow: inset 8px 0 18px -6px var(--dc, transparent), 0 4px 14px rgba(0, 0, 0, 0.5) !important;
+}
+html .dgrid > .dtile .cinfo .nm {
+  margin: 0 !important;
+}
+html .dgrid > .dtile .cinfo .cmatch {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+}
+html .dgrid > .dtile[data-peek='true'] .cinfo-more,
+html .dgrid > .dtile .cinfo-more {
+  text-align: left !important;
+}
+html .dgrid > .dtile[data-peek='true'] .cinfo-more {
+  display: grid !important;
+  gap: 6px !important;
+  padding-top: 6px !important;
+  border-top: 1px dashed var(--os-line);
+}
+html .dgrid > .dtile .cinfo-more .dtags {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 4px !important;
+}
+html .dgrid > .dtile .cinfo-more .cfoot {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 4px 8px !important;
+  width: 100% !important;
+}
+html .decksbar .os-decks-toggle {
+  cursor: pointer;
+}

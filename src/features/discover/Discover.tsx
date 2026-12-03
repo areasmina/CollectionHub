@@ -313,7 +313,7 @@ export function Discover(s: Shared) {
       <main className="dpage disc">
       <OsHead
         tele={teleLine(s.binderName, [...s.mine.values()].reduce((a, b) => a + b, 0))}
-        kicker={`01 // DISCOVER COMMANDERS${commanders.length ? ` · ${[...stats.values()].filter((v) => v && v.missing === 0).length} READY` : ''}`}
+        kicker="01 // DISCOVER COMMANDERS"
       />
       {/* OVERRIDE // OS hero (the mockup's "WHAT CAN I BUILD?"): small ransom letters on a red halftone slash, the
           flaming eye at its end (Guillermo's eye, Dec 2: one of the zine details kept), the count said to screen readers. */}

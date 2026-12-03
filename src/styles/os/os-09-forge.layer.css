@@ -271,3 +271,45 @@ html .os-tools-warn .os-warn-cnt {
   font: 700 11px/1.4 var(--os-mono);
   color: var(--os-paper);
 }
+
+/* ── Uniform Forge Dynamic Island (matches Discover/Decks/Collection sleek height) ── */
+html .pillnav.forging-island .island-membrane {
+  padding: 5px 8px !important;
+}
+html .pillnav.forging-island .forge-island-wrap {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+html .pillnav.forging-island .forgetop {
+  min-height: 36px !important;
+  gap: 5px !important;
+}
+html .forge-island-wrap .fstamp {
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 8px !important;
+  border-radius: 4px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+}
+html .forge-island-wrap .fcube {
+  height: 44px !important;
+  min-height: 44px !important;
+  display: inline-flex !important;
+  align-items: stretch !important;
+}
+html .forge-island-wrap .fcube > button {
+  height: 100% !important;
+  padding: 0 11px !important;
+  white-space: nowrap !important;
+}
+html .os-tools-record {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
