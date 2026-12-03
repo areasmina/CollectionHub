@@ -366,7 +366,7 @@ html .note-pop.swapnote {
   border-top: 2px solid var(--os-red) !important;
   border-radius: 6px !important;
   box-shadow: 0 22px 48px rgba(0, 0, 0, 0.78) !important;
-  width: min(840px, calc(100vw - 24px)) !important;
+  width: min(920px, calc(100vw - 24px)) !important;
   max-height: 92dvh !important;
 }
 html .note-pop.swapnote .nh {
@@ -413,7 +413,7 @@ html .note-pop.swapnote .swapq.top input:focus {
 @media (min-width: 701px) {
   html .note-pop.swapnote .swapbody {
     display: grid !important;
-    grid-template-columns: minmax(0, 1fr) 240px !important;
+    grid-template-columns: minmax(0, 1fr) 280px !important;
     gap: 12px !important;
     align-items: start !important;
     padding: 10px 12px !important;
@@ -438,9 +438,21 @@ html .note-pop.swapnote .swapq.top input:focus {
     padding: 8px 10px !important;
   }
   html .note-pop.swapnote .viewer img {
-    max-height: 215px !important;
+    max-height: 175px !important;
     width: auto !important;
     margin: 0 auto 4px !important;
+  }
+  html .note-pop.swapnote .viewer :is(.slot-role-tag, .whys, p, li) {
+    font-size: 10.5px !important;
+    line-height: 1.25 !important;
+    margin: 2px 0 !important;
+  }
+  html .note-pop.swapnote .viewer ul {
+    gap: 2px !important;
+    margin: 3px 0 0 !important;
+  }
+  html .note-pop.swapnote .viewer ul li:nth-child(n + 5) {
+    display: none !important;
   }
 }
 html .note-pop.swapnote .picks ul {
@@ -486,4 +498,13 @@ html .note-pop.swapnote .viewer .pin-btns {
 html .note-pop.swapnote .viewer .pin-btn {
   padding: 5px 6px !important;
   font-size: 10.5px !important;
+}
+html .note-pop.swapnote .viewer .pin-hint {
+  font-size: 9.5px !important;
+  margin-top: 4px !important;
+}
+html .note-pop.swapnote .viewer .scrylink {
+  padding: 5px 8px !important;
+  font-size: 10.5px !important;
+  margin-top: 6px !important;
 }
