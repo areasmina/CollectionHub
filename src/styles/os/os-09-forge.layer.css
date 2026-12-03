@@ -359,12 +359,13 @@ html .note-pop.swapnote {
   border-top: 2px solid var(--os-red) !important;
   border-radius: 6px !important;
   box-shadow: 0 22px 48px rgba(0, 0, 0, 0.78) !important;
-  width: min(820px, calc(100vw - 24px)) !important;
+  width: min(840px, calc(100vw - 24px)) !important;
+  max-height: 92dvh !important;
 }
 html .note-pop.swapnote .nh {
   background: #131318 !important;
   border-bottom: 1px solid var(--os-line) !important;
-  padding: 10px 14px !important;
+  padding: 8px 12px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
@@ -378,7 +379,7 @@ html .note-pop.swapnote .swapq.top {
   min-height: 0 !important;
   flex: 0 0 auto !important;
   padding: 0 !important;
-  margin: 0 0 10px !important;
+  margin: 0 0 8px !important;
   background: transparent !important;
   border: 0 !important;
   box-shadow: none !important;
@@ -387,9 +388,9 @@ html .note-pop.swapnote .swapq.top input {
   display: block !important;
   width: 100% !important;
   max-width: 100% !important;
-  height: 38px !important;
-  min-height: 38px !important;
-  padding: 0 12px !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 10px !important;
   margin: 0 !important;
   box-sizing: border-box !important;
   background: #141419 !important;
@@ -405,14 +406,19 @@ html .note-pop.swapnote .swapq.top input:focus {
 @media (min-width: 701px) {
   html .note-pop.swapnote .swapbody {
     display: grid !important;
-    grid-template-columns: minmax(0, 1fr) 235px !important;
-    gap: 14px !important;
+    grid-template-columns: minmax(0, 1fr) 240px !important;
+    gap: 12px !important;
     align-items: start !important;
-    padding: 14px !important;
+    padding: 10px 12px !important;
   }
   html .note-pop.swapnote .picks {
     order: 1 !important;
     min-width: 0 !important;
+  }
+  html .note-pop.swapnote .picks ul {
+    max-height: none !important;
+    overflow-y: visible !important;
+    gap: 5px !important;
   }
   html .note-pop.swapnote .viewer {
     order: 2 !important;
@@ -422,15 +428,18 @@ html .note-pop.swapnote .swapq.top input:focus {
     background: #111116 !important;
     border: 1px solid var(--os-line) !important;
     border-radius: 6px !important;
-    padding: 10px !important;
+    padding: 8px 10px !important;
+  }
+  html .note-pop.swapnote .viewer img {
+    max-height: 215px !important;
+    width: auto !important;
+    margin: 0 auto 4px !important;
   }
 }
 html .note-pop.swapnote .picks ul {
   display: flex !important;
   flex-direction: column !important;
-  gap: 6px !important;
-  max-height: 56dvh !important;
-  overflow-y: auto !important;
+  gap: 5px !important;
   margin: 0 !important;
   padding: 0 !important;
 }
@@ -438,18 +447,36 @@ html .note-pop.swapnote .picks li > button {
   background: #141419 !important;
   border: 1px solid var(--os-line) !important;
   border-radius: 4px !important;
-  padding: 8px 10px !important;
+  padding: 6px 8px !important;
+  gap: 8px !important;
+}
+html .note-pop.swapnote .picks li > button img {
+  width: 34px !important;
+  height: 47px !important;
+}
+html .note-pop.swapnote .picks li > button b {
+  font-size: 13px !important;
+  line-height: 1.15 !important;
+}
+html .note-pop.swapnote .picks li > button small,
+html .note-pop.swapnote .picks li > button .why {
+  font-size: 10.5px !important;
+  line-height: 1.25 !important;
 }
 html .note-pop.swapnote .picks li > button:hover {
   border-color: var(--os-volt) !important;
 }
 html .note-pop.swapnote .viewer .pinrow {
-  margin-top: 8px !important;
-  padding-top: 8px !important;
+  margin-top: 6px !important;
+  padding-top: 6px !important;
   border-top: 1px dashed var(--os-line) !important;
 }
 html .note-pop.swapnote .viewer .pin-btns {
   display: grid !important;
   grid-template-columns: 1fr 1fr !important;
   gap: 6px !important;
+}
+html .note-pop.swapnote .viewer .pin-btn {
+  padding: 5px 6px !important;
+  font-size: 10.5px !important;
 }
