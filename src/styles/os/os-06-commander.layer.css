@@ -135,9 +135,9 @@ html ul.zlist:not(.zcompact) > li.zrow .acts {
 
 /* ── Vibrant BEST FOR MY CARDS button & polished 3 telemetry cards (READINESS · BRACKET · SALT) ── */
 html main.dpage .dstrip .dacts .u-btn.bestfit {
-  background: #00e5a0 !important;
-  border-color: #00e5a0 !important;
-  color: #0a0a0c !important;
+  background: var(--os-red, #e60012) !important;
+  border-color: var(--os-red, #e60012) !important;
+  color: #ffffff !important;
   box-shadow: 2px 2px 0 var(--os-volt) !important;
 }
 html main.dpage .dstrip .dacts .u-btn.bestfit:hover {
