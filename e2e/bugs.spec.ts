@@ -33,10 +33,10 @@ test('SAVE DECK: a double tap saves one deck, not two', async ({ page }) => {
 
 test('Import: when Scryfall stops answering, it says so, saves the rest and keeps only the unlooked-up cards', async ({ page }) => {
   await page.route(/api\.scryfall\.com\/cards\/collection/, (r) => r.abort());
-  await page.clock.install();
   await page.evaluate(() => localStorage.setItem('ch:tab', 'collection'));
   await page.reload();
   const box = await openImport(page);
+  await page.clock.install();
   await box.locator('textarea').fill('1 Sol Ring\n1 Brand New Card');
   await box.getByRole('button', { name: '+ ADD' }).click();
   // the import now waits out an outage for about two minutes before it gives up: run those waits on the fake clock in
