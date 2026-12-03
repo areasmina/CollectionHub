@@ -273,6 +273,32 @@ html .cgrid:not(.os-rows) .ccard .os-cmeta {
 html .cgrid:not(.os-rows) .ccard .os-cmeta-price {
   color: #ffe14d;
 }
+html .cgrid:not(.os-rows) .ccard .os-dscrim-mob {
+  display: none;
+}
+@media (max-width: 700px) {
+  html .cgrid:not(.os-rows) .ccard .os-cmeta {
+    display: none !important;
+  }
+  html .cgrid:not(.os-rows) .ccard .os-dscrim-mob {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 16px 6px 5px;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.88), rgba(0, 0, 0, 0.42) 58%, transparent);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    text-align: right;
+    font: 700 9px/1.1 var(--os-mono);
+    letter-spacing: 0.04em;
+    color: #e4e4ea;
+    pointer-events: none;
+    z-index: 2;
+  }
+}
 html .cgrid:not(.os-rows) .ccard .os-dmiss-sticky {
   position: absolute;
   left: -2px;

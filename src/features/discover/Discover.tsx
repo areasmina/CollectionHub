@@ -520,6 +520,12 @@ export function Discover(s: Shared) {
                       <span className="os-crop tl" aria-hidden="true" />
                       <span className="os-crop br" aria-hidden="true" />
                       {st && <span className={`os-dmiss-sticky${ready ? ' ready' : ''}`}>{ready ? 'ALL OWNED' : `${st.missing} MISSING`}</span>}
+                      {(st?.decks != null || usd(c)) && (
+                        <span className="os-dscrim-mob" aria-hidden="true">
+                          {usd(c) && <span className="os-cmeta-price">{usd(c)}</span>}
+                          {st?.decks != null && <span>{compactCount(st.decks)} DECKS</span>}
+                        </span>
+                      )}
                     </span>
                     <span className="cinfo">
                       <span className={`nm${c.ci.length >= 4 ? ' wide-pips' : ''}`}>
