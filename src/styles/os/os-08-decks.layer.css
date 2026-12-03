@@ -171,8 +171,20 @@ html .dgrid > .dtile .cinfo-more .cfoot {
   align-items: center !important;
   justify-content: space-between !important;
   flex-wrap: wrap !important;
-  gap: 4px 8px !important;
+  gap: 5px 8px !important;
   width: 100% !important;
+}
+html .dgrid > .dtile .cinfo-more .cfoot > span {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  font-size: 10px !important;
+  line-height: 1.35 !important;
+  word-break: break-word !important;
+}
+html .dgrid > .dtile .cinfo-more .cfoot .cstate {
+  transform: none !important;
+  margin-top: 2px !important;
 }
 html .decksbar.os-chero,
 html .chead2.os-chero {
