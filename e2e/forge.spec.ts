@@ -24,13 +24,12 @@ test('Forge on a saved deck: focus mode, sorts, theme chips, own-card search, ta
   const sugg = page.locator('.fsugg');
   // on phones the sheet peeks as one row; pull it up so sorts, radios and chips are visible
   if (await sugg.locator('.fgrab').isVisible()) await sugg.locator('.fgrab').click();
-  // the same one bar as every list (Nov 29): FILTER · MY CARDS search · DISPLAY, which names the sort
+  // the same one bar as every list (Nov 29): FILTER · MY CARDS search (sort merged into FLT)
   const sbar = sugg.getByRole('toolbar', { name: 'Suggestions: filter, search and sort' });
-  await expect(sbar.getByRole('button', { name: /^Display:/ })).toHaveText(/OUR PICK/);
   const parts = await sbar.locator('> *').evaluateAll((els) => els.map((e) => ({ k: e.classList.contains('ob-filter') ? 'filter' : e.classList.contains('tsearch') ? 'search' : 'display', ...(({ left, top, width, height }) => ({ left, top, width, height }))(e.getBoundingClientRect()) })));
-  expect(parts.map((p) => p.k)).toEqual(['filter', 'search', 'display']);
+  expect(parts.map((p) => p.k)).toEqual(['filter', 'search']);
   for (const p of parts) expect(Math.abs(p.top - parts[0].top), 'one row').toBeLessThan(2), expect(Math.min(p.width, p.height)).toBeGreaterThanOrEqual(44);
-  expect(parts[0].left).toBeLessThan(parts[1].left), expect(parts[1].left).toBeLessThan(parts[2].left);
+  expect(parts[0].left).toBeLessThan(parts[1].left);
   await expect(page.locator('.fmeters')).toBeVisible();
 
   // Nov 15: the suggestions are cards you own, full stop — no ALL / OWNED / NOT OWNED tabs, and nothing missing in the

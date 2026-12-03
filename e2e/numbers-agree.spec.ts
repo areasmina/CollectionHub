@@ -16,8 +16,8 @@ test('Collection: the list tabs count copies, like the "cards" tile (not printin
   await expect(page.getByRole('tab', { name: /^ALL/ }).locator('.tab-count')).toHaveText('20');
   await expect(page.getByRole('tab', { name: /^UNLISTED/ }).locator('.tab-count')).toHaveText('20');
   await page.keyboard.press('Escape');
-  await expect(page.locator('.coll .ctab', { hasText: 'CARDS' }).locator('.ctab-n')).toHaveText('20');
   await showStats(page);
+  await expect(page.locator('.coll .ctab', { hasText: 'CARDS' }).locator('.ctab-n')).toHaveText('20');
   const tile = page.locator('.stats .stat', { hasText: /^\s*[\d,]+\s*cards/ }).first().locator('b');
   await expect(tile).toHaveText('20'); // 8 printings, 20 copies
 });

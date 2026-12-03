@@ -23,7 +23,7 @@ test('TOOLS opens one sheet with BALANCE, HAND & ODDS, RULE ZERO, GUIDED BUILD, 
   await expect(sheet).toBeVisible();
   await fits(page, ['.fsheet2']);
   const rows = sheet.locator('ul > li > button');
-  await expect(rows).toHaveCount(6);
+  await expect(rows).toHaveCount(11);
   for (const [name, line] of [
     ['BALANCE', /Cut Lab/],
     ['HAND & ODDS', /test hand/],

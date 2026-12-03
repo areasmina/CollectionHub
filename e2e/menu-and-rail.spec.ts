@@ -79,14 +79,14 @@ test('The settings button is the first thing on every tool bar: FILTER on the on
   await page.evaluate(() => localStorage.setItem('ch:tab', 'decks'));
   await page.reload();
   await page.locator('.dcard', { hasText: 'Tatyova Lands' }).click();
-  const bar = page.locator('.lists > .onebar').first();
+  const bar = page.locator('.lists .onebar').first();
   await expect(bar).toBeVisible();
   expect(await bar.evaluate((b) => b.firstElementChild?.classList.contains('ob-filter'))).toBe(true);
   // and the commander page's
   await page.evaluate(() => localStorage.setItem('ch:tab', 'discover'));
   await page.reload();
   await page.locator('.ccard').first().click();
-  const cbar = page.locator('.dpage .lists > .onebar').first();
+  const cbar = page.locator('.dpage .lists .onebar').first();
   await expect(cbar).toBeVisible();
   expect(await cbar.evaluate((b) => b.firstElementChild?.classList.contains('ob-filter'))).toBe(true);
   // no ⋮ is left on any bar

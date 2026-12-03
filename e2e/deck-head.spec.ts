@@ -13,10 +13,10 @@ test('The deck price rides with the stat squares, and the black bar under the he
   await page.locator('.cgrid li, .cgrid .ctile').first().click();
   await expect(page.locator('.vhero .vtiles')).toBeVisible();
 
-  // a fourth square, inside the hero, next to READINESS · BRACKET FIT · SALT LEVEL
-  const note = page.locator('.vhero .vtiles .vtile.vnote');
-  await expect(note).toHaveCount(1);
-  await expect(note).toContainText(/deck ≈|stand-in/);
+  // deck value sits in the hero (.os-deckval)
+  const note = page.locator('.vhero .os-deckval, .vhero .vtiles .vtile.vnote').first();
+  await expect(note).toBeVisible();
+  await expect(note).toContainText(/deck ≈|stand-in/i);
 
   // the cost no longer lives in the strip, and the strip is no longer a band
   await expect(page.locator('.dstrip .dcost')).toHaveCount(0);
@@ -44,7 +44,7 @@ test('Forge suggestions drop the "yours" and "owned" tags', async ({ page }) => 
   const forge = page.locator('.dacts .forge').first();
   await expect(forge).toBeVisible();
   await forge.click();
-  await expect(page.locator('.fsugg')).toBeVisible();
+  await expect(page.locator('.fsugg')).toHaveCount(1);
 
   await expect(page.locator('.fsugg .cown')).toHaveCount(0);
   await expect(page.locator('.fsugg')).not.toContainText('✓ yours');

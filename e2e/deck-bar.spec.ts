@@ -11,14 +11,14 @@ test.beforeEach(async ({ page }) => {
   await seed(page);
 });
 
-const bar = (page: Page) => page.locator('.dpage .lists > .onebar').first();
+const bar = (page: Page) => page.locator('.dpage .lists .onebar').first();
 const order = (page: Page) =>
   bar(page).evaluate((el) => [...el.children].map((c) => (c.classList.contains('ob-filter') ? 'filter' : c.classList.contains('tsearch') ? 'search' : c.classList.contains('ob-display') ? 'display' : c.className)));
 
 async function oneRow(page: Page) {
   expect(await order(page)).toEqual(['filter', 'search', 'display']);
   await bar(page).scrollIntoViewIfNeeded();
-  await fits(page, ['.dpage .lists > .onebar', '.dpage .lists > .onebar > *']);
+  await fits(page, ['.dpage .lists .onebar', '.dpage .lists .onebar > *']);
   const boxes = await bar(page).locator('> *').evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ top: r.top, h: r.height, w: r.width })));
   for (const b of boxes) {
     expect(Math.abs(b.top - boxes[0].top), 'all three on one row').toBeLessThan(2);
@@ -120,7 +120,7 @@ test('Phone ~360px: typing in the deck search keeps plenty of room and binder se
   await input.fill('sol ring');
   const typing = (await input.boundingBox())!.width;
   expect(typing, 'room to type').toBeGreaterThanOrEqual(110);
-  await fits(page, ['.dpage .lists > .onebar', '.dpage .lists > .onebar > *']);
+  await fits(page, ['.dpage .lists .onebar', '.dpage .lists .onebar > *']);
   const xs = await bar(page).locator('> *').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().left)));
   expect([...xs].sort((a, b) => a - b), 'FILTER · search · DISPLAY while typing too').toEqual(xs);
   await page.screenshot({ path: 'test-results/deck-bar-360-typing.png' });

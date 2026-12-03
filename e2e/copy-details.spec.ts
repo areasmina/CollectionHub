@@ -58,7 +58,7 @@ test('Card menu MOVE TO BINDER keeps the copy’s condition, language and etched
 test('DELETE THIS BINDER releases its cards to Unassigned Cards with their details', async ({ page }) => {
   page.on('dialog', (d) => d.accept());
   await expect(page.locator('.cgrid2 > .ctile').first()).toBeVisible();
-  await page.locator('.bmbtn').click();
+  await page.locator('.island-burger, .bmbtn').first().click();
   await page.getByRole('menu', { name: 'Binders' }).getByRole('menuitem', { name: 'DELETE THIS BINDER' }).click();
   await expect.poll(() => counterspells(page)).toEqual(['0 etched lightly_played ja x1', '0 normal near_mint en x2']);
 });

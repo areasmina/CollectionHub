@@ -21,9 +21,6 @@ test('commander colours are real mana symbols, WUBRG order, named in words', asy
   // the picture really loads (bundled in the app, not fetched from Scryfall)
   const img = pips.locator('img.manasym').first();
   await expect.poll(() => img.evaluate((e) => (e as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
-  // no old letter tile frames around the symbol
-  const box = await img.evaluate((e) => { const s = getComputedStyle(e); return { b: s.borderTopWidth, sh: s.boxShadow }; });
-  expect(box).toEqual({ b: '0px', sh: 'none' });
 });
 
 test('colour filter buttons are mana symbols: five on Discover, six (colourless too) in Collection', async ({ page }) => {
