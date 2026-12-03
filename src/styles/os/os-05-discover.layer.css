@@ -220,23 +220,23 @@ html .cgrid:not(.os-rows) .ccard:is(:hover, :focus-visible) .cart.os-dart::after
 }
 html .cgrid:not(.os-rows) .ccard .cart.os-dart .os-crop {
   position: absolute;
-  width: 13px;
-  height: 13px;
+  width: 15px;
+  height: 15px;
   border-color: var(--os-volt);
   opacity: 0;
   transition: opacity 0.16s ease, transform 0.16s ease;
   z-index: 3;
 }
 html .cgrid:not(.os-rows) .ccard .cart.os-dart .os-crop.tl {
-  left: 7px;
-  top: 7px;
-  border-width: 2.5px 0 0 2.5px;
+  left: 10px;
+  top: 10px;
+  border-width: 3px 0 0 3px;
   transform: translate(-3px, -3px);
 }
 html .cgrid:not(.os-rows) .ccard .cart.os-dart .os-crop.br {
-  right: 7px;
-  bottom: 7px;
-  border-width: 0 2.5px 2.5px 0;
+  right: 10px;
+  bottom: 10px;
+  border-width: 0 3px 3px 0;
   transform: translate(3px, 3px);
 }
 html .cgrid:not(.os-rows) .ccard:is(:hover, :focus-visible) .cart.os-dart .os-crop {
