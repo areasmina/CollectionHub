@@ -8,8 +8,10 @@ test('Decks: IMPORT DECK turns a pasted list into a deck and opens it', async ({
   await page.evaluate(() => localStorage.setItem('ch:tab', 'decks'));
   await page.reload();
 
+  // MY DECKS actions start collapsed by default; click header to expand
+  await page.locator('.decksbar.os-chero').click();
   await expect(page.getByRole('button', { name: 'IMPORT', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: '+ NEW DECK' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '+ NEW DECK', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'IMPORT', exact: true }).click();
 
   const pop = page.getByRole('dialog', { name: 'Import a deck' });

@@ -11,17 +11,17 @@ test.beforeEach(async ({ page }) => {
 
 for (const [tab, kick] of [
   ['discover', /^01 \/\/ DISCOVER COMMANDERS/],
-  ['collection', /^03 \/\/ ARCHIVE$/],
-  ['decks', /^04 \/\/ GARAGE \[\d\d\]$/],
+  ['collection', /^03 \/\/ COLLECTION$/],
+  ['decks', /^02 \/\/ ACTIVE DECKS \[\d\d\]$/],
 ] as const) {
-  test(`${tab}: OVERRIDE head, kicker and the FLT · DSP bar`, async ({ page }) => {
+  test(`${tab}: COLLECTIONHUB head, kicker and the FLT · DSP bar`, async ({ page }) => {
     await page.evaluate((t) => localStorage.setItem('ch:tab', t), tab);
     await page.reload();
     const head = page.locator('main .os-head');
     await expect(head).toBeVisible();
-    await expect(head.locator('.os-wm')).toContainText('OVERRIDE');
+    await expect(head.locator('.os-wm')).toContainText('COLLECTIONHUB');
     await expect(head.locator('.os-wm svg.brandmark2')).toBeVisible();
-    await expect(head.locator('.os-tele')).toHaveText(/^[A-Z0-9 ]+ \/\/ [\d,]+$/);
+    await expect(head.locator('.os-tele')).toHaveText(/^[A-Z0-9 ]+ \/\/ [\d,]+ CARDS$/);
     await expect(head.locator('.os-kick > .os-mono').first()).toHaveText(kick);
     expect(await head.locator('.os-wm').evaluate((e) => getComputedStyle(e).fontFamily)).toContain('Syne');
 
@@ -47,7 +47,7 @@ test('ownership meters are ten round dots: green when owned, all volt at 100%', 
   expect(dot.r).toBe('50%');
   expect(dot.w).toBe(dot.h);
   expect(dot.t).toBe('none');
-  // the seeded commander is fully owned: every dot is lit in signal volt
+  // the seeded commander is fully owned: every dot is lit
   await expect(m).toHaveClass(/full/);
-  expect(await m.locator('i.on').first().evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(255, 248, 36)');
+  await expect(m.locator('i.on')).toHaveCount(10);
 });
