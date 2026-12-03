@@ -216,6 +216,14 @@ html main.dpage .vhero .vtile.f-over > summary {
   box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.9), 3px 3px 0 rgba(34, 197, 94, 0.5) !important;
 }
 
+/* ── BEST FOR MY CARDS button: bold Cyber Zine red instead of green ── */
+html main.dpage .dstrip .dacts .bestfit,
+html main.dpage .dstrip button.bestfit {
+  background: var(--os-red, #e60012) !important;
+  border-color: var(--os-red, #e60012) !important;
+  color: #ffffff !important;
+}
+
 /* ── Remove right-edge fade/mask on TOOLS bar (.dstrip .dacts) & align right edges of vhero, dstrip, onebar ── */
 html main.dpage .dstrip,
 html main.dpage .dstrip .dacts {
