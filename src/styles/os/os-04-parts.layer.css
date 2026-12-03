@@ -72,10 +72,18 @@ html .u-meter.os-dots[data-tone='deck'] > i:nth-child(10).on { background: #6b14
 html .cgrid[data-zoom='s'] .u-meter.os-dots { --os-dot: 5px; --os-dot-gap: 2px; }
 
 /* ── 2. The One Bar: a chassis box with a hairline, two mono buttons and a mono query ── */
+/* ── Global Rule: All stacked full-width bars & panels inside main.dpage share identical left/right edges ── */
 html main.dpage .deckgrid,
-html main.dpage .deckgrid > .lists {
-  min-width: 0 !important;
+html main.dpage .deckgrid.forge-split,
+html main.dpage .deckgrid > .lists,
+html.forging main.dpage .deckgrid.forge-split > .lists {
+  width: 100% !important;
   max-width: 100% !important;
+  min-width: 0 !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
   box-sizing: border-box !important;
 }
 html .dtools.tbar.onebar {
