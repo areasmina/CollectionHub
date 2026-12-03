@@ -86,6 +86,9 @@ html .ob-sheet.fsheet2 {
 }
 html .ob-sheet .fs-body {
   overflow-x: hidden !important;
+  align-content: start !important;
+  gap: 12px !important;
+  padding: 12px 14px !important;
 }
 html .ob-sheet .ob-edh,
 html .ob-sheet .cfilter,
@@ -96,11 +99,54 @@ html .ob-sheet .sbox {
   width: 100% !important;
   box-sizing: border-box !important;
 }
+html .ob-sheet .cfilter {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  border-top: 0 !important;
+  gap: 8px !important;
+}
 html .ob-sheet .cf-row {
-  display: flex !important;
-  flex-direction: column !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
   gap: 8px !important;
   width: 100% !important;
+}
+html .ob-sheet .cf-row > .cglance-wrap {
+  flex: 0 0 auto !important;
+}
+html .ob-sheet .sbox {
+  min-height: 38px !important;
+  height: 38px !important;
+  background: #141419 !important;
+  border: 1px solid var(--os-line) !important;
+  border-radius: 4px !important;
+  color: var(--os-paper) !important;
+  overflow: hidden !important;
+  box-shadow: none !important;
+}
+html .ob-sheet .sbox:focus-within {
+  border-color: var(--os-volt) !important;
+}
+html .ob-sheet .sbox .tab {
+  background: #1c1c23 !important;
+  color: var(--os-mute) !important;
+  border-right: 1px solid var(--os-line) !important;
+  font: 700 10.5px/1 var(--os-mono) !important;
+  letter-spacing: 0.1em !important;
+  min-width: 64px !important;
+  justify-content: center !important;
+  padding: 0 10px !important;
+}
+html .ob-sheet .sbox input {
+  background: transparent !important;
+  color: var(--os-paper) !important;
+  font: 500 12.5px/1 var(--os-mono) !important;
+  padding: 0 10px !important;
+  outline: none !important;
+}
+html .ob-sheet .sbox input::placeholder {
+  color: var(--os-mute) !important;
+  opacity: 0.65 !important;
 }
 html .ob-sheet .fs-row:not(.colours),
 html .ob-sheet .ob-choice > .fs-row {
