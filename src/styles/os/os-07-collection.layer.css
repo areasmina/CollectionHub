@@ -370,3 +370,23 @@ html .apanel .afill {
   stroke: var(--os-ink);
   stroke-width: 0.6;
 }
+
+/* ── Collection Cards: prevent .inuse ("IN 1 DECK · 0 FREE") and .tally diamond pips from overlapping ── */
+html .coll .ztile.ctile > .tally {
+  position: absolute !important;
+  bottom: 8px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  z-index: 4 !important;
+}
+html .coll .ztile.ctile > .inuse {
+  position: absolute !important;
+  bottom: 40px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  white-space: nowrap !important;
+  max-width: calc(100% - 12px) !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  z-index: 4 !important;
+}
