@@ -20,6 +20,7 @@ import { optimizeBasicLands } from '../../lib/optimizeBasics';
 import { DeckQuickAdd } from './DeckQuickAdd';
 import { DeckMaybeboard } from './DeckMaybeboard';
 import { KeybindsModal } from './KeybindsModal';
+import { DeckSettingsModal } from './DeckSettingsModal';
 import { deckShareOf } from '../../lib/deckshare';
 import { analysis, bracketOf, deckStats, GROUPS, groupOf, isLand, refShapeOf, roleOf, type RefShape } from '../../lib/deckstats';
 import { BRACKETS, pagePath, showPage, type CardFilter, type EdhPage } from '../../lib/edhrec';
@@ -76,6 +77,7 @@ export function DeckView({
 }) {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [keybindsOpen, setKeybindsOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
@@ -439,6 +441,7 @@ export function DeckView({
         ]
       : []),
     { key: 'keybinds', label: 'KEYBINDS', desc: 'Keyboard shortcuts for faster deckbuilding (?)', onOpen: () => setKeybindsOpen(true) },
+    ...(deck.id ? [{ key: 'settings', label: 'DECK SETTINGS', desc: 'Rename, Theorycrafted toggle, copy reservation & delete', onOpen: () => setSettingsOpen(true) }] : []),
   ];
   // The journey bar and NEXT tips show while a deck is being built: under 100 cards or not legal yet, or changed in the
   // Forge during this visit. A finished deck you are only looking at stays clean (Guillermo, Nov 28).
@@ -662,6 +665,14 @@ export function DeckView({
         {deckMenu && <DeckMenu deck={deck} at={deckMenu} onClose={() => setDeckMenu(null)} onDeleted={onBack} onOpen={onOpen} onHistory={() => setHistoryOpen(true)} />}
         {historyOpen && deck.id && <HistoryDrawer deck={deck} onClose={() => setHistoryOpen(false)} />}
         {keybindsOpen && <KeybindsModal onClose={() => setKeybindsOpen(false)} />}
+        {settingsOpen && deck.id && (
+          <DeckSettingsModal
+            deck={deck}
+            onClose={() => setSettingsOpen(false)}
+            onDeleted={onBack}
+            onToast={(text) => setToast({ text })}
+          />
+        )}
 
         {/* The journey (Nov 27): this deck is at TUNE; EXPLORE opens the tag graph in its colours, START opens Guided.
             Only while the deck is being built (journeyOn); a finished deck you are viewing stays clean (Nov 28). */}

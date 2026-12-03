@@ -1063,3 +1063,80 @@ html.hide-card-mana :is(.zmana, .manapips) {
   font: 700 10.5px/1 var(--os-mono);
   white-space: nowrap;
 }
+
+/* ── Unified Deck Settings Modal ── */
+.os-dsettings {
+  max-width: 480px !important;
+}
+.os-ds-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+}
+.os-ds-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.os-ds-field > span {
+  font: 700 10.5px/1 var(--os-mono);
+  letter-spacing: 0.1em;
+  color: var(--os-mute);
+}
+.os-ds-field input {
+  background: #121217;
+  border: 1px solid var(--os-line);
+  border-radius: 4px;
+  color: var(--os-paper);
+  font: 600 13px/1.2 var(--os-ui);
+  padding: 9px 10px;
+  outline: none;
+}
+.os-ds-field input:focus {
+  border-color: var(--os-volt);
+}
+.os-ds-toggles {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.os-ds-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 10px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--os-line);
+  border-radius: 5px;
+  cursor: pointer;
+}
+.os-ds-check input {
+  margin-top: 2px;
+  accent-color: var(--os-volt);
+}
+.os-ds-check span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.os-ds-check b {
+  font: 700 11px/1.2 var(--os-mono);
+  color: var(--os-paper);
+}
+.os-ds-check small {
+  font: 400 11px/1.3 var(--os-ui);
+  color: var(--os-mute);
+}
+.os-ds-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--os-line);
+}
+.os-ds-del {
+  border-color: rgba(230, 0, 18, 0.55) !important;
+  color: #fca5a5 !important;
+}
