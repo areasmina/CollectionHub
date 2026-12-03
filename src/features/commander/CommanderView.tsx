@@ -184,7 +184,7 @@ export function CommanderView({ name, s, onBack: back, no }: { name: string; s: 
   const autoThemes = commanderThemes(cmdr ?? (page?.card?.id ? cards.get(page.card.id) : undefined), tags);
   const focusStack = tagLabel ? [themeOf(tagLabel), ...autoThemes.filter((t) => t.label.toLowerCase() !== tagLabel.toLowerCase())] : autoThemes;
   const suggest = (c: EdhCard, ctxArg?: Parameters<typeof rankSubs>[3]) =>
-    rankSubs(slotInfo(c), binderCandidates(candidates, binder, ci, never).filter((x) => !inDeck.has(norm(x.name))), 3, ctxArg);
+    rankSubs(slotInfo(c), binderCandidates(candidates, binder, ci, never).filter((x) => !inDeck.has(norm(x.name))), 5, ctxArg);
   const binderCard = new Map(binder.map((c) => [c.key, c]));
 
   const decks = useLiveQuery(() => db.decks.where('profile').equals(s.profile).toArray(), [s.profile]) ?? [];

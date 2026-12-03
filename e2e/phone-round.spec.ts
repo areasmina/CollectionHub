@@ -116,7 +116,7 @@ test('Nov 6 batch: rules-text search, one price tape, swap window search up top,
   // the swap window's search sits in its header, beside the title
   await page.getByRole('button', { name: 'Swap Sol Ring', exact: true }).click();
   const dlg = page.getByRole('dialog', { name: 'Swap Sol Ring' });
-  await expect(dlg.locator('.nh .swapq input')).toBeVisible();
+  await expect(dlg.locator('.swapq input')).toBeVisible();
   await page.screenshot({ path: `test-results/nov6-swap-${info.project.name}.png` });
   await dlg.getByRole('button', { name: 'Close' }).click();
   // Collection: search reads rules text too

@@ -687,7 +687,7 @@ export function DeckView({
                                 missing={slotInfo(c.name)}
                                 big={cardOf(c.name)?.img?.replace('/small/', '/normal/')}
                                 ctx={swapCtx}
-                                options={rankSubs(slotInfo(c.name), candidates, 3, swapCtx).map(optionOf)}
+                                options={rankSubs(slotInfo(c.name), candidates, 5, swapCtx).map(optionOf)}
                                 pool={forgePool()}
                                 loading={!!deck.commander && !recs}
                                 pin={pinOf(pins, c.name)}

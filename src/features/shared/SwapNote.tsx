@@ -185,10 +185,6 @@ export function SwapNote({
           </span>
           {replaced && <span className="was">was {name}</span>}
         </div>
-        {/* Search sits up top beside the title: any card of yours, by name or rules text */}
-        <label className="swapq top">
-          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="search your binder: name or rules text…" aria-label="Search your binder" autoComplete="off" />
-        </label>
         <button className="close" aria-label="Close" onClick={onClose}>
           <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
             <path d="M2 2 L12 12 M12 2 L2 12" stroke="currentColor" strokeWidth="2.5" />
@@ -227,40 +223,6 @@ export function SwapNote({
               ▲ Part of {breaks.length > 1 ? `${breaks.length} combos` : 'a combo'}: {breaks.slice(0, 3).map((c) => c.cards.join(' + ')).join(' · ')}. Swapping it out breaks {breaks.length > 1 ? 'them' : 'it'}.
             </p>
           )}
-          <a className="scrylink" href={scryfallUrl(now)} target="_blank" rel="noreferrer">
-            <span>{now} on Scryfall</span> ↗
-          </a>
-        </div>
-        <div className="picks" onMouseLeave={() => setLook(undefined)}>
-          {replaced && (
-            <div className="undo-row">
-              <button className="undo" onClick={onUndo} title={`Revert swap back to ${name}`}>
-                <span>
-                  <b>↺ UNDO</b>
-                  <small>back to {name}</small>
-                </span>
-                <span className="undo-badge">RESTORE</span>
-              </button>
-            </div>
-          )}
-          {/* While you search, the results take the top-3 spot */}
-          {q.trim().length >= 2 ? (
-            found.length ? (
-              <ul className="found">{found.map(row)}</ul>
-            ) : (
-              <p className="small">No card of yours in these colours matches “{q}”.</p>
-            )
-          ) : (
-            <>
-              <ul>{options.map(row)}</ul>
-              {options.length === 0 && <p className="small">{loading ? 'Loading suggestions…' : 'No card of yours fits this slot by role. Search up top.'}</p>}
-            </>
-          )}
-          {/* Indicator text placed at the bottom */}
-          <small className="hint">
-            {q.trim().length >= 2 ? `your cards matching “${q.trim()}”` : 'top 3 from your binder'}
-            {mouse() ? ' · hover to preview, click or drag onto card' : ' · hold one to read it'}
-          </small>
           {onPin && (
             <div className="pinrow" role="group" aria-label={`Pins for every ${cmdr} deck`}>
               <div className="pin-btns">
@@ -289,6 +251,43 @@ export function SwapNote({
               <small className="pin-hint">Pinned for every <b>{cmdr || 'this commander'}</b> deck</small>
             </div>
           )}
+          <a className="scrylink" href={scryfallUrl(now)} target="_blank" rel="noreferrer">
+            <span>{now} on Scryfall</span> ↗
+          </a>
+        </div>
+        <div className="picks" onMouseLeave={() => setLook(undefined)}>
+          <label className="swapq top">
+            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="search your binder: name or rules text…" aria-label="Search your binder" autoComplete="off" />
+          </label>
+          {replaced && (
+            <div className="undo-row">
+              <button className="undo" onClick={onUndo} title={`Revert swap back to ${name}`}>
+                <span>
+                  <b>↺ UNDO</b>
+                  <small>back to {name}</small>
+                </span>
+                <span className="undo-badge">RESTORE</span>
+              </button>
+            </div>
+          )}
+          {/* While you search, the results replace the top-5 picks */}
+          {q.trim().length >= 2 ? (
+            found.length ? (
+              <ul className="found">{found.map(row)}</ul>
+            ) : (
+              <p className="small">No card of yours in these colours matches “{q}”.</p>
+            )
+          ) : (
+            <>
+              <ul>{options.map(row)}</ul>
+              {options.length === 0 && <p className="small">{loading ? 'Loading suggestions…' : 'No card of yours fits this slot by role. Search above.'}</p>}
+            </>
+          )}
+          {/* Indicator text placed at the bottom */}
+          <small className="hint">
+            {q.trim().length >= 2 ? `your cards matching “${q.trim()}”` : 'top 5 from your binder'}
+            {mouse() ? ' · hover to preview, click or drag onto card' : ' · hold one to read it'}
+          </small>
         </div>
       </div>
     </div>
