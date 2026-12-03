@@ -206,3 +206,14 @@ html .u-sheet .seg > button {
   border-color: var(--os-volt);
   color: var(--os-paper);
 }
+
+/* ── Sticky Search Toolbars: dock flush near top edge instead of floating down the middle when scrolling ── */
+html .dtools.tbar,
+html .decktoolbar,
+html .ctools {
+  top: 6px !important;
+  z-index: 25 !important;
+  background: rgba(10, 10, 13, 0.94) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
