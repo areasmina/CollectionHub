@@ -86,6 +86,7 @@ test.describe('Collection & Decks Workbench Features', () => {
 
     // Add tag action is available
     await expect(menu.getByRole('menuitem', { name: '+ ADD TAG' })).toBeVisible();
+    await expect(menu.getByRole('menuitem', { name: /MARK INACTIVE|MARK ACTIVE/ })).toBeVisible();
   });
 
   test('Decks overview: DECKS | STATS tabs like Collection; the page opens on the decks, the tabs sit in line with + NEW DECK / IMPORT', async ({ page }, info) => {

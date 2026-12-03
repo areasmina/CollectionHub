@@ -5,7 +5,7 @@ import { getDeckSnapshots, saveDeckSnapshot } from '../../lib/deckhistory';
 import { deckArena, deckCsv, deckText, download } from '../../lib/export';
 import { haptic } from '../../lib/haptics';
 import { freeDeckName } from '../../lib/nav';
-import { addDeckTag, deleteDeck, duplicateDeck, removeDeckTag, renameDeck, setDeckColour } from '../../lib/decks';
+import { addDeckTag, deleteDeck, duplicateDeck, removeDeckTag, renameDeck, setDeckActive, setDeckColour } from '../../lib/decks';
 
 export type MenuAt = { x: number; y: number; anchor?: DOMRect };
 
@@ -132,6 +132,18 @@ export function DeckMenu({
             >
               <span className="cmenu-main">DUPLICATE</span>
               <small className="cmenu-meta">copy to edit freely</small>
+            </button>
+          </li>
+          <li>
+            <button
+              role="menuitem"
+              onClick={act(() => {
+                haptic(deck.inactive ? 'success' : 'tap');
+                return setDeckActive(deck.id!, !!deck.inactive);
+              })}
+            >
+              <span className="cmenu-main">{deck.inactive ? 'MARK ACTIVE' : 'MARK INACTIVE'}</span>
+              <small className="cmenu-meta">{deck.inactive ? 'count cards as in use' : 'pause deck · free up copies'}</small>
             </button>
           </li>
           <li className="colourrow">
