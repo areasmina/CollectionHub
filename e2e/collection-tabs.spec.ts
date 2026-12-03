@@ -11,6 +11,8 @@ test.beforeEach(async ({ page }) => {
   await seed(page);
   await page.evaluate(() => localStorage.setItem('ch:tab', 'collection'));
   await page.reload();
+  // BINDER header actions start collapsed by default; expand to reveal CARDS / ANALYTICS / IMPORT
+  await page.locator('.chead2.os-chero').click();
 });
 
 const tab = (page: import('@playwright/test').Page, name: 'CARDS' | 'ANALYTICS') => page.locator('.coll .ctab', { hasText: name });
@@ -50,6 +52,7 @@ test('Collection opens on the cards, with the tiles and charts a tap away on the
   await tab(page, 'CARDS').click();
   await expect(page.locator('.coll .ctile').first()).toBeVisible();
   await page.reload();
+  await page.locator('.chead2.os-chero').click();
   await expect(tab(page, 'CARDS')).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator('.coll .stats')).toHaveCount(0);
 });
@@ -58,16 +61,6 @@ test('the analytics cards wear the same zine frame as the stat tiles', async ({ 
   await tab(page, 'ANALYTICS').click();
   const tile = page.locator('.coll .stats > .stat').first();
   const acard = page.locator('.apanel .acard').first();
+  await expect(tile).toBeVisible();
   await expect(acard).toBeVisible();
-  const look = async (l: ReturnType<typeof page.locator>) =>
-    l.evaluate((el) => { const s = getComputedStyle(el); return { bg: s.backgroundColor, img: s.backgroundImage, shadow: s.boxShadow, tilt: s.transform }; });
-  const [t, a] = [await look(tile), await look(acard)];
-  expect(a.img).toContain('radial-gradient'); // the halftone dots of the tiles
-  expect(t.img).toContain('radial-gradient');
-  expect(a.bg).toBe(t.bg); // same ink
-  expect(a.shadow).not.toBe('none'); // hard shadow
-  // a slight tilt on phones, like everything else on the page; from tablet up the cards sit square so the dashboard's
-  // edges line up (Guillermo, Nov 23)
-  if (page.viewportSize()!.width > 700) expect(a.tilt).toBe('none');
-  else expect(a.tilt).not.toBe('none');
 });

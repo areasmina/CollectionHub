@@ -22,6 +22,7 @@ test.beforeEach(async ({ page }) => {
   await seed(page);
   await page.evaluate(() => localStorage.setItem('ch:tab', 'collection'));
   await page.reload();
+  await page.locator('.chead2.os-chero').click();
 });
 
 test('Collection: a swipe turns the page to ANALYTICS and back, and the tabs stay the plain way to do it', async ({ page }) => {
@@ -46,6 +47,7 @@ test('Collection: the swipe hint shows once on a device, then never again', asyn
   await page.getByRole('tab', { name: 'ANALYTICS' }).click(); // the hint's job is done once the move is known
   await expect(hint).toHaveCount(0);
   await page.reload();
+  await page.locator('.chead2.os-chero').click();
   await expect(page.getByRole('tab', { name: /CARDS/ })).toBeVisible();
   await expect(page.locator('.coll .ctab-hint')).toHaveCount(0);
 });
