@@ -184,6 +184,49 @@ html main.dpage .vhero .vtile.f-over > summary {
   border-top-color: var(--os-red) !important;
 }
 
+/* ── Halftone Xerox / Canon Stamp for ACTIVE Toggle below Commander Card ── */
+.os-vcard-stack {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  align-items: stretch !important;
+}
+.os-vcard-active {
+  width: 100%;
+}
+.os-vcard-active .dlight {
+  width: 100% !important;
+  justify-content: center !important;
+  min-height: 32px !important;
+  padding: 5px 8px !important;
+  background-color: #14151a !important;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.1) 0.75px, transparent 1px),
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 4px) !important;
+  background-size: 4px 4px, 8px 8px !important;
+  border: 1.5px solid var(--os-paper) !important;
+  border-radius: 3px !important;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.9), 3px 3px 0 rgba(230, 0, 18, 0.7) !important;
+  font: 800 10.5px/1 var(--os-mono) !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+}
+.os-vcard-active .dlight[aria-pressed='true'] {
+  border-color: var(--os-owned) !important;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.9), 3px 3px 0 rgba(34, 197, 94, 0.5) !important;
+}
+
+/* ── Remove right-edge fade/mask on TOOLS bar (.dstrip .dacts) so box stays solid to the edge ── */
+html main.dpage .dstrip,
+html main.dpage .dstrip .dacts {
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  overflow: visible !important;
+}
+html main.dpage .dstrip .dacts::after {
+  display: none !important;
+}
+
 /* ── Mobile .vhero.dhero: keep Commander Card + Ransom Title at the TOP, Meta below (matching CommanderHero) ── */
 @media (max-width: 700px) {
   html main.dpage .vhero.dhero .vcard {

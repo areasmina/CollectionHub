@@ -499,7 +499,7 @@ export function DeckView({
                 {!hydrating && <span>{st.lands} lands</span>}
                 {!hydrating && st.avgMv > 0 && <span>avg MV {st.avgMv.toFixed(2)}</span>}
                 <BracketStat call={call} cedh={deck.source === 'cedh'} />
-                <DeckLight deck={deck} />
+                {!cmdr?.img && <DeckLight deck={deck} />}
                 {deck.commander && <OutsideLinks commander={deck.commander} edhrecPath={`commanders/${slug(deck.commander)}`} />}
               </div>
               <div className="vmatch" aria-label={`${sum.pct}% match: you own ${sum.owned} of ${sum.total} cards in ${s.binderName}`}>
