@@ -132,7 +132,7 @@ html .dtools.tbar.onebar > .tsearch {
   min-height: 44px !important;
   flex: 1 1 0 !important;
   min-width: 0 !important;
-  width: 0 !important;
+  width: 100% !important;
 }
 html .dtools.tbar.onebar > .tsearch input {
   font: 400 11.5px var(--os-mono) !important;
@@ -141,7 +141,7 @@ html .dtools.tbar.onebar > .tsearch input {
   background: transparent !important;
   flex: 1 1 0 !important;
   min-width: 0 !important;
-  width: 0 !important;
+  width: 100% !important;
 }
 html .dtools.tbar.onebar > .tsearch input::placeholder { color: var(--os-mute) !important; text-transform: uppercase; opacity: 1; }
 /* active filter chips under the bar: volt outline, mono, a ✕ to drop them (the mockup's chip.on) */
