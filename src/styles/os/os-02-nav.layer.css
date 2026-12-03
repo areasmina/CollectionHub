@@ -85,14 +85,27 @@ html.scrolling .pillnav.pillnav:not(.open):not(.floating):not(.collapsed):not(.s
 html .pillnav.forging-island .forgetop {
   align-items: center !important;
 }
+html .pillnav.forging-island .fstamp {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 8px 0 4px !important;
+  gap: 8px !important;
+}
+html .pillnav.forging-island .fstamp .navransom {
+  --tile: 11px;
+  --tile-gap: 1px;
+}
 
-/* ── One-screen No-Scroll Sync Bento Console with crisp mono & UI typography ── */
+/* ── Cohesive One-Screen Sync Bento Console ── */
 html .island-drawer {
-  padding: 10px 12px !important;
-  gap: 6px !important;
+  padding: 12px 14px !important;
+  gap: 8px !important;
   max-height: calc(100dvh - 76px) !important;
   font-family: var(--os-ui) !important;
   letter-spacing: 0.02em !important;
+  background: rgba(16, 16, 20, 0.97) !important;
+  border: 1px solid var(--os-line) !important;
 }
 html .island-drawer .id-sync-tag,
 html .island-drawer .id-sync-code-label,
@@ -103,12 +116,35 @@ html .island-drawer button {
 }
 html .island-drawer button {
   min-height: 32px !important;
-  padding: 5px 9px !important;
+  padding: 5px 10px !important;
   font-size: 10.5px !important;
+  border-radius: 4px !important;
 }
 html .island-drawer .id-sync-status-card,
 html .island-drawer .id-sync-banner {
-  padding: 7px 10px !important;
+  padding: 8px 12px !important;
+  background: rgba(255, 255, 255, 0.03) !important;
+  border: 1px solid var(--os-line) !important;
+  border-left: 3px solid var(--os-owned) !important;
+  border-radius: 6px !important;
+}
+html .island-drawer .id-sync-code-box {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  padding: 6px 8px !important;
+  background: #0d0d11 !important;
+  border: 1px solid var(--os-line) !important;
+  border-radius: 4px !important;
+}
+html .island-drawer .id-sync-code-box code,
+html .island-drawer .id-sync-code-val {
+  white-space: nowrap !important;
+  font-size: 11.5px !important;
+  letter-spacing: 0.03em !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
 }
 html .island-drawer .id-sync-actions {
   display: grid !important;
@@ -116,7 +152,7 @@ html .island-drawer .id-sync-actions {
   gap: 6px !important;
 }
 html .island-drawer :is(.id-sync-head, .id-sync-code-section, .id-sync-actions, .id-sync-join) {
-  gap: 5px !important;
+  gap: 6px !important;
   margin: 0 !important;
 }
 html .island-drawer p,
@@ -124,7 +160,7 @@ html .island-drawer small,
 html .island-drawer span {
   font-family: var(--os-ui);
   letter-spacing: 0.015em;
-  line-height: 1.3;
+  line-height: 1.35;
 }
 html .island-drawer p,
 html .island-drawer small {
@@ -133,19 +169,30 @@ html .island-drawer small {
 }
 @media (min-width: 701px) {
   html .island-drawer {
-    width: min(740px, calc(100vw - 24px)) !important;
-    max-width: 740px !important;
+    width: min(760px, calc(100vw - 24px)) !important;
+    max-width: 760px !important;
     overflow-y: visible !important;
   }
   html .island-drawer .id-sync-content {
     display: grid !important;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
-    gap: 10px 14px !important;
-    align-items: start !important;
+    gap: 10px !important;
+    align-items: stretch !important;
   }
   html .island-drawer .id-sync-content > .id-sync-head,
   html .island-drawer .id-sync-content > .id-sync-status-card,
   html .island-drawer .id-sync-content > .id-sync-banner {
     grid-column: 1 / -1 !important;
+  }
+  html .island-drawer .id-sync-content > :not(.id-sync-head):not(.id-sync-status-card):not(.id-sync-banner) {
+    background: rgba(255, 255, 255, 0.024) !important;
+    border: 1px solid var(--os-line) !important;
+    border-radius: 6px !important;
+    padding: 10px 12px !important;
+    margin: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
   }
 }

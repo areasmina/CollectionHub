@@ -459,13 +459,14 @@ export function DeckView({
                   onToggleHeader={toggleCompactHero}
                   forging
                   alertCount={shortHere.length}
+                  headerBadge={<ShortAlert items={shortHere} inline currentDeck={deck.name} />}
                   summary={
-                    <>
-                      {statusLine}
-                      <div className="os-tools-meta-rows">
-                        <ShortAlert items={shortHere} inline currentDeck={deck.name} />
-                        <div className="drecord os-tools-record" aria-label="Deck win and loss record">
+                    <div className="os-tools-record-row" aria-label="Deck win and loss record">
+                      <div className="os-tools-rec-info">
+                        <span className="os-tools-rec-lbl">RECORD</span>
                         <span className="drec-val">{formatRecord(deck.wins, deck.losses) || '0W–0L'}</span>
+                      </div>
+                      <div className="os-tools-rec-acts">
                         <button
                           type="button"
                           className="drec-btn win"
@@ -477,7 +478,7 @@ export function DeckView({
                             setToast({ text: `Logged win for ${deck.name}`, undo });
                           }}
                         >
-                          +W
+                          + WIN
                         </button>
                         <button
                           type="button"
@@ -490,7 +491,7 @@ export function DeckView({
                             setToast({ text: `Logged loss for ${deck.name}`, undo });
                           }}
                         >
-                          +L
+                          + LOSS
                         </button>
                         {(deck.wins ?? 0) + (deck.losses ?? 0) > 0 && (
                           <button
@@ -507,9 +508,8 @@ export function DeckView({
                             ↺
                           </button>
                         )}
-                        </div>
                       </div>
-                    </>
+                    </div>
                   }
                 />
               </div>

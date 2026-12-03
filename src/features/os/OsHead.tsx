@@ -24,5 +24,5 @@ export function OsHead({ tele, kicker, aside }: { tele: string; kicker: React.Re
   );
 }
 
-/** "MAIN // 2,423": the binder's name and how many cards it holds. */
-export const teleLine = (binder: string, cards: number) => `${(binder || 'MAIN').toUpperCase()} // ${cards.toLocaleString('en-US')}`;
+/** "MAIN // 2,423 CARDS": the binder's name and how many cards it holds. */
+export const teleLine = (binder: string, cards: number) => `${(binder || 'MAIN').toUpperCase()} // ${cards.toLocaleString('en-US')} CARDS`;

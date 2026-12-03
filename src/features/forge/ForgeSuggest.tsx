@@ -19,7 +19,7 @@ import type { SubCard } from '../../lib/subs';
 import { usd } from '../shared/helpers';
 import { ROLE_WORD, shortOf } from './ForgeMeters';
 import { SearchIcon } from '../shared/ToolBar';
-import { BarChips, Choice, DisplayBtn, FilterBtn, OneBar, Sheet } from '../shared/OneBar';
+import { BarChips, Choice, FilterBtn, OneBar, Sheet } from '../shared/OneBar';
 
 export type ForgeSort = 'ours' | 'lift' | 'pop';
 const SORTS: [ForgeSort, string, string][] = [
@@ -464,7 +464,7 @@ export function ForgeSuggest({
               with / without a card) · MY CARDS search · DISPLAY (the sort). */}
           <OneBar
             label="Suggestions: filter, search and sort"
-            filter={<FilterBtn what="suggestions" count={nOn} open={barSheet === 'filter'} onClick={() => setBarSheet('filter')} />}
+            filter={<FilterBtn what="suggestions" count={nOn + (sort === 'ours' ? 0 : 1)} open={barSheet === 'filter'} onClick={() => setBarSheet('filter')} />}
             search={
               <label className="sbox dark tsearch">
                 <span className="tab">SEARCH</span>
@@ -473,7 +473,7 @@ export function ForgeSuggest({
                 <span aria-hidden="true" className="fade" />
               </label>
             }
-            display={<DisplayBtn now={sortWord} open={barSheet === 'display'} onClick={() => setBarSheet('display')} changed={sort === 'ours' ? undefined : `sorted by ${sortWord.toLowerCase()}`} />}
+            display={null}
           />
           <BarChips chips={chips} clear={clearAll} shown={narrowed && !searching ? list.length : undefined} total={narrowed && !searching ? ownedCount : undefined} noun="suggestions" oneRow />
           {barSheet === 'filter' && (

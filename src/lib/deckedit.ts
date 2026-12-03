@@ -172,7 +172,7 @@ export async function addToDeck(deck: Deck, name: string) {
 export async function setPrinting(profile: number, name: string, card: Card, set: string, cn: string) {
   const k = norm(name);
   const rows = (await db.entries.where('profile').equals(profile).toArray()).filter((e) => norm(e.name) === k);
-  await db.cards.put(card);
+  await db.cards.put({ ...card, at: Date.now() });
   await db.entries.bulkPut(rows.map((e) => ({ ...e, cardId: card.id, set, cn })));
   return async () => void (await db.entries.bulkPut(rows));
 }

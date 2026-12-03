@@ -180,6 +180,6 @@
   right: 12px;
   transform: rotate(13deg);
 }
-.pillnav:is(.dock-top, .dock-bottom):not(.collapsed, .forging-island) .os-navtape {
+.pillnav:is(.dock-top, .dock-bottom):not(.collapsed) .os-navtape {
   display: block;
 }

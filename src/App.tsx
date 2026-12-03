@@ -514,7 +514,8 @@ export default function App() {
                   <span className="forge-card-icon" aria-hidden="true">
                     <BrandMark fire size={22} />
                   </span>
-                  <span className="fword">FORGE</span>
+                  <span className="fword vh">FORGE</span>
+                  <NavRansom text="FORGE" seed={5} />
                 </button>
                 {forgeActionsOpen && (
                   <>

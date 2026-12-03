@@ -372,6 +372,7 @@ html .apanel .afill {
 }
 
 /* ── Collection Cards: prevent .inuse ("IN 1 DECK · 0 FREE") and .tally diamond pips from overlapping ── */
+html .coll .ctile .cart > .tally,
 html .coll .ztile.ctile > .tally {
   position: absolute !important;
   bottom: 8px !important;
@@ -379,9 +380,10 @@ html .coll .ztile.ctile > .tally {
   transform: translateX(-50%) !important;
   z-index: 4 !important;
 }
+html .coll .ctile .cart > .inuse,
 html .coll .ztile.ctile > .inuse {
   position: absolute !important;
-  bottom: 40px !important;
+  bottom: 44px !important;
   left: 50% !important;
   transform: translateX(-50%) !important;
   white-space: nowrap !important;

@@ -514,10 +514,11 @@ export function Collection({
           tele={teleLine(name, total)}
           kicker="03 // COLLECTION"
           aside={
-            <span className="os-coll-aside">
-              <span className="os-mono">{total.toLocaleString()} CARDS</span>
-              {value > 0 && <span className="os-mono os-money">≈{money(value).replace(' est.', '')}</span>}
-            </span>
+            value > 0 ? (
+              <span className="os-coll-aside">
+                <span className="os-mono os-money">≈{money(value).replace(' est.', '')}</span>
+              </span>
+            ) : undefined
           }
         />
         <section

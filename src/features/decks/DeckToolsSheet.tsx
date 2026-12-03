@@ -21,6 +21,7 @@ export function DeckToolsButton({
   tools,
   compact,
   onToggleHeader,
+  headerBadge,
   summary,
   alertCount = 0,
   forging,
@@ -28,6 +29,7 @@ export function DeckToolsButton({
   tools: readonly DeckTool[];
   compact: boolean;
   onToggleHeader: () => void;
+  headerBadge?: ReactNode;
   summary?: ReactNode;
   alertCount?: number;
   forging?: boolean;
@@ -76,9 +78,12 @@ export function DeckToolsButton({
             <div className="backdrop fbackdrop" onClick={() => setOpen(false)} />
             <div className={`fsheet2 ${css.sheet}`} role="dialog" aria-modal="true" aria-label="Deck tools">
               <div className="nh">
-                <span aria-hidden="true">
-                  <Ransom text="DECK TOOLS" size={24} seed={47} />
-                </span>
+                <div className="os-tools-title-wrap">
+                  <span aria-hidden="true">
+                    <Ransom text="DECK TOOLS" size={24} seed={47} />
+                  </span>
+                  {headerBadge}
+                </div>
                 <button type="button" className="close" onClick={() => setOpen(false)} aria-label="Close deck tools">
                   ✕
                 </button>
