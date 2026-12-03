@@ -452,7 +452,6 @@ export function DeckView({
           return (
             <section className="dstrip" aria-label="Deck status">
               {!compactStrip && statusLine}
-              {!compactStrip && <ShortAlert items={shortHere} inline currentDeck={deck.name} />}
               <div className="dacts">
                 <DeckToolsButton
                   tools={deckTools}
@@ -463,8 +462,9 @@ export function DeckView({
                   summary={
                     <>
                       {statusLine}
-                      <ShortAlert items={shortHere} inline currentDeck={deck.name} />
-                      <div className="drecord os-tools-record" aria-label="Deck win and loss record">
+                      <div className="os-tools-meta-rows">
+                        <ShortAlert items={shortHere} inline currentDeck={deck.name} />
+                        <div className="drecord os-tools-record" aria-label="Deck win and loss record">
                         <span className="drec-val">{formatRecord(deck.wins, deck.losses) || '0W–0L'}</span>
                         <button
                           type="button"
@@ -507,6 +507,7 @@ export function DeckView({
                             ↺
                           </button>
                         )}
+                        </div>
                       </div>
                     </>
                   }
