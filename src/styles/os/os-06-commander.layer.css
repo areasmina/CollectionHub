@@ -21,6 +21,16 @@ html main.dpage .vhero .vcard::after {
 }
 html main.dpage .vhero .vcard::before { left: -5px; top: -5px; border-width: 2px 0 0 2px; }
 html main.dpage .vhero .vcard::after { right: -5px; bottom: -5px; border-width: 0 2px 2px 0; }
+/* When .vcard stacks the ACTIVE stamp below the card, keep yellow crop marks strictly on the commander card */
+html main.dpage .vhero .vcard.os-vcard-stack::before,
+html main.dpage .vhero .vcard.os-vcard-stack::after { display: none !important; }
+html main.dpage .vhero .vcard.os-vcard-stack .os-vcard-art { position: relative !important; width: 100%; }
+html main.dpage .vhero .vcard.os-vcard-stack .os-vcard-art::before,
+html main.dpage .vhero .vcard.os-vcard-stack .os-vcard-art::after {
+  content: ''; position: absolute; width: 12px; height: 12px; border: 0 solid var(--os-volt); pointer-events: none; z-index: 3;
+}
+html main.dpage .vhero .vcard.os-vcard-stack .os-vcard-art::before { left: -5px; top: -5px; border-width: 2px 0 0 2px; }
+html main.dpage .vhero .vcard.os-vcard-stack .os-vcard-art::after { right: -5px; bottom: -5px; border-width: 0 2px 2px 0; }
 
 .os-dkick { margin: 0 0 4px !important; color: var(--os-volt) !important; position: relative; z-index: 2; }
 

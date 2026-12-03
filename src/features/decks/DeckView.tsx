@@ -478,11 +478,13 @@ export function DeckView({
           <section className={`vhero dhero hasmenu${cmdr?.img ? '' : ' noimg'}`} {...heroPress} aria-label={`${deck.name}: deck`} title="Right-click (or press and hold) for deck options">
             {cmdr?.img && (
               <div className="vcard os-vcard-stack">
-                <CmdrCard
-                  src={cmdr.img.replace('/small/', '/normal/')}
-                  name={cmdr.name}
-                  onMenu={(x, y) => setMenu({ card: deck.cards.find((c) => c.name === deck.commander) ?? { name: cmdr.name, qty: 1 }, x, y })}
-                />
+                <div className="os-vcard-art">
+                  <CmdrCard
+                    src={cmdr.img.replace('/small/', '/normal/')}
+                    name={cmdr.name}
+                    onMenu={(x, y) => setMenu({ card: deck.cards.find((c) => c.name === deck.commander) ?? { name: cmdr.name, qty: 1 }, x, y })}
+                  />
+                </div>
                 <div className="os-vcard-active" onClick={(e) => e.stopPropagation()}>
                   <DeckLight deck={deck} />
                 </div>
