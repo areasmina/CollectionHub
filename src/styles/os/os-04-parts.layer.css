@@ -231,3 +231,69 @@ html .ctools {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
+
+/* ── Global Rule: All "SHORT" shortfall alert buttons wear the Cyber Zine Hazard Warning aesthetic ── */
+html .shortin > button.short-stamp,
+html .shortin > .os-stamp.short-stamp,
+html .shortalert.chip > button.shortchip-btn {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  min-height: 36px !important;
+  padding: 6px 12px 9px !important;
+  background: linear-gradient(180deg, rgba(255, 248, 36, 0.14) 0%, rgba(20, 18, 14, 0.96) 100%) !important;
+  border: 1.5px solid var(--os-volt) !important;
+  border-radius: 5px !important;
+  color: var(--os-paper) !important;
+  font: 700 11.5px/1 var(--os-mono) !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.92), 3px 3px 0 rgba(230, 0, 18, 0.55) !important;
+  overflow: hidden !important;
+  cursor: pointer !important;
+  transition: transform 0.12s ease, border-color 0.14s ease, box-shadow 0.14s ease !important;
+}
+html .shortin > button.short-stamp::after,
+html .shortin > .os-stamp.short-stamp::after,
+html .shortalert.chip > button.shortchip-btn::after {
+  content: '' !important;
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  height: 4px !important;
+  background: repeating-linear-gradient(-45deg, var(--os-volt) 0 6px, #111 6px 12px) !important;
+  pointer-events: none !important;
+}
+html .shortin > button.short-stamp:hover,
+html .shortin > .os-stamp.short-stamp:hover,
+html .shortalert.chip > button.shortchip-btn:hover {
+  border-color: #fff !important;
+  background: linear-gradient(180deg, rgba(255, 248, 36, 0.24) 0%, rgba(24, 20, 14, 0.98) 100%) !important;
+  transform: translateY(-1px) !important;
+}
+html .shortin > button.short-stamp .shortin-warn-icon,
+html .shortalert.chip > button.shortchip-btn .shortin-warn-icon {
+  color: var(--os-volt) !important;
+  font-size: 12px !important;
+  line-height: 1 !important;
+}
+html .shortin > button.short-stamp .shortin-count,
+html .shortalert.chip > button.shortchip-btn > b {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 2px 6px !important;
+  background: var(--os-volt) !important;
+  color: #09090b !important;
+  border-radius: 2px !important;
+  font: 700 10.5px/1 var(--os-mono) !important;
+  letter-spacing: 0.06em !important;
+}
+html .shortin > button.short-stamp .shortin-caret,
+html .shortalert.chip > button.shortchip-btn .shortin-caret {
+  color: var(--os-volt) !important;
+  font-size: 11px !important;
+  opacity: 0.9 !important;
+}
