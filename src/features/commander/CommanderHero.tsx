@@ -136,11 +136,6 @@ export function CommanderHero({
             <Pips ci={ci} size={20} />
             <span>NO.{no ? String(no).padStart(3, '0') : '—'}</span>
             <span>{page?.numDecks ? page.numDecks.toLocaleString() : '—'} decks</span>
-            {kind === 'average' && pricesIn && deckCost > 0 && (
-              <span className="os-mono os-money os-deckval" title={`What the whole deck costs (cheapest printings) ${fetchedNote(all.map((c) => cardOf(c)?.priceAt ?? cardOf(c)?.at))}`}>
-                DECK ≈{cad(deckCost)}
-              </span>
-            )}
             {mine.length > 0 && !saved && (
               <span className="mydecks">
                 <span className="mydecks-lbl">your deck{mine.length > 1 ? 's' : ''}:</span>
@@ -161,7 +156,11 @@ export function CommanderHero({
           <div className="vmatch" aria-label={`${sum.pct}% match: you own ${sum.owned} of ${sum.total} cards in ${s.binderName}`}>
             <b className="num">{page ? `${sum.pct}%` : '—'}</b>
             <span className="vbar">
-              <Meter pct={page ? sum.pct : 0} label={`Collection match ${sum.pct}%`} />
+              {kind === 'average' && pricesIn && deckCost > 0 && (
+                <span className="os-mono os-money os-deckval" title={`What the whole deck costs (cheapest printings) ${fetchedNote(all.map((c) => cardOf(c)?.priceAt ?? cardOf(c)?.at))}`}>
+                  DECK ≈{cad(deckCost)}
+                </span>
+              )}
               <small>
                 collection match · you own {sum.owned} of {sum.total} in this deck
                 {sum.other > 0 ? ` · ${sum.other} in ${s.otherName}` : ''}
