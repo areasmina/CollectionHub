@@ -16,6 +16,8 @@ import { takenBy, type shortfalls } from '../../lib/copies';
 import { db, type Card, type Cheap, type Deck, type DeckCard } from '../../lib/db';
 import { deckColour } from '../../lib/deckcolor';
 import { addToDeck, formatRecord, recordDeckResult, removeFromDeck, replaceInDeck } from '../../lib/deckedit';
+import { optimizeBasicLands } from '../../lib/optimizeBasics';
+import { DeckQuickAdd } from './DeckQuickAdd';
 import { deckShareOf } from '../../lib/deckshare';
 import { analysis, bracketOf, deckStats, GROUPS, groupOf, isLand, refShapeOf, roleOf, type RefShape } from '../../lib/deckstats';
 import { BRACKETS, pagePath, showPage, type CardFilter, type EdhPage } from '../../lib/edhrec';
@@ -327,6 +329,13 @@ export function DeckView({
       const p = Number(card.usd ?? 0);
       return p >= 20 ? 'Premium ($20+)' : p >= 5 ? 'High ($5–$20)' : p >= 1 ? 'Mid ($1–$5)' : 'Budget (< $1)';
     }
+    if (grouping === 'set') {
+      return (card.set ?? 'OTHER').toUpperCase();
+    }
+    if (grouping === 'ci') {
+      const ci = card.ci ?? [];
+      return ci.length ? ci.join('') : 'Colorless';
+    }
     if (grouping === 'color') {
       const ci = card.ci ?? [];
       if (ci.length === 0) return 'Colorless';
@@ -336,8 +345,13 @@ export function DeckView({
     const mv = Math.round(card.cmc ?? 0);
     return mv >= 7 ? 'Mana value 7+' : `Mana value ${mv}`;
   };
+  const dynamicKeys =
+    grouping === 'set' || grouping === 'ci'
+      ? ['Commander', ...[...new Set(deck.cards.filter((c) => c.name !== deck.commander).map((c) => keyOf(c)))].sort()]
+      : null;
   const order =
-    grouping === 'type'
+    dynamicKeys ??
+    (grouping === 'type'
       ? [...GROUPS]
       : grouping === 'role'
         ? ['Commander', 'Ramp', 'Card Draw', 'Removal', 'Board Wipes', 'Synergy / Other', 'Lands']
@@ -351,12 +365,20 @@ export function DeckView({
                 ? ['Commander', ...Array.from({ length: 7 }, (_, i) => `Mana value ${i}`), 'Mana value 7+', 'Lands', 'Other']
                 : grouping === 'own'
                   ? ['Owned', `In ${s.otherName}`, 'Missing']
-                  : ['All cards'];
+                  : ['All cards']);
   const sections = new Map<string, DeckCard[]>(order.map((k) => [k, []]));
   const shown = searchByText(deck.cards.filter((c) => shows(show, owned(c.name)) && onlyOk(only, { gc: !!gc?.has(norm(c.name)), cad: toCad(cardFor(c)?.usd) })), q, (c) => ({ name: c.name, type: cardOf(c.name)?.type, text: cardOf(c.name)?.text }));
   const sorted = sortBy(shown, sort, (c) => {
     const card = cardOf(c.name);
-    return { name: c.name, usd: card?.usd ? Number(card.usd) : undefined, mv: card ? (isLand(card.type) ? 99 : card.cmc) : undefined, owned: owned(c.name) };
+    return {
+      name: c.name,
+      usd: card?.usd ? Number(card.usd) : undefined,
+      mv: card ? (isLand(card.type) ? 99 : card.cmc) : undefined,
+      owned: owned(c.name),
+      type: card?.type,
+      rarity: card?.rarity,
+      color: card?.ci?.length ? card.ci.join('') : 'Z',
+    };
   });
   for (const c of sorted) if (c.name !== deck.commander) sections.get(keyOf(c))?.push(c);
   const Item = view === 'grid' || view === 'stacks' ? CardTile : CardLine;
@@ -371,6 +393,36 @@ export function DeckView({
       ? [{ key: 'guided', label: 'GUIDED BUILD', desc: 'Keep building this deck step by step from your own cards', onOpen: () => void canLeave().then((ok) => ok && openGuidedWithDeck(deck.id!)) }]
       : []),
     ...(deck.id ? [{ key: 'history', label: 'HISTORY', desc: 'Earlier versions of this deck; put one back', onOpen: () => setHistoryOpen(true) }] : []),
+    {
+      key: 'optimize-basics',
+      label: 'OPTIMIZE BASICS',
+      desc: 'Auto-balance Plains, Islands, Swamps, Mountains & Forests to match your color pips',
+      onOpen: async () => {
+        const res = optimizeBasicLands(deck.cards, cardOf, ci);
+        if (!res.changed) return setToast({ text: res.summary });
+        const prev = deck.cards;
+        await db.decks.update(deck.id!, { cards: res.next, updated: Date.now() });
+        setToast({
+          text: `Basics optimized: ${res.summary}`,
+          undo: async () => void (await db.decks.update(deck.id!, { cards: prev, updated: Date.now() })),
+        });
+      },
+    },
+    ...(deck.id
+      ? [
+          {
+            key: 'clone',
+            label: 'CLONE DECK',
+            desc: 'Make an independent copy of this deck to test new ideas',
+            onOpen: async () => {
+              const { id: _id, ...rest } = deck;
+              const copyId = await db.decks.add({ ...rest, name: `${deck.name} (Copy)`, updated: Date.now() });
+              setToast({ text: `Cloned as "${deck.name} (Copy)"` });
+              if (copyId) onOpen(copyId as number);
+            },
+          },
+        ]
+      : []),
   ];
   // The journey bar and NEXT tips show while a deck is being built: under 100 cards or not legal yet, or changed in the
   // Forge during this visit. A finished deck you are only looking at stays clean (Guillermo, Nov 28).
@@ -624,6 +676,7 @@ export function DeckView({
               deck={deck}
               st={st}
               read={read}
+              cardOf={cardOf}
               meters={
                 <ForgeMeters
                   st={st}
@@ -637,6 +690,7 @@ export function DeckView({
             />
           </div>
           <div className={`lists${view === 'stacks' ? ' is-stacks' : ''}`} {...drop}>
+            <DeckQuickAdd binder={binder} deckNames={new Set(deck.cards.map((c) => norm(c.name)))} onAdd={(n) => void addCard(n)} />
             <DeckBar
               label="Deck cards: filter, search and display"
               q={q}

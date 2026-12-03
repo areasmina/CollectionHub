@@ -156,6 +156,35 @@ export function DeckBar({
           {(view === 'grid' || view === 'stacks') && <Choice label="Card size" now={zoom.toUpperCase()} value={zoom} options={SIZES} onChange={setZoom} />}
           <Choice label="Sort" now={nameOf(sort)} value={sort.value} options={sort.options} onChange={sort.set} />
           {group && <Choice label="Group" now={nameOf(group)} value={group.value} options={group.options} onChange={group.set} />}
+          <div className="fs-group">
+            <span className="lbl">Card Data</span>
+            <span className="fs-row">
+              <button
+                type="button"
+                className="u-chip"
+                aria-pressed={!document.documentElement.classList.contains('hide-card-prices')}
+                onClick={(e) => {
+                  haptic('select');
+                  const next = document.documentElement.classList.toggle('hide-card-prices');
+                  e.currentTarget.setAttribute('aria-pressed', String(!next));
+                }}
+              >
+                PRICE TAGS
+              </button>
+              <button
+                type="button"
+                className="u-chip"
+                aria-pressed={!document.documentElement.classList.contains('hide-card-mana')}
+                onClick={(e) => {
+                  haptic('select');
+                  const next = document.documentElement.classList.toggle('hide-card-mana');
+                  e.currentTarget.setAttribute('aria-pressed', String(!next));
+                }}
+              >
+                MANA COST
+              </button>
+            </span>
+          </div>
         </Sheet>
       )}
     </>
