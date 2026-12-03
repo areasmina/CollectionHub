@@ -77,11 +77,10 @@ export function ShortAlert({ items, inline, currentDeck }: { items: Shortfall[];
             <div className="backdrop shortback" onClick={() => setOpen(false)} />
             <div
               ref={popRef}
-              className="shortpop"
+              className="shortpop shortpop-center"
               role="dialog"
               aria-modal="true"
               aria-label="Copies Shortfall Report"
-              style={pos && typeof window !== 'undefined' && window.innerWidth > 700 ? { top: `${pos.top}px`, right: `${pos.right}px` } : undefined}
             >
               <div className="shortpop-header">
                 <div className="shortpop-tape">
@@ -188,7 +187,7 @@ export function ShortAlert({ items, inline, currentDeck }: { items: Shortfall[];
         <button
           ref={triggerRef}
           type="button"
-          className={`shortin-btn${open ? ' active' : ''}`}
+          className={`os-stamp short-stamp${open ? ' active' : ''}`}
           aria-expanded={open}
           aria-haspopup="dialog"
           title={`${items.length} ${items.length === 1 ? 'card is' : 'cards are'} in more decks than you have copies: tap for breakdown`}
