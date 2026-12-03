@@ -640,9 +640,8 @@ export const EyeDoodle = memo(function EyeDoodle({ bare = false }: { bare?: bool
         ))}
       </g>
       </g>
-      {/* grit and scratches over the whole piece */}
-      <rect x="0" y="0" width="360" height="268" filter="url(#grit)" opacity="0.4" style={{ mixBlendMode: 'multiply' }} pointerEvents="none" />
-      <g stroke="#0a0a0a" strokeWidth="0.7" opacity="0.35" fill="none" pointerEvents="none">
+      {/* scratches over the artwork (no full-box grit rect so background stays 100% transparent) */}
+      <g stroke="#0a0a0a" strokeWidth="0.7" opacity="0.3" fill="none" pointerEvents="none">
         <path d="M30 60 L140 250 M210 40 L330 230 M90 50 L60 140 M300 60 L250 160 M150 90 L120 200" />
       </g>
       <g stroke="#f3e6c9" strokeWidth="0.6" opacity="0.18" fill="none" pointerEvents="none">

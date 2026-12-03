@@ -28,6 +28,7 @@ html .os-dhero .os-deye {
 html .os-dhero .os-deye > .eyedoodle {
   position: static !important; width: 100% !important; height: 100% !important; max-width: none !important;
   margin: 0 !important; transform: none !important; opacity: 1 !important; left: auto !important; top: auto !important;
+  filter: drop-shadow(2px 2px 0 rgba(0, 0, 0, 0.85)) drop-shadow(0 0 12px rgba(230, 0, 18, 0.2));
 }
 @media (min-width: 701px) {
   html .os-dhero .titlewrap.os-dtw { padding: 20px 230px 16px 0 !important; }
