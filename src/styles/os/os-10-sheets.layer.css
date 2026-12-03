@@ -89,6 +89,12 @@ html .ob-sheet .fs-body {
   align-content: start !important;
   gap: 12px !important;
   padding: 12px 14px !important;
+  box-sizing: border-box !important;
+}
+html .ob-sheet .fs-body > * {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
 }
 html .ob-sheet .ob-edh,
 html .ob-sheet .cfilter,
@@ -138,6 +144,9 @@ html .ob-sheet .sbox .tab {
   padding: 0 10px !important;
 }
 html .ob-sheet .sbox input {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  width: 0 !important;
   background: transparent !important;
   color: var(--os-paper) !important;
   font: 500 12.5px/1 var(--os-mono) !important;
