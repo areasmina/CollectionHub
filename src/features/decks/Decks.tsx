@@ -345,7 +345,7 @@ export function Decks(s: Shared) {
       <main className="dpage dlist">
         <OsHead
           tele={teleLine(s.binderName, [...s.mine.values()].reduce((a, b) => a + b, 0))}
-          kicker={`04 // GARAGE [${String(decks.length).padStart(2, '0')}]`}
+          kicker={`02 // ACTIVE DECKS [${String(decks.filter((d) => !d.inactive).length).padStart(2, '0')}]`}
           aside={short.length > 0 ? <ShortAlert items={short} inline /> : undefined}
         />
         {/* THE OVERHAUL, my decks: loud title → one ribbon of facts → flat deck tiles → the add form. */}
