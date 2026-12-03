@@ -31,6 +31,7 @@ test.describe('Real-Device Visual Gate', () => {
     await fits(page, ['.pillnav', '.dgrid > .dtile']);
     await page.screenshot({ path: `test-results/visual-gate/${tag}-02-decks.png` });
 
+    await page.locator('.dlist .decksbar.os-chero').click();
     await page.getByRole('tab', { name: 'STATS' }).click();
     await expect(page.locator('.d-arsenal-grid')).toBeVisible();
     await fits(page, ['.dribbon', '.d-arsenal-grid']);
@@ -43,6 +44,7 @@ test.describe('Real-Device Visual Gate', () => {
     await fits(page, ['.pillnav', '.ztile.ctile']);
     await page.screenshot({ path: `test-results/visual-gate/${tag}-04-collection.png` });
 
+    await page.locator('.coll .chead2.os-chero').click();
     await page.getByRole('tab', { name: 'ANALYTICS' }).click();
     await expect(page.locator('.apanel .a-mode-bar')).toBeVisible();
     await page.getByRole('button', { name: 'VALUE CA$' }).click();

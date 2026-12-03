@@ -58,7 +58,7 @@ export function Collection({
   const entries = list ?? [];
   const [importOpen, setImportOpen] = useState<boolean>(false);
   const [ctab, setCtab] = useState<'cards' | 'analytics'>('cards');
-  const [actionsOpen, setActionsOpen] = useState(true);
+  const [actionsOpen, setActionsOpen] = useState(false);
   const [phone, setPhone] = useState(() => (typeof matchMedia === 'function' ? matchMedia('(max-width: 700px)').matches : window.innerWidth <= 700));
   const page = useRef<HTMLElement>(null);
   const [hint, setHint] = useState(false);
@@ -519,45 +519,53 @@ export function Collection({
             </span>
           }
         />
-        <section className="chead2 os-chero">
+        <section
+          className={`chead2 os-chero${actionsOpen ? ' is-open' : ''}`}
+          onClick={() => (haptic('tap'), setActionsOpen((o) => !o))}
+          role="button"
+          tabIndex={0}
+          aria-expanded={actionsOpen}
+          title={actionsOpen ? 'Hide binder actions' : 'Show binder actions'}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              haptic('tap');
+              setActionsOpen((o) => !o);
+            }
+          }}
+        >
           <Title
             text={name.toUpperCase()}
             label="Collection"
-            className="os-ctw"
+            className="os-ctw os-coll-title-toggle"
             size={phone ? 19 : 34}
             seed={21}
             after={
               <>
-                <span className="os-coll-binder-bar">
-                  <BinderMenu
-                    profile={profile}
-                    name={name}
-                    count={total}
-                    binders={binders}
-                    onPick={onPick}
-                    sync={sync}
-                    actions={{
-                      tab: ctab,
-                      count: total,
-                      onTab: (t) => (haptic('select'), seenSwipe(), setCtab(t)),
-                      onNewDeck: () => (haptic('open'), openDeckList()),
-                      onImport: () => (haptic('open'), setImportOpen(true)),
-                    }}
-                  />
-                  {phone && (
-                    <button
-                      type="button"
-                      className="u-btn ghost os-coll-toggle"
-                      aria-expanded={actionsOpen}
-                      aria-label={actionsOpen ? 'Hide collection actions' : 'Show collection actions'}
-                      onClick={() => (haptic('tap'), setActionsOpen((o) => !o))}
-                    >
-                      {actionsOpen ? '▴' : '▾'}
-                    </button>
-                  )}
+                <span className={`os-title-chev${actionsOpen ? ' open' : ''}`} aria-hidden="true">
+                  {actionsOpen ? '▾' : '▸'}
                 </span>
-                {!phone && (
-                  <span className="titleacts">
+                {actionsOpen && (
+                  <span className="os-coll-binder-bar" onClick={(e) => e.stopPropagation()}>
+                    <BinderMenu
+                      profile={profile}
+                      name={name}
+                      count={total}
+                      binders={binders}
+                      onPick={onPick}
+                      sync={sync}
+                      actions={{
+                        tab: ctab,
+                        count: total,
+                        onTab: (t) => (haptic('select'), seenSwipe(), setCtab(t)),
+                        onNewDeck: () => (haptic('open'), openDeckList()),
+                        onImport: () => (haptic('open'), setImportOpen(true)),
+                      }}
+                    />
+                  </span>
+                )}
+                {!phone && actionsOpen && (
+                  <span className="titleacts" onClick={(e) => e.stopPropagation()}>
                     {tabset}
                     {hint && (
                       <span className="ctab-hint" role="status">

@@ -182,7 +182,7 @@ export function Decks(s: Shared) {
   // cohesive"). The page always opens on the decks, so the stat tiles start out of the way every time, like Collection's.
   // COMPARE (Nov 24) puts two of your decks side by side; it shows from two decks up and saves nothing.
   const [dtabPick, setDtab] = useState<'decks' | 'stats' | 'compare' | 'check'>('decks');
-  const [menuOpen, setMenuOpen] = useState(true);
+  const [menuOpen, setMenuOpen] = useState(false);
   const dtab = dtabPick === 'compare' && decks.length < 2 ? 'decks' : dtabPick; // a deck deleted down to one: back to DECKS
   // Card size for the deck grid (S = three across on phones; the same S / M / L as the Collection).
   const [dzoom, setDzoomState] = useState<'s' | 'm' | 'l'>(() => {
@@ -353,21 +353,39 @@ export function Decks(s: Shared) {
             left, + NEW DECK (ink) and IMPORT (red) on the right. A phone has no room beside the ransom letters, so there
             the same row sits on its own lane under the title, again exactly as Collection's does. */}
         <div
-          className="decksbar os-chero"
-          onClick={narrow ? () => (haptic('tap'), setMenuOpen((o) => !o)) : undefined}
-          role={narrow ? 'button' : undefined}
-          tabIndex={narrow ? 0 : undefined}
-          aria-expanded={narrow ? menuOpen : undefined}
-          title={narrow ? (menuOpen ? 'Hide deck tabs & actions' : 'Show deck tabs & actions') : undefined}
-          onKeyDown={narrow ? (e) => {
+          className={`decksbar os-chero${menuOpen ? ' is-open' : ''}`}
+          onClick={() => (haptic('tap'), setMenuOpen((o) => !o))}
+          role="button"
+          tabIndex={0}
+          aria-expanded={menuOpen}
+          title={menuOpen ? 'Hide deck tabs & actions' : 'Show deck tabs & actions'}
+          onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
               haptic('tap');
               setMenuOpen((o) => !o);
             }
-          } : undefined}
+          }}
         >
-          <Title text="MY DECKS" label="My decks" className={`os-ctw${narrow ? ' os-decks-toggle' : ''}`} size={narrow ? 21 : 34} seed={33} after={!narrow ? <span className="titleacts">{dtabrow}</span> : undefined} />
+          <Title
+            text="MY DECKS"
+            label="My decks"
+            className="os-ctw os-decks-toggle"
+            size={narrow ? 21 : 34}
+            seed={33}
+            after={
+              <>
+                <span className={`os-title-chev${menuOpen ? ' open' : ''}`} aria-hidden="true">
+                  {menuOpen ? '▾' : '▸'}
+                </span>
+                {!narrow && menuOpen && (
+                  <span className="titleacts" onClick={(e) => e.stopPropagation()}>
+                    {dtabrow}
+                  </span>
+                )}
+              </>
+            }
+          />
         </div>
         {narrow && menuOpen && <nav className="ctabs dtabs" aria-label="My decks view">{dtabrow}</nav>}
         {dtab === 'stats' && decks.length > 0 && (

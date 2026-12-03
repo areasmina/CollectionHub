@@ -150,6 +150,9 @@ export const openImport = async (page: Page) => {
  * STATS tab (Nov 19, the same two faces). Either way, this puts them on screen.
  */
 export const showStats = async (page: Page) => {
+  const toggle = page.locator('.coll .chead2.os-chero, .dlist .decksbar.os-chero').first();
+  await toggle.waitFor();
+  if ((await toggle.getAttribute('aria-expanded')) === 'false') await toggle.click();
   const tab = page.locator('.coll .ctab', { hasText: 'ANALYTICS' }).or(page.locator('.dlist .ctab', { hasText: 'STATS' }));
   await expect(tab.first()).toBeVisible();
   if ((await tab.first().getAttribute('aria-selected')) !== 'true') await tab.first().click();

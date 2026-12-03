@@ -45,8 +45,8 @@ test.describe('Collection & Decks Workbench Features', () => {
     // Redundant horizontal shelf row is removed from Decks
     await expect(page.locator('.shelfhead, .shelfrow')).toHaveCount(0);
 
-    // The deck buttons ride the ransom title band since Nov 15 (they used to sit on the overview ribbon)
-    // and since Nov 19 they are Collection's own labels and tabs (DECKS | STATS, + GUIDED / + NEW DECK, IMPORT)
+    // The deck buttons ride the ransom title band and toggle open when clicking MY DECKS
+    await page.locator('.dlist .decksbar.os-chero').click();
     await expect(page.locator('.dlist .decksactions .slip-btn.deck').first()).toBeVisible();
     await expect(page.locator('.dribbon')).toHaveCount(0); // the tiles wait on the STATS tab
 
@@ -91,6 +91,8 @@ test.describe('Collection & Decks Workbench Features', () => {
   test('Decks overview: DECKS | STATS tabs like Collection; the page opens on the decks, the tabs sit in line with + NEW DECK / IMPORT', async ({ page }, info) => {
     await go(page, 'decks');
     const tab = (name: string) => page.locator('.dlist .ctab', { hasText: name });
+    // Clicking MY DECKS toggles open the tabs & actions
+    await page.locator('.dlist .decksbar.os-chero').click();
     // opens on DECKS, tiles out of the way (they start hidden, every time, like Collection's)
     await expect(tab('DECKS')).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator('.dstats')).toHaveCount(0);
@@ -112,8 +114,10 @@ test.describe('Collection & Decks Workbench Features', () => {
     await tab('DECKS').click();
     await expect(page.locator('.dcard').first()).toBeVisible();
     await page.reload();
+    await page.locator('.dlist .decksbar.os-chero').click();
     await expect(tab('DECKS')).toHaveAttribute('aria-selected', 'true');
     await go(page, 'collection');
+    await page.locator('.coll .chead2.os-chero').click();
     expect(await look('.coll .ctab.on')).toBe(decks.tab);
     expect(await look('.coll .slip-btn.import')).toBe(decks.imp);
   });

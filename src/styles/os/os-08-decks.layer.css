@@ -60,23 +60,30 @@ html .dgrid > .dtile .dlegal {
 html .dgrid > .dtile .dlegal i { font: inherit !important; font-style: normal !important; }
 html .dgrid > .dtile .dlegal > span[aria-hidden]::before { content: '!! '; }
 
-/* ── My Decks mobile cohesion: hide redundant .dlight dot, glossy 3px color rail, tight .cinfo, tidy expanded drawer ── */
+/* ── My Decks mobile & desktop cohesion: clean matte .cinfo, glow strictly on 3px colour rail, ultra-slim height ── */
 html .dgrid > .dtile > .dlight {
   display: none !important;
 }
 html .dgrid > .dtile .cinfo {
-  margin-top: 6px !important;
-  padding: 8px 10px !important;
+  margin-top: 5px !important;
+  padding: 6px 8px !important;
   display: flex !important;
   flex-direction: column !important;
   justify-content: flex-start !important;
-  gap: 6px !important;
+  gap: 4px !important;
   min-height: 0 !important;
   text-align: left !important;
+  background: var(--os-chassis) !important;
+  box-shadow: none !important;
 }
 html .dgrid > .dtile:not(.off) .cinfo {
   border-left: 3px solid var(--dc, var(--os-line)) !important;
-  box-shadow: inset 8px 0 18px -6px var(--dc, transparent), 0 4px 14px rgba(0, 0, 0, 0.5) !important;
+  /* Restrict glow strictly to the left colour tag/rail — zero inner glow inside the matte box */
+  box-shadow: -3px 0 10px -1px var(--dc, transparent) !important;
+}
+html .dgrid > .dtile .cinfo .nm b {
+  font-size: 12.5px !important;
+  line-height: 1.15 !important;
 }
 html .dgrid > .dtile .cinfo .nm {
   margin: 0 !important;
@@ -110,8 +117,38 @@ html .dgrid > .dtile .cinfo-more .cfoot {
   gap: 4px 8px !important;
   width: 100% !important;
 }
-html .decksbar .os-decks-toggle {
+html .decksbar.os-chero,
+html .chead2.os-chero {
   cursor: pointer;
+}
+html .decksbar.os-chero .os-decks-toggle,
+html .chead2.os-chero .os-coll-title-toggle {
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+html .decksbar.os-chero:hover .os-decks-toggle,
+html .chead2.os-chero:hover .os-coll-title-toggle {
+  transform: translateY(-1px);
+  filter: drop-shadow(0 2px 6px rgba(255, 248, 36, 0.2));
+}
+.os-title-chev {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-left: 6px;
+  border-radius: 4px;
+  border: 1px solid var(--os-line);
+  background: var(--os-chassis);
+  color: var(--os-mute);
+  font: 700 12px/1 var(--os-mono);
+  transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease;
+  vertical-align: middle;
+}
+html .os-chero:hover .os-title-chev,
+.os-title-chev.open {
+  border-color: var(--os-volt);
+  color: var(--os-volt);
+  background: rgba(255, 248, 36, 0.1);
 }
 
 /* ── Phase 4: Deck Arsenal Stats Grid ── */

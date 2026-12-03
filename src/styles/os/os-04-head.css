@@ -7,8 +7,8 @@
 }
 .os-wm { display: inline-flex; align-items: center; gap: 9px; font: 800 15px/1 var(--os-dossier); letter-spacing: 0.04em; text-transform: uppercase; color: var(--os-paper); min-width: 0; }
 .os-wm > span { display: inline-flex; align-items: center; gap: 0; }
-.os-wm-light { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-weight: 300; letter-spacing: 0.08em; color: var(--os-paper); opacity: 0.92; }
-.os-wm-bold { font-family: var(--os-dossier); font-weight: 800; color: #ffbe0b; text-shadow: 0 0 10px rgba(255, 190, 11, 0.35); }
+.os-wm-light { font-family: var(--os-dossier); font-weight: 800; letter-spacing: 0.04em; color: var(--os-paper); }
+.os-wm-bold { font-family: var(--os-dossier); font-weight: 800; color: var(--os-volt); text-shadow: 0 0 10px rgba(255, 248, 36, 0.58), 0 0 22px rgba(255, 248, 36, 0.25); }
 .os-wm b { background: var(--os-volt); color: var(--os-ink); padding: 1px 4px; margin-left: 4px; font: 700 10px/1.2 var(--os-mono); }
 .os-mono { font: 700 10px/1.35 var(--os-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--os-mute); }
 .os-tele { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }

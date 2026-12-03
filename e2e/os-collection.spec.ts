@@ -12,6 +12,9 @@ test('Collection head: slash title, mono seg tabs, signal IMPORT; My Decks wears
   const head = page.locator('.coll .chead2.os-chero');
   await expect(head.locator('.ztitle')).toHaveAttribute('aria-label', 'Collection');
   await expect(head.locator('.os-ctw > .slash')).toHaveCount(1);
+  // By default only the BINDER ransom-letter title is shown; clicking it toggles actions on
+  await expect(page.locator('.coll .ctab.on')).toHaveCount(0);
+  await head.click();
   const on = page.locator('.coll .ctab.on');
   await expect(on).toContainText('CARDS');
   const look = (sel: string) => page.locator(sel).first().evaluate((e) => { const s = getComputedStyle(e); return [s.backgroundColor, s.fontFamily]; });
@@ -21,9 +24,11 @@ test('Collection head: slash title, mono seg tabs, signal IMPORT; My Decks wears
   const [impBg] = await look('.coll .slip-btn.import');
   expect(impBg).toBe('rgb(255, 248, 36)');
   await fits(page, ['.coll .chead2', '.coll .ctab-acts']);
-  // My Decks: the same tab row and buttons
+  // My Decks: clicking MY DECKS toggles the same tab row and buttons
   await page.evaluate(() => localStorage.setItem('ch:tab', 'decks'));
   await page.reload();
+  await expect(page.locator('.dlist .slip-btn.import')).toHaveCount(0);
+  await page.locator('.dlist .decksbar.os-chero').click();
   const [deckImp] = await look('.dlist .slip-btn.import');
   expect(deckImp).toBe(impBg);
 });
