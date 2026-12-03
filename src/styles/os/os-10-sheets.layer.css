@@ -96,16 +96,24 @@ html .ob-sheet .fs-body > * {
   max-width: 100% !important;
   box-sizing: border-box !important;
 }
-html .ob-sheet .ob-edh,
-html .ob-sheet .cfilter,
-html .ob-sheet .cglance-wrap,
-html .ob-sheet .sbox {
+html .ob-sheet .ob-edh {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
   max-width: 100% !important;
   min-width: 0 !important;
   width: 100% !important;
   box-sizing: border-box !important;
 }
+html .ob-sheet .cfilter,
+html .ob-sheet .cglance-wrap,
+html .ob-sheet .sbox {
+  max-width: min(100%, calc(100vw - 28px)) !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
 html .ob-sheet .cfilter {
+  grid-template-columns: minmax(0, 1fr) !important;
   margin-top: 0 !important;
   padding-top: 0 !important;
   border-top: 0 !important;
