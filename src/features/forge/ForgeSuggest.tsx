@@ -3,6 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { deckNeeds, scoreCard, type DeckContext, type Part } from '../../brain/score';
 import { readDeck, upgradeLine } from '../../brain/session';
 import { themeOf } from '../../brain/themes';
+import { pickWildcards, seedOf, wildcardCandidates } from '../../brain/wildcard';
 import type { Aggression } from '../../brain/win';
 import type { NotOffered } from '../../lib/collsearch';
 import { BASICS } from '../../lib/compare';
@@ -137,7 +138,8 @@ export function ForgeSuggest({
   const [role, setRole] = useState<Role | ''>('');
   const [more, setMore] = useState(false);
   const [sheet, setSheet] = useState(false);
-  const [pane, setPane] = useState<'sugg' | 'upgrades'>('sugg');
+  const [pane, setPane] = useState<'sugg' | 'upgrades' | 'wild'>('sugg');
+  const [wildRoll, setWildRoll] = useState(0);
   const [theme, setTheme] = useState(pageTheme);
   useEffect(() => setTheme(pageTheme), [pageTheme]);
   const tagOf = themes.find((t) => t.slug === theme);
@@ -192,6 +194,12 @@ export function ForgeSuggest({
   }, [Boolean(onSwap), needs, candKey, rows.length]);
 
   const short = shortOf(needs.stats, needs.range);
+  const wildPicks = useMemo(() => {
+    const listed = rows
+      .filter((r) => r.owned > 0 && !r.blocked)
+      .map((r) => ({ name: r.c.name, lift: r.c.lift, incl: r.c.incl, type: r.card?.type ?? r.c.type }));
+    return pickWildcards(wildcardCandidates(listed, []), 3, seedOf(commander ?? 'deck') + wildRoll, needs.names);
+  }, [rows, commander, wildRoll, needs.names]);
   const searching = q.trim().length >= 2;
   const value = (r: Row) => (sort === 'ours' ? r.total : sort === 'lift' ? (r.c.lift ?? (r.c.synergy != null ? 1 + r.c.synergy : 0)) : (r.c.incl ?? 0));
   let list = rows.filter((r) => r.owned > 0 && (!role || r.roles.includes(role)) && (!focus || r.fits));
@@ -267,14 +275,21 @@ export function ForgeSuggest({
       </button>
       <div className="fsugg-header">
         <div className="fpanes-wrap">
-          {onSwap ? (
+          {onSwap || wildPicks.length > 0 ? (
             <div className="fpanes" role="tablist" aria-label="Forge panel">
-              <button role="tab" aria-selected={pane === 'sugg'} onClick={() => (haptic('select'), setPane('sugg'))}>
+              <button role="tab" className="fpanes-sugg" aria-selected={pane === 'sugg'} onClick={() => (haptic('select'), setPane('sugg'))}>
                 SUGGESTIONS <small>{loading ? '…' : list.length}</small>
               </button>
-              <button role="tab" aria-selected={pane === 'upgrades'} onClick={() => (haptic('select'), setPane('upgrades'))}>
-                UPGRADES <small>{upgrades.length}</small>
-              </button>
+              {onSwap && (
+                <button role="tab" className="fpanes-upgrades" aria-selected={pane === 'upgrades'} onClick={() => (haptic('select'), setPane('upgrades'))}>
+                  UPGRADES <small>{upgrades.length}</small>
+                </button>
+              )}
+              {wildPicks.length > 0 && (
+                <button role="tab" className="fpanes-wild" aria-selected={pane === 'wild'} onClick={() => (haptic('select'), setPane('wild'))}>
+                  WILDCARD <small>{wildPicks.length}</small>
+                </button>
+              )}
             </div>
           ) : (
             <h3>
@@ -336,8 +351,8 @@ export function ForgeSuggest({
       {!expanded ? (
         <div className="fsugg-mini-body" onClick={toggle} title="Tap to expand suggestions" style={{ cursor: 'pointer' }}>
           <div className="fsugg-mini-label">
-            <span>TOP PICKS</span>
-            <small>{list.length}</small>
+            <span>{list.length} FITS · {upgrades.length} UPGRADES</span>
+            <small>OPEN +</small>
           </div>
           <div className="fsugg-mini-cards">
             {list.slice(0, 4).map((r) => {
@@ -402,6 +417,47 @@ export function ForgeSuggest({
             </ol>
           )}
         </div>
+      ) : pane === 'wild' ? (
+        <div className="fwild">
+          <div className="fwild-bar">
+            <span className="os-mono">HIDDEN GEMS IN YOUR BINDER</span>
+            <button type="button" className="fadd" onClick={() => (haptic('select'), setWildRoll((r) => r + 1))}>
+              ↻ REROLL
+            </button>
+          </div>
+          {wildPicks.length === 0 ? (
+            <p className="small">No hidden gem wildcards detected for this binder right now.</p>
+          ) : (
+            <ol className="frows">
+              {wildPicks.map((w) => {
+                const img = imgOf(w.name);
+                return (
+                  <li key={w.name} className={`own${placing === w.name ? ' sel' : ''}`}>
+                    <button
+                      type="button"
+                      className="frow"
+                      onClick={() => (haptic('select'), onPlace(placing === w.name ? null : w.name))}
+                      aria-pressed={placing === w.name}
+                    >
+                      {img ? <img src={img} alt="" loading="lazy" /> : <span className="noimg" aria-hidden="true" />}
+                      <span className="fbody">
+                        <b>{w.name}</b>
+                        <span className="whys">
+                          <span>{w.why}</span>
+                        </span>
+                      </span>
+                    </button>
+                    {onAdd && (
+                      <button type="button" className="fadd" aria-label={`Add ${w.name} to the deck`} onClick={() => (haptic('success'), onAdd(w.name))}>
+                        + ADD
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+        </div>
       ) : (
         <>
           {/* The one bar here too (Guillermo, Nov 29: "filter and options clean all over the app"): FILTER (job, theme,
@@ -439,6 +495,7 @@ export function ForgeSuggest({
               }
             >
               <Choice label="Job" now={role ? ROLE_WORD[role] : 'ANY'} value={role || 'any'} options={jobOptions} onChange={(v) => setRole(v === 'any' ? '' : (v as Role))} />
+              <Choice label="Sort" now={sortWord} value={sort} options={SORTS.map(([v, w]) => [v, w] as const)} onChange={setSort} />
               {themes.length > 0 && (
                 <div className="fs-group ob-edh">
                   <span className="lbl">Theme</span>

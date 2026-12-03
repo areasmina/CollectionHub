@@ -178,3 +178,31 @@ html .u-sheet .seg > button {
   flex: 0 0 auto !important;
   white-space: nowrap !important;
 }
+
+/* ── Unified search binder shortcut strip ── */
+.os-unified-add {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  margin: 4px 0 2px;
+  padding: 6px 10px;
+  background: var(--os-chassis-2);
+  border: 1px dashed var(--os-line);
+  border-radius: 4px;
+  color: var(--os-mute);
+  font: 700 10.5px/1.2 var(--os-mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  text-align: left;
+}
+.os-unified-add b {
+  color: var(--os-volt);
+}
+.os-unified-add:hover,
+.os-unified-add:focus-visible {
+  border-color: var(--os-volt);
+  color: var(--os-paper);
+}

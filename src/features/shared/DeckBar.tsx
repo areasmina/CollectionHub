@@ -27,16 +27,13 @@ export type Setting<T extends string> = { value: T; options: Opt<T>; set: (v: T)
 
 const nameOf = <T extends string>(s: Setting<T>) => s.options.find(([v]) => v === s.value)?.[1] ?? s.value;
 
-/** DECK | MINE inside the search box (it replaces + MY CARDS). DECK is this bar's own search. */
+/** Unified search shortcut inside the search box: one clean button to search your binder and add cards. */
 function Scope({ onMine }: { onMine: () => void }) {
   return (
     // a press here never takes focus from the field first (on a phone that would shrink the switch under the finger)
-    <span className="ob-scope" role="group" aria-label="Search in" onMouseDown={(e) => e.preventDefault()}>
-      <button type="button" aria-pressed="true" tabIndex={-1} onClick={(e) => (e.currentTarget.closest('label')?.querySelector('input')?.focus(), undefined)}>
-        DECK
-      </button>
-      <button type="button" aria-pressed="false" aria-label="Search my cards to add" title="Search your own cards and put them in this deck" onClick={() => (haptic('open'), onMine())}>
-        MINE
+    <span className="ob-scope" role="group" aria-label="Search my binder" onMouseDown={(e) => e.preventDefault()}>
+      <button type="button" aria-label="Search my cards to add" title="Search your own cards and put them in this deck" onClick={() => (haptic('open'), onMine())}>
+        + BINDER
       </button>
     </span>
   );
@@ -113,6 +110,11 @@ export function DeckBar({
         search={<SearchBox q={q} setQ={setQ} placeholder="search_" ariaLabel="Search this deck" after={onMine ? <Scope onMine={() => onMine(q)} /> : undefined} />}
         display={<DisplayBtn now={view === 'grid' ? `GRID · ${zoom.toUpperCase()}` : view.toUpperCase()} open={open === 'display'} onClick={() => setOpen('display')} changed={changed || undefined} />}
       />
+      {onMine && q.trim().length >= 2 && (
+        <button type="button" className="os-unified-add" onClick={() => (haptic('open'), onMine(q))}>
+          <span>NOT IN DECK?</span> <b>+ SEARCH &ldquo;{q.trim()}&rdquo; IN MY BINDER →</b>
+        </button>
+      )}
       <BarChips chips={chips} clear={reset} shown={shown} total={total} oneRow />
       {open === 'filter' && (
         <Sheet

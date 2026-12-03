@@ -162,3 +162,26 @@ html .cgrid:not(.os-rows) .ccard .cinfo .nm > span:first-child {
 html .cgrid:not(.os-rows) .ccard .cinfo .cmatch {
   margin-top: auto;
 }
+
+/* ── Multi-card Discover spotlight row ── */
+.os-spotlight-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px;
+  margin: 4px 0 6px;
+}
+.os-spotlight-row > .os-topfit:only-child {
+  max-width: 560px;
+}
+.os-spotlight-card {
+  position: relative; display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; align-items: center;
+  width: 100%; margin: 4px 0 2px; padding: 10px; text-align: left; cursor: pointer;
+  background: var(--os-chassis); border: 1px solid var(--os-line); border-radius: 6px; color: var(--os-paper);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.9);
+  font: inherit;
+}
+.os-spotlight-card:hover { border-color: var(--os-paper); }
+.os-spotlight-card:focus-visible { outline: 2px solid var(--os-volt); outline-offset: 3px; }
+@media (min-width: 701px) {
+  .os-spotlight-card { grid-template-columns: 120px minmax(0, 1fr); gap: 18px; padding: 14px; }
+}

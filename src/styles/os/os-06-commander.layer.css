@@ -81,3 +81,14 @@ html main.dpage .dstrip .dstatus { font: 700 10px/1.4 var(--os-mono) !important;
     grid-row: 2 !important;
   }
 }
+
+/* ── Docked action/health capsule (SHORT + TOOLS + NEXT merged in .dstrip) ── */
+html main.dpage .dstrip .os-capsule-next {
+  border-top: 1px dashed var(--os-line);
+  margin-top: 8px;
+  padding-top: 8px;
+  width: 100%;
+}
+html main.dpage .dstrip .os-capsule-next .next-tips {
+  margin: 0 !important;
+}

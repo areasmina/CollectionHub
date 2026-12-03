@@ -257,39 +257,37 @@ export function ForgeMeters({
             </div>
           )}
 
-          {(have.length > 0 || near.length > 0) && (
-            <div className="fm-combo-sec" aria-live="polite">
-              <div className="fm-sec-title">COMBOS</div>
-              {have.length > 0 ? (
-                <ul className="fm-combos">
-                  {have.slice(0, 3).map((c) => (
-                    <li key={c.id} className={isEarly(c) ? 'early' : ''}>
-                      <span className="fm-combo-cards">{c.cards.join(' + ')}</span>
-                      <small>{isEarly(c) ? `early · ${c.mv} mana` : `${c.mv} mana`}</small>
+          <div className="fm-combo-sec" aria-live="polite">
+            <div className="fm-sec-title">COMBOS</div>
+            {have.length > 0 ? (
+              <ul className="fm-combos">
+                {have.slice(0, 3).map((c) => (
+                  <li key={c.id} className={isEarly(c) ? 'early' : ''}>
+                    <span className="fm-combo-cards">{c.cards.join(' + ')}</span>
+                    <small>{isEarly(c) ? `early · ${c.mv} mana` : `${c.mv} mana`}</small>
+                  </li>
+                ))}
+                {have.length > 3 && <li className="fm-combo-more">+{have.length - 3} more in this deck</li>}
+              </ul>
+            ) : (
+              <p className="fm-combo-none">No two-card combos detected yet.</p>
+            )}
+            {near.length > 0 && (
+              <>
+                <div className="fm-sec-title sub">ONE CARD AWAY · FROM YOUR BINDER</div>
+                <ul className="fm-combos near">
+                  {near.map((n) => (
+                    <li key={n.combo.id}>
+                      <span className="fm-combo-cards">
+                        <b>{n.add}</b> + {n.combo.cards.find((x) => norm(x) !== norm(n.add)) ?? ''}
+                      </span>
+                      <small>{isEarly(n.combo) ? 'early' : `${n.combo.mv} mana`}</small>
                     </li>
                   ))}
-                  {have.length > 3 && <li className="fm-combo-more">+{have.length - 3} more in this deck</li>}
                 </ul>
-              ) : (
-                <p className="fm-combo-none">No two-card combo finished yet.</p>
-              )}
-              {near.length > 0 && (
-                <>
-                  <div className="fm-sec-title sub">ONE CARD AWAY · FROM YOUR BINDER</div>
-                  <ul className="fm-combos near">
-                    {near.map((n) => (
-                      <li key={n.combo.id}>
-                        <span className="fm-combo-cards">
-                          <b>{n.add}</b> + {n.combo.cards.find((x) => norm(x) !== norm(n.add)) ?? ''}
-                        </span>
-                        <small>{isEarly(n.combo) ? 'early' : `${n.combo.mv} mana`}</small>
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              )}
-            </div>
-          )}
+              </>
+            )}
+          </div>
 
           {needs.length > 0 && (
             <p className="fneeds" role="status">

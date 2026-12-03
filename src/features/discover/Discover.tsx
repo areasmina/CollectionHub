@@ -35,6 +35,8 @@ const SORTS: [string, string][] = [
 const DISCO_SIZES = [['s', 'S'], ['m', 'M'], ['l', 'L']] as const;
 // OVERRIDE // OS (step 5): commanders list as the mockup's slim rows by default; the tile grid stays one tap away.
 const DISCO_VIEWS = [['rows', 'ROWS'], ['grid', 'GRID']] as const;
+const READINESS_OPTS = [['all', 'ALL'], ['ready', 'READY 100%'], ['80', '80%+'], ['50', '50%+']] as const;
+const COLOR_COUNT_OPTS = [['all', 'ANY'], ['0', 'COLORLESS'], ['1', 'MONO'], ['2', '2C'], ['3', '3C'], ['4+', '4–5C']] as const;
 /** 31,204 → "31.2K", the mockup's telemetry style for deck counts. */
 export const compactCount = (n: number) => new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(n).toUpperCase();
 const COLOURS: [string, string, string][] = [
@@ -149,6 +151,8 @@ export function Discover(s: Shared) {
   const [q, setQ] = useState('');
   const [sort, setSort] = useState('match'); // most owned first
   const [colours, setColours] = useState<string[]>([]);
+  const [readiness, setReadiness] = useState<'all' | 'ready' | '80' | '50'>('all');
+  const [colorCount, setColorCount] = useState<'all' | '0' | '1' | '2' | '3' | '4+'>('all');
   const [zoom, setZoom] = useStored<'s' | 'm' | 'l'>('ch:discozoom', 'm', ['s', 'm', 'l']);
   const [view, setView] = useStored<'rows' | 'grid'>('ch:discoview', 'rows', ['rows', 'grid']);
   const [sheet, setSheet] = useState<'filter' | 'display' | null>(null);
@@ -296,6 +300,16 @@ export function Discover(s: Shared) {
   const shown = commanders
     .filter((c) => matches.has(c.key))
     .filter((c) => colours.every((col) => c.ci.includes(col)))
+    .filter((c) => {
+      if (readiness === 'all') return true;
+      const st = stats.get(c.key);
+      if (!st) return false;
+      return readiness === 'ready' ? st.missing === 0 : st.pct >= Number(readiness);
+    })
+    .filter((c) => {
+      if (colorCount === 'all') return true;
+      return colorCount === '4+' ? c.ci.length >= 4 : c.ci.length === Number(colorCount);
+    })
     .sort((a, b) => cmp[sort](a, b) || a.name.localeCompare(b.name));
   const empty = commanders.length === 0; // nothing to sort or filter yet
   const toggle = (col: string) => setColours((cs) => (cs.includes(col) ? cs.filter((x) => x !== col) : [...cs, col]));
@@ -313,6 +327,17 @@ export function Discover(s: Shared) {
     if (!best || st.pct > best.st.pct || (st.pct === best.st.pct && (st.decks ?? 0) > (best.st.decks ?? 0))) return { c, st };
     return best;
   }, null);
+  const runnerUp = top
+    ? commanders.reduce<{ c: Cmdr; st: NonNullable<SavedStat['stat']> } | null>((best, c) => {
+        if (c.id === top.c.id) return best;
+        const st = stats.get(c.key);
+        if (!st || st.pct < 50) return best;
+        if (!best || st.pct > best.st.pct || (st.pct === best.st.pct && (st.decks ?? 0) > (best.st.decks ?? 0))) return { c, st };
+        return best;
+      }, null)
+    : null;
+  const activeFilters = colours.length + (readiness !== 'all' ? 1 : 0) + (colorCount !== 'all' ? 1 : 0);
+  const resetFilters = () => (setColours([]), setReadiness('all'), setColorCount('all'));
   const sortName = (SORTS.find(([v]) => v === sort)?.[1] ?? '').split(':')[0];
   const open1 = () => q.trim() && (setOpenNo(shown[0] ? 1 : undefined), setOpen(shown[0]?.name ?? q.trim()));
 
@@ -360,13 +385,41 @@ export function Discover(s: Shared) {
           }
         />
       </section>
-      {subTab === 'commanders' && top && !q.trim() && !colours.length && (
-        <TopFit
-          c={top.c}
-          st={top.st}
-          onOpen={() => (setOpenNo(shown.findIndex((x) => x.id === top.c.id) + 1 || 1), setOpen(top.c.name))}
-          onWarm={() => warmCmdr(top.c.name)}
-        />
+      {subTab === 'commanders' && top && !q.trim() && !activeFilters && (
+        <div className="os-spotlight-row">
+          <TopFit
+            c={top.c}
+            st={top.st}
+            onOpen={() => (setOpenNo(shown.findIndex((x) => x.id === top.c.id) + 1 || 1), setOpen(top.c.name))}
+            onWarm={() => warmCmdr(top.c.name)}
+          />
+          {runnerUp && (
+            <button
+              type="button"
+              className="os-spotlight-card"
+              onClick={() => (haptic('open'), setOpenNo(shown.findIndex((x) => x.id === runnerUp.c.id) + 1 || 2), setOpen(runnerUp.c.name))}
+              onPointerEnter={() => warmCmdr(runnerUp.c.name)}
+              onTouchStart={() => warmCmdr(runnerUp.c.name)}
+              aria-label={`Next ready: ${runnerUp.c.name}, ${runnerUp.st.pct}% of the average deck owned`}
+            >
+              <span className="os-tf-card">
+                {runnerUp.c.img && <img src={runnerUp.c.img} alt="" draggable={false} />}
+              </span>
+              <span className="os-tf-info">
+                <span className="os-tf-row">
+                  <span className="os-mono os-money">NEXT READY // {runnerUp.st.pct}%</span>
+                  {runnerUp.st.missing === 0 && <span className="os-stamp">READY</span>}
+                </span>
+                <b className="os-tf-name">{runnerUp.c.name.split(' // ')[0]}</b>
+                <span className="os-mono os-tf-meta">
+                  <Pips ci={runnerUp.c.ci} size={15} />
+                  {runnerUp.st.decks != null && <span>{compactCount(runnerUp.st.decks)} DECKS AVG</span>}
+                </span>
+                <Meter pct={runnerUp.st.pct} label={`${runnerUp.st.pct}% of the average deck owned`} tone="discover" />
+              </span>
+            </button>
+          )}
+        </div>
       )}
 
       {/* Discover finds the commander (journey step 4, Nov 28). Guided and the tag graph are stops on the deck's journey
@@ -404,7 +457,7 @@ export function Discover(s: Shared) {
       <form className="dfind" aria-label="Find a commander" onSubmit={(e) => (e.preventDefault(), open1())}>
         <OneBar
           label="Commanders: filter, search and display"
-          filter={<FilterBtn what="commanders" count={colours.length} open={sheet === 'filter'} onClick={() => setSheet('filter')} />}
+          filter={<FilterBtn what="commanders" count={activeFilters} open={sheet === 'filter'} onClick={() => setSheet('filter')} />}
           search={<SearchBox q={q} setQ={setQ} placeholder="search commanders_" ariaLabel="Search commander" />}
           display={<DisplayBtn now={view === 'rows' ? 'ROWS' : `GRID · ${zoom.toUpperCase()}`} open={sheet === 'display'} onClick={() => setSheet('display')} changed={sort === 'match' ? undefined : `sorted ${sortName.toLowerCase()}`} />}
         />
@@ -417,7 +470,7 @@ export function Discover(s: Shared) {
           onClose={closeSheet}
           foot={
             <>
-              <button type="button" className="u-btn ghost" disabled={!colours.length} onClick={() => (haptic('select'), setColours([]))}>
+              <button type="button" className="u-btn ghost" disabled={!activeFilters} onClick={() => (haptic('select'), resetFilters())}>
                 RESET
               </button>
               <button type="button" className="u-btn primary" onClick={closeSheet}>
@@ -446,6 +499,8 @@ export function Discover(s: Shared) {
               ))}
             </div>
           </div>
+          <Choice label="Readiness" now={READINESS_OPTS.find(([v]) => v === readiness)?.[1] ?? 'ALL'} value={readiness} options={READINESS_OPTS} onChange={setReadiness} />
+          <Choice label="Color count" now={COLOR_COUNT_OPTS.find(([v]) => v === colorCount)?.[1] ?? 'ANY'} value={colorCount} options={COLOR_COUNT_OPTS} onChange={setColorCount} />
         </Sheet>
       )}
       {sheet === 'display' && (
@@ -461,13 +516,26 @@ export function Discover(s: Shared) {
           }
         >
           <Choice label="View" now={view.toUpperCase()} value={view} options={DISCO_VIEWS} onChange={setView} />
-          {view === 'grid' && <Choice label="Card size" now={zoom.toUpperCase()} value={zoom} options={DISCO_SIZES} onChange={setZoom} />}
+          <Choice
+            label="Card size"
+            now={zoom.toUpperCase()}
+            value={zoom}
+            options={DISCO_SIZES}
+            onChange={(z) => {
+              setZoom(z);
+              if (view !== 'grid') setView('grid');
+            }}
+          />
           <Choice label="Sort" now={sortName} value={sort} options={SORTS} onChange={setSort} />
         </Sheet>
       )}
       <BarChips
-        chips={colours.map((l) => ({ key: l, label: COLOURS.find(([x]) => x === l)?.[1] ?? l, off: () => toggle(l) }))}
-        clear={() => setColours([])}
+        chips={[
+          ...colours.map((l) => ({ key: l, label: COLOURS.find(([x]) => x === l)?.[1] ?? l, off: () => toggle(l) })),
+          ...(readiness !== 'all' ? [{ key: 'readiness', label: READINESS_OPTS.find(([v]) => v === readiness)?.[1] ?? readiness, off: () => setReadiness('all') }] : []),
+          ...(colorCount !== 'all' ? [{ key: 'colorCount', label: COLOR_COUNT_OPTS.find(([v]) => v === colorCount)?.[1] ?? colorCount, off: () => setColorCount('all') }] : []),
+        ]}
+        clear={resetFilters}
         shown={shown.length}
         total={commanders.length}
         noun="commanders"

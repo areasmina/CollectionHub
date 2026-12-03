@@ -135,3 +135,76 @@ html .fexp-btn.corner > .fexp-sign {
   font: 700 14px/1 var(--os-mono) !important;
   color: inherit !important;
 }
+
+/* ── Phase 2: Non-scrolling expanded Analysis, velvet hairlines, stronger curve animations, unsquished Suggestions bar ── */
+html .dside.forge-analysis:not(.is-contracted),
+html .dside.forge-analysis .fmeters.expanded {
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+html.forging .dside.forge-analysis,
+html.forging .dside.forge-suggestions {
+  border-color: rgba(230, 0, 18, 0.38) !important;
+}
+
+/* Stronger Forge curve & meter feedback */
+html .fmeters .fcurve > span > i {
+  transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease !important;
+}
+html .fmeters .fcurve > span.lit > i {
+  background: var(--os-volt) !important;
+  animation: osForgeBarPulse 1.1s ease-out 2 !important;
+}
+html .fmeters .fdelta {
+  animation: osDeltaPop 0.45s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+@keyframes osForgeBarPulse {
+  0%, 100% { filter: brightness(1); box-shadow: 0 0 0 rgba(255, 248, 36, 0); }
+  45% { filter: brightness(1.3); box-shadow: 0 0 10px rgba(255, 248, 36, 0.7); }
+}
+@keyframes osDeltaPop {
+  0% { transform: scale(0.7); opacity: 0; }
+  60% { transform: scale(1.18); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html .fmeters .fcurve > span > i,
+  html .fmeters .fcurve > span.lit > i,
+  html .fmeters .fdelta {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Eye-catching collapsed state + distinct SUGGESTIONS / UPGRADES / WILDCARD accents */
+html .dside.forge-suggestions.is-contracted {
+  border-left: 3px solid var(--os-volt) !important;
+}
+html .fsugg-header .fpanes > button.fpanes-upgrades[aria-selected='true'] {
+  box-shadow: inset 0 -2px 0 #38e8ff !important;
+  color: #38e8ff !important;
+}
+html .fsugg-header .fpanes > button.fpanes-wild[aria-selected='true'] {
+  box-shadow: inset 0 -2px 0 #ff5ec4 !important;
+  color: #ff5ec4 !important;
+}
+html .forge-suggestions .fwild-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px dashed var(--os-line);
+  margin-bottom: 4px;
+}
+
+/* Unsquish Suggestions OneBar so SEARCH input has breathing room */
+html .forge-suggestions .onebar > :is(.ob-filter, .ob-display) {
+  padding: 0 7px !important;
+  font-size: 10px !important;
+}
+html .forge-suggestions .onebar > .tsearch {
+  min-width: 110px;
+  flex: 1 1 auto;
+}

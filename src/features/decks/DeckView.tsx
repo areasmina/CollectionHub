@@ -476,6 +476,23 @@ export function DeckView({
           <div className="dacts">
             <DeckToolsButton tools={deckTools} compact={compactHero} onToggleHeader={toggleCompactHero} />
           </div>
+          {showJourney && (
+            <div className="os-capsule-next">
+              <NextTips
+                tips={nextTips(ready.checks, st.total, phone ? 1 : 2)}
+                onGo={(tip) => {
+                  if (tip.go.step === 'balance') return setBalanceOpen(true);
+                  const tag = tip.go.tag;
+                  void canLeave().then((ok) => {
+                    if (!ok) return;
+                    sendToExplore({ colours: exploreColours(cmdr ? ci : undefined), deckId: deck.id });
+                    openTagInNavigator(tag);
+                    openDiscoverSub('tags');
+                  });
+                }}
+              />
+            </div>
+          )}
         </section>
 
         {balanceOpen && (
@@ -544,23 +561,6 @@ export function DeckView({
             })
           }
         />
-        )}
-
-        {/* NEXT (journey step 3): what this deck's Readiness checks say is short, as doors to EXPLORE or Balance */}
-        {showJourney && (
-          <NextTips
-            tips={nextTips(ready.checks, st.total, phone ? 1 : 2)}
-            onGo={(tip) => {
-              if (tip.go.step === 'balance') return setBalanceOpen(true);
-              const tag = tip.go.tag;
-              void canLeave().then((ok) => {
-                if (!ok) return;
-                sendToExplore({ colours: exploreColours(cmdr ? ci : undefined), deckId: deck.id });
-                openTagInNavigator(tag);
-                openDiscoverSub('tags');
-              });
-            }}
-          />
         )}
 
         <ForgeTop label={deck.name} sub={`${st.total} cards${deck.commander ? ` · ${deck.commander.split(' // ')[0]}` : ''}`} undo={last ?? undefined} onLeave={onBack} reserved={deck.alloc === 'reserved'} />
