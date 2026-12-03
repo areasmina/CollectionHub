@@ -574,32 +574,34 @@ export function Decks(s: Shared) {
                 <DeckTile onClick={() => setOpen(d.id!)} onMenu={(x, y) => setListMenu({ id: d.id!, at: { x, y } })} label={d.name}>
                   <DeckStack3D img={c?.img} totalCards={totalCards} />
                   <span className="cinfo">
-                    <span className="nm">
-                      <b>{d.name}</b>
-                    </span>
-                    <span
-                      className="cmatch"
-                      role="button"
-                      tabIndex={0}
-                      aria-expanded={peekId === d.id}
-                      title="Tap to show or hide deck tags and stats"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        haptic('tap');
-                        setPeekId((cur) => (cur === d.id ? null : (d.id ?? null)));
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
+                    <span className="cinfo-head">
+                      <span className="cinfo-pill" aria-hidden="true" />
+                      <span className="nm">
+                        <b>{d.name}</b>
+                      </span>
+                      <span
+                        className="cmatch"
+                        role="button"
+                        tabIndex={0}
+                        aria-expanded={peekId === d.id}
+                        title="Tap to show or hide deck tags and stats"
+                        onClick={(e) => {
                           e.stopPropagation();
                           haptic('tap');
                           setPeekId((cur) => (cur === d.id ? null : (d.id ?? null)));
-                        }
-                      }}
-                    >
-                      <b>{sum.pct}%</b>
-                      <Meter pct={sum.pct} label={`${sum.pct}% owned`} tone="deck" />
-                      <i className="cmatch-chev" aria-hidden="true">{peekId === d.id ? '▴' : '▾'}</i>
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            haptic('tap');
+                            setPeekId((cur) => (cur === d.id ? null : (d.id ?? null)));
+                          }
+                        }}
+                      >
+                        <b>{sum.pct}%</b>
+                        <i className="cmatch-chev" aria-hidden="true">{peekId === d.id ? '▴' : '▾'}</i>
+                      </span>
                     </span>
                     <span className="cinfo-more">
                       {(d.tags?.length || autoThemes.length > 0) ? (
@@ -674,6 +676,9 @@ export function Decks(s: Shared) {
                         <span className="vh">{broken.says}</span>
                       </span>
                     )}
+                    <span className="cinfo-edge" role="progressbar" aria-valuenow={sum.pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${sum.pct}% owned`}>
+                      <i style={{ width: `${sum.pct}%` }} />
+                    </span>
                   </span>
                 </DeckTile>
                 <DeckLight deck={d} />

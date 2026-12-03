@@ -14,6 +14,10 @@ test('Collection head: slash title, mono seg tabs, signal IMPORT; My Decks wears
   await expect(head.locator('.os-ctw > .slash')).toHaveCount(1);
   // By default only the BINDER ransom-letter title is shown; clicking it toggles actions on
   await expect(page.locator('.coll .ctab.on')).toHaveCount(0);
+  await expect(page.locator('.coll .bmbtn')).toHaveCount(0);
+  await head.click({ button: 'right' });
+  await expect(page.locator('.coll .bmenu')).toBeVisible();
+  await page.keyboard.press('Escape');
   await head.click();
   const on = page.locator('.coll .ctab.on');
   await expect(on).toContainText('CARDS');

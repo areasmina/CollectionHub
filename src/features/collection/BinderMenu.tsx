@@ -31,6 +31,9 @@ export function BinderMenu({
   onPick,
   sync,
   actions,
+  open: controlledOpen,
+  onOpenChange,
+  hideButton,
 }: {
   profile: number;
   name: string;
@@ -39,8 +42,13 @@ export function BinderMenu({
   onPick?: (id: number) => void;
   sync?: SyncItem;
   actions?: BinderQuickActions;
+  open?: boolean;
+  onOpenChange?: (v: boolean) => void;
+  hideButton?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const [innerOpen, setInnerOpen] = useState(false);
+  const open = controlledOpen ?? innerOpen;
+  const setOpen = (v: boolean) => (onOpenChange ? onOpenChange(v) : setInnerOpen(v));
   const [hapt, setHapt] = useState(hapticsOn);
   const [note, setNote] = useState('');
   const box = useRef<HTMLDivElement>(null);
@@ -146,13 +154,15 @@ export function BinderMenu({
 
   return (
     <div className="bindermenu" ref={box}>
-      <button className={`bmbtn${sync?.alert ? ' alert' : ''}`} aria-expanded={open} aria-haspopup="menu" onClick={() => (buzz('open'), setNote(''), setOpen(!open))}>
-        <span className="lbl">BINDER</span>
-        <b>{name}</b>
-        <span className="chev" aria-hidden="true">
-          ▾
-        </span>
-      </button>
+      {!hideButton && (
+        <button className={`bmbtn${sync?.alert ? ' alert' : ''}`} aria-expanded={open} aria-haspopup="menu" onClick={() => (buzz('open'), setNote(''), setOpen(!open))}>
+          <span className="lbl">BINDER</span>
+          <b>{name}</b>
+          <span className="chev" aria-hidden="true">
+            ▾
+          </span>
+        </button>
+      )}
       {open && (
         <div className="bmenu" role="menu" aria-label="Binders">
           {actions && (

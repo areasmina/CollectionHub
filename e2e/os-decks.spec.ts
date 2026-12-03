@@ -13,13 +13,14 @@ test('My Decks: slash title, deck box with the deck-colour rail and a green %', 
   const tile = page.locator('.dgrid > .dtile').first();
   await expect(tile.locator('.dstack-stage .dstack-pile').first()).toBeAttached(); // the 3D stack is still there
   const box = await tile.locator('.cinfo').evaluate((e) => {
-    const s = getComputedStyle(e);
+    const pill = e.querySelector('.cinfo-pill') as HTMLElement;
     const dc = getComputedStyle(e.closest('.dtile')!).getPropertyValue('--dc').trim();
-    return { rail: s.borderLeftWidth, railColour: s.borderLeftColor, dc, font: getComputedStyle(e.querySelector('.nm b')!).fontFamily };
+    return { pillBg: getComputedStyle(pill).backgroundColor, dc, font: getComputedStyle(e.querySelector('.nm b')!).fontFamily };
   });
-  expect(box.rail).toBe('3px');
+  expect(box.pillBg).not.toBe('rgba(0, 0, 0, 0)');
   expect(box.dc).not.toBe('');
   expect(box.font).not.toMatch(/Anton/i);
+  await expect(tile.locator('.cinfo-edge')).toBeVisible();
   expect(await tile.locator('.cmatch > b').evaluate((e) => getComputedStyle(e).color)).toBe('rgb(43, 214, 90)');
   await fits(page, ['.dlist .decksbar', '.dgrid > .dtile']);
 });
