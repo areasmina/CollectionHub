@@ -94,10 +94,11 @@ html .dgrid > .dtile .cinfo-head {
   gap: 7px !important;
   padding: 0 !important;
   min-width: 0 !important;
+  min-height: 26px !important;
 }
 html .dgrid > .dtile .cinfo-pill {
   width: 3px !important;
-  height: 13px !important;
+  height: 22px !important;
   border-radius: 2px !important;
   flex: 0 0 auto !important;
   background: var(--dc, var(--os-line)) !important;
@@ -108,17 +109,24 @@ html .dgrid > .dtile.off .cinfo-pill {
   box-shadow: none !important;
 }
 html .dgrid > .dtile .cinfo .nm {
+  display: flex !important;
+  align-items: center !important;
   flex: 1 1 auto !important;
   min-width: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
   margin: 0 !important;
 }
 html .dgrid > .dtile .cinfo .nm b {
-  display: block !important;
-  white-space: nowrap !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  white-space: normal !important;
   overflow: hidden !important;
-  text-overflow: ellipsis !important;
-  font-size: 12px !important;
+  font-size: 11.5px !important;
   line-height: 1.15 !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
 html .dgrid > .dtile .cinfo .cmatch {
   display: flex !important;
