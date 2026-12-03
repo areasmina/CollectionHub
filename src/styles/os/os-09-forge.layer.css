@@ -8,12 +8,7 @@
 html .dside.forge-analysis,
 html .dside.forge-suggestions,
 html .dside.forge-buy {
-  background: var(--os-chassis) !important;
-  border: 1px solid var(--os-line) !important;
-  border-radius: 4px !important;
-  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.9), 4px 4px 0 rgba(230, 0, 18, 0.65) !important;
-  outline: 0 !important;
-  transform: none !important;
+  display: none !important;
 }
 html .fmeters-header h3,
 html .fm-sec-title,
