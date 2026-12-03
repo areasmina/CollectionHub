@@ -184,6 +184,33 @@ html main.dpage .vhero .vtile.f-over > summary {
   border-top-color: var(--os-red) !important;
 }
 
+/* ── Mobile .morebtn (⋮): match desktop's clean dark pill centered vertically on the right edge ── */
+@media (max-width: 700px) {
+  html .zgrid .ztile .morebtn,
+  html .cgrid2 .ctile .morebtn {
+    position: absolute !important;
+    right: 4px !important;
+    left: auto !important;
+    top: 50% !important;
+    bottom: auto !important;
+    transform: translateY(-50%) !important;
+    width: 22px !important;
+    min-width: 22px !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 0 !important;
+    display: inline-grid !important;
+    place-items: center !important;
+    background: rgba(12, 12, 16, 0.86) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    border-radius: 4px !important;
+    color: var(--os-paper) !important;
+    font-size: 14px !important;
+    line-height: 1 !important;
+    z-index: 6 !important;
+  }
+}
+
 /* ── Archidekt-Style Cascading Stacks View (with smooth parting hover reveal) ── */
 @media (min-width: 701px) {
   html main.dpage .lists.is-stacks {
