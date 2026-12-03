@@ -246,14 +246,16 @@ html .cgrid:not(.os-rows) .ccard:is(:hover, :focus-visible) .cart.os-dart .os-cr
 }
 html .cgrid:not(.os-rows) .ccard .os-cbot {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 6px;
+  gap: 4px 8px;
   margin-top: auto;
   width: 100%;
 }
 html .cgrid:not(.os-rows) .ccard .os-cbot .cmatch {
   margin-top: 0;
+  flex: 1 0 auto;
   min-width: 0;
 }
 html .cgrid:not(.os-rows) .ccard .os-cmeta {
@@ -262,6 +264,7 @@ html .cgrid:not(.os-rows) .ccard .os-cmeta {
   align-items: flex-end;
   gap: 2px;
   text-align: right;
+  margin-left: auto;
   flex: 0 0 auto;
   font: 700 9.5px/1.1 var(--os-mono);
   letter-spacing: 0.04em;
