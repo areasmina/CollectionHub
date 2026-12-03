@@ -9,9 +9,14 @@ html .dgrid > .dtile .cinfo {
   border-radius: 4px !important;
   box-shadow: none !important;
   transform: none !important;
-  margin-top: 8px !important;
-  padding: 9px 12px !important;
+  margin-top: 6px !important;
+  padding: 7px 9px !important;
+  gap: 4px !important;
+  min-height: 0 !important;
   text-align: center;
+}
+html .dgrid > .dtile .cinfo .nm {
+  margin: 0 !important;
 }
 html .dgrid > .dtile .cinfo .cmatch {
   display: flex !important;
@@ -20,10 +25,10 @@ html .dgrid > .dtile .cinfo .cmatch {
   gap: 8px !important;
 }
 html .dgrid > .dtile > .dlight {
-  top: 2px !important;
-  right: 2px !important;
+  top: 4px !important;
+  left: 4px !important;
+  right: auto !important;
   bottom: auto !important;
-  left: auto !important;
 }
 html .dgrid > .dtile > .dlight > i {
   width: 10px !important;

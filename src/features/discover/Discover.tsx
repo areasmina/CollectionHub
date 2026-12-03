@@ -89,33 +89,6 @@ function PressTile({ onMenu, children, ...props }: { onMenu: (x: number, y: numb
   );
 }
 
-/** The mockup's TOP FIT dossier: the card with yellow crop marks, TOP FIT // %, a READY stamp when you own it all,
- *  the name in Syne, colours + EDHREC decks, the 10-dot matrix. One tap opens the commander, as its row does. */
-function TopFit({ c, st, onOpen, onWarm }: { c: Cmdr; st: NonNullable<SavedStat['stat']>; onOpen: () => void; onWarm: () => void }) {
-  const ready = st.missing === 0;
-  return (
-    <button type="button" className="os-topfit" onClick={() => (haptic('open'), onOpen())} onPointerEnter={onWarm} onTouchStart={onWarm} aria-label={`Top fit: ${c.name}, ${st.pct}% of the average deck owned`}>
-      <span className="os-tf-card">
-        {c.img && <img src={c.img} alt="" draggable={false} />}
-        <i className="os-crop tl" />
-        <i className="os-crop br" />
-      </span>
-      <span className="os-tf-info">
-        <span className="os-tf-row">
-          <span className="os-mono os-money">TOP FIT // {st.pct}%</span>
-          {ready && <span className="os-stamp">READY</span>}
-        </span>
-        <b className="os-tf-name">{c.name.split(' // ')[0]}</b>
-        <span className="os-mono os-tf-meta">
-          <Pips ci={c.ci} size={15} />
-          {st.decks != null && <span>{compactCount(st.decks)} DECKS AVG</span>}
-        </span>
-        <Meter pct={st.pct} label={`${st.pct}% of the average deck owned`} tone="discover" />
-      </span>
-    </button>
-  );
-}
-
 export function Discover(s: Shared) {
   const [subTab, setSubTab] = useState<DiscoverSubTab>(() => takeDiscoverSub() ?? 'commanders');
   const [open, setOpen] = useState<string | null>(null);
@@ -320,22 +293,6 @@ export function Discover(s: Shared) {
     void cachedPage(pagePath('commander', sSlug));
   };
 
-  // TOP FIT: the commander whose average deck you own most of (ties: the most played), the mockup's dossier box
-  const top = commanders.reduce<{ c: Cmdr; st: NonNullable<SavedStat['stat']> } | null>((best, c) => {
-    const st = stats.get(c.key);
-    if (!st) return best;
-    if (!best || st.pct > best.st.pct || (st.pct === best.st.pct && (st.decks ?? 0) > (best.st.decks ?? 0))) return { c, st };
-    return best;
-  }, null);
-  const runnerUp = top
-    ? commanders.reduce<{ c: Cmdr; st: NonNullable<SavedStat['stat']> } | null>((best, c) => {
-        if (c.id === top.c.id) return best;
-        const st = stats.get(c.key);
-        if (!st || st.pct < 50) return best;
-        if (!best || st.pct > best.st.pct || (st.pct === best.st.pct && (st.decks ?? 0) > (best.st.decks ?? 0))) return { c, st };
-        return best;
-      }, null)
-    : null;
   const activeFilters = colours.length + (readiness !== 'all' ? 1 : 0) + (colorCount !== 'all' ? 1 : 0);
   const resetFilters = () => (setColours([]), setReadiness('all'), setColorCount('all'));
   const sortName = (SORTS.find(([v]) => v === sort)?.[1] ?? '').split(':')[0];
@@ -385,42 +342,6 @@ export function Discover(s: Shared) {
           }
         />
       </section>
-      {subTab === 'commanders' && top && !q.trim() && !activeFilters && (
-        <div className="os-spotlight-row">
-          <TopFit
-            c={top.c}
-            st={top.st}
-            onOpen={() => (setOpenNo(shown.findIndex((x) => x.id === top.c.id) + 1 || 1), setOpen(top.c.name))}
-            onWarm={() => warmCmdr(top.c.name)}
-          />
-          {runnerUp && (
-            <button
-              type="button"
-              className="os-spotlight-card"
-              onClick={() => (haptic('open'), setOpenNo(shown.findIndex((x) => x.id === runnerUp.c.id) + 1 || 2), setOpen(runnerUp.c.name))}
-              onPointerEnter={() => warmCmdr(runnerUp.c.name)}
-              onTouchStart={() => warmCmdr(runnerUp.c.name)}
-              aria-label={`Next ready: ${runnerUp.c.name}, ${runnerUp.st.pct}% of the average deck owned`}
-            >
-              <span className="os-tf-card">
-                {runnerUp.c.img && <img src={runnerUp.c.img} alt="" draggable={false} />}
-              </span>
-              <span className="os-tf-info">
-                <span className="os-tf-row">
-                  <span className="os-mono os-money">NEXT READY // {runnerUp.st.pct}%</span>
-                  {runnerUp.st.missing === 0 && <span className="os-stamp">READY</span>}
-                </span>
-                <b className="os-tf-name">{runnerUp.c.name.split(' // ')[0]}</b>
-                <span className="os-mono os-tf-meta">
-                  <Pips ci={runnerUp.c.ci} size={15} />
-                  {runnerUp.st.decks != null && <span>{compactCount(runnerUp.st.decks)} DECKS AVG</span>}
-                </span>
-                <Meter pct={runnerUp.st.pct} label={`${runnerUp.st.pct}% of the average deck owned`} tone="discover" />
-              </span>
-            </button>
-          )}
-        </div>
-      )}
 
       {/* Discover finds the commander (journey step 4, Nov 28). Guided and the tag graph are stops on the deck's journey
           (START · EXPLORE · TUNE), reached from that bar, + GUIDED and Ctrl/Cmd+K; from either, this goes back. */}

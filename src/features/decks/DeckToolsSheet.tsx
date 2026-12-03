@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { haptic } from '../../lib/haptics';
 import { Ransom } from '../shared/zine';
@@ -17,7 +17,21 @@ export interface DeckTool {
  * tools, each with a line on what it does, instead of a row of five buttons (or hiding them in ⋮). A bottom sheet on
  * a phone, a panel on wider screens (the same look as the Filter sheets).
  */
-export function DeckToolsButton({ tools, compact, onToggleHeader }: { tools: readonly DeckTool[]; compact: boolean; onToggleHeader: () => void }) {
+export function DeckToolsButton({
+  tools,
+  compact,
+  onToggleHeader,
+  summary,
+  alertCount = 0,
+  forging,
+}: {
+  tools: readonly DeckTool[];
+  compact: boolean;
+  onToggleHeader: () => void;
+  summary?: ReactNode;
+  alertCount?: number;
+  forging?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     if (!open) return;
@@ -32,11 +46,29 @@ export function DeckToolsButton({ tools, compact, onToggleHeader }: { tools: rea
   };
   return (
     <>
-      <button type="button" className={`u-btn ghost ${css.btn}`} aria-haspopup="dialog" aria-expanded={open} onClick={() => (haptic('open'), setOpen(true))}>
-        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-          <path d="M2 4h7M12 4h2M2 12h2M7 12h7M9.5 2v4M4.5 10v4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-        </svg>
+      <button
+        type="button"
+        className={`u-btn ghost ${css.btn}${forging ? ' os-tools-warn' : ''}`}
+        aria-label="TOOLS"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onClick={() => (haptic('open'), setOpen(true))}
+      >
+        {forging ? (
+          <span className="os-warn-ico" aria-hidden="true">
+            ▲
+          </span>
+        ) : (
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M2 4h7M12 4h2M2 12h2M7 12h7M9.5 2v4M4.5 10v4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+        )}
         TOOLS
+        {forging && alertCount > 0 && (
+          <span className="os-warn-cnt" aria-hidden="true">
+            {alertCount} SHORT
+          </span>
+        )}
       </button>
       {open &&
         createPortal(
@@ -51,6 +83,7 @@ export function DeckToolsButton({ tools, compact, onToggleHeader }: { tools: rea
                   ✕
                 </button>
               </div>
+              {summary && <div className="os-tools-summary">{summary}</div>}
               <ul className={css.list}>
                 {tools.map((t) => (
                   <li key={t.key}>

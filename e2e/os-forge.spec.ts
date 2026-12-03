@@ -9,7 +9,7 @@ test('Forge: chassis panels, mono role meters, island seg with paper CARDS and a
   await seed(page);
   await page.evaluate(() => localStorage.setItem('ch:tab', 'discover'));
   await page.reload();
-  await page.locator('.os-topfit').click();
+  await page.locator('.cgrid.os-rows .ccard').first().click();
   await page.getByRole('button', { name: /FORGE/ }).first().click();
   const island = page.locator('.forge-island-wrap');
   await expect(island).toBeVisible();

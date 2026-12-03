@@ -92,3 +92,94 @@ html main.dpage .dstrip .os-capsule-next {
 html main.dpage .dstrip .os-capsule-next .next-tips {
   margin: 0 !important;
 }
+
+/* ── Deck Compact & List row composition + JumpRail clearance (mobile) ── */
+html ul.zcompact > li.zrow .nm {
+  font-family: var(--os-ui) !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  min-width: 0 !important;
+}
+html ul.zcompact > li.zrow .info {
+  align-items: center !important;
+  gap: 6px !important;
+  min-width: 0 !important;
+}
+html ul.zlist:not(.zcompact) > li.zrow .zrow-head {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  min-width: 0 !important;
+}
+html ul.zlist:not(.zcompact) > li.zrow .nm {
+  font-family: var(--os-ui) !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  min-width: 0 !important;
+}
+html ul.zlist:not(.zcompact) > li.zrow .acts {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+@media (max-width: 700px) {
+  html .deckgrid > .lists:has(.jrail) ul.zlist > li.zrow,
+  html main.dpage .lists ul.zlist > li.zrow {
+    padding-right: 34px !important;
+  }
+}
+
+/* ── Vibrant BEST FOR MY CARDS button & polished 3 telemetry cards (READINESS · BRACKET · SALT) ── */
+html main.dpage .dstrip .dacts .u-btn.bestfit {
+  background: #00e5a0 !important;
+  border-color: #00e5a0 !important;
+  color: #0a0a0c !important;
+  box-shadow: 2px 2px 0 var(--os-volt) !important;
+}
+html main.dpage .dstrip .dacts .u-btn.bestfit:hover {
+  filter: brightness(1.08);
+}
+
+html main.dpage .vhero .vmeta .os-deckval {
+  color: #ffe14d !important;
+}
+
+html main.dpage .vhero .vtiles {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  align-items: stretch !important;
+}
+html main.dpage .vhero .vtile > summary {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  gap: 4px !important;
+  height: 100% !important;
+  padding: 8px 9px !important;
+  border-top-width: 2px !important;
+}
+html main.dpage .vhero .vtile .lbl {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  font-size: 9.5px !important;
+  letter-spacing: 0.06em !important;
+}
+html main.dpage .vhero .vtile.v-ready > summary,
+html main.dpage .vhero .vtile.f-fits > summary,
+html main.dpage .vhero .vtile.f-under > summary {
+  border-top-color: var(--os-owned) !important;
+}
+html main.dpage .vhero .vtile.v-almost > summary {
+  border-top-color: var(--os-volt) !important;
+}
+html main.dpage .vhero .vtile.v-not-ready > summary,
+html main.dpage .vhero .vtile.v-not-legal > summary,
+html main.dpage .vhero .vtile.f-over > summary {
+  border-top-color: var(--os-red) !important;
+}

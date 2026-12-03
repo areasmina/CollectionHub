@@ -208,3 +208,66 @@ html .forge-suggestions .onebar > .tsearch {
   min-width: 110px;
   flex: 1 1 auto;
 }
+
+/* ── Mobile Forge Island bar fit & Hazard-Sign TOOLS button ── */
+@media (max-width: 700px) {
+  html .forge-island-wrap .fcube {
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+  }
+  html .forge-island-wrap .fcube .fc-long {
+    display: none !important;
+  }
+  html .forge-island-wrap .fcube .fc-short {
+    display: inline !important;
+  }
+  html .forge-island-wrap .fcube > button {
+    padding: 0 7px !important;
+    font-size: 10px !important;
+    letter-spacing: 0.04em !important;
+    white-space: nowrap !important;
+    min-width: 0 !important;
+    gap: 4px !important;
+  }
+}
+
+html .os-tools-warn {
+  position: relative !important;
+  background: linear-gradient(180deg, rgba(255, 248, 36, 0.16), rgba(18, 18, 22, 0.96)) !important;
+  border: 1.5px solid var(--os-volt) !important;
+  color: var(--os-volt) !important;
+  box-shadow: 2px 2px 0 var(--os-red) !important;
+  padding: 0 12px !important;
+  overflow: hidden;
+}
+html .os-tools-warn::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: repeating-linear-gradient(-45deg, var(--os-volt) 0 6px, #111 6px 12px);
+}
+html .os-tools-warn .os-warn-ico {
+  color: var(--os-volt);
+  font-size: 12px;
+}
+html .os-tools-warn .os-warn-cnt {
+  margin-left: 4px;
+  padding: 2px 5px;
+  background: var(--os-volt);
+  color: var(--os-ink);
+  font: 700 9.5px/1 var(--os-mono);
+  border-radius: 2px;
+}
+.os-tools-summary {
+  padding: 10px 14px;
+  border-bottom: 1px dashed var(--os-line);
+  background: rgba(255, 248, 36, 0.05);
+}
+.os-tools-summary .dstatus {
+  margin: 0 0 6px !important;
+  font: 700 11px/1.4 var(--os-mono);
+  color: var(--os-paper);
+}

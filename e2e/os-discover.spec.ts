@@ -10,23 +10,17 @@ test.beforeEach(async ({ page }) => {
   await page.reload();
 });
 
-test('TOP FIT dossier: the best-owned commander, crop-marked, and one tap opens it', async ({ page }) => {
-  const tf = page.locator('.os-topfit');
-  await expect(tf).toBeVisible();
-  await expect(tf.locator('.os-money')).toHaveText('TOP FIT // 100%');
-  await expect(tf.locator('.os-stamp')).toHaveText('READY');
-  await expect(tf.locator('.os-tf-name')).toHaveText(/Tatyova/i);
-  expect(await tf.locator('.os-tf-name').evaluate((e) => getComputedStyle(e).fontFamily)).toContain('Syne');
-  await expect(tf.locator('.os-crop')).toHaveCount(2);
-  await expect(tf.locator('img.manasym')).toHaveCount(2);
-  await expect(tf.locator('.u-meter i')).toHaveCount(10);
-  await expect(tf).toHaveAttribute('aria-label', /Top fit: Tatyova.*100% of the average deck owned/);
-  await fits(page, ['.os-dhero', '.os-topfit']);
-  // it hides while you search, so it never contradicts the list
+test('hero with eye doodle and first commander row opens dossier', async ({ page }) => {
+  const hero = page.locator('.os-dhero');
+  await expect(hero).toBeVisible();
+  await expect(hero.locator('.os-deye')).toBeVisible();
+  const firstRow = page.locator('.cgrid.os-rows .ccard').first();
+  await expect(firstRow).toBeVisible();
+  await fits(page, ['.os-dhero', '.cgrid.os-rows .ccard']);
   await page.getByRole('searchbox', { name: 'Search commander' }).fill('zzz');
-  await expect(tf).toHaveCount(0);
+  await expect(firstRow).toHaveCount(0);
   await page.getByRole('searchbox', { name: 'Search commander' }).fill('');
-  await tf.click();
+  await firstRow.click();
   await expect(page.locator('.vcard').first()).toBeVisible();
 });
 

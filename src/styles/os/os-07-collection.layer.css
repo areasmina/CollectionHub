@@ -36,10 +36,12 @@ html :is(.coll, .dlist) .ctabset {
 }
 html :is(.coll, .dlist) .ctab,
 html .titlewrap > .titleacts .ctab {
-  min-height: 44px !important; padding: 0 14px !important; margin: 0 !important;
+  min-height: 44px !important; padding: 0 12px !important; margin: 0 !important;
   background: transparent !important; color: var(--os-mute) !important;
   border: 0 !important; border-radius: 0 !important; box-shadow: none !important; transform: none !important;
-  font: 700 11px/1 var(--os-mono) !important; letter-spacing: 0.08em !important; text-transform: uppercase;
+  font: 700 11px/1 var(--os-mono) !important; letter-spacing: 0.06em !important; text-transform: uppercase;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 4px !important;
+  flex-wrap: nowrap !important; white-space: nowrap !important;
 }
 html :is(.coll, .dlist) .ctab + .ctab { border-left: 1px solid var(--os-line) !important; }
 html :is(.coll, .dlist) .ctab:hover { color: var(--os-paper) !important; }
@@ -51,6 +53,7 @@ html :is(.coll, .dlist) .ctab .ctab-n,
 html .titlewrap > .titleacts .ctab .ctab-n {
   background: transparent !important; color: inherit !important; padding: 0 !important; opacity: 0.7;
   font: 700 11px/1 var(--os-mono) !important;
+  white-space: nowrap !important;
 }
 html :is(.coll, .dlist) .ctab .ctab-n::before { content: '· '; }
 
@@ -119,4 +122,37 @@ html .coll .setgrp[open] > :not(summary) { margin-top: 10px; }
 @media (max-width: 420px) {
   html .coll .setgrp > summary { grid-template-columns: 14px 22px minmax(0, 1fr) auto auto !important; gap: 8px !important; padding: 8px !important; }
   html .coll .setgrp .os-setbar { width: 48px; }
+}
+
+/* ── Collection header swap: stacked card count + price in OsHead, compact BinderMenu kicker ── */
+.os-coll-aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  line-height: 1.15;
+  flex: none;
+}
+.os-archive-sub {
+  display: inline-block;
+  margin-top: 6px;
+  color: var(--os-volt) !important;
+}
+html .os-head .bindermenu {
+  position: relative;
+  display: inline-flex;
+  z-index: 20;
+}
+html .os-head .bindermenu .bmbtn {
+  min-height: 30px !important;
+  padding: 2px 9px !important;
+  font: 700 10.5px/1 var(--os-mono) !important;
+  letter-spacing: 0.06em !important;
+  border-radius: 4px !important;
+  background: var(--os-chassis-2) !important;
+  border: 1px solid var(--os-line) !important;
+  color: var(--os-paper) !important;
+}
+html .os-head .bindermenu .bmbtn:hover {
+  border-color: var(--os-volt) !important;
 }

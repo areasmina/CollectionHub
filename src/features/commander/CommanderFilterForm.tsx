@@ -172,9 +172,9 @@ export function CommanderFilterForm({
           }}
         />
         <PinAutocompleteField
-          tab="WITHOUT"
+          tab="UNPIN"
           value={cfDraft.exc}
-          placeholder="card left out_"
+          placeholder="card to exclude_"
           ariaLabel="Card left out"
           focused={cfFocus === 'exc'}
           candidates={candidates}

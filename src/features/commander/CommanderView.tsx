@@ -44,7 +44,7 @@ import { ForgeSuggest, useDeckDrop } from '../forge/ForgeSuggest';
 import { JumpRail, jumpId } from '../shared/JumpRail';
 import { Sheet } from '../shared/parts';
 import { CardLine, CardTile } from '../shared/CardItems';
-import { Segs } from '../shared/ToolBar';
+import { Choice } from '../shared/OneBar';
 import { priceSum, useBinder, useStored, VIEW_KEY, type Shared } from '../shared/helpers';
 import { DeckBar, type BarSheet } from '../shared/DeckBar';
 import { SwapNote } from '../shared/SwapNote';
@@ -610,16 +610,17 @@ export function CommanderView({ name, s, onBack: back, no }: { name: string; s: 
                         </div>
                       </div>
                     )}
-                    <div className="fs-group">
-                      <span className="lbl">Gear</span>
-                      <Segs label="Gear" value={budget} options={GEARS} onChange={setBudget} />
-                    </div>
-                    {kind === 'average' && (
-                      <div className="fs-group">
-                        <span className="lbl">Price cap</span>
-                        <Segs label="Buy under" value={capS} options={BUY_CAPS.map(([v, t]) => [v, v === '0' ? t : `CA${t}`, v === '0' ? 'No price cap on buy suggestions' : `Mark buy suggestions over CA${t} each (the deck never changes)`])} onChange={setCap} />
-                      </div>
-                    )}
+                    <Choice
+                      label="Strength"
+                      now={bracket === 'upgraded' ? '1 · B3' : bracket === 'optimized' ? '2 · B4' : bracket === 'cedh' ? '3 · B5' : 'ALL'}
+                      value={bracket}
+                      options={[
+                        ['upgraded', '1 · B3'],
+                        ['optimized', '2 · B4'],
+                        ['cedh', '3 · B5'],
+                      ] as const}
+                      onChange={setBracket}
+                    />
                   </section>
                 }
               />

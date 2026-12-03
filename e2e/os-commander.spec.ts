@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
   await seed(page);
   await page.evaluate(() => localStorage.setItem('ch:tab', 'discover'));
   await page.reload();
-  await page.locator('.os-topfit').click();
+  await page.locator('.cgrid.os-rows .ccard').first().click();
   await expect(page.locator('.vhero')).toBeVisible();
 });
 

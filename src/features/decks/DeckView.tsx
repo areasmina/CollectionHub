@@ -443,57 +443,77 @@ export function DeckView({
           </section>
         )}
 
-        <section className="dstrip" aria-label="Deck status">
-          <p className="dstatus" role="status">
-            {(failedRules.length > 0 || invalidPair) && (
-              <span
-                title={[...(invalidPair ? [legalReason] : []), ...failedRules.map((r) => r.says)].join('\n')}
-                style={{ color: '#ff6b76', fontWeight: 800, letterSpacing: '0.04em', marginRight: 10 }}
-              >
-                NOT LEGAL · {invalidPair ? 'invalid partner pair' : `${failedRules[0].label}: ${failedRules[0].value}`}{failedRules.length > 1 ? ` (+${failedRules.length - 1})` : ''}
-              </span>
-            )}
-            {pricesIn && (
-              <span className="dcost" title={`${PRICE_METHOD} ${fetchedNote(deck.cards.map((c) => cardOf(c.name)?.priceAt ?? cardOf(c.name)?.at))}`}>
-                deck ≈{cad(deckCost)}
-              </span>
-            )}
-            {ownDetails.missingToBuy > 0 ? (
-              <span className="dmiss">
-                {ownDetails.missingToBuy} to buy{pricesIn ? ` ≈${cad(missingCost)}` : ''}
-                {ownDetails.ownedElsewhere > 0 ? ` · ${ownDetails.ownedElsewhere} in ${s.otherName}` : ''}
-                {` · ${ownDetails.assignedHere} in this deck`}
-              </span>
-            ) : ownDetails.ownedElsewhere > 0 ? (
-              <span className="dmiss">
-                all owned · {ownDetails.assignedHere} here · {ownDetails.ownedElsewhere} in {s.otherName}
-              </span>
-            ) : (
-              <span>every card is yours ({ownDetails.assignedHere} in this deck)</span>
-            )}
-          </p>
-          <ShortAlert items={shortHere} inline currentDeck={deck.name} />
-          <div className="dacts">
-            <DeckToolsButton tools={deckTools} compact={compactHero} onToggleHeader={toggleCompactHero} />
-          </div>
-          {showJourney && (
-            <div className="os-capsule-next">
-              <NextTips
-                tips={nextTips(ready.checks, st.total, phone ? 1 : 2)}
-                onGo={(tip) => {
-                  if (tip.go.step === 'balance') return setBalanceOpen(true);
-                  const tag = tip.go.tag;
-                  void canLeave().then((ok) => {
-                    if (!ok) return;
-                    sendToExplore({ colours: exploreColours(cmdr ? ci : undefined), deckId: deck.id });
-                    openTagInNavigator(tag);
-                    openDiscoverSub('tags');
-                  });
-                }}
-              />
-            </div>
-          )}
-        </section>
+        {(() => {
+          const statusLine = (
+            <p className="dstatus" role="status">
+              {(failedRules.length > 0 || invalidPair) && (
+                <span
+                  title={[...(invalidPair ? [legalReason] : []), ...failedRules.map((r) => r.says)].join('\n')}
+                  style={{ color: '#ff6b76', fontWeight: 800, letterSpacing: '0.04em', marginRight: 10 }}
+                >
+                  NOT LEGAL · {invalidPair ? 'invalid partner pair' : `${failedRules[0].label}: ${failedRules[0].value}`}{failedRules.length > 1 ? ` (+${failedRules.length - 1})` : ''}
+                </span>
+              )}
+              {pricesIn && (
+                <span className="dcost" title={`${PRICE_METHOD} ${fetchedNote(deck.cards.map((c) => cardOf(c.name)?.priceAt ?? cardOf(c.name)?.at))}`}>
+                  deck ≈{cad(deckCost)}
+                </span>
+              )}
+              {ownDetails.missingToBuy > 0 ? (
+                <span className="dmiss">
+                  {ownDetails.missingToBuy} to buy{pricesIn ? ` ≈${cad(missingCost)}` : ''}
+                  {ownDetails.ownedElsewhere > 0 ? ` · ${ownDetails.ownedElsewhere} in ${s.otherName}` : ''}
+                  {` · ${ownDetails.assignedHere} in this deck`}
+                </span>
+              ) : ownDetails.ownedElsewhere > 0 ? (
+                <span className="dmiss">
+                  all owned · {ownDetails.assignedHere} here · {ownDetails.ownedElsewhere} in {s.otherName}
+                </span>
+              ) : (
+                <span>every card is yours ({ownDetails.assignedHere} in this deck)</span>
+              )}
+            </p>
+          );
+          const compactStrip = phone;
+          return (
+            <section className="dstrip" aria-label="Deck status">
+              {!compactStrip && statusLine}
+              {!compactStrip && <ShortAlert items={shortHere} inline currentDeck={deck.name} />}
+              <div className="dacts">
+                <DeckToolsButton
+                  tools={deckTools}
+                  compact={compactHero}
+                  onToggleHeader={toggleCompactHero}
+                  forging
+                  alertCount={shortHere.length}
+                  summary={
+                    <>
+                      {statusLine}
+                      <ShortAlert items={shortHere} inline currentDeck={deck.name} />
+                    </>
+                  }
+                />
+              </div>
+              {showJourney && (
+                <div className="os-capsule-next">
+                  <NextTips
+                    tips={nextTips(ready.checks, st.total, phone ? 1 : 2)}
+                    onGo={(tip) => {
+                      if (tip.go.step === 'balance') return setBalanceOpen(true);
+                      const tag = tip.go.tag;
+                      void canLeave().then((ok) => {
+                        if (!ok) return;
+                        sendToExplore({ colours: exploreColours(cmdr ? ci : undefined), deckId: deck.id });
+                        openTagInNavigator(tag);
+                        openDiscoverSub('tags');
+                      });
+                    }}
+                  />
+                </div>
+              )}
+            </section>
+          );
+        })()}
 
         {balanceOpen && (
           <Suspense fallback={null}>

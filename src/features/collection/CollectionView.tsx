@@ -508,7 +508,32 @@ export function Collection({
     <>
       <PageDecor seed={821} rays="18% 18%" sheet={{ side: 'right', top: 140, rot: 6 }} />
       <main className={`dpage coll${hint ? ' swipehint' : ''}`} ref={page}>
-        <OsHead tele={teleLine(name, total)} kicker="03 // ARCHIVE" aside={value > 0 ? <span className="os-mono os-money">≈{money(value).replace(' est.', '')}</span> : undefined} />
+        <OsHead
+          tele={teleLine(name, total)}
+          kicker={
+            <BinderMenu
+              profile={profile}
+              name={name}
+              count={total}
+              binders={binders}
+              onPick={onPick}
+              sync={sync}
+              actions={{
+                tab: ctab,
+                count: total,
+                onTab: (t) => (haptic('select'), seenSwipe(), setCtab(t)),
+                onNewDeck: () => (haptic('open'), openDeckList()),
+                onImport: () => (haptic('open'), setImportOpen(true)),
+              }}
+            />
+          }
+          aside={
+            <span className="os-coll-aside">
+              <span className="os-mono">{total.toLocaleString()} CARDS</span>
+              {value > 0 && <span className="os-mono os-money">≈{money(value).replace(' est.', '')}</span>}
+            </span>
+          }
+        />
         <section className="chead2 os-chero">
           <Title
             text="YOUR COLLECTION"
@@ -518,7 +543,7 @@ export function Collection({
             seed={21}
             after={
               <>
-                <BinderMenu profile={profile} name={name} count={total} binders={binders} onPick={onPick} sync={sync} />
+                <span className="os-mono os-archive-sub">03 // ARCHIVE</span>
                 {!phone && (
                   <span className="titleacts">
                     {tabset}

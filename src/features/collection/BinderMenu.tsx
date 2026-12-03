@@ -11,6 +11,13 @@ import { addBinder, deleteBinder, renameBinder } from '../../lib/binders';
 const FORMAT_LABEL: Record<ExportFormat, string> = { csv: 'CSV', txt: 'TXT', collectionhub: 'CollectionHub' };
 
 export type SyncItem = { label: string; alert: boolean; open: () => void };
+export type BinderQuickActions = {
+  tab: 'cards' | 'analytics';
+  count: number;
+  onTab: (tab: 'cards' | 'analytics') => void;
+  onNewDeck: () => void;
+  onImport: () => void;
+};
 
 /**
  * The binder control: the binder's name with ▾. Switches binders, adds/renames/resets/deletes one,
@@ -23,6 +30,7 @@ export function BinderMenu({
   binders,
   onPick,
   sync,
+  actions,
 }: {
   profile: number;
   name: string;
@@ -30,6 +38,7 @@ export function BinderMenu({
   binders: { id: number; name: string }[];
   onPick?: (id: number) => void;
   sync?: SyncItem;
+  actions?: BinderQuickActions;
 }) {
   const [open, setOpen] = useState(false);
   const [hapt, setHapt] = useState(hapticsOn);
@@ -146,6 +155,23 @@ export function BinderMenu({
       </button>
       {open && (
         <div className="bmenu" role="menu" aria-label="Binders">
+          {actions && (
+            <>
+              <button role="menuitemradio" aria-checked={actions.tab === 'cards'} onClick={act(() => actions.onTab('cards'))}>
+                CARDS <small>{actions.count.toLocaleString()}</small>
+              </button>
+              <button role="menuitemradio" aria-checked={actions.tab === 'analytics'} onClick={act(() => actions.onTab('analytics'))}>
+                ANALYTICS
+              </button>
+              <button role="menuitem" onClick={act(actions.onNewDeck)}>
+                + DECK
+              </button>
+              <button role="menuitem" onClick={act(actions.onImport)}>
+                IMPORT
+              </button>
+              <hr />
+            </>
+          )}
           {!binders.some((b) => b.id === UNASSIGNED_PROFILE) && (
             <button role="menuitemradio" aria-checked={profile === UNASSIGNED_PROFILE} onClick={act(() => profile !== UNASSIGNED_PROFILE && onPick?.(UNASSIGNED_PROFILE))}>
               {profile === UNASSIGNED_PROFILE ? '● ' : '○ '}

@@ -44,17 +44,17 @@ html .u-meter.os-dots > i.on:nth-child(10) { animation-delay: 0.72s; }
   html .u-meter.os-dots > i.on { animation: none !important; }
 }
 
-/* Discover meter: red -> orange -> yellow (mid) -> lime -> green */
-html .u-meter.os-dots[data-tone='discover'] > i:nth-child(1).on { background: #ff2a3c !important; }
-html .u-meter.os-dots[data-tone='discover'] > i:nth-child(2).on { background: #ff5226 !important; }
-html .u-meter.os-dots[data-tone='discover'] > i:nth-child(3).on { background: #ff821a !important; }
-html .u-meter.os-dots[data-tone='discover'] > i:nth-child(4).on { background: #ffb314 !important; }
-html .u-meter.os-dots[data-tone='discover'] > i:nth-child(5).on { background: #ffe01a !important; }
-html .u-meter.os-dots[data-tone='discover'] > i:nth-child(6).on { background: #d4eb1f !important; }
-html .u-meter.os-dots[data-tone='discover'] > i:nth-child(7).on { background: #9be82a !important; }
-html .u-meter.os-dots[data-tone='discover'] > i:nth-child(8).on { background: #5ce03c !important; }
-html .u-meter.os-dots[data-tone='discover'] > i:nth-child(9).on { background: #2fd458 !important; }
-html .u-meter.os-dots[data-tone='discover'] > i:nth-child(10).on { background: #00e676 !important; }
+/* Discover meter: yellowish baby green -> fresh lime -> bright green -> deep emerald green */
+html .u-meter.os-dots[data-tone='discover'] > i:nth-child(1).on { background: #e2f784 !important; }
+html .u-meter.os-dots[data-tone='discover'] > i:nth-child(2).on { background: #c8f274 !important; }
+html .u-meter.os-dots[data-tone='discover'] > i:nth-child(3).on { background: #a8eb68 !important; }
+html .u-meter.os-dots[data-tone='discover'] > i:nth-child(4).on { background: #84e162 !important; }
+html .u-meter.os-dots[data-tone='discover'] > i:nth-child(5).on { background: #5fd45e !important; }
+html .u-meter.os-dots[data-tone='discover'] > i:nth-child(6).on { background: #3ec45b !important; }
+html .u-meter.os-dots[data-tone='discover'] > i:nth-child(7).on { background: #25b156 !important; }
+html .u-meter.os-dots[data-tone='discover'] > i:nth-child(8).on { background: #16994c !important; }
+html .u-meter.os-dots[data-tone='discover'] > i:nth-child(9).on { background: #0d7f40 !important; }
+html .u-meter.os-dots[data-tone='discover'] > i:nth-child(10).on { background: #066232 !important; }
 
 /* Decks meter: baby blue -> sky -> indigo -> violet -> deep purple */
 html .u-meter.os-dots[data-tone='deck'] > i:nth-child(1).on { background: #89d8ff !important; }
