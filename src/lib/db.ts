@@ -62,6 +62,7 @@ export interface Deck {
   /** EDHREC bracket page the deck was forged from ('cedh', 'optimized'…), when it came from a commander page. */
   source?: string;
   cards: DeckCard[];
+  maybeboard?: DeckCard[]; // considering / testing cards (excluded from the 100-card count)
   updated: number;
   note?: string;
   tags?: string[];

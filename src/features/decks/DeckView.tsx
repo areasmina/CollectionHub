@@ -18,6 +18,8 @@ import { deckColour } from '../../lib/deckcolor';
 import { addToDeck, formatRecord, recordDeckResult, removeFromDeck, replaceInDeck } from '../../lib/deckedit';
 import { optimizeBasicLands } from '../../lib/optimizeBasics';
 import { DeckQuickAdd } from './DeckQuickAdd';
+import { DeckMaybeboard } from './DeckMaybeboard';
+import { KeybindsModal } from './KeybindsModal';
 import { deckShareOf } from '../../lib/deckshare';
 import { analysis, bracketOf, deckStats, GROUPS, groupOf, isLand, refShapeOf, roleOf, type RefShape } from '../../lib/deckstats';
 import { BRACKETS, pagePath, showPage, type CardFilter, type EdhPage } from '../../lib/edhrec';
@@ -73,6 +75,19 @@ export function DeckView({
   short: ReturnType<typeof shortfalls>;
 }) {
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [keybindsOpen, setKeybindsOpen] = useState(false);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.key === '?' && !e.ctrlKey && !e.metaKey) {
+        e.preventDefault();
+        setKeybindsOpen((o) => !o);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
   const siblings = useLiveQuery(() => db.decks.where('profile').equals(s.profile).toArray(), [s.profile]) ?? [deck];
   const sum = { ...summarize(deck.cards.map((c) => c.name), s.mine, s.other), ...deckShareOf(siblings, deck.id, s.mine) };
   const takenOthers = takenBy(siblings.filter((d) => d.id !== deck.id), s.mine);
@@ -423,6 +438,7 @@ export function DeckView({
           },
         ]
       : []),
+    { key: 'keybinds', label: 'KEYBINDS', desc: 'Keyboard shortcuts for faster deckbuilding (?)', onOpen: () => setKeybindsOpen(true) },
   ];
   // The journey bar and NEXT tips show while a deck is being built: under 100 cards or not legal yet, or changed in the
   // Forge during this visit. A finished deck you are only looking at stays clean (Guillermo, Nov 28).
@@ -645,6 +661,7 @@ export function DeckView({
 
         {deckMenu && <DeckMenu deck={deck} at={deckMenu} onClose={() => setDeckMenu(null)} onDeleted={onBack} onOpen={onOpen} onHistory={() => setHistoryOpen(true)} />}
         {historyOpen && deck.id && <HistoryDrawer deck={deck} onClose={() => setHistoryOpen(false)} />}
+        {keybindsOpen && <KeybindsModal onClose={() => setKeybindsOpen(false)} />}
 
         {/* The journey (Nov 27): this deck is at TUNE; EXPLORE opens the tag graph in its colours, START opens Guided.
             Only while the deck is being built (journeyOn); a finished deck you are viewing stays clean (Nov 28). */}
@@ -775,6 +792,26 @@ export function DeckView({
                   );
                 });
             })()}
+            {deck.id && (
+              <DeckMaybeboard
+                items={deck.maybeboard ?? []}
+                onAdd={async (name) => {
+                  const cur = deck.maybeboard ?? [];
+                  if (cur.some((x) => norm(x.name) === norm(name))) return;
+                  await db.decks.update(deck.id!, { maybeboard: [...cur, { name, qty: 1 }], updated: Date.now() });
+                  setToast({ text: `Stashed ${name} in Considering` });
+                }}
+                onMoveToDeck={async (name) => {
+                  const nextMb = (deck.maybeboard ?? []).filter((x) => norm(x.name) !== norm(name));
+                  await db.decks.update(deck.id!, { maybeboard: nextMb, updated: Date.now() });
+                  void addCard(name);
+                }}
+                onRemove={async (name) => {
+                  const nextMb = (deck.maybeboard ?? []).filter((x) => norm(x.name) !== norm(name));
+                  await db.decks.update(deck.id!, { maybeboard: nextMb, updated: Date.now() });
+                }}
+              />
+            )}
           </div>
           <div className="dside forge-buy">
             <BuyList items={buyItems} binder={s.binderName} />

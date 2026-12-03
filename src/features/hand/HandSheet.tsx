@@ -40,6 +40,8 @@ export function HandSheet({
   onClose: () => void;
 }) {
   const [tab, setTab] = useState<'hand' | 'odds'>('hand');
+  const [wantN, setWantN] = useState(1);
+  const [drawnK, setDrawnK] = useState(7);
   const [state, setState] = useState<GoldfishState>(() => dealGoldfish(cards, commander, partner, 0));
 
   useEffect(() => {
@@ -324,11 +326,27 @@ export function HandSheet({
               <p style={{ margin: 0, fontFamily: 'var(--mo-mono)', fontSize: 12, color: 'var(--mo-muted)' }}>
                 Exact hypergeometric odds over {librarySize} library cards (commander excluded). Each row is independent — don&apos;t add overlapping categories.
               </p>
+              <div className="os-hcalc" aria-label="Custom hypergeometric draw calculator">
+                <span>PROBABILITY OF AT LEAST</span>
+                <span className="os-hstep">
+                  <button type="button" onClick={() => setWantN((n) => Math.max(1, n - 1))} aria-label="Decrease minimum cards">−</button>
+                  <b>{wantN}</b>
+                  <button type="button" onClick={() => setWantN((n) => Math.min(drawnK, n + 1))} aria-label="Increase minimum cards">+</button>
+                </span>
+                <span>HAVING DRAWN</span>
+                <span className="os-hstep">
+                  <button type="button" onClick={() => setDrawnK((k) => Math.max(wantN, k - 1))} aria-label="Decrease cards drawn">−</button>
+                  <b>{drawnK}</b>
+                  <button type="button" onClick={() => setDrawnK((k) => Math.min(Math.max(1, librarySize), k + 1))} aria-label="Increase cards drawn">+</button>
+                </span>
+                <span>CARDS</span>
+              </div>
               <table className={styles.oddsTable}>
                 <thead>
                   <tr>
                     <th>Category</th>
                     <th>In Deck</th>
+                    <th>Custom (≥{wantN} in {drawnK})</th>
                     <th>Turn 1 (7)</th>
                     <th>Turn 4 (10)</th>
                     <th>Turn 7 (13)</th>
@@ -337,21 +355,20 @@ export function HandSheet({
                 <tbody>
                   {(
                     [
-                      ['Lands (≥1)', roleCounts.lands || st.lands, 1],
-                      ['Lands (≥2)', roleCounts.lands || st.lands, 2],
-                      ['Lands (≥3)', roleCounts.lands || st.lands, 3],
-                      ['Ramp (≥1)', roleCounts.ramp, 1],
-                      ['Card Draw (≥1)', roleCounts.draw, 1],
-                      ['Removal (≥1)', roleCounts.removal, 1],
-                      ['Board Wipes (≥1)', roleCounts.wipes, 1],
+                      ['Lands', roleCounts.lands || st.lands, 2],
+                      ['Ramp', roleCounts.ramp, 1],
+                      ['Card Draw', roleCounts.draw, 1],
+                      ['Removal', roleCounts.removal, 1],
+                      ['Board Wipes', roleCounts.wipes, 1],
                     ] as const
-                  ).map(([label, count, need]) => (
+                  ).map(([label, count, baseNeed]) => (
                     <tr key={label}>
                       <td>{label}</td>
                       <td>{count}</td>
-                      <td className={styles.pctCell}>{pct(hypergeomAtLeast(librarySize, count, 7, need))}</td>
-                      <td className={styles.pctCell}>{pct(hypergeomAtLeast(librarySize, count, 10, need))}</td>
-                      <td className={styles.pctCell}>{pct(hypergeomAtLeast(librarySize, count, 13, need))}</td>
+                      <td className={styles.pctCell} style={{ color: 'var(--os-volt)' }}>{pct(hypergeomAtLeast(librarySize, count, drawnK, wantN))}</td>
+                      <td className={styles.pctCell}>{pct(hypergeomAtLeast(librarySize, count, 7, baseNeed))}</td>
+                      <td className={styles.pctCell}>{pct(hypergeomAtLeast(librarySize, count, 10, baseNeed))}</td>
+                      <td className={styles.pctCell}>{pct(hypergeomAtLeast(librarySize, count, 13, baseNeed))}</td>
                     </tr>
                   ))}
                 </tbody>
