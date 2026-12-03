@@ -17,6 +17,7 @@ import { onOpenDeck, openCollection, openDiscoverSub, setBack, setIslandDeckFocu
 import { cad } from '../../lib/prices';
 import { gameChangers, warmMemCards, warmMemCheap, withCheapest } from '../../lib/scryfall';
 import { DeckCompare } from './DeckCompare';
+import { DeckArsenalStats } from './DeckArsenalStats';
 import { Meter } from '../shared/parts';
 import { DeckLight, priced as atFinish, priceSum, type Shared } from '../shared/helpers';
 import { SearchBox } from '../shared/ToolBar';
@@ -403,6 +404,15 @@ export function Decks(s: Shared) {
                 )}
               </section>
             </div>
+            <DeckArsenalStats
+              decks={decks}
+              priced={priced}
+              bracketOfFn={listBracket}
+              onOpenDeck={(id) => {
+                setOpen(id);
+                scrollTo(0, 0);
+              }}
+            />
           </div>
         )}
         {dtab === 'compare' && decks.length > 1 && <DeckCompare decks={decks} priced={priced} gc={gcAll} shareById={shareById} />}

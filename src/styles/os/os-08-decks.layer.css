@@ -113,3 +113,180 @@ html .dgrid > .dtile .cinfo-more .cfoot {
 html .decksbar .os-decks-toggle {
   cursor: pointer;
 }
+
+/* ── Phase 4: Deck Arsenal Stats Grid ── */
+.d-arsenal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.d-arsenal-card {
+  background: var(--os-chassis);
+  border: 1px solid var(--os-line);
+  border-radius: 4px;
+  padding: 12px;
+}
+.d-wl-list,
+.d-mv-list,
+.d-pip-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.d-wl-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 6px minmax(0, 1.2fr) minmax(60px, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  background: var(--os-chassis-2);
+  border: 1px solid var(--os-line);
+  border-radius: 4px;
+  color: var(--os-paper);
+  cursor: pointer;
+  text-align: left;
+}
+.d-wl-row:hover {
+  border-color: var(--os-volt);
+}
+.d-wl-swatch {
+  width: 6px;
+  height: 18px;
+  border-radius: 2px;
+}
+.d-wl-name,
+.d-mv-name {
+  font: 700 12px/1.2 var(--os-ui);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.d-wl-track,
+.d-mv-track {
+  height: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.d-wl-fill,
+.d-mv-fill {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.d-wl-fill.good {
+  background: var(--os-owned);
+}
+.d-wl-fill.warn {
+  background: #f59e0b;
+}
+.d-wl-rec,
+.d-mv-val {
+  font: 700 10.5px/1 var(--os-mono);
+  color: var(--os-mute);
+  white-space: nowrap;
+}
+.d-curve-pills {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 5px;
+  overflow-x: auto;
+  padding: 6px 0 4px;
+  scrollbar-width: none;
+}
+.d-curve-pills::-webkit-scrollbar {
+  display: none;
+}
+.d-curve-pills > button {
+  flex: 0 0 auto;
+  min-height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--os-line);
+  border-radius: 3px;
+  background: var(--os-chassis-2);
+  color: var(--os-mute);
+  font: 700 10px/1 var(--os-mono);
+  cursor: pointer;
+}
+.d-curve-pills > button.on {
+  border-color: var(--os-volt);
+  background: rgba(255, 248, 36, 0.12);
+  color: var(--os-volt);
+}
+.d-arsenal-curve {
+  margin-bottom: 10px;
+}
+.d-mv-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(60px, 1fr) 38px;
+  align-items: center;
+  gap: 8px;
+}
+.d-pip-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 8px;
+  background: var(--os-chassis-2);
+  border: 1px solid var(--os-line);
+  border-radius: 4px;
+}
+.d-pip-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font: 700 10.5px/1 var(--os-mono);
+}
+.d-pip-delta.ok { color: var(--os-owned); }
+.d-pip-delta.short { color: var(--os-red); }
+.d-pip-delta.surplus { color: #38bdf8; }
+.d-pip-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.d-pip-bar {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  font: 700 9.5px/1 var(--os-mono);
+  color: var(--os-mute);
+}
+.d-pip-bar > i {
+  display: block;
+  height: 5px;
+  background: var(--os-volt);
+  border-radius: 2px;
+  transition: width 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.d-pip-bar.src > i {
+  background: #38bdf8;
+}
+.d-bracket-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 10px;
+}
+.d-b-pill {
+  padding: 4px 8px;
+  background: var(--os-chassis-2);
+  border: 1px solid var(--os-line);
+  border-radius: 3px;
+  font: 700 10.5px/1 var(--os-mono);
+  color: var(--os-mute);
+}
+.d-b-pill b {
+  color: var(--os-paper);
+  margin-left: 3px;
+}
+.d-b-pill.cedh b {
+  color: var(--os-red);
+}

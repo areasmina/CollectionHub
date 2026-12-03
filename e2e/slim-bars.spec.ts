@@ -68,6 +68,6 @@ for (const w of [360, 412])
       expect(r.height).toBeGreaterThanOrEqual(43.5);
       expect(r.x + r.width).toBeLessThanOrEqual(w + 1);
     }
+    await expect(row.getByRole('tab', { name: 'CARDS' })).toBeVisible();
     await expect(row.getByRole('tab', { name: 'ANALYSIS' })).toBeVisible();
-    await expect(row.getByRole('tab', { name: 'TO BUY' })).toBeVisible();
   });

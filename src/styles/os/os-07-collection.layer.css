@@ -264,3 +264,109 @@ html .coll .crow > .morebtn {
   display: grid !important;
   place-items: center !important;
 }
+
+/* ── Phase 4: Collection Analytics interactive metric bar, vertical mana curve & scrubbable worth line ── */
+.a-mode-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 6px 10px;
+  background: var(--os-chassis);
+  border: 1px solid var(--os-line);
+  border-radius: 4px;
+}
+.a-mode-lbl {
+  font: 700 10.5px/1 var(--os-mono);
+  letter-spacing: 0.1em;
+  color: var(--os-mute);
+}
+.a-mode-seg {
+  display: inline-flex;
+  border: 1px solid var(--os-line);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.a-mode-seg > button {
+  min-height: 30px;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  color: var(--os-mute);
+  font: 700 10.5px/1 var(--os-mono);
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+.a-mode-seg > button + button {
+  border-left: 1px solid var(--os-line);
+}
+.a-mode-seg > button.on {
+  background: var(--os-volt);
+  color: var(--os-ink);
+}
+html .apanel .afill {
+  transition: width 0.36s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.acurve {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+  align-items: end;
+  padding-top: 8px;
+}
+.acurve-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 2px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  color: var(--os-paper);
+}
+.acurve-col.on,
+.acurve-col:hover {
+  border-color: var(--os-volt);
+  background: rgba(255, 248, 36, 0.06);
+}
+.acurve-val {
+  font: 700 9.5px/1 var(--os-mono);
+  color: var(--os-mute);
+  min-height: 11px;
+  white-space: nowrap;
+}
+.acurve-col.on .acurve-val {
+  color: var(--os-volt);
+}
+.acurve-track {
+  width: 100%;
+  height: 76px;
+  display: flex;
+  align-items: flex-end;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.acurve-fill {
+  width: 100%;
+  background: linear-gradient(180deg, var(--os-volt), #38bdf8);
+  transition: height 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  border-radius: 2px 2px 0 0;
+}
+.acurve-lbl {
+  font: 700 10.5px/1 var(--os-mono);
+  color: var(--os-paper);
+}
+.ahover-line {
+  stroke: var(--os-volt);
+  stroke-width: 0.6;
+  stroke-dasharray: 2 2;
+}
+.ahover-dot {
+  fill: var(--os-volt);
+  stroke: var(--os-ink);
+  stroke-width: 0.6;
+}

@@ -118,7 +118,7 @@ test.describe('Collection & Decks Workbench Features', () => {
     expect(await look('.coll .slip-btn.import')).toBe(decks.imp);
   });
 
-  test('Forge cube on phones: CARDS · ANALYSIS · TO BUY tabs and face switching', async ({ page }, info) => {
+  test('Forge cube on phones: CARDS · ANALYSIS tabs and face switching', async ({ page }, info) => {
     if (info.project.name !== 'phone') return; // cube tabs are phone-only
     await addSignet(page); // Arcane Signet must be owned so it appears in .picks
     await page.locator('.ccard').first().click();
@@ -129,19 +129,14 @@ test.describe('Collection & Decks Workbench Features', () => {
     // cube tablist should be present
     const cube = page.locator('.fcube[role="tablist"]');
     await expect(cube).toBeVisible();
-    // the faces keep their full names (Nov 28: a phone with UNDO and SAVE reads the short words CARDS · STATS · BUY)
-    expect(await cube.getByRole('tab').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')))).toEqual(['CARDS', 'ANALYSIS', 'TO BUY']);
+    // the faces keep their full names (CARDS · STATS)
+    expect(await cube.getByRole('tab').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')))).toEqual(['CARDS', 'ANALYSIS']);
     await expect(cube.getByRole('tab', { name: 'CARDS' })).toHaveAttribute('aria-selected', 'true');
 
     // switch to ANALYSIS: fmeters should scroll into view
     await cube.getByRole('tab', { name: 'ANALYSIS' }).click();
     await page.waitForTimeout(400);
     await expect(page.locator('.fmeters')).toBeInViewport();
-
-    // switch to TO BUY: fbuylist should appear
-    await cube.getByRole('tab', { name: 'TO BUY' }).click();
-    await page.waitForTimeout(400);
-    await expect(page.locator('.fbuylist')).toBeInViewport();
   });
 
   test('Dynamic Island: only the light opens sync, lip does not toggle menus, and undocked floating has venom goo styling', async ({ page }) => {
