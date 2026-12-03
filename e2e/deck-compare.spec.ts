@@ -28,6 +28,7 @@ const addSecondDeck = async (page: Page) => {
 const openDecks = async (page: Page) => {
   await page.evaluate(() => localStorage.setItem('ch:tab', 'decks'));
   await page.reload();
+  await page.locator('.decksbar.os-chero').click();
   await expect(page.locator('.dlist')).toBeVisible();
 };
 

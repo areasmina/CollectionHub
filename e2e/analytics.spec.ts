@@ -5,6 +5,7 @@ import { fits, mockWorld, seed } from './mock';
 const open = async (page: import('@playwright/test').Page) => {
   await page.evaluate(() => localStorage.setItem('ch:tab', 'collection'));
   await page.reload();
+  await page.locator('.chead2.os-chero').click();
   await page.locator('.coll .ctab', { hasText: 'ANALYTICS' }).click();
   return page.locator('.apanel');
 };
