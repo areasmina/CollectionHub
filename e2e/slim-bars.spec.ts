@@ -38,7 +38,7 @@ test('The suggestions name themselves as your own cards', async ({ page }) => {
   await page.locator('.ccard').first().click();
   await page.locator('.dstrip .forge').click(); // the commander page opens the Forge
   const sugg = page.locator('.fsugg');
-  await expect(sugg).toBeVisible();
+  await expect(sugg).toHaveCount(1);
   if (await sugg.locator('.fgrab').isVisible()) await sugg.locator('.fgrab').click();
   await expect(sugg.locator('.fsugg-header')).toContainText(/SUGGESTIONS/);
   await expect(sugg.locator('.ftabs')).toHaveCount(0); // no ALL / OWNED / NOT OWNED any more

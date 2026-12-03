@@ -40,7 +40,7 @@ test('Commander page: hints read in full, FILTER is not cut, chips are one 44px 
   await closeOpts(page);
   const chips = page.getByRole('group', { name: 'Active filters' });
   await expect(chips.locator('.fchip')).toHaveText(['THEME LANDFALL ✕']);
-  const filter = page.locator('.lists > .onebar .ob-filter');
+  const filter = page.locator('.lists .onebar .ob-filter');
   await expect(filter).toHaveAccessibleName('Filter cards, 1 active');
   expect(await filter.evaluate((e) => e.scrollWidth <= e.clientWidth + 1), 'FILTER is cut').toBe(true);
 

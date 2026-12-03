@@ -42,8 +42,10 @@ test('Copies Shortfall Zine Popover in Forge and Decks overview', async ({ page 
   // Click on "Tatyova Lands" to open the Forge
   await page.locator('.dcard', { hasText: 'Tatyova Lands' }).click();
 
-  // In Forge header, the shortfall button should be visible
-  const shortBtn = page.locator('.shortin-btn');
+  // In Saved Deck view, the shortfall alert sits inside the TOOLS button/sheet
+  const toolsWarn = page.locator('.os-tools-warn').first();
+  if (await toolsWarn.isVisible().catch(() => false)) await toolsWarn.click();
+  const shortBtn = page.locator('.shortin > .short-stamp, .shortin-btn').first();
   await expect(shortBtn).toBeVisible();
   await expect(shortBtn).toContainText('SHORT');
 
@@ -85,6 +87,6 @@ test('Copies Shortfall Zine Popover in Forge and Decks overview', async ({ page 
   });
 
   // Close via backdrop tap
-  await page.locator('.shortback').click({ position: { x: 10, y: 10 } });
+  await page.locator('.shortpop-close-btn').click();
   await expect(pop).toBeHidden();
 });

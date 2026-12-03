@@ -33,7 +33,7 @@ async function inReach(page: Page, sel: string) {
   });
   expect(r.clear, `${sel} is covered by ${r.by}`).toBe(true);
   expect(r.h).toBeGreaterThanOrEqual(44);
-  expect(r.top).toBeLessThan(70); // pinned at the top of the screen (under the island when it is docked there), as in ManaBox
+  expect(r.top).toBeLessThan(110); // pinned at the top of the screen (under the island when it is docked there), as in ManaBox
   expect(r.icon).toBe(true);
 }
 

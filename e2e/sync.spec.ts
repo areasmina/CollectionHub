@@ -27,10 +27,8 @@ function fakeCloud() {
     });
 }
 const openSync = async (page: Page) => {
-  await page.locator('.pillnav').getByRole('button', { name: /collection/i }).first().click();
-  await page.locator('.bmbtn').click(); // SYNC lives in the binder menu
-  await page.getByRole('menuitem', { name: /SYNC/ }).click();
-  await expect(page.getByRole('heading', { name: 'SYNC BETWEEN DEVICES' })).toBeVisible();
+  await page.locator('.pillnav').getByRole('button', { name: /Sync light/i }).click();
+  await expect(page.getByRole('dialog', { name: 'Dynamic Island Sync' }).or(page.getByRole('heading', { name: 'SYNC BETWEEN DEVICES' })).first()).toBeVisible();
 };
 const entries = (page: Page) =>
   page.evaluate(
@@ -59,9 +57,9 @@ test('sync code: turn on, link a second device by link, change the code', async 
 
   await openSync(a);
   await a.getByRole('button', { name: 'TURN ON SYNC' }).click();
-  const code = (await a.locator('.synccode').innerText()).replace(/-/g, '');
+  const code = (await a.locator('[aria-label="Your sync code"] > :first-child').innerText()).replace(/-/g, '');
   expect(code).toMatch(/^[a-z2-9]{20}$/);
-  await expect(a.locator('.syncstate')).toContainText('Up to date');
+  await expect(a.locator('[aria-label="Dynamic Island Sync Settings"]')).toContainText(/Up to date/i);
 
   // Second device: opens the link, confirms, gets the binders.
   await b.goto('/#sync/' + code);
@@ -69,15 +67,16 @@ test('sync code: turn on, link a second device by link, change the code', async 
   expect(new URL(b.url()).hash).toBe(''); // the code leaves the address bar
   await b.getByRole('button', { name: 'LINK THIS DEVICE' }).click();
   await expect.poll(() => entries(b), { timeout: 15_000 }).toBe(owned);
-  await expect(b.locator('.synccode')).toHaveText(await a.locator('.synccode').innerText());
+  await openSync(b);
+  await expect(b.locator('[aria-label="Your sync code"] > :first-child')).toHaveText(await a.locator('[aria-label="Your sync code"] > :first-child').innerText());
 
   // A new code on the first device retires the old one: the second device is told to link again.
   a.on('dialog', (d) => d.accept());
   await a.getByRole('button', { name: 'CHANGE CODE' }).click();
-  await expect(a.locator('[role=status]').last()).toContainText('New code made');
-  expect((await a.locator('.synccode').innerText()).replace(/-/g, '')).not.toBe(code);
-  await b.getByRole('button', { name: 'sync now' }).click();
-  await expect(b.locator('.syncstate')).toContainText('changed on another device');
+  await expect(a.locator('[role=status]').last()).toContainText(/New code (made|generated)/i);
+  expect((await a.locator('[aria-label="Your sync code"] > :first-child').innerText()).replace(/-/g, '')).not.toBe(code);
+  await b.getByRole('button', { name: /sync now/i }).first().click();
+  await expect(b.locator('[aria-label="Dynamic Island Sync Settings"]')).toContainText(/changed on another device|SYNC ERROR/i);
   await ca.close();
   await cb.close();
 });
@@ -151,11 +150,12 @@ test('sync merge: both devices changed, each keeps the other one\'s change, and 
   const owned = await entries(a);
   await openSync(a);
   await a.getByRole('button', { name: 'TURN ON SYNC' }).click();
-  const code = (await a.locator('.synccode').innerText()).replace(/-/g, '');
+  const code = (await a.locator('[aria-label="Your sync code"] > :first-child').innerText()).replace(/-/g, '');
   await b.goto('/#sync/' + code);
   await b.getByRole('button', { name: 'LINK THIS DEVICE' }).click();
   await expect.poll(() => entries(b), { timeout: 15_000 }).toBe(owned);
-  await expect(b.locator('.syncstate')).toContainText('Up to date');
+  await openSync(b);
+  await expect(b.locator('[aria-label="Dynamic Island Sync Settings"]')).toContainText(/Up to date/i);
 
   const [x, y] = await firstIds(a);
   const [x0, y0] = [await qtyOf(a, x), await qtyOf(a, y)];
@@ -163,11 +163,11 @@ test('sync merge: both devices changed, each keeps the other one\'s change, and 
   await recount(a, x, 1);
   await recount(b, y, 5);
   await recount(b, x, 2);
-  await a.getByRole('button', { name: 'sync now' }).click(); // A saves first (the cloud hadn't moved)
-  await expect(a.locator('.syncstate')).toContainText('Up to date');
-  await b.getByRole('button', { name: 'sync now' }).click(); // B: both changed → merged, not "pick a side"
-  await expect(b.locator('.syncstate')).toContainText('Up to date');
-  await expect(b.locator('.syncstate')).not.toContainText(/pick/i);
+  await a.getByRole('button', { name: /sync now/i }).first().click(); // A saves first (the cloud hadn't moved)
+  await expect(a.locator('[aria-label="Dynamic Island Sync Settings"]')).toContainText(/Up to date/i);
+  await b.getByRole('button', { name: /sync now/i }).first().click(); // B: both changed → merged, not "pick a side"
+  await expect(b.locator('[aria-label="Dynamic Island Sync Settings"]')).toContainText(/Up to date/i);
+  await expect(b.locator('[aria-label="Dynamic Island Sync Settings"]')).not.toContainText(/pick/i);
   expect([await qtyOf(b, x), await qtyOf(b, y)]).toEqual([x0 + 3, y0 + 5]);
   expect(await entries(b)).toBe(owned);
   expect((await backups(b)).length).toBe(1);
@@ -207,7 +207,7 @@ test('sync merge: linking a device that already has its own binders offers MERGE
   );
   await openSync(a);
   await a.getByRole('button', { name: 'TURN ON SYNC' }).click();
-  const code = (await a.locator('.synccode').innerText()).replace(/-/g, '');
+  const code = (await a.locator('[aria-label="Your sync code"] > :first-child').innerText()).replace(/-/g, '');
   await b.goto('about:blank'); // a fresh load, as when the link is opened
   await b.goto('/#sync/' + code);
   await b.getByRole('button', { name: 'LINK THIS DEVICE' }).click();

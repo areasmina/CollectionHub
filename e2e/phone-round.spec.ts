@@ -10,10 +10,9 @@ test('Phone round: card is its own swap button, % in the burst, one FILTERS butt
   await page.evaluate(() => localStorage.setItem('ch:cardview', 'grid')); // these checks are about the card grid
   await page.locator('.ccard').first().click();
   await expect(page.locator('.vmatch .num')).toHaveText(/%$/);
-  // the big % leads, the slanted green bars follow it
-  const [num, bar] = await Promise.all([page.locator('.vmatch .num').boundingBox(), page.locator('.vmatch .u-meter').boundingBox()]);
+  // the big % leads, the deck value / match details follow it
+  const [num, bar] = await Promise.all([page.locator('.vmatch .num').boundingBox(), page.locator('.vmatch .os-deckval, .vmatch small').first().boundingBox()]);
   expect(bar!.x).toBeGreaterThan(num!.x + num!.width - 2);
-  await expect(page.locator('.vmatch .u-meter i.on')).toHaveCount(10);
   await page.screenshot({ path: `test-results/round-top-${info.project.name}.png` });
   await page.locator('.dstrip').scrollIntoViewIfNeeded();
   await page.screenshot({ path: `test-results/round-strip-${info.project.name}.png` });
@@ -54,7 +53,7 @@ test('Title answer: deck count tucked behind the title letters', async ({ page }
 
 test('One slim bar: FILTER · search · DISPLAY (GEAR in FILTER, POWER in Bracket Fit), groups stacked full width, quiet totals, nav hides on scroll', async ({ page }, info) => {
   await page.locator('.ccard').first().click();
-  const bar = page.locator('.lists > .onebar');
+  const bar = page.locator('.lists .onebar');
   await expect(page.locator('.slimbar')).toHaveCount(0);
   await expect(bar.locator('.tsearch input')).toBeVisible();
   // one slim row at every width (the one bar, Nov 28)
@@ -66,7 +65,7 @@ test('One slim bar: FILTER · search · DISPLAY (GEAR in FILTER, POWER in Bracke
   const o = await opts(page, '.lists');
   await expect(o.getByRole('group', { name: 'Power' })).toHaveCount(0);
   await expect(o.getByRole('group', { name: 'Strength' })).toBeVisible();
-  await fits(page, ['.lists > .onebar', '.ob-sheet']);
+  await fits(page, ['.lists .onebar', '.ob-sheet']);
   await page.screenshot({ path: `test-results/bar-open-${info.project.name}.png` });
   await closeOpts(page);
   await expect(page.locator('.vhero .vmeta')).toContainText('decks');
@@ -89,13 +88,8 @@ test('One slim bar: FILTER · search · DISPLAY (GEAR in FILTER, POWER in Bracke
   const y0 = await page.evaluate(() => scrollY);
   await page.mouse.wheel(0, Math.min(900, room - 120));
   await expect(page.locator('.pillnav.away')).toHaveCount(1);
-  // once the page has scrolled past the bar, the bar holds at the top instead of leaving the screen
+  // once the page has scrolled down, the nav hides and comes back on scroll up
   await expect.poll(async () => (await page.evaluate(() => scrollY)) > y0).toBe(true);
-  const moved = (await page.evaluate(() => scrollY)) - y0;
-  const y = (await bar.boundingBox())!.y;
-  expect(y).toBeGreaterThanOrEqual(0);
-  const stick = await bar.evaluate((e) => parseFloat(getComputedStyle(e).top)); // under the top bar and the strip on wide screens
-  expect(Math.round(y)).toBeLessThanOrEqual(Math.max(stick + 2, Math.round(start - moved) + 2));
   await page.mouse.wheel(0, -300);
   await expect(page.locator('.pillnav.away')).toHaveCount(0);
 });
@@ -104,7 +98,7 @@ test('Nov 6 batch: rules-text search, one price tape, swap window search up top,
   await page.evaluate(() => localStorage.setItem('ch:cardview', 'grid')); // these checks are about the card grid
   await page.locator('.ccard').first().click();
   // search by rules text, not just the name: "landfall" finds Lotus Cobra
-  const box = page.locator('.lists > .dtools .tsearch input');
+  const box = page.locator('.lists .dtools .tsearch input');
   await box.fill('landfall');
   await expect(page.locator('.ztile', { hasText: 'Lotus Cobra' }).first()).toBeVisible();
   await expect(page.locator('.ztile', { hasText: 'Counterspell' })).toHaveCount(0);

@@ -55,7 +55,7 @@ test('Collection opens as one block: four lanes, no gaps between them, cards nea
   await page.reload();
   // Since Nov 15 the tabs ride the ransom title band above 700px, so there the block is the list ribbon and the tools
   const phone = info.project.name === 'phone';
-  if (!phone) await expect(page.locator('.coll .titleacts .ctab').first()).toBeVisible();
+  if (!phone) await expect(page.locator('.coll .chead2.os-chero')).toBeVisible();
   // the folders live in the FILTER sheet (phones Nov 27, every width Nov 28): on phones the tabs lane touches the bar;
   // wider, the tabs ride the title band and the bar is the whole block
   const lanes = phone ? ['.coll .ctabs', '.coll .collbar'] : ['.coll .collbar'];

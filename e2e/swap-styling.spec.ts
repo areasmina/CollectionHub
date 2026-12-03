@@ -21,8 +21,8 @@ test('Swap window: dark neo-brutalist styling, clean composition, refined undo b
 
   // Check background color of the swapnote modal (should be dark carbon, not white)
   const bg = await note.evaluate((el) => window.getComputedStyle(el).backgroundColor);
-  // #141418 corresponds to rgb(20, 20, 24)
-  expect(bg).toMatch(/rgb\(20,\s*20,\s*24\)|rgba\(20,\s*20,\s*24/);
+  // #0e0e12 or #141418 dark carbon
+  expect(bg).toMatch(/rgb\((14,\s*14,\s*18|20,\s*20,\s*24)\)|rgba\((14,\s*14,\s*18|20,\s*20,\s*24)/);
 
   // Check suggestion item exists and has clean dark styling
   const pickItem = note.locator('.picks button', { hasText: 'Arcane Signet' }).first();

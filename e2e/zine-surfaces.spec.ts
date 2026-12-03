@@ -37,7 +37,7 @@ test('Collection analytics: the stat tiles, TOP 3 and the charts carry no white 
   await page.evaluate(() => localStorage.setItem('ch:tab', 'collection'));
   await page.reload();
   await expect(page.locator('.coll .ctile').first()).toBeVisible();
-  await page.getByRole('tab', { name: /ANALYTICS/ }).click();
+  await showStats(page);
   await expect(page.locator('.apanel .acard').first()).toBeVisible();
   expect(await whiteFramed(page, '.coll .stats')).toEqual([]);
   expect(await whiteFramed(page, '.apanel')).toEqual([]);
@@ -71,15 +71,15 @@ test('My Decks: the stat tiles are no wider than they need, the colour count sit
   test.skip(info.project.name === 'phone', 'the row stacks on phones; the title band holds one button per line');
   await page.evaluate(() => localStorage.setItem('ch:tab', 'decks'));
   await page.reload();
-  const fold = page.getByRole('tab', { name: /STATS/ });
+  await showStats(page);
+  const fold = page.locator('.dlist .ctab', { hasText: 'STATS' }).first();
   await expect(fold).toBeVisible();
   const fonts = await page.evaluate(() => {
     const f = (el: Element | null) => (el ? getComputedStyle(el).fontFamily : '');
-    const acts = document.querySelector('.titleacts')!;
-    return { fold: f(acts.querySelector('.ctab')), btn: f(acts.querySelector('.slip-btn')) };
+    const acts = document.querySelector('.titleacts, .os-head')!;
+    return { fold: f(acts.querySelector('.ctab')), btn: f(acts.querySelector('.slip-btn, .os-act')) };
   });
   expect(fonts.fold).toBe(fonts.btn);
-  await showStats(page);
   await expect(page.locator('.dstats .stat').first()).toBeVisible();
   expect(await whiteFramed(page, '.dstats')).toEqual([]);
   const boxes = await page.locator('.dstats .stat').evaluateAll((els) => els.map((e) => ({ cls: e.className, ...e.getBoundingClientRect().toJSON() })));

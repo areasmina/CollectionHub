@@ -138,6 +138,10 @@ export const closeOpts = async (page: Page) => {
 
 /** Opens Collection's import pop-up (IMPORT on the appraisal slip; it opens by itself on an empty binder) and returns it. */
 export const openImport = async (page: Page) => {
+  const toggle = page.locator('.coll .chead2.os-chero').first();
+  if (await toggle.isVisible().catch(() => false)) {
+    if ((await toggle.getAttribute('aria-expanded')) === 'false') await toggle.click();
+  }
   const pop = page.locator('.importbox-pop');
   await page.locator('.slip-btn.import').waitFor();
   if (!(await pop.isVisible())) await page.locator('.slip-btn.import').click();

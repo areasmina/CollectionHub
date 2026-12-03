@@ -235,8 +235,10 @@ html .u-sheet .seg > button {
 
 /* ── Sticky Search Toolbars: dock flush near top edge without drop shadow or dark outer band ── */
 html .dtools.tbar,
+html .os-onebar-wrap,
 html .decktoolbar,
 html .ctools {
+  position: sticky !important;
   top: 6px !important;
   z-index: 25 !important;
   box-shadow: none !important;

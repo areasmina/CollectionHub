@@ -33,10 +33,10 @@ test('Commander page: opens as a grid; DISPLAY names the view and size and chang
   await page.locator('.ccard').first().click();
   await expect(page.locator('ul.zgrid').first()).toBeVisible();
   await expect(page.locator('ul.zlist')).toHaveCount(0);
-  await reachable(page, '.dpage .lists > .onebar .ob-display', phone);
-  const disp = page.locator('.dpage .lists > .onebar .ob-display');
+  await reachable(page, '.dpage .lists .onebar .ob-display', phone);
+  const disp = page.locator('.dpage .lists .onebar .ob-display');
   await expect(disp).toContainText('GRID · M');
-  await fits(page, ['.dpage .lists > .onebar', '.dpage .lists > .onebar input']);
+  await fits(page, ['.dpage .lists .onebar', '.dpage .lists .onebar input']);
   // size: on phones M = 3 across (ManaBox), L = 2, S = 4
   if (phone) expect(await cols(page, 'ul.zgrid')).toBe(3);
   await pick(page, 'Card size', 'L');
@@ -45,10 +45,10 @@ test('Commander page: opens as a grid; DISPLAY names the view and size and chang
   await pick(page, 'Card size', 'S');
   if (phone) expect(await cols(page, 'ul.zgrid')).toBe(4);
   // the views, remembered on this device
-  await pick(page, 'View', /LIST/);
+  await pick(page, 'View', /TEXT|LIST/);
   await expect(page.locator('ul.zlist:not(.zcompact)').first()).toBeVisible();
   await expect(disp).toContainText('LIST');
-  await pick(page, 'View', /COMPACT/);
+  await pick(page, 'View', /TABLE|COMPACT/);
   await expect(page.locator('ul.zcompact').first()).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('ch:cardview'))).toBe('compact');
   await pick(page, 'View', /GRID/);
@@ -62,8 +62,8 @@ test('Saved deck (Forge): opens as a grid; DISPLAY on the bar changes the view',
   await page.reload();
   await page.locator('.dcard').first().click();
   await expect(page.locator('ul.zgrid').first()).toBeVisible();
-  await reachable(page, '.lists > .onebar .ob-display', phone);
-  await pick(page, 'View', /LIST/);
+  await reachable(page, '.lists .onebar .ob-display', phone);
+  await pick(page, 'View', /TEXT|LIST/);
   await expect(page.locator('ul.zlist:not(.zcompact)').first()).toBeVisible();
   await page.screenshot({ path: `test-results/view-on-bar-deck-${info.project.name}.png` });
 });
@@ -134,8 +134,8 @@ for (const w of [320, 360]) {
     await page.setViewportSize({ width: w, height: 640 });
     await page.locator('.ccard').first().click();
     await expect(page.locator('ul.zgrid').first()).toBeVisible();
-    await reachable(page, '.dpage .lists > .onebar > *', true);
-    await fits(page, ['.dpage .lists > .onebar', '.dpage .lists > .onebar input']);
+    await reachable(page, '.dpage .lists .onebar > *', true);
+    await fits(page, ['.dpage .lists .onebar', '.dpage .lists .onebar input']);
     await page.evaluate(() => localStorage.setItem('ch:tab', 'collection'));
     await page.reload();
     await expect(page.locator('.cgrid2').first()).toBeVisible();
