@@ -110,40 +110,6 @@ export function DeckBar({
         search={<SearchBox q={q} setQ={setQ} placeholder="search_" ariaLabel="Search this deck" after={onMine ? <Scope onMine={() => onMine(q)} /> : undefined} />}
         display={<DisplayBtn now={view === 'grid' || view === 'stacks' ? `${view.toUpperCase()} · ${zoom.toUpperCase()}` : view.toUpperCase()} open={open === 'display'} onClick={() => setOpen('display')} changed={changed || undefined} />}
       />
-      <div className="os-arch-strip" role="region" aria-label="View, group and sort controls">
-        <label className="os-arch-ctl">
-          <span>VIEW AS</span>
-          <select value={view} onChange={(e) => (haptic('select'), setView(e.target.value as DeckView))} aria-label="View as">
-            {VIEWS.map(([v, lbl]) => (
-              <option key={v} value={v}>
-                {lbl}
-              </option>
-            ))}
-          </select>
-        </label>
-        {group && (
-          <label className="os-arch-ctl">
-            <span>GROUP BY</span>
-            <select value={group.value} onChange={(e) => (haptic('select'), group.set(e.target.value as never))} aria-label="Group by">
-              {group.options.map(([v, lbl]) => (
-                <option key={v} value={v}>
-                  {lbl}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        <label className="os-arch-ctl">
-          <span>SORT BY</span>
-          <select value={sort.value} onChange={(e) => (haptic('select'), sort.set(e.target.value as never))} aria-label="Sort by">
-            {sort.options.map(([v, lbl]) => (
-              <option key={v} value={v}>
-                {lbl}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
       {onMine && q.trim().length >= 2 && (
         <button type="button" className="os-unified-add" onClick={() => (haptic('open'), onMine(q))}>
           <span>NOT IN DECK?</span> <b>+ SEARCH &ldquo;{q.trim()}&rdquo; IN MY BINDER →</b>
