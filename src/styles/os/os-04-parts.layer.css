@@ -72,6 +72,12 @@ html .u-meter.os-dots[data-tone='deck'] > i:nth-child(10).on { background: #6b14
 html .cgrid[data-zoom='s'] .u-meter.os-dots { --os-dot: 5px; --os-dot-gap: 2px; }
 
 /* ── 2. The One Bar: a chassis box with a hairline, two mono buttons and a mono query ── */
+html main.dpage .deckgrid,
+html main.dpage .deckgrid > .lists {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
 html .dtools.tbar.onebar {
   background: var(--os-chassis) !important;
   border: 1px solid var(--os-line) !important;
@@ -84,6 +90,7 @@ html .dtools.tbar.onebar {
   max-width: 100% !important;
   min-width: 0 !important;
   box-sizing: border-box !important;
+  overflow: hidden !important;
 }
 html .dtools.tbar.onebar > :is(.ob-filter, .ob-display) {
   min-height: 44px !important;
@@ -132,7 +139,8 @@ html .dtools.tbar.onebar > .tsearch {
   min-height: 44px !important;
   flex: 1 1 0 !important;
   min-width: 0 !important;
-  width: 100% !important;
+  width: auto !important;
+  overflow: hidden !important;
 }
 html .dtools.tbar.onebar > .tsearch input {
   font: 400 11.5px var(--os-mono) !important;
@@ -141,7 +149,7 @@ html .dtools.tbar.onebar > .tsearch input {
   background: transparent !important;
   flex: 1 1 0 !important;
   min-width: 0 !important;
-  width: 100% !important;
+  width: auto !important;
 }
 html .dtools.tbar.onebar > .tsearch input::placeholder { color: var(--os-mute) !important; text-transform: uppercase; opacity: 1; }
 /* active filter chips under the bar: volt outline, mono, a ✕ to drop them (the mockup's chip.on) */
