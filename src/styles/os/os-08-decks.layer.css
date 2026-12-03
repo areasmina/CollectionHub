@@ -35,8 +35,8 @@ html .dgrid > .dtile > .dlight > i {
   height: 10px !important;
   border-radius: 50% !important;
 }
-html .dgrid > .dtile:hover .cinfo { border-color: var(--os-paper) !important; border-left-color: var(--dc, var(--os-paper)) !important; }
-html .dgrid > .dtile.off .cinfo { border-left-color: var(--os-line) !important; }
+html .dgrid > .dtile:hover .cinfo,
+html .dgrid > .dtile[data-peek='true'] .cinfo { border-color: rgba(255, 255, 255, 0.22) !important; }
 html .dgrid > .dtile .cinfo .nm b {
   font: 700 14px/1.2 var(--os-ui) !important; letter-spacing: 0.02em !important; text-transform: uppercase;
   color: var(--os-paper) !important;
@@ -75,11 +75,11 @@ html .dgrid > .dtile > .dlight {
 html .dgrid > .dtile .cinfo {
   position: relative !important;
   margin-top: 6px !important;
-  padding: 6px 8px 7px !important;
+  padding: 8px 9px !important;
   display: flex !important;
   flex-direction: column !important;
   justify-content: flex-start !important;
-  gap: 5px !important;
+  gap: 6px !important;
   min-height: 0 !important;
   text-align: left !important;
   background: #0e0e11 !important;
@@ -91,14 +91,14 @@ html .dgrid > .dtile .cinfo {
 html .dgrid > .dtile .cinfo-head {
   display: flex !important;
   align-items: center !important;
-  gap: 6px !important;
+  gap: 7px !important;
   padding: 0 !important;
   min-width: 0 !important;
 }
 html .dgrid > .dtile .cinfo-pill {
-  width: 8px !important;
-  height: 8px !important;
-  border-radius: 50% !important;
+  width: 3px !important;
+  height: 13px !important;
+  border-radius: 2px !important;
   flex: 0 0 auto !important;
   background: var(--dc, var(--os-line)) !important;
   box-shadow: 0 0 8px var(--dc, transparent) !important;
@@ -118,7 +118,7 @@ html .dgrid > .dtile .cinfo .nm b {
   overflow: hidden !important;
   text-overflow: ellipsis !important;
   font-size: 12px !important;
-  line-height: 1.2 !important;
+  line-height: 1.15 !important;
 }
 html .dgrid > .dtile .cinfo .cmatch {
   display: flex !important;
@@ -141,21 +141,17 @@ html .dgrid > .dtile .cinfo-edge > i {
   transition: width 0.3s ease;
 }
 html .dgrid > .dtile[data-peek='true'] .cinfo-more {
-  max-height: 240px !important;
+  max-height: none !important;
+  overflow: visible !important;
   opacity: 1 !important;
-  padding: 6px 0 0 !important;
-  margin-top: 2px !important;
-  border-top: 1px dashed var(--os-line);
-}
-html .dgrid > .dtile[data-peek='true'] .cinfo-more,
-html .dgrid > .dtile .cinfo-more {
-  text-align: left !important;
-}
-html .dgrid > .dtile[data-peek='true'] .cinfo-more {
   display: grid !important;
   gap: 6px !important;
-  padding-top: 6px !important;
-  border-top: 1px dashed var(--os-line);
+  padding: 7px 0 2px !important;
+  margin-top: 2px !important;
+  border-top: 1px dashed rgba(255, 255, 255, 0.12) !important;
+}
+html .dgrid > .dtile .cinfo-more {
+  text-align: left !important;
 }
 html .dgrid > .dtile .cinfo-more .dtags {
   display: flex !important;
