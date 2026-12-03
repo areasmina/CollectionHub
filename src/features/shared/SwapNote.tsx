@@ -207,7 +207,7 @@ export function SwapNote({
           <small className="slot-role-tag">{look ? `↔ instead of ${now}` : replaced ? `EDHREC’s card for this slot` : 'why it’s in the deck'}</small>
           {whyCard && (
             // kept in place while a suggestion is previewed, so the drop target doesn't change size mid-drag
-            <div style={look ? { visibility: 'hidden' } : undefined}>
+            <div style={look ? { opacity: 0.35, transition: 'opacity 0.15s ease' } : { transition: 'opacity 0.15s ease' }}>
               <WhyCard why={whyCard} />
             </div>
           )}
