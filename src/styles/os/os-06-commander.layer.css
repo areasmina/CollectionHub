@@ -184,6 +184,32 @@ html main.dpage .vhero .vtile.f-over > summary {
   border-top-color: var(--os-red) !important;
 }
 
+/* ── Mobile .vhero.dhero: keep Commander Card + Ransom Title at the TOP, Meta below (matching CommanderHero) ── */
+@media (max-width: 700px) {
+  html main.dpage .vhero.dhero .vcard {
+    grid-row: 1 !important;
+    grid-column: 1 !important;
+  }
+  html main.dpage .vhero.dhero .vname {
+    grid-row: 1 !important;
+    grid-column: 2 !important;
+    align-self: center !important;
+  }
+  html main.dpage .vhero.dhero .vmeta {
+    grid-row: 2 !important;
+    grid-column: 1 / -1 !important;
+    margin-top: 8px !important;
+  }
+  html main.dpage .vhero.dhero .vmatch {
+    grid-row: 3 !important;
+    grid-column: 1 / -1 !important;
+  }
+  html main.dpage .vhero.dhero .vtiles {
+    grid-row: 4 !important;
+    grid-column: 1 / -1 !important;
+  }
+}
+
 /* ── Mobile .morebtn (⋮): match desktop's clean dark pill centered vertically on the right edge ── */
 @media (max-width: 700px) {
   html .zgrid .ztile .morebtn,

@@ -492,7 +492,6 @@ export function DeckView({
                 <h1 aria-label={deck.name} {...heroPress}>
                   <Ransom text={deck.name.replace(/_+/g, ' ').trim().toUpperCase().slice(0, 48)} size={narrow ? (deck.name.length > 16 ? 22 : 28) : deck.name.length > 28 ? 34 : 46} seed={33} room={narrow && cmdr?.img ? heroRoom() : undefined} />
                 </h1>
-                <DeckLight deck={deck} />
               </div>
               <div className="vmeta" onClick={(e) => e.stopPropagation()}>
                 <Pips ci={ci} size={20} />
@@ -501,12 +500,17 @@ export function DeckView({
                 {!hydrating && <span>{st.lands} lands</span>}
                 {!hydrating && st.avgMv > 0 && <span>avg MV {st.avgMv.toFixed(2)}</span>}
                 <BracketStat call={call} cedh={deck.source === 'cedh'} />
+                <DeckLight deck={deck} />
                 {deck.commander && <OutsideLinks commander={deck.commander} edhrecPath={`commanders/${slug(deck.commander)}`} />}
               </div>
               <div className="vmatch" aria-label={`${sum.pct}% match: you own ${sum.owned} of ${sum.total} cards in ${s.binderName}`}>
                 <b className="num">{sum.pct}%</b>
                 <span className="vbar">
-                  <Meter pct={sum.pct} label={`Collection match ${sum.pct}%`} />
+                  {pricesIn && deckCost > 0 && (
+                    <span className="os-mono os-money os-deckval" title={`${PRICE_METHOD} ${fetchedNote(deck.cards.map((c) => cardOf(c.name)?.priceAt ?? cardOf(c.name)?.at))}`}>
+                      DECK ≈{cad(deckCost)}
+                    </span>
+                  )}
                   <small>
                     collection match · you own {sum.owned} of {sum.total}
                     {sum.other > 0 ? ` · ${sum.other} in ${s.otherName}` : ''}
