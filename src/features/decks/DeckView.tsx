@@ -21,6 +21,7 @@ import { DeckQuickAdd } from './DeckQuickAdd';
 import { DeckMaybeboard } from './DeckMaybeboard';
 import { KeybindsModal } from './KeybindsModal';
 import { DeckSettingsModal } from './DeckSettingsModal';
+import { DeckPackagesModal } from './DeckPackagesModal';
 import { deckShareOf } from '../../lib/deckshare';
 import { analysis, bracketOf, deckStats, GROUPS, groupOf, isLand, refShapeOf, roleOf, type RefShape } from '../../lib/deckstats';
 import { BRACKETS, pagePath, showPage, type CardFilter, type EdhPage } from '../../lib/edhrec';
@@ -78,6 +79,9 @@ export function DeckView({
   const [historyOpen, setHistoryOpen] = useState(false);
   const [keybindsOpen, setKeybindsOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [packagesOpen, setPackagesOpen] = useState(false);
+  const [mvFilter, setMvFilter] = useState<number | null>(null);
+  const [selected, setSelected] = useState<Set<string>>(() => new Set());
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
@@ -85,11 +89,16 @@ export function DeckView({
       if (e.key === '?' && !e.ctrlKey && !e.metaKey) {
         e.preventDefault();
         setKeybindsOpen((o) => !o);
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') {
+        e.preventDefault();
+        setSelected(new Set(deck.cards.filter((c) => c.name !== deck.commander).map((c) => c.name)));
+      } else if (e.key === 'Escape' && selected.size > 0) {
+        setSelected(new Set());
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  }, [deck.cards, deck.commander, selected.size]);
   const siblings = useLiveQuery(() => db.decks.where('profile').equals(s.profile).toArray(), [s.profile]) ?? [deck];
   const sum = { ...summarize(deck.cards.map((c) => c.name), s.mine, s.other), ...deckShareOf(siblings, deck.id, s.mine) };
   const takenOthers = takenBy(siblings.filter((d) => d.id !== deck.id), s.mine);
@@ -331,6 +340,7 @@ export function DeckView({
     if (!card) return 'Other';
     if (isLand(card.type)) return 'Lands';
     if (grouping === 'role') {
+      if (c.category) return c.category;
       const r = roleOf({ ...card, name: c.name });
       if (r.includes('ramp')) return 'Ramp';
       if (r.includes('draw')) return 'Card Draw';
@@ -384,7 +394,20 @@ export function DeckView({
                   ? ['Owned', `In ${s.otherName}`, 'Missing']
                   : ['All cards']);
   const sections = new Map<string, DeckCard[]>(order.map((k) => [k, []]));
-  const shown = searchByText(deck.cards.filter((c) => shows(show, owned(c.name)) && onlyOk(only, { gc: !!gc?.has(norm(c.name)), cad: toCad(cardFor(c)?.usd) })), q, (c) => ({ name: c.name, type: cardOf(c.name)?.type, text: cardOf(c.name)?.text }));
+  const shown = searchByText(
+    deck.cards.filter((c) => {
+      if (!shows(show, owned(c.name)) || !onlyOk(only, { gc: !!gc?.has(norm(c.name)), cad: toCad(cardFor(c)?.usd) })) return false;
+      if (mvFilter !== null) {
+        const card = cardOf(c.name);
+        if (!card || isLand(card.type)) return false;
+        const mv = Math.min(7, Math.round(card.cmc ?? 0));
+        if (mv !== mvFilter) return false;
+      }
+      return true;
+    }),
+    q,
+    (c) => ({ name: c.name, type: cardOf(c.name)?.type, text: cardOf(c.name)?.text }),
+  );
   const sorted = sortBy(shown, sort, (c) => {
     const card = cardOf(c.name);
     return {
@@ -440,6 +463,7 @@ export function DeckView({
           },
         ]
       : []),
+    { key: 'packages', label: 'CARD PACKAGES', desc: 'Save & drop reusable Ramp, Draw or Removal packages into any deck', onOpen: () => setPackagesOpen(true) },
     { key: 'keybinds', label: 'KEYBINDS', desc: 'Keyboard shortcuts for faster deckbuilding (?)', onOpen: () => setKeybindsOpen(true) },
     ...(deck.id ? [{ key: 'settings', label: 'DECK SETTINGS', desc: 'Rename, Theorycrafted toggle, copy reservation & delete', onOpen: () => setSettingsOpen(true) }] : []),
   ];
@@ -665,12 +689,109 @@ export function DeckView({
         {deckMenu && <DeckMenu deck={deck} at={deckMenu} onClose={() => setDeckMenu(null)} onDeleted={onBack} onOpen={onOpen} onHistory={() => setHistoryOpen(true)} />}
         {historyOpen && deck.id && <HistoryDrawer deck={deck} onClose={() => setHistoryOpen(false)} />}
         {keybindsOpen && <KeybindsModal onClose={() => setKeybindsOpen(false)} />}
+        {selected.size > 0 && deck.id && (
+          <div className="os-bulkbar" role="region" aria-label="Bulk card actions">
+            <span className="os-bulk-cnt">{selected.size} SELECTED</span>
+            <button
+              type="button"
+              className="u-btn ghost"
+              onClick={async () => {
+                const cat = prompt('Custom category name (e.g. Sac Outlet, Wincon, Combo):')?.trim();
+                if (!cat) return;
+                const prev = deck.cards;
+                const next = deck.cards.map((c) => (selected.has(c.name) ? { ...c, category: cat } : c));
+                await db.decks.update(deck.id!, { cards: next, updated: Date.now() });
+                setSelected(new Set());
+                setToast({
+                  text: `Tagged ${selected.size} cards as "${cat}"`,
+                  undo: async () => void (await db.decks.update(deck.id!, { cards: prev, updated: Date.now() })),
+                });
+              }}
+            >
+              SET CATEGORY
+            </button>
+            <button
+              type="button"
+              className="u-btn ghost"
+              onClick={async () => {
+                const prev = deck.cards;
+                const next = deck.cards.map((c) => (selected.has(c.name) ? { ...c, foil: !c.foil } : c));
+                await db.decks.update(deck.id!, { cards: next, updated: Date.now() });
+                setSelected(new Set());
+                setToast({
+                  text: `Toggled foil on ${selected.size} cards`,
+                  undo: async () => void (await db.decks.update(deck.id!, { cards: prev, updated: Date.now() })),
+                });
+              }}
+            >
+              TOGGLE FOIL
+            </button>
+            <button
+              type="button"
+              className="u-btn ghost"
+              onClick={async () => {
+                const prev = deck.cards;
+                const prevMb = deck.maybeboard ?? [];
+                const moved = deck.cards.filter((c) => selected.has(c.name));
+                const next = deck.cards.filter((c) => !selected.has(c.name));
+                await db.decks.update(deck.id!, { cards: next, maybeboard: [...prevMb, ...moved], updated: Date.now() });
+                setSelected(new Set());
+                setToast({
+                  text: `Moved ${moved.length} cards to Considering`,
+                  undo: async () => void (await db.decks.update(deck.id!, { cards: prev, maybeboard: prevMb, updated: Date.now() })),
+                });
+              }}
+            >
+              → CONSIDERING
+            </button>
+            <button
+              type="button"
+              className="u-btn ghost os-ds-del"
+              onClick={async () => {
+                const prev = deck.cards;
+                const next = deck.cards.filter((c) => !selected.has(c.name));
+                await db.decks.update(deck.id!, { cards: next, updated: Date.now() });
+                setSelected(new Set());
+                setToast({
+                  text: `Removed ${selected.size} cards`,
+                  undo: async () => void (await db.decks.update(deck.id!, { cards: prev, updated: Date.now() })),
+                });
+              }}
+            >
+              REMOVE
+            </button>
+            <button type="button" className="u-btn ghost" onClick={() => setSelected(new Set())}>
+              ✕
+            </button>
+          </div>
+        )}
         {settingsOpen && deck.id && (
           <DeckSettingsModal
             deck={deck}
             onClose={() => setSettingsOpen(false)}
             onDeleted={onBack}
             onToast={(text) => setToast({ text })}
+          />
+        )}
+        {packagesOpen && deck.id && (
+          <DeckPackagesModal
+            roleBuckets={[...sections.entries()]
+              .filter(([k, list]) => k !== 'Commander' && list.length >= 2)
+              .slice(0, 6)
+              .map(([label, list]) => ({ label, cards: list.map((c) => c.name) }))}
+            onApply={async (pkg) => {
+              const existing = new Set(deck.cards.map((c) => norm(c.name)));
+              const toAdd = pkg.cards.filter((n) => !existing.has(norm(n)));
+              if (!toAdd.length) return setToast({ text: `All cards in "${pkg.name}" are already in this deck` });
+              const prev = deck.cards;
+              const next = [...deck.cards, ...toAdd.map((name) => ({ name, qty: 1 }))];
+              await db.decks.update(deck.id!, { cards: next, updated: Date.now() });
+              setToast({
+                text: `Added ${toAdd.length} cards from "${pkg.name}"`,
+                undo: async () => void (await db.decks.update(deck.id!, { cards: prev, updated: Date.now() })),
+              });
+            }}
+            onClose={() => setPackagesOpen(false)}
           />
         )}
 
@@ -713,6 +834,8 @@ export function DeckView({
                   onToggleExpand={toggleAn}
                   names={deck.cards.map((c) => c.name)}
                   isOwned={(n) => statusOf(n, s.mine) === 'owned'}
+                  activeMv={mvFilter}
+                  onPickMv={setMvFilter}
                 />
               }
             />
@@ -762,7 +885,7 @@ export function DeckView({
                       </summary>
 
                       <ul className={view === 'stacks' ? 'zgrid zstacks' : view === 'grid' ? 'zgrid' : view === 'compact' ? 'zlist zcompact' : 'zlist'} data-zoom={view === 'grid' || view === 'stacks' ? zoom : undefined}>
-                        {cs.map((c) => (
+                        {cs.map((c, idx) => (
                           <Item
                             key={c.name}
                             name={c.name}
@@ -793,6 +916,16 @@ export function DeckView({
                                 onPin={deck.commander ? (side) => (void pinCard(s.profile, deck.commander!, c.name, side), setSwapFor(null)) : undefined}
                                 deck={deck.cards.map((x) => x.name)}
                                 bracket={call.bracket}
+                                onPrev={
+                                  idx > 0
+                                    ? () => setSwapFor(cs[idx - 1].name)
+                                    : undefined
+                                }
+                                onNext={
+                                  idx < cs.length - 1
+                                    ? () => setSwapFor(cs[idx + 1].name)
+                                    : undefined
+                                }
                                 onClose={() => setSwapFor(null)}
                               />
                             )}

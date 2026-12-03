@@ -136,18 +136,36 @@ export function PickCommander({ deck, cardOf }: { deck: Deck; cardOf: (name: str
   );
 }
 
-/** Mana curve: non-land cards by mana value (7 = 7+). */
-export function Curve({ curve }: { curve: number[] }) {
+/** Mana curve: non-land cards by mana value (7 = 7+). Click a bar to filter the deck list to that MV. */
+export function Curve({
+  curve,
+  activeMv,
+  onPickMv,
+}: {
+  curve: number[];
+  activeMv?: number | null;
+  onPickMv?: (mv: number | null) => void;
+}) {
   const max = Math.max(1, ...curve);
   return (
-    <div className="curve" role="img" aria-label={`Mana curve: ${curve.map((n, i) => `${n} at ${i === 7 ? '7 or more' : i}`).join(', ')}`}>
-      {curve.map((n, i) => (
-        <span key={i} className="col">
-          <span className="n">{n || ''}</span>
-          <span className="bar" style={{ height: `${(n / max) * 100}%` }} />
-          <span className="mv">{i === 7 ? '7+' : i}</span>
-        </span>
-      ))}
+    <div className="curve" role="group" aria-label={`Mana curve: ${curve.map((n, i) => `${n} at ${i === 7 ? '7 or more' : i}`).join(', ')}`}>
+      {curve.map((n, i) => {
+        const on = activeMv === i;
+        return (
+          <button
+            key={i}
+            type="button"
+            className={`col${on ? ' is-mv-on' : ''}${onPickMv ? ' is-clickable' : ''}`}
+            aria-pressed={onPickMv ? on : undefined}
+            title={onPickMv ? (on ? 'Click to clear mana value filter' : `Filter deck to mana value ${i === 7 ? '7+' : i}`) : undefined}
+            onClick={() => onPickMv && (haptic('select'), onPickMv(on ? null : i))}
+          >
+            <span className="n">{n || ''}</span>
+            <span className="bar" style={{ height: `${(n / max) * 100}%` }} />
+            <span className="mv">{i === 7 ? '7+' : i}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }

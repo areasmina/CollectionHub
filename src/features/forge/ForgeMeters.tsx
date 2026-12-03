@@ -36,6 +36,8 @@ export function ForgeMeters({
   onToggleExpand,
   names,
   isOwned,
+  activeMv,
+  onPickMv,
 }: {
   st: DeckStats;
   range: Range;
@@ -44,6 +46,8 @@ export function ForgeMeters({
   onToggleExpand?: () => void;
   names?: string[];
   isOwned?: (name: string) => boolean;
+  activeMv?: number | null;
+  onPickMv?: (mv: number | null) => void;
 }) {
   const [localExpanded, setLocalExpanded] = useState(() => {
     try {
@@ -157,12 +161,21 @@ export function ForgeMeters({
         style={{ cursor: !expanded ? 'pointer' : undefined }}
         title={!expanded ? 'Tap to expand full analysis' : undefined}
       >
-        {st.curve.map((n, i) => (
-          <span key={i} className={delta.curve.has(i) ? 'lit' : ''} data-at={delta.curve.has(i) ? delta.at : undefined}>
-            <i style={{ height: `${Math.round((n / top) * 100)}%` }} />
-            <small>{i === 7 ? '7+' : i}</small>
-          </span>
-        ))}
+        {st.curve.map((n, i) => {
+          const mvOn = activeMv === i;
+          return (
+            <span
+              key={i}
+              className={`${delta.curve.has(i) ? 'lit' : ''}${mvOn ? ' is-mv-on' : ''}${expanded && onPickMv ? ' is-clickable' : ''}`}
+              data-at={delta.curve.has(i) ? delta.at : undefined}
+              title={expanded && onPickMv ? (mvOn ? 'Click to clear MV filter' : `Filter deck to MV ${i === 7 ? '7+' : i}`) : undefined}
+              onClick={expanded && onPickMv ? () => (haptic('select'), onPickMv(mvOn ? null : i)) : undefined}
+            >
+              <i style={{ height: `${Math.round((n / top) * 100)}%` }} />
+              <small>{i === 7 ? '7+' : i}</small>
+            </span>
+          );
+        })}
       </div>
 
       {!expanded ? (

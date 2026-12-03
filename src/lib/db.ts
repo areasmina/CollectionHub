@@ -46,6 +46,8 @@ export interface DeckCard {
   name: string;
   qty: number;
   foil?: boolean; // the deck wants (and, when owned, your binder holds) the foil version
+  category?: string; // custom user category (e.g. "Sac Outlet", "Wincon")
+  tagColor?: string; // optional hex color tag for card border
 }
 export interface Deck {
   id?: number;

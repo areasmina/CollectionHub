@@ -107,6 +107,8 @@ export function SwapNote({
   onPick,
   onUndo,
   onPin,
+  onPrev,
+  onNext,
   onClose,
   deck,
   bracket = 4,
@@ -130,6 +132,8 @@ export function SwapNote({
   onPick: (sub: string) => void;
   onUndo: () => void;
   onPin?: (side: PinSide) => void; // no commander: no pins
+  onPrev?: () => void;
+  onNext?: () => void;
   onClose: () => void;
 }) {
   const [look, setLook] = useState<string | undefined>();
@@ -181,6 +185,16 @@ export function SwapNote({
     <div ref={box} tabIndex={-1} className="note-pop swapnote" role="dialog" aria-modal="true" aria-label={`Swap ${now}`} onClick={(e) => e.stopPropagation()}>
       <div className="nh">
         <div className="swap-title-wrap">
+          {(onPrev || onNext) && (
+            <span className="os-swap-step">
+              <button type="button" className="os-step-btn" onClick={onPrev} disabled={!onPrev} aria-label="Previous card" title="Previous card">
+                ←
+              </button>
+              <button type="button" className="os-step-btn" onClick={onNext} disabled={!onNext} aria-label="Next card" title="Next card">
+                →
+              </button>
+            </span>
+          )}
           <span className="swap-title">
             SWAP <mark>{now.toUpperCase()}</mark> <span className="swap-for">FOR</span>
           </span>
