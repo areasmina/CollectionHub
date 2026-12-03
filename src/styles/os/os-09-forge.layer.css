@@ -542,21 +542,72 @@ html .dside.forge-suggestions.is-contracted .fsugg-header .fpanes > button:not([
   display: none !important;
 }
 
-/* ── Forge Fire / Blacksmith Ember Atmosphere ── */
+/* ── Forge Fire / Fine Red-Black Woven Grid Texture (Image 6) ── */
 html.forging body {
-  background-color: #0e0708 !important;
+  background-color: #0b0506 !important;
   background-image:
-    radial-gradient(ellipse 90% 42% at 50% 105%, rgba(230, 52, 18, 0.22) 0%, rgba(168, 22, 12, 0.09) 48%, transparent 76%),
-    radial-gradient(ellipse 46% 32% at 14% 88%, rgba(255, 118, 28, 0.1) 0%, transparent 70%),
-    radial-gradient(ellipse 46% 32% at 86% 88%, rgba(230, 32, 18, 0.1) 0%, transparent 70%),
-    radial-gradient(1.5px 1.5px at 18% 72%, rgba(255, 178, 72, 0.36) 50%, transparent 100%),
-    radial-gradient(1.5px 1.5px at 42% 84%, rgba(255, 110, 48, 0.32) 50%, transparent 100%),
-    radial-gradient(1.5px 1.5px at 68% 76%, rgba(255, 200, 90, 0.3) 50%, transparent 100%),
-    radial-gradient(1.5px 1.5px at 84% 66%, rgba(255, 96, 40, 0.28) 50%, transparent 100%),
-    radial-gradient(1px 1px at 28% 36%, rgba(255, 148, 64, 0.18) 50%, transparent 100%),
-    radial-gradient(1px 1px at 74% 32%, rgba(255, 120, 52, 0.18) 50%, transparent 100%),
-    repeating-linear-gradient(135deg, rgba(255, 96, 36, 0.018) 0 1px, transparent 1px 14px) !important;
+    repeating-linear-gradient(0deg, rgba(168, 22, 18, 0.14) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(168, 22, 18, 0.1) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse 85% 40% at 50% 104%, rgba(210, 32, 18, 0.14) 0%, transparent 72%) !important;
   background-attachment: fixed !important;
+}
+
+/* ── Commander Hero: Subtle Granulated Xerox Dot-Matrix Grain (Image 5) ── */
+html .vhero,
+html .vhero.dhero {
+  background-color: #101116 !important;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.065) 1px, transparent 1px),
+    radial-gradient(rgba(255, 255, 255, 0.024) 0.5px, transparent 0.5px) !important;
+  background-size: 16px 16px, 4px 4px !important;
+  background-position: 0 0, 2px 2px !important;
+}
+
+/* ── BALANCE TO 100 Red Accent Banner Button (Image 4a) ── */
+html .just-build-banner.sugg-top-action {
+  margin: 0 0 10px !important;
+}
+html .just-build-banner .btn-just-build {
+  width: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  padding: 12px 16px !important;
+  background: linear-gradient(90deg, rgba(168, 12, 22, 0.3) 0%, rgba(24, 10, 12, 0.94) 52%, rgba(16, 12, 15, 0.96) 100%) !important;
+  border: 1.5px solid #e60012 !important;
+  border-left: 6px solid #e60012 !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  text-align: left !important;
+  cursor: pointer;
+  transition: background 0.16s ease, box-shadow 0.16s ease !important;
+}
+html .just-build-banner .btn-just-build:hover {
+  background: linear-gradient(90deg, rgba(200, 16, 28, 0.38) 0%, rgba(30, 12, 14, 0.96) 55%, rgba(20, 14, 18, 0.98) 100%) !important;
+  box-shadow: 0 0 16px rgba(230, 0, 18, 0.22) !important;
+}
+html .just-build-banner .btn-just-build .build-text {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 3px !important;
+}
+html .just-build-banner .btn-just-build .build-text strong {
+  font: 900 17px/1.1 var(--an, 'Archivo Black', sans-serif) !important;
+  letter-spacing: 0.04em !important;
+  color: #ffffff !important;
+  text-transform: uppercase !important;
+}
+html .just-build-banner .btn-just-build .build-text small {
+  font: 400 11.5px/1.25 var(--os-mono) !important;
+  color: #c6c6d0 !important;
+}
+html .just-build-banner .btn-just-build .build-arrow {
+  font: 900 14.5px/1 var(--an, 'Archivo Black', sans-serif) !important;
+  letter-spacing: 0.05em !important;
+  color: #e60012 !important;
+  white-space: nowrap !important;
+  flex: 0 0 auto !important;
 }
 
 /* ── DECK TOOLS: warning SHORT badge beside title + spacious Win/Loss row ── */

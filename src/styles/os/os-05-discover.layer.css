@@ -186,7 +186,16 @@ html .cgrid:not(.os-rows) .ccard .cinfo .cmatch {
   .os-spotlight-card { grid-template-columns: 120px minmax(0, 1fr); gap: 18px; padding: 14px; }
 }
 
-/* ── Discover Grid Card Option A: Bottom Micro-Scrim + Center-Left Volt MISSING Sticky ── */
+/* ── Discover Grid Card: Game-Select Hover (Yellow Crop Marks + Xerox Halftone + Red Edge) & Bottom-Right Meta ── */
+html .cgrid:not(.os-rows) .ccard {
+  border: 1.5px solid var(--os-line) !important;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease !important;
+}
+html .cgrid:not(.os-rows) .ccard:is(:hover, :focus-visible) {
+  border-color: var(--os-volt) !important;
+  box-shadow: 3px 3px 0 var(--os-red) !important;
+  transform: translateY(-2px) !important;
+}
 html .cgrid:not(.os-rows) .ccard .cart.os-dart {
   position: relative;
   display: block;
@@ -194,26 +203,70 @@ html .cgrid:not(.os-rows) .ccard .cart.os-dart {
   overflow: hidden;
   border-radius: 4px 4px 0 0;
 }
-html .cgrid:not(.os-rows) .ccard .os-dscrim {
+html .cgrid:not(.os-rows) .ccard .cart.os-dart::after {
+  content: '';
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 18px 7px 6px;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.88), rgba(0, 0, 0, 0.44) 58%, transparent);
-  display: flex;
-  flex-direction: column-reverse;
-  align-items: flex-end;
-  justify-content: flex-end;
-  gap: 3px;
-  font: 700 9.5px/1.1 var(--os-mono);
-  letter-spacing: 0.04em;
-  color: #e4e4ea;
-  text-align: right;
+  inset: 0;
   pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(rgba(255, 248, 36, 0.16) 0.75px, transparent 1px) 0 0 / 4px 4px,
+    linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, transparent 45%, rgba(255, 248, 36, 0.07) 100%);
+  transition: opacity 0.18s ease;
   z-index: 2;
 }
-html .cgrid:not(.os-rows) .ccard .os-dscrim-price {
+html .cgrid:not(.os-rows) .ccard:is(:hover, :focus-visible) .cart.os-dart::after {
+  opacity: 1;
+}
+html .cgrid:not(.os-rows) .ccard .cart.os-dart .os-crop {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  border-color: var(--os-volt);
+  opacity: 0;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+  z-index: 3;
+}
+html .cgrid:not(.os-rows) .ccard .cart.os-dart .os-crop.tl {
+  left: 7px;
+  top: 7px;
+  border-width: 2.5px 0 0 2.5px;
+  transform: translate(-3px, -3px);
+}
+html .cgrid:not(.os-rows) .ccard .cart.os-dart .os-crop.br {
+  right: 7px;
+  bottom: 7px;
+  border-width: 0 2.5px 2.5px 0;
+  transform: translate(3px, 3px);
+}
+html .cgrid:not(.os-rows) .ccard:is(:hover, :focus-visible) .cart.os-dart .os-crop {
+  opacity: 1;
+  transform: translate(0, 0);
+}
+html .cgrid:not(.os-rows) .ccard .os-cbot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: auto;
+  width: 100%;
+}
+html .cgrid:not(.os-rows) .ccard .os-cbot .cmatch {
+  margin-top: 0;
+  min-width: 0;
+}
+html .cgrid:not(.os-rows) .ccard .os-cmeta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  text-align: right;
+  flex: 0 0 auto;
+  font: 700 9.5px/1.1 var(--os-mono);
+  letter-spacing: 0.04em;
+  color: var(--os-mute);
+}
+html .cgrid:not(.os-rows) .ccard .os-cmeta-price {
   color: #ffe14d;
 }
 html .cgrid:not(.os-rows) .ccard .os-dmiss-sticky {

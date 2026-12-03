@@ -26,50 +26,50 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
   padding: 0 var(--mo-s2);
   border: 0;
-  /* OVERRIDE // OS (step 6): the mockup's .seg, Space Mono on chassis, the stop you are on in paper */
-  background: var(--os-chassis, #121216);
-  color: var(--os-mute, #8e8e98);
-  font: 700 11px/1 var(--os-mono, monospace);
+  background: #14151a;
+  color: #a8a9b4;
+  font: 800 12px/1 var(--an, 'Archivo Black', var(--os-mono, monospace));
   letter-spacing: 0.06em;
   text-transform: uppercase;
   cursor: pointer;
 }
 .step:hover:not([aria-disabled='true']):not(.on) {
-  color: var(--mo-text);
-  background: var(--mo-line);
+  color: #ffffff;
+  background: #1d1e25;
 }
 .step:focus-visible {
-  outline: 2px solid var(--mo-yellow);
+  outline: 2px solid var(--os-volt, #fff824);
   outline-offset: -2px;
 }
 .step.on {
-  background: var(--os-paper, #f4f1ea);
-  color: var(--os-ink, #09090b);
+  background: var(--os-red, #e60012);
+  color: #ffffff;
   cursor: default;
 }
 .step.done {
-  color: var(--mo-text);
+  background: #23242b;
+  color: #ffffff;
 }
 .step[aria-disabled='true'] {
-  opacity: 0.45;
+  opacity: 0.52;
   cursor: not-allowed;
 }
 .num {
   display: inline-grid;
   place-items: center;
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   border-radius: 999px;
-  background: transparent;
-  color: inherit;
-  font: 700 10px/1 var(--os-mono, monospace);
+  background: #0a0a0d;
+  color: #ffffff;
+  font: 800 10.5px/1 var(--os-mono, monospace);
 }
 .done .num {
-  color: var(--mo-ink);
-  background: var(--mo-yellow);
+  color: #09090b;
+  background: var(--os-volt, #fff824);
 }
 .hidden {
   position: absolute;

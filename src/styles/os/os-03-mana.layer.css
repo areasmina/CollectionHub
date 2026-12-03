@@ -5,14 +5,14 @@ img.manasym {
   display: inline-block;
   flex: none;
   vertical-align: middle;
-  border: 0 !important;
+  border: 2px solid #26262e !important;
   border-radius: 50% !important;
-  background: none !important;
-  box-shadow: none !important;
-  padding: 0 !important;
+  background: #1a1a22 !important;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.65) !important;
+  padding: 1px !important;
+  box-sizing: border-box !important;
   object-fit: contain;
-  /* a hairline ring so the light symbols keep their edge on the dark paper and on volt/paper tapes alike */
-  filter: drop-shadow(0 0 0.5px rgba(0, 0, 0, 0.9)) drop-shadow(0 1px 0 rgba(0, 0, 0, 0.55));
+  filter: saturate(1.22) contrast(1.06);
   user-select: none;
   -webkit-user-drag: none;
 }

@@ -517,27 +517,31 @@ export function Discover(s: Shared) {
                   <>
                     <span className="cart os-dart">
                       {c.img && <img src={c.img.replace('/small/', '/art_crop/')} alt="" loading="lazy" draggable={false} />}
+                      <span className="os-crop tl" aria-hidden="true" />
+                      <span className="os-crop br" aria-hidden="true" />
                       {st && <span className={`os-dmiss-sticky${ready ? ' ready' : ''}`}>{ready ? 'ALL OWNED' : `${st.missing} MISSING`}</span>}
-                      {(st?.decks != null || usd(c)) && (
-                        <span className="os-dscrim">
-                          <span>{st?.decks != null ? `${compactCount(st.decks)} DECKS` : ''}</span>
-                          {usd(c) && <span className="os-dscrim-price">{usd(c)}</span>}
-                        </span>
-                      )}
                     </span>
                     <span className="cinfo">
                       <span className={`nm${c.ci.length >= 4 ? ' wide-pips' : ''}`}>
                         <span>{c.name.split(' // ')[0]}</span>
                         <Pips ci={c.ci} size={zoom === 's' ? (c.ci.length >= 4 ? 12 : 14) : zoom === 'l' ? 22 : 17} />
                       </span>
-                      {st ? (
-                        <span className="cmatch">
-                          <b>{st.pct}%</b>
-                          <Meter pct={st.pct} label={`${st.pct}% of the average deck owned`} tone="discover" />
-                        </span>
-                      ) : (
-                        <span className="own">{st === null ? 'No EDHREC deck yet' : 'Checking EDHREC…'}</span>
-                      )}
+                      <span className="os-cbot">
+                        {st ? (
+                          <span className="cmatch">
+                            <b>{st.pct}%</b>
+                            <Meter pct={st.pct} label={`${st.pct}% of the average deck owned`} tone="discover" />
+                          </span>
+                        ) : (
+                          <span className="own">{st === null ? 'No EDHREC deck yet' : 'Checking EDHREC…'}</span>
+                        )}
+                        {(st?.decks != null || usd(c)) && (
+                          <span className="os-cmeta">
+                            {usd(c) && <span className="os-cmeta-price">{usd(c)}</span>}
+                            {st?.decks != null && <span className="os-cmeta-decks">{compactCount(st.decks)} DECKS</span>}
+                          </span>
+                        )}
+                      </span>
                     </span>
                   </>
                 )}

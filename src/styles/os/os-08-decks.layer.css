@@ -396,3 +396,41 @@ html .os-chero:hover .os-title-chev,
 .d-b-pill.cedh b {
   color: var(--os-red);
 }
+
+/* ── My Decks Hover Selection: Yellow Corner Crop-Mark Brackets + Volt Accent ── */
+html .dgrid .dtile {
+  position: relative;
+}
+html .dgrid .dtile .cart.dstack-stage::before,
+html .dgrid .dtile .cart.dstack-stage::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 0 solid var(--os-volt);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+  z-index: 12;
+}
+html .dgrid .dtile .cart.dstack-stage::before {
+  left: -4px;
+  top: -4px;
+  border-width: 2.5px 0 0 2.5px;
+  transform: translate(-3px, -3px);
+}
+html .dgrid .dtile .cart.dstack-stage::after {
+  right: -4px;
+  bottom: -4px;
+  border-width: 0 2.5px 2.5px 0;
+  transform: translate(3px, 3px);
+}
+html .dgrid .dtile:is(:hover, :focus-within) .cart.dstack-stage::before,
+html .dgrid .dtile:is(:hover, :focus-within) .cart.dstack-stage::after {
+  opacity: 1;
+  transform: translate(0, 0);
+}
+html .dgrid .dtile:is(:hover, :focus-within) {
+  border-color: var(--os-volt) !important;
+  box-shadow: 3px 3px 0 var(--os-red) !important;
+}

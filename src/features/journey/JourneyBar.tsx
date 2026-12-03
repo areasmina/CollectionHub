@@ -42,7 +42,7 @@ export function JourneyBar({
                 }}
               >
                 <span className={css.num} aria-hidden="true">
-                  {isDone ? '✓' : i + 1}
+                  {isDone ? '✓' : why ? '✕' : i + 1}
                 </span>
                 {JOURNEY_LABEL[step]}
                 {why && <span className={css.hidden}>{`: ${why}`}</span>}
