@@ -82,7 +82,7 @@ test('FILTER keeps every choice the old ⋮ had (commander page)', async ({ page
   await expect(d.getByLabel('Card left out')).toBeVisible();
   await expect(d.getByRole('button', { name: 'APPLY PINS' })).toBeVisible();
   await expect(d.locator('.themes')).toBeVisible();
-  await expect(d.getByRole('radiogroup', { name: 'Gear' }).or(d.getByRole('group', { name: 'Gear' }))).toBeVisible();
+  await expect(d.getByRole('group', { name: 'Strength' })).toBeVisible();
   await expect(d.locator('.sbox')).toHaveCount(2); // PIN and WITHOUT: the sheet holds no dropdown
   // a choice made in the sheet takes effect and the sheet stays open for the next one
   const owned = d.getByRole('group', { name: 'Show', exact: true }).getByRole('button', { name: 'OWNED ONLY' });

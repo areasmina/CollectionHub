@@ -14,12 +14,11 @@ test('Commander and saved deck: FILTER holds what narrows the list, DISPLAY hold
   await expect(f.getByRole('group', { name: 'Only', exact: true })).toBeVisible();
   const edh = f.getByRole('region', { name: 'EDHREC deck' });
   const cfRow = edh.locator('.cfilter .cf-row');
-  await expect(cfRow.locator('.tab', { hasText: 'PIN' })).toBeVisible();
-  await expect(cfRow.locator('.tab', { hasText: 'WITHOUT' })).toBeVisible();
+  await expect(cfRow.locator('.tab', { hasText: /^PIN$/ })).toBeVisible();
+  await expect(cfRow.locator('.tab', { hasText: 'UNPIN' })).toBeVisible();
   await expect(f.locator('.fs-foot').getByRole('button', { name: 'APPLY PINS' })).toBeVisible(); // on the footer: a card list under PIN never covers it
   await expect(edh.getByRole('group', { name: 'EDHREC themes' })).toBeVisible();
-  await expect(edh.locator('.fs-group > .lbl', { hasText: 'Gear' })).toBeVisible();
-  await expect(edh.locator('.fs-group > .lbl', { hasText: 'Price cap' })).toBeVisible();
+  await expect(edh.locator('.fs-group > .lbl', { hasText: 'Strength' })).toBeVisible();
   // never in FILTER: sort, view, size; and no dropdowns anywhere in the sheet
   await expect(f.getByRole('group', { name: /^(Sort|View|Card size)$/ })).toHaveCount(0);
   await expect(f.locator('select, .pickgrid, .sbox.pick')).toHaveCount(0);

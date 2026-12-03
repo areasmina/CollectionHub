@@ -12,7 +12,7 @@ import { addDeck } from '../../lib/decks';
 import { clearSwaps, saveSwaps, swapsFor, toggleBought } from '../../lib/binders';
 import { deckColour } from '../../lib/deckcolor';
 import { ownShare } from '../../lib/deckshare';
-import { bracketOf, deckStats, groupOf } from '../../lib/deckstats';
+import { bracketOf, deckStats, GROUPS, groupOf, isLand, roleOf } from '../../lib/deckstats';
 import { BRACKETS, GEARS, imgOf, pagePath, type CardFilter, type EdhCard } from '../../lib/edhrec';
 import { haptic } from '../../lib/haptics';
 import { canLeave, freeDeckName, openDeck, openDiscoverSub, openGuidedWithCommander, setBack, setLeaveGuard } from '../../lib/nav';
@@ -62,7 +62,16 @@ const OPEN_BRACKET = '';
 const OPEN_BUDGET = '';
 const AGGRESSION_OF: Record<string, 'patient' | 'hungry' | 'lethal'> = { '': 'hungry', upgraded: 'patient', optimized: 'hungry', cedh: 'lethal' };
 const SHOW_AS_COMMANDER = false;
-type View = 'grid' | 'list' | 'compact';
+type View = 'grid' | 'stacks' | 'list' | 'compact';
+type CmdrGrouping = 'edhrec' | 'type' | 'role' | 'mv' | 'color' | 'own';
+const CMDR_GROUPS: [CmdrGrouping, string][] = [
+  ['edhrec', 'EDHREC'],
+  ['type', 'TYPE'],
+  ['role', 'ROLE / USE'],
+  ['mv', 'MANA VALUE'],
+  ['color', 'COLOR'],
+  ['own', 'OWNERSHIP'],
+];
 
 
 export function CommanderView({ name, s, onBack: back, no }: { name: string; s: Shared; onBack: () => void; no?: number }) {
@@ -332,12 +341,13 @@ export function CommanderView({ name, s, onBack: back, no }: { name: string; s: 
   const bigImg = cmdr?.img?.replace('/small/', '/normal/') ?? imgOf(page?.card?.id, 'normal');
   const label = name.split(' // ')[0];
 
-  const [view, setViewPref] = useStored<View>(VIEW_KEY, 'grid', ['grid', 'list', 'compact']);
+  const [view, setViewPref] = useStored<View>(VIEW_KEY, 'grid', ['grid', 'stacks', 'list', 'compact']);
   const setView = (v: View) => {
     setViewPref(v);
     setMenuFor(null);
   };
-  const Item = view === 'grid' ? CardTile : CardLine;
+  const Item = view === 'grid' || view === 'stacks' ? CardTile : CardLine;
+  const [grouping, setGrouping] = useStored<CmdrGrouping>('ch:cmdrgroup', 'edhrec', ['edhrec', 'type', 'role', 'mv', 'color', 'own']);
   const [sort, setSort] = useStored<SortKey>('ch:csort', 'list', CSORTS.map(([v]) => v));
   const [zoom, setZoom] = useStored<'s' | 'm' | 'l'>('ch:cmdrzoom', 'm', ['s', 'm', 'l']);
   const [q, setQ] = useState('');
@@ -392,6 +402,52 @@ export function CommanderView({ name, s, onBack: back, no }: { name: string; s: 
     .filter((g) => g.cs.length);
   const shownCount = shownGroups.reduce((n, g) => n + g.cs.reduce((m, c) => m + (c.qty ?? 1), 0), 0);
   const totalCount = listed.reduce((n, l) => n + l.cards.reduce((m, c) => m + (c.qty ?? 1), 0), 0);
+  const groupedSections = (() => {
+    if (grouping === 'edhrec') return shownGroups;
+    const flat = shownGroups.flatMap((g) => g.cs);
+    const bucketOf = (c: EdhCard) => {
+      const card = cardOf(c);
+      if (grouping === 'own') {
+        const st = statusOf(nameIn(c), s.mine, s.other);
+        return st === 'owned' ? 'Owned' : st === 'other' ? `In ${s.otherName}` : 'Missing';
+      }
+      if (norm(nameIn(c)) === norm(name)) return 'Commander';
+      if (grouping === 'type') return groupOf(card?.type);
+      if (!card) return 'Other';
+      if (isLand(card.type)) return 'Lands';
+      if (grouping === 'role') {
+        const r = roleOf({ ...card, name: nameIn(c) });
+        if (r.includes('ramp')) return 'Ramp';
+        if (r.includes('draw')) return 'Card Draw';
+        if (r.includes('removal')) return 'Removal';
+        if (r.includes('wipes')) return 'Board Wipes';
+        return 'Synergy / Other';
+      }
+      if (grouping === 'color') {
+        const cardCi = card.ci ?? [];
+        if (cardCi.length === 0) return 'Colorless';
+        if (cardCi.length > 1) return 'Multicolor';
+        return ({ W: 'White', U: 'Blue', B: 'Black', R: 'Red', G: 'Green' } as Record<string, string>)[cardCi[0]] ?? 'Colorless';
+      }
+      const mv = Math.round(card.cmc ?? 0);
+      return mv >= 7 ? 'Mana value 7+' : `Mana value ${mv}`;
+    };
+    const order =
+      grouping === 'type'
+        ? [...GROUPS]
+        : grouping === 'role'
+          ? ['Commander', 'Ramp', 'Card Draw', 'Removal', 'Board Wipes', 'Synergy / Other', 'Lands']
+          : grouping === 'color'
+            ? ['Commander', 'White', 'Blue', 'Black', 'Red', 'Green', 'Multicolor', 'Colorless', 'Lands']
+            : grouping === 'mv'
+              ? ['Commander', ...Array.from({ length: 7 }, (_, i) => `Mana value ${i}`), 'Mana value 7+', 'Lands', 'Other']
+              : ['Owned', `In ${s.otherName}`, 'Missing'];
+    const map = new Map<string, EdhCard[]>(order.map((k) => [k, []]));
+    for (const c of flat) map.get(bucketOf(c))?.push(c);
+    return [...map.entries()]
+      .filter(([, cs]) => cs.length > 0)
+      .map(([header, cs]) => ({ l: { header, cards: cs }, cs }));
+  })();
 
   return (
     <main className="dpage">
@@ -515,7 +571,7 @@ export function CommanderView({ name, s, onBack: back, no }: { name: string; s: 
                 />
               </div>
             )}
-            <div className="lists" {...(forging ? drop : {})}>
+            <div className={`lists${view === 'stacks' ? ' is-stacks' : ''}`} {...(forging ? drop : {})}>
               <DeckBar
                 sheet={barSheet}
                 onSheet={setBarSheet}
@@ -533,6 +589,7 @@ export function CommanderView({ name, s, onBack: back, no }: { name: string; s: 
                 zoom={zoom}
                 setZoom={setZoom}
                 sort={{ value: sort, options: CSORTS, set: (v) => (setSort(v as SortKey), setMenuFor(null)), usual: 'list' }}
+                group={{ value: grouping, options: CMDR_GROUPS, set: (v) => setGrouping(v as CmdrGrouping), usual: 'edhrec' }}
                 show={{ value: show, options: SHOWS, set: (v) => (setShow(v as Show), setMenuFor(null)), usual: 'all' }}
                 only={{ value: only, options: ONLYS, set: (v) => (setOnly(v as Only), setMenuFor(null)), usual: 'all' }}
                 shown={shownCount}
@@ -627,7 +684,7 @@ export function CommanderView({ name, s, onBack: back, no }: { name: string; s: 
               {noBudget && !noBracket && <small className="bnote">No EDHREC decks in {GEARS.find(([v]) => v === budget)?.[1]} gear: showing every budget (2ND)</small>}
               {noBracket && <small className="bnote">No EDHREC decks at {BRACKETS.find(([v]) => v === bracket)?.[1].toLowerCase()} power: showing all brackets</small>}
               {(() => {
-                const groups = shownGroups;
+                const groups = groupedSections;
                 return (
                   <>
                     <JumpRail headers={groups.map((g) => g.l.header)} />
@@ -650,7 +707,7 @@ export function CommanderView({ name, s, onBack: back, no }: { name: string; s: 
                               {ls.owned}/{ls.total} owned
                             </span>
                           </summary>
-                          <ul className={view === 'grid' ? 'zgrid' : view === 'compact' ? 'zlist zcompact' : 'zlist'} data-zoom={view === 'grid' ? zoom : undefined}>
+                          <ul className={view === 'stacks' ? 'zgrid zstacks' : view === 'grid' ? 'zgrid' : view === 'compact' ? 'zlist zcompact' : 'zlist'} data-zoom={view === 'grid' || view === 'stacks' ? zoom : undefined}>
                             {cs.map((c) => {
                               const swappable = kind === 'average' && norm(c.name) !== norm(name);
                               const slot = eff.get(c.name);

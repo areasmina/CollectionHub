@@ -183,3 +183,59 @@ html main.dpage .vhero .vtile.v-not-legal > summary,
 html main.dpage .vhero .vtile.f-over > summary {
   border-top-color: var(--os-red) !important;
 }
+
+/* ── Archidekt-Style Cascading Stacks View ── */
+@media (min-width: 701px) {
+  html main.dpage .lists.is-stacks {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)) !important;
+    align-items: start !important;
+    column-gap: 14px !important;
+    row-gap: 12px !important;
+  }
+  html main.dpage .lists.is-stacks > :not(details.cat) {
+    grid-column: 1 / -1 !important;
+  }
+  html main.dpage .lists.is-stacks > details.cat {
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+  html main.dpage .lists.is-stacks > details.cat > summary .gval,
+  html main.dpage .lists.is-stacks > details.cat > summary .dots {
+    display: none !important;
+  }
+}
+
+html ul.zgrid.zstacks {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+  padding: 6px 0 14px !important;
+}
+html ul.zgrid.zstacks[data-zoom='s'] { --stack-pull: -104%; }
+html ul.zgrid.zstacks[data-zoom='m'] { --stack-pull: -110%; }
+html ul.zgrid.zstacks[data-zoom='l'] { --stack-pull: -116%; }
+html ul.zgrid.zstacks > li {
+  position: relative;
+  width: 100% !important;
+  max-width: 240px !important;
+  flex: none !important;
+  transition: transform 0.16s ease, z-index 0s;
+}
+html ul.zgrid.zstacks > li + li {
+  margin-top: var(--stack-pull, -110%) !important;
+}
+html ul.zgrid.zstacks > li:hover,
+html ul.zgrid.zstacks > li:focus-within {
+  z-index: 25 !important;
+  transform: translateY(-10px) scale(1.02);
+}
+@media (prefers-reduced-motion: reduce) {
+  html ul.zgrid.zstacks > li {
+    transition: none !important;
+  }
+  html ul.zgrid.zstacks > li:hover,
+  html ul.zgrid.zstacks > li:focus-within {
+    transform: none !important;
+  }
+}

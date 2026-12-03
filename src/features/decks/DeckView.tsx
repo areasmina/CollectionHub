@@ -17,7 +17,7 @@ import { db, type Card, type Cheap, type Deck, type DeckCard } from '../../lib/d
 import { deckColour } from '../../lib/deckcolor';
 import { addToDeck, formatRecord, recordDeckResult, removeFromDeck, replaceInDeck } from '../../lib/deckedit';
 import { deckShareOf } from '../../lib/deckshare';
-import { analysis, bracketOf, deckStats, GROUPS, groupOf, isLand, refShapeOf, type RefShape } from '../../lib/deckstats';
+import { analysis, bracketOf, deckStats, GROUPS, groupOf, isLand, refShapeOf, roleOf, type RefShape } from '../../lib/deckstats';
 import { BRACKETS, pagePath, showPage, type CardFilter, type EdhPage } from '../../lib/edhrec';
 import { haptic } from '../../lib/haptics';
 import { norm, slug } from '../../lib/names';
@@ -117,7 +117,7 @@ export function DeckView({
       cheapest(staleCheap).catch(() => {});
     }
   }, [deck.id, cardsRaw, cheapRaw]); // eslint-disable-line react-hooks/exhaustive-deps
-  const [view, setView] = useStored<'grid' | 'list' | 'compact'>(VIEW_KEY, 'grid', ['grid', 'list', 'compact']);
+  const [view, setView] = useStored<'grid' | 'stacks' | 'list' | 'compact'>(VIEW_KEY, 'grid', ['grid', 'stacks', 'list', 'compact']);
   const [zoom, setZoom] = useStored<'s' | 'm' | 'l'>('ch:cmdrzoom', 'm', ['s', 'm', 'l']);
   const [openSearch, setOpenSearch] = useState(0);
   const [mineQ, setMineQ] = useState('');
@@ -311,17 +311,35 @@ export function DeckView({
     if (grouping === 'type') return groupOf(card?.type);
     if (!card) return 'Other';
     if (isLand(card.type)) return 'Lands';
+    if (grouping === 'role') {
+      const r = roleOf({ ...card, name: c.name });
+      if (r.includes('ramp')) return 'Ramp';
+      if (r.includes('draw')) return 'Card Draw';
+      if (r.includes('removal')) return 'Removal';
+      if (r.includes('wipes')) return 'Board Wipes';
+      return 'Synergy / Other';
+    }
+    if (grouping === 'color') {
+      const ci = card.ci ?? [];
+      if (ci.length === 0) return 'Colorless';
+      if (ci.length > 1) return 'Multicolor';
+      return ({ W: 'White', U: 'Blue', B: 'Black', R: 'Red', G: 'Green' } as Record<string, string>)[ci[0]] ?? 'Colorless';
+    }
     const mv = Math.round(card.cmc ?? 0);
     return mv >= 7 ? 'Mana value 7+' : `Mana value ${mv}`;
   };
   const order =
     grouping === 'type'
       ? [...GROUPS]
-      : grouping === 'mv'
-        ? ['Commander', ...Array.from({ length: 7 }, (_, i) => `Mana value ${i}`), 'Mana value 7+', 'Lands', 'Other']
-        : grouping === 'own'
-          ? ['Owned', `In ${s.otherName}`, 'Missing']
-          : ['All cards'];
+      : grouping === 'role'
+        ? ['Commander', 'Ramp', 'Card Draw', 'Removal', 'Board Wipes', 'Synergy / Other', 'Lands']
+        : grouping === 'color'
+          ? ['Commander', 'White', 'Blue', 'Black', 'Red', 'Green', 'Multicolor', 'Colorless', 'Lands']
+          : grouping === 'mv'
+            ? ['Commander', ...Array.from({ length: 7 }, (_, i) => `Mana value ${i}`), 'Mana value 7+', 'Lands', 'Other']
+            : grouping === 'own'
+              ? ['Owned', `In ${s.otherName}`, 'Missing']
+              : ['All cards'];
   const sections = new Map<string, DeckCard[]>(order.map((k) => [k, []]));
   const shown = searchByText(deck.cards.filter((c) => shows(show, owned(c.name)) && onlyOk(only, { gc: !!gc?.has(norm(c.name)), cad: toCad(cardFor(c)?.usd) })), q, (c) => ({ name: c.name, type: cardOf(c.name)?.type, text: cardOf(c.name)?.text }));
   const sorted = sortBy(shown, sort, (c) => {
@@ -329,7 +347,7 @@ export function DeckView({
     return { name: c.name, usd: card?.usd ? Number(card.usd) : undefined, mv: card ? (isLand(card.type) ? 99 : card.cmc) : undefined, owned: owned(c.name) };
   });
   for (const c of sorted) if (c.name !== deck.commander) sections.get(keyOf(c))?.push(c);
-  const Item = view === 'grid' ? CardTile : CardLine;
+  const Item = view === 'grid' || view === 'stacks' ? CardTile : CardLine;
 
   // TOOLS (Nov 28): the deck's analysis and playtest tools behind one button on the strip, each with a line on what it does
   const deckTools: DeckTool[] = [
@@ -603,7 +621,7 @@ export function DeckView({
               }
             />
           </div>
-          <div className="lists" {...drop}>
+          <div className={`lists${view === 'stacks' ? ' is-stacks' : ''}`} {...drop}>
             <DeckBar
               label="Deck cards: filter, search and display"
               q={q}
@@ -646,7 +664,7 @@ export function DeckView({
                         </span>
                       </summary>
 
-                      <ul className={view === 'grid' ? 'zgrid' : view === 'compact' ? 'zlist zcompact' : 'zlist'} data-zoom={view === 'grid' ? zoom : undefined}>
+                      <ul className={view === 'stacks' ? 'zgrid zstacks' : view === 'grid' ? 'zgrid' : view === 'compact' ? 'zlist zcompact' : 'zlist'} data-zoom={view === 'grid' || view === 'stacks' ? zoom : undefined}>
                         {cs.map((c) => (
                           <Item
                             key={c.name}

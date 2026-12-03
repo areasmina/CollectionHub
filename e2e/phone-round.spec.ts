@@ -64,13 +64,13 @@ test('One slim bar: FILTER · search · DISPLAY (GEAR in FILTER, POWER in Bracke
   await expect(page.locator('.vtile.fit summary')).toContainText(/FITS|TARGET/i);
   await expect(bar).not.toContainText(/MED|B4/);
   const o = await opts(page, '.lists');
-  await expect(o.getByRole('radiogroup', { name: 'Power' })).toHaveCount(0);
-  await expect(o.getByRole('radiogroup', { name: 'Gear' })).toBeVisible();
+  await expect(o.getByRole('group', { name: 'Power' })).toHaveCount(0);
+  await expect(o.getByRole('group', { name: 'Strength' })).toBeVisible();
   await fits(page, ['.lists > .onebar', '.ob-sheet']);
   await page.screenshot({ path: `test-results/bar-open-${info.project.name}.png` });
   await closeOpts(page);
   await expect(page.locator('.vhero .vmeta')).toContainText('decks');
-  expect(await page.locator('.vhero .vtile.vnote').evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
+  expect(await page.locator('.vhero .vmeta').evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
   expect(await page.locator('.cat > summary .gval').first().evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
   // every group is its own full-width row, collapsed or not, and its header is one line
   const sums = page.locator('details.cat > summary');

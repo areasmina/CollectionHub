@@ -62,7 +62,7 @@ test('Commander page: one row; DISPLAY changes view, size and sort; FILTER holds
   await expect(filter.getByRole('region', { name: 'EDHREC deck' })).toBeVisible();
   await expect(filter.getByLabel('Pin card in deck')).toBeVisible();
   await expect(filter.getByRole('group', { name: 'EDHREC themes' })).toBeVisible();
-  await expect(filter.locator('.fs-group > .lbl', { hasText: 'Gear' })).toBeVisible();
+  await expect(filter.locator('.fs-group > .lbl', { hasText: 'Strength' })).toBeVisible();
   await fits(page, ['.fsheet2']);
   await page.screenshot({ path: `test-results/deck-bar-cmdr-filter-${info.project.name}.png` });
   // a theme: counted on FILTER, a chip under the bar; RESET takes it off
@@ -96,16 +96,17 @@ test('Saved deck (the Forge): one row; DISPLAY holds the grouping too; MINE open
   await expect(disp.locator('.ob-dot')).toBeVisible();
   await expect(disp).toHaveAttribute('aria-label', /grouped by mana value/);
 
-  // DECK | MINE: DECK is this bar's search; MINE carries the words over to MY CARDS
-  const scope = bar(page).getByRole('group', { name: 'Search in' });
-  await expect(scope.getByRole('button', { name: 'DECK' })).toHaveAttribute('aria-pressed', 'true');
+  // Unified search: typing narrows this deck and reveals + BINDER shortcut; tapping carries query to binder search
+  const scope = bar(page).getByRole('group', { name: 'Search my binder' });
+  await expect(scope.getByRole('button', { name: 'Search my cards to add' })).toBeVisible();
   await bar(page).getByRole('searchbox', { name: 'Search this deck' }).fill('island');
+  await expect(page.locator('.os-unified-add')).toContainText('island');
   await bar(page).getByRole('searchbox', { name: 'Search this deck' }).blur();
   await scope.getByRole('button', { name: 'Search my cards to add' }).click();
   await expect(page.getByRole('searchbox', { name: 'Search my cards (name or rules text)' })).toHaveValue('island');
 });
 
-test('Phone ~360px: typing in the deck search shrinks DECK | MINE to MINE, so the field has room and MINE still works', async ({ page }, info) => {
+test('Phone ~360px: typing in the deck search keeps plenty of room and binder search stays one tap away', async ({ page }, info) => {
   test.skip(info.project.name !== 'phone', 'narrow phones');
   await page.setViewportSize({ width: 360, height: 700 });
   await page.evaluate(() => localStorage.setItem('ch:tab', 'decks'));
@@ -114,20 +115,16 @@ test('Phone ~360px: typing in the deck search shrinks DECK | MINE to MINE, so th
   await expect(page.locator('ul.zgrid').first()).toBeVisible();
   await oneRow(page);
   const input = bar(page).getByRole('searchbox', { name: 'Search this deck' });
-  const scope = bar(page).getByRole('group', { name: 'Search in' });
-  await expect(scope.getByRole('button', { name: 'DECK' })).toBeVisible();
-  const before = (await input.boundingBox())!.width;
+  const scope = bar(page).getByRole('group', { name: 'Search my binder' });
   await input.click();
   await input.fill('sol ring');
-  await expect(scope.getByRole('button', { name: 'DECK' })).toBeHidden();
   const typing = (await input.boundingBox())!.width;
-  expect(typing).toBeGreaterThan(before);
-  expect(typing, 'room to type').toBeGreaterThanOrEqual(140);
+  expect(typing, 'room to type').toBeGreaterThanOrEqual(110);
   await fits(page, ['.dpage .lists > .onebar', '.dpage .lists > .onebar > *']);
   const xs = await bar(page).locator('> *').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().left)));
   expect([...xs].sort((a, b) => a - b), 'FILTER · search · DISPLAY while typing too').toEqual(xs);
   await page.screenshot({ path: 'test-results/deck-bar-360-typing.png' });
-  // MINE is still one tap away while typing, and takes the words along
+  // Binder search is still one tap away while typing, and takes the words along
   const mine = scope.getByRole('button', { name: 'Search my cards to add' });
   const m = (await mine.boundingBox())!;
   expect(Math.min(m.width, m.height)).toBeGreaterThanOrEqual(44);

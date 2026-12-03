@@ -14,12 +14,12 @@ import { BarChips, Choice, DisplayBtn, FilterBtn, OneBar, Sheet } from './OneBar
  */
 
 type Opt<T extends string> = readonly (readonly [T, string])[];
-export type DeckView = 'grid' | 'list' | 'compact';
+export type DeckView = 'grid' | 'stacks' | 'list' | 'compact';
 type Zoom = 's' | 'm' | 'l';
 type Chip = { key: string; label: string; off: () => unknown };
 export type BarSheet = 'filter' | 'display' | null;
 
-const VIEWS = [['grid', '▦ GRID'], ['list', '☰ LIST'], ['compact', '≡ COMPACT']] as const;
+const VIEWS = [['grid', '▦ GRID'], ['stacks', '▥ STACKS'], ['list', '☰ LIST'], ['compact', '≡ COMPACT']] as const;
 const SIZES = [['s', 'S'], ['m', 'M'], ['l', 'L']] as const;
 
 /** One setting: its value, its choices, what to call it, and the page's usual value (no dot, no chip). */
@@ -108,7 +108,7 @@ export function DeckBar({
         label={label}
         filter={<FilterBtn what="cards" count={n} open={open === 'filter'} onClick={() => setOpen('filter')} />}
         search={<SearchBox q={q} setQ={setQ} placeholder="search_" ariaLabel="Search this deck" after={onMine ? <Scope onMine={() => onMine(q)} /> : undefined} />}
-        display={<DisplayBtn now={view === 'grid' ? `GRID · ${zoom.toUpperCase()}` : view.toUpperCase()} open={open === 'display'} onClick={() => setOpen('display')} changed={changed || undefined} />}
+        display={<DisplayBtn now={view === 'grid' || view === 'stacks' ? `${view.toUpperCase()} · ${zoom.toUpperCase()}` : view.toUpperCase()} open={open === 'display'} onClick={() => setOpen('display')} changed={changed || undefined} />}
       />
       {onMine && q.trim().length >= 2 && (
         <button type="button" className="os-unified-add" onClick={() => (haptic('open'), onMine(q))}>
@@ -153,7 +153,7 @@ export function DeckBar({
           }
         >
           <Choice label="View" now={view.toUpperCase()} value={view} options={VIEWS} onChange={setView} />
-          {view === 'grid' && <Choice label="Card size" now={zoom.toUpperCase()} value={zoom} options={SIZES} onChange={setZoom} />}
+          {(view === 'grid' || view === 'stacks') && <Choice label="Card size" now={zoom.toUpperCase()} value={zoom} options={SIZES} onChange={setZoom} />}
           <Choice label="Sort" now={nameOf(sort)} value={sort.value} options={sort.options} onChange={sort.set} />
           {group && <Choice label="Group" now={nameOf(group)} value={group.value} options={group.options} onChange={group.set} />}
         </Sheet>
