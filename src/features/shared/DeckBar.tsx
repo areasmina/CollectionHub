@@ -1,5 +1,7 @@
-import { useCallback, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import type { Card } from '../../lib/db';
 import { haptic } from '../../lib/haptics';
+import { norm } from '../../lib/names';
 import { SearchBox } from './ToolBar';
 import { BarChips, Choice, DisplayBtn, FilterBtn, OneBar, Sheet } from './OneBar';
 
@@ -61,6 +63,7 @@ export function DeckBar({
   sheet,
   onSheet,
   footExtra,
+  quickAdd,
 }: {
   label: string;
   q: string;
@@ -89,8 +92,40 @@ export function DeckBar({
   onSheet?: (s: BarSheet) => void;
   /** a commit button of the page's own FILTER section, on the footer between RESET and SHOW N (APPLY PINS) */
   footExtra?: ReactNode;
+  /** Optional Quick-Add integration merged directly into the main search bar (Ctrl + '). */
+  quickAdd?: { binder: Card[]; deckNames: Set<string>; onAdd: (name: string) => void };
 }) {
   const [own, setOwn] = useState<BarSheet>(null);
+  const [qaOpen, setQaOpen] = useState(false);
+  useEffect(() => {
+    if (!quickAdd) return;
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "'") {
+        e.preventDefault();
+        const input = document.querySelector<HTMLInputElement>('.onebar input[type="search"]');
+        input?.focus();
+        setQaOpen(true);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [quickAdd]);
+  const qaMatches = useMemo(() => {
+    if (!quickAdd || !qaOpen) return [];
+    const term = norm(q);
+    if (term.length < 2) return [];
+    const seen = new Set<string>();
+    const out: Card[] = [];
+    for (const c of quickAdd.binder) {
+      if (seen.has(c.key)) continue;
+      if (c.key.includes(term) || (c.type ?? '').toLowerCase().includes(term)) {
+        seen.add(c.key);
+        out.push(c);
+        if (out.length >= 6) break;
+      }
+    }
+    return out;
+  }, [quickAdd, qaOpen, q]);
   const open = onSheet ? (sheet ?? null) : own;
   const setOpen = onSheet ?? setOwn;
   const close = useCallback(() => setOpen(null), [setOpen]);
@@ -104,12 +139,46 @@ export function DeckBar({
   ];
   return (
     <>
-      <OneBar
-        label={label}
-        filter={<FilterBtn what="cards" count={n} open={open === 'filter'} onClick={() => setOpen('filter')} />}
-        search={<SearchBox q={q} setQ={setQ} placeholder="search_" ariaLabel="Search this deck" after={onMine ? <Scope onMine={() => onMine(q)} /> : undefined} />}
-        display={<DisplayBtn now={view === 'grid' || view === 'stacks' ? `${view.toUpperCase()} · ${zoom.toUpperCase()}` : view.toUpperCase()} open={open === 'display'} onClick={() => setOpen('display')} changed={changed || undefined} />}
-      />
+      <div
+        className="os-quickadd"
+        onFocus={() => quickAdd && setQaOpen(true)}
+        onBlur={() => setTimeout(() => setQaOpen(false), 160)}
+      >
+        <OneBar
+          label={label}
+          filter={<FilterBtn what="cards" count={n} open={open === 'filter'} onClick={() => setOpen('filter')} />}
+          search={<SearchBox q={q} setQ={(v) => (setQ(v), quickAdd && setQaOpen(true))} placeholder={quickAdd ? "search or quick add (Ctrl+')_" : 'search_'} ariaLabel="Search this deck" after={onMine ? <Scope onMine={() => onMine(q)} /> : undefined} />}
+          display={<DisplayBtn now={view === 'grid' || view === 'stacks' ? `${view.toUpperCase()} · ${zoom.toUpperCase()}` : view.toUpperCase()} open={open === 'display'} onClick={() => setOpen('display')} changed={changed || undefined} />}
+        />
+        {quickAdd && qaMatches.length > 0 && (
+          <ul className="os-qa-pop" role="listbox" aria-label="Quick add from binder">
+            {qaMatches.map((c) => {
+              const inDeck = quickAdd.deckNames.has(c.key);
+              return (
+                <li key={c.key} role="option" aria-selected={false}>
+                  <button
+                    type="button"
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      haptic('select');
+                      quickAdd.onAdd(c.name);
+                      setQ('');
+                      setQaOpen(false);
+                    }}
+                  >
+                    {c.img && <img src={c.img} alt="" loading="lazy" />}
+                    <span className="os-qa-meta">
+                      <b>{c.name}</b>
+                      <small>{c.type}</small>
+                    </span>
+                    <span className={`os-qa-badge${inDeck ? ' in' : ''}`}>{inDeck ? 'IN DECK' : '+ ADD'}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
       {onMine && q.trim().length >= 2 && (
         <button type="button" className="os-unified-add" onClick={() => (haptic('open'), onMine(q))}>
           <span>NOT IN DECK?</span> <b>+ SEARCH &ldquo;{q.trim()}&rdquo; IN MY BINDER →</b>

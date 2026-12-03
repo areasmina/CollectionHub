@@ -17,7 +17,6 @@ import { db, type Card, type Cheap, type Deck, type DeckCard } from '../../lib/d
 import { deckColour } from '../../lib/deckcolor';
 import { addToDeck, formatRecord, recordDeckResult, removeFromDeck, replaceInDeck } from '../../lib/deckedit';
 import { optimizeBasicLands } from '../../lib/optimizeBasics';
-import { DeckQuickAdd } from './DeckQuickAdd';
 import { DeckMaybeboard } from './DeckMaybeboard';
 import { KeybindsModal } from './KeybindsModal';
 import { DeckSettingsModal } from './DeckSettingsModal';
@@ -845,8 +844,8 @@ export function DeckView({
             />
           </div>
           <div className={`lists${view === 'stacks' ? ' is-stacks' : ''}`} {...drop}>
-            <DeckQuickAdd binder={binder} deckNames={new Set(deck.cards.map((c) => norm(c.name)))} onAdd={(n) => void addCard(n)} />
             <DeckBar
+              quickAdd={{ binder, deckNames: new Set(deck.cards.map((c) => norm(c.name))), onAdd: (n) => void addCard(n) }}
               label="Deck cards: filter, search and display"
               q={q}
               setQ={setQ}
