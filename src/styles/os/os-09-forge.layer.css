@@ -1232,3 +1232,45 @@ html.hide-card-mana :is(.zmana, .manapips) {
   padding: 0 9px !important;
   font-size: 10.5px !important;
 }
+
+/* ── Inline Archidekt-Style View / Group / Sort Control Strip (Commander & Saved Decks) ── */
+.os-arch-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 8px;
+}
+.os-arch-ctl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  height: 30px;
+  background: #131318;
+  border: 1px solid var(--os-line);
+  border-radius: 4px;
+}
+.os-arch-ctl:focus-within {
+  border-color: var(--os-volt);
+}
+.os-arch-ctl > span {
+  font: 700 9.5px/1 var(--os-mono);
+  letter-spacing: 0.08em;
+  color: var(--os-mute);
+  white-space: nowrap;
+}
+.os-arch-ctl > select {
+  background: transparent;
+  border: 0;
+  color: var(--os-paper);
+  font: 700 10.5px/1 var(--os-mono);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  outline: none;
+  padding-right: 4px;
+}
+.os-arch-ctl > select option {
+  background: #14141a;
+  color: #f4f1ea;
+}

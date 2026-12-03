@@ -63,13 +63,17 @@ const OPEN_BUDGET = '';
 const AGGRESSION_OF: Record<string, 'patient' | 'hungry' | 'lethal'> = { '': 'hungry', upgraded: 'patient', optimized: 'hungry', cedh: 'lethal' };
 const SHOW_AS_COMMANDER = false;
 type View = 'grid' | 'stacks' | 'list' | 'compact';
-type CmdrGrouping = 'edhrec' | 'type' | 'role' | 'mv' | 'color' | 'own';
+type CmdrGrouping = 'edhrec' | 'type' | 'role' | 'mv' | 'color' | 'ci' | 'rarity' | 'price' | 'set' | 'own';
 const CMDR_GROUPS: [CmdrGrouping, string][] = [
   ['edhrec', 'EDHREC'],
-  ['type', 'TYPE'],
+  ['type', 'CARD TYPE'],
   ['role', 'ROLE / USE'],
   ['mv', 'MANA VALUE'],
   ['color', 'COLOR'],
+  ['ci', 'COLOR IDENTITY'],
+  ['rarity', 'RARITY'],
+  ['price', 'PRICE TIER'],
+  ['set', 'SET'],
   ['own', 'OWNERSHIP'],
 ];
 
@@ -347,7 +351,7 @@ export function CommanderView({ name, s, onBack: back, no }: { name: string; s: 
     setMenuFor(null);
   };
   const Item = view === 'grid' || view === 'stacks' ? CardTile : CardLine;
-  const [grouping, setGrouping] = useStored<CmdrGrouping>('ch:cmdrgroup', 'edhrec', ['edhrec', 'type', 'role', 'mv', 'color', 'own']);
+  const [grouping, setGrouping] = useStored<CmdrGrouping>('ch:cmdrgroup', 'edhrec', ['edhrec', 'type', 'role', 'mv', 'color', 'ci', 'rarity', 'price', 'set', 'own']);
   const [sort, setSort] = useStored<SortKey>('ch:csort', 'list', CSORTS.map(([v]) => v));
   const [zoom, setZoom] = useStored<'s' | 'm' | 'l'>('ch:cmdrzoom', 'm', ['s', 'm', 'l']);
   const [q, setQ] = useState('');
@@ -396,7 +400,18 @@ export function CommanderView({ name, s, onBack: back, no }: { name: string; s: 
       cs: sortBy(
         searchByText(l.cards.filter((c) => shows(show, own(c)) && onlyOk(only, { gc: !!gc?.has(norm(nameIn(c))), cad: toCad(cardByName(nameIn(c))?.usd) })), q, (c) => ({ name: nameIn(c), type: cardOf(c)?.type, text: cardOf(c)?.text })),
         sort,
-        (c) => ({ name: c.name, usd: cardOf(c)?.usd ? Number(cardOf(c)!.usd) : undefined, mv: cardOf(c)?.cmc, owned: own(c) }),
+        (c) => {
+          const card = cardOf(c);
+          return {
+            name: c.name,
+            usd: card?.usd ? Number(card.usd) : undefined,
+            mv: card?.cmc,
+            owned: own(c),
+            type: card?.type,
+            rarity: card?.rarity,
+            color: card?.ci?.length ? card.ci.join('') : 'Z',
+          };
+        },
       ),
     }))
     .filter((g) => g.cs.length);
@@ -423,6 +438,19 @@ export function CommanderView({ name, s, onBack: back, no }: { name: string; s: 
         if (r.includes('wipes')) return 'Board Wipes';
         return 'Synergy / Other';
       }
+      if (grouping === 'rarity') {
+        const r = (card.rarity ?? 'common').toLowerCase();
+        return r === 'mythic' ? 'Mythic' : r === 'rare' ? 'Rare' : r === 'uncommon' ? 'Uncommon' : 'Common';
+      }
+      if (grouping === 'price') {
+        const p = Number(card.usd ?? 0);
+        return p >= 20 ? 'Premium ($20+)' : p >= 5 ? 'High ($5–$20)' : p >= 1 ? 'Mid ($1–$5)' : 'Budget (< $1)';
+      }
+      if (grouping === 'set') return (card.set ?? 'OTHER').toUpperCase();
+      if (grouping === 'ci') {
+        const cardCi = card.ci ?? [];
+        return cardCi.length ? cardCi.join('') : 'Colorless';
+      }
       if (grouping === 'color') {
         const cardCi = card.ci ?? [];
         if (cardCi.length === 0) return 'Colorless';
@@ -432,16 +460,25 @@ export function CommanderView({ name, s, onBack: back, no }: { name: string; s: 
       const mv = Math.round(card.cmc ?? 0);
       return mv >= 7 ? 'Mana value 7+' : `Mana value ${mv}`;
     };
+    const dynKeys =
+      grouping === 'set' || grouping === 'ci'
+        ? ['Commander', ...[...new Set(flat.map((c) => bucketOf(c)))].sort()]
+        : null;
     const order =
-      grouping === 'type'
+      dynKeys ??
+      (grouping === 'type'
         ? [...GROUPS]
         : grouping === 'role'
           ? ['Commander', 'Ramp', 'Card Draw', 'Removal', 'Board Wipes', 'Synergy / Other', 'Lands']
           : grouping === 'color'
             ? ['Commander', 'White', 'Blue', 'Black', 'Red', 'Green', 'Multicolor', 'Colorless', 'Lands']
-            : grouping === 'mv'
-              ? ['Commander', ...Array.from({ length: 7 }, (_, i) => `Mana value ${i}`), 'Mana value 7+', 'Lands', 'Other']
-              : ['Owned', `In ${s.otherName}`, 'Missing'];
+            : grouping === 'rarity'
+              ? ['Commander', 'Mythic', 'Rare', 'Uncommon', 'Common', 'Lands', 'Other']
+              : grouping === 'price'
+                ? ['Commander', 'Premium ($20+)', 'High ($5–$20)', 'Mid ($1–$5)', 'Budget (< $1)', 'Lands', 'Other']
+                : grouping === 'mv'
+                  ? ['Commander', ...Array.from({ length: 7 }, (_, i) => `Mana value ${i}`), 'Mana value 7+', 'Lands', 'Other']
+                  : ['Owned', `In ${s.otherName}`, 'Missing']);
     const map = new Map<string, EdhCard[]>(order.map((k) => [k, []]));
     for (const c of flat) map.get(bucketOf(c))?.push(c);
     return [...map.entries()]
