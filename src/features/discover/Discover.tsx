@@ -515,7 +515,16 @@ export function Discover(s: Shared) {
                   </>
                 ) : (
                   <>
-                    <span className="cart">{c.img && <img src={c.img.replace('/small/', '/art_crop/')} alt="" loading="lazy" draggable={false} />}</span>
+                    <span className="cart os-dart">
+                      {c.img && <img src={c.img.replace('/small/', '/art_crop/')} alt="" loading="lazy" draggable={false} />}
+                      {st && <span className={`os-dmiss-sticky${ready ? ' ready' : ''}`}>{ready ? 'ALL OWNED' : `${st.missing} MISSING`}</span>}
+                      {(st?.decks != null || usd(c)) && (
+                        <span className="os-dscrim">
+                          <span>{st?.decks != null ? `${compactCount(st.decks)} DECKS` : ''}</span>
+                          {usd(c) && <span className="os-dscrim-price">{usd(c)}</span>}
+                        </span>
+                      )}
+                    </span>
                     <span className="cinfo">
                       <span className={`nm${c.ci.length >= 4 ? ' wide-pips' : ''}`}>
                         <span>{c.name.split(' // ')[0]}</span>
@@ -529,10 +538,6 @@ export function Discover(s: Shared) {
                       ) : (
                         <span className="own">{st === null ? 'No EDHREC deck yet' : 'Checking EDHREC…'}</span>
                       )}
-                      <span className="cfoot">
-                        <span>{[st?.decks != null ? `${st.decks.toLocaleString()} decks avg` : '', usd(c)].filter(Boolean).join(' · ')}</span>
-                        {st && <span className={`cstate${ready ? ' ready' : ''}`}>{ready ? 'ALL OWNED' : `${st.missing} MISSING`}</span>}
-                      </span>
                     </span>
                   </>
                 )}

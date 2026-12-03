@@ -185,3 +185,57 @@ html .cgrid:not(.os-rows) .ccard .cinfo .cmatch {
 @media (min-width: 701px) {
   .os-spotlight-card { grid-template-columns: 120px minmax(0, 1fr); gap: 18px; padding: 14px; }
 }
+
+/* ── Discover Grid Card Option A: Bottom Micro-Scrim + Center-Left Volt MISSING Sticky ── */
+html .cgrid:not(.os-rows) .ccard .cart.os-dart {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 4px 4px 0 0;
+}
+html .cgrid:not(.os-rows) .ccard .os-dscrim {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 14px 7px 5px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.88), rgba(0, 0, 0, 0.44) 58%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font: 700 9.5px/1 var(--os-mono);
+  letter-spacing: 0.04em;
+  color: #e4e4ea;
+  pointer-events: none;
+  z-index: 2;
+}
+html .cgrid:not(.os-rows) .ccard .os-dscrim-price {
+  color: #ffe14d;
+}
+html .cgrid:not(.os-rows) .ccard .os-dmiss-sticky {
+  position: absolute;
+  left: -2px;
+  top: 50%;
+  transform: translateY(-50%) translateX(-105%) rotate(-2deg);
+  background: var(--os-volt);
+  color: var(--os-ink);
+  font: 700 10px/1 var(--os-mono);
+  letter-spacing: 0.05em;
+  padding: 4px 8px 4px 10px;
+  box-shadow: 2px 2px 0 var(--os-red);
+  opacity: 0;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+  pointer-events: none;
+  z-index: 4;
+}
+html .cgrid:not(.os-rows) .ccard .os-dmiss-sticky.ready {
+  background: var(--os-owned);
+  color: #05140a;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.72);
+}
+html .cgrid:not(.os-rows) .ccard:is(:hover, :focus-visible) .os-dmiss-sticky {
+  transform: translateY(-50%) translateX(0) rotate(-2deg);
+  opacity: 1;
+}
