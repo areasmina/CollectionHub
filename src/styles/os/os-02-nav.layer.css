@@ -96,6 +96,26 @@ html .pillnav.forging-island .fstamp .navransom {
   --tile: 11px;
   --tile-gap: 1px;
 }
+html .pillnav.forging-island .fcube {
+  background: transparent !important;
+  border: 0 !important;
+  gap: 6px !important;
+}
+html .pillnav.forging-island .fcube > button {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--os-mute) !important;
+  padding: 0 6px !important;
+}
+html .pillnav.forging-island .fcube > button[aria-selected='true'] {
+  background: transparent !important;
+  color: var(--os-paper) !important;
+}
+html .pillnav.forging-island .fcube .navransom {
+  --tile: 10px;
+  --tile-gap: 1px;
+}
 
 /* ── Cohesive One-Screen Sync Bento Console ── */
 html .island-drawer {
