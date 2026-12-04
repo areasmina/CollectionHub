@@ -180,3 +180,34 @@ test('My Decks: the head, title block and deck tile text sit on the spacing scal
   });
   for (const [k, v] of Object.entries(gaps)) expect(SCALE, `${k} = ${v}px`).toContain(v);
 });
+
+test('Forge: the deck head, ANALYSIS panel, SUGGESTIONS and tile pop-ups sit on the spacing scale', async ({ page }) => {
+  await page.evaluate(() => localStorage.setItem('ch:tab', 'discover'));
+  await page.reload();
+  await page.locator('.cgrid.os-rows .ccard').first().click();
+  await page.getByRole('button', { name: /FORGE/ }).first().click();
+  await expect(page.locator('.forge-island-wrap')).toBeVisible();
+  await expect(page.locator('html.forging main.dpage > section.vhero')).toBeVisible();
+  const gaps = await page.evaluate(() => {
+    const out: Record<string, number> = {};
+    const px = (name: string, sel: string, props: string[]) => {
+      const el = document.querySelector(sel);
+      if (!el) return;
+      const s = getComputedStyle(el);
+      for (const p of props) out[`${name} ${p}`] = parseFloat(s.getPropertyValue(p));
+    };
+    px('deck head', 'main.dpage > section.vhero', ['padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'row-gap']);
+    px('analysis', '.forge-split section.fmeters', ['padding-top', 'padding-left', 'padding-bottom']);
+    px('curve', 'section.fmeters > .fcurve', ['margin-top']);
+    px('colours', 'section.fmeters > .fm-pips-sec', ['margin-top']);
+    px('colour advice', 'section.fmeters .fm-pip-advice', ['margin-top']);
+    px('speed bar', 'section.fmeters > .fm-velocity-bar', ['margin-top', 'margin-bottom']);
+    px('build banner', 'section.fsugg > .just-build-banner', ['margin-bottom']);
+    px('tile pop-up', '.vtile > .vpop', ['padding-top', 'padding-bottom']);
+    px('fit line', '.vpop > .vfit-says', ['margin-bottom']);
+    px('reason row', '.vpop ul.vreasons > li', ['padding-top', 'padding-bottom']);
+    return out;
+  });
+  expect(Object.keys(gaps).length).toBeGreaterThan(10);
+  for (const [k, v] of Object.entries(gaps)) expect(SCALE, `${k} = ${v}px`).toContain(v);
+});
