@@ -25,7 +25,7 @@ test('TO BUY receipt: total cost only at the top, single prices on items, heartf
   await page.locator('.ccard').first().click();
 
   // Open TO BUY receipt
-  const toBuyBtn = page.locator('.dstrip .tobuy');
+  const toBuyBtn = page.locator('.pillnav .cmdtop .tobuy');
   await expect(toBuyBtn).toBeVisible();
   await toBuyBtn.click();
 

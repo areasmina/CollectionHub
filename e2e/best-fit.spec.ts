@@ -27,7 +27,7 @@ test('Best for my cards checks every power and budget and opens the deck you own
   // the winner is open, and its chip says so; the others are one tap away
   await expect(page.locator('.bestfit-row .u-chip[aria-pressed="true"]')).toContainText('MIN POWER · 1ST GEAR');
   await expect(page.locator('.bestfit-row .u-chip')).toHaveCount(7); // 6 decks + HIDE
-  await fits(page, ['.dstrip .bestfit', '.bestfit-row .bnote']);
+  await fits(page, ['.pillnav .cmdtop .bestfit', '.bestfit-row .bnote']);
   await page.locator('.bestfit-row .u-chip', { hasText: 'MED POWER · 3RD GEAR' }).click();
   await expect(page.locator('.bestfit-row .u-chip[aria-pressed="true"]')).toContainText('MED POWER · 3RD GEAR');
   await page.locator('.bestfit-row .u-chip', { hasText: 'HIDE' }).click();

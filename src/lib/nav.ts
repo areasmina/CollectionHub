@@ -161,6 +161,24 @@ export const setForgeIsland = (next: ForgeIslandState | null) => {
 export const getForgeIsland = () => forgeIsland;
 export const onForgeIslandChange = (f: () => void) => (addEventListener(FORGE_ISLAND, f), () => removeEventListener(FORGE_ISLAND, f));
 
+/** The commander page's deck actions (TO BUY · BEST FOR MY CARDS · FORGE) worn by the Dynamic Island, the way the
+ *  Forge wears its own controls (Guillermo, Dec 4: "they can be in the island instead … to save that space"). */
+export interface IslandActionsState {
+  /** TO BUY (missing cards, with their cost) or PULL (all owned: the cards to pull from the binder). */
+  buy?: { kind: 'buy' | 'pull'; count: number; cost?: string; open: boolean; onClick: () => void };
+  /** BEST FOR MY CARDS, with its progress while it checks EDHREC's decks. */
+  best?: { busy: boolean; done: number; onClick: () => void };
+  onForge?: () => void;
+}
+let islandActions: IslandActionsState | null = null;
+const ISLAND_ACTIONS = 'ch:islandactions';
+export const setIslandActions = (next: IslandActionsState | null) => {
+  islandActions = next;
+  dispatchEvent(new Event(ISLAND_ACTIONS));
+};
+export const getIslandActions = () => islandActions;
+export const onIslandActionsChange = (f: () => void) => (addEventListener(ISLAND_ACTIONS, f), () => removeEventListener(ISLAND_ACTIONS, f));
+
 export interface ForgeCubeState {
   face: number;
   buyCount?: number;

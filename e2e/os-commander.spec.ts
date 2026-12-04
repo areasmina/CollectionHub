@@ -28,8 +28,9 @@ test('dossier kicker, crop marks, mono % in green, FORGE with the mark', async (
   const [font, color] = await num.evaluate((e) => [getComputedStyle(e).fontFamily, getComputedStyle(e).color]);
   expect(font).toMatch(/Space Mono/i);
   expect(color).toBe('rgb(43, 214, 90)');
-  const forge = page.getByRole('button', { name: /FORGE/ });
+  // FORGE rides in the Dynamic Island (Dec 4): the volt chip is painted inside its 44px tap box
+  const forge = page.locator('.pillnav .cmdtop .forge');
   await expect(forge.locator('svg, img').first()).toBeVisible();
-  expect(await forge.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(255, 248, 36)');
+  expect(await forge.evaluate((e) => getComputedStyle(e, '::before').backgroundColor)).toBe('rgb(255, 248, 36)');
   await fits(page, ['.vhero', '.dstrip']);
 });

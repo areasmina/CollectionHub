@@ -37,9 +37,9 @@ test('SHORT stamp sits on the header bottom-left corner, not in the action row',
   expect(s!.x).toBeLessThan(hero!.x + 40);
   expect(s!.y).toBeLessThan(hero!.y + hero!.height);
   expect(s!.y + s!.height).toBeGreaterThan(hero!.y + hero!.height);
-  // it never covers the action row or the readiness tiles
-  const strip = await page.locator('.dstrip').boundingBox();
-  expect(s!.y + s!.height).toBeLessThanOrEqual(strip!.y + 1);
+  // it never covers what comes next (START · EXPLORE · TUNE) or the readiness tiles
+  const next = await page.getByRole('navigation', { name: 'Deckbuilding journey' }).boundingBox();
+  expect(s!.y + s!.height).toBeLessThanOrEqual(next!.y + 1);
   for (const t of await page.locator('.vhero .vtile').all()) {
     const b = (await t.boundingBox())!;
     expect(s!.y).toBeGreaterThanOrEqual(b.y + b.height - 1);

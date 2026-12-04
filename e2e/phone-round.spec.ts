@@ -14,7 +14,7 @@ test('Phone round: card is its own swap button, % in the burst, one FILTERS butt
   const [num, bar] = await Promise.all([page.locator('.vmatch .num').boundingBox(), page.locator('.vmatch .os-deckval, .vmatch small').first().boundingBox()]);
   expect(bar!.x).toBeGreaterThan(num!.x + num!.width - 2);
   await page.screenshot({ path: `test-results/round-top-${info.project.name}.png` });
-  await page.locator('.dstrip').scrollIntoViewIfNeeded();
+  await page.getByRole('navigation', { name: 'Deckbuilding journey' }).scrollIntoViewIfNeeded();
   await page.screenshot({ path: `test-results/round-strip-${info.project.name}.png` });
   // FILTER opens a sheet holding PIN and WITHOUT (and SHOW, ONLY); sort lives in DISPLAY (the one bar, Nov 28)
   const sheet = await opts(page, '.lists');
