@@ -1,0 +1,23 @@
+/* Design-system pass step 6 (Dec 4): every gap on the spacing scale (--space-1..7: 4 8 12 16 24 32 48, plus 2).
+   One screen per section. Only gaps between parts move; no control, card or picture changes size. The Island, the
+   ransom letters and the mana pips keep their own fine spacing (they are drawn shapes, not layout). */
+
+/* ----- Discover ----- */
+/* the screen head: wordmark row 7 -> 8 under it, 6 -> 8 above the hero; kicker words 10 -> 8 apart */
+html body main.disc.dpage > .os-head:not(#ds) { margin-bottom: var(--space-2) !important; }
+html body main.disc.dpage > .os-head > .os-hd:not(#ds) { padding-bottom: var(--space-2) !important; }
+html body main.disc.dpage > .os-head > .os-kick:not(#ds) { gap: var(--space-2) !important; }
+/* the DISCOVER title block: 14/20 above and 10/16 below -> 16 above, 12 below on phones; 24 above, 16 below wider */
+html body main.disc.dpage .os-dhero > .os-dtw.titlewrap:not(#ds) {
+  padding-top: var(--space-4) !important;
+  padding-bottom: var(--space-3) !important;
+}
+@media (min-width: 701px) {
+  html body main.disc.dpage .os-dhero > .os-dtw.titlewrap:not(#ds) {
+    padding-top: var(--space-5) !important;
+    padding-bottom: var(--space-4) !important;
+  }
+}
+/* commander rows: picture to text 10 -> 12, the lines of text 3 -> 4 apart */
+html body main.disc.dpage li > button.ccard:not(#ds) { gap: var(--space-3) !important; }
+html body main.disc.dpage button.ccard > .cinfo:not(#ds) { gap: var(--space-1) !important; }
