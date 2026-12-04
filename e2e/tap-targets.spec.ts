@@ -23,6 +23,9 @@ const small = (page: Page) =>
       // a control inside a taller tappable box (label.sbox, a card tile) counts by that box
       const box = (e.matches('select, input') ? e.closest('label') : null) ?? e;
       const r = box.getBoundingClientRect();
+      // a slim control whose tap area is an invisible ::after at least 44px tall (the My Decks % row, Dec 4) counts by it
+      const hit = getComputedStyle(e, '::after');
+      if (hit.content !== 'none' && hit.position === 'absolute' && parseFloat(hit.height) >= 43.5 && r.width >= 43.5) continue;
       if (r.height < 43.5 || r.width < 43.5) out.push(`${e.tagName.toLowerCase()}.${(e.className || '').toString().trim().split(/\s+/).slice(0, 2).join('.')} ${Math.round(r.width)}x${Math.round(r.height)} "${(e.textContent || '').trim().slice(0, 16)}"`);
     }
     return [...new Set(out)];
