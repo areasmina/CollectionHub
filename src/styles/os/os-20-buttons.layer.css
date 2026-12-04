@@ -50,3 +50,32 @@ html body .pillnav.pillnav.actions-island .cmdtop > .bestfit:not(#ds):hover::bef
   filter: none !important;
   background: var(--btn-bg) !important;
 }
+
+/* ===== Step 5 (Dec 4): the same buttons on Collection and My Decks ===== */
+/* The action row (BINDERS · + DECK · IMPORT, + GUIDED · + NEW DECK · IMPORT): every size reads 11px with the 0.04em
+   track (phones were 12.5px and 13px with wider tracking). Dark buttons wear the One Bar's FLT/DSP fill and line, so
+   one dark button looks the same everywhere (they were three different near-blacks, and BINDERS had none on phones).
+   IMPORT stays the volt primary. Heights and tap boxes do not change. */
+html body :is(.coll, .dlist) .ctab-acts .slip-btn:not(#ds) {
+  font-size: var(--ctl-fs-lg) !important;
+  letter-spacing: var(--ctl-track) !important;
+}
+html body :is(.coll, .dlist) .ctab-acts .slip-btn:not(.import):not(#ds) {
+  background: var(--btn-bg) !important;
+  border-color: var(--btn-line) !important;
+}
+/* The tabs beside them (CARDS · ANALYTICS, DECKS · STATS · CHECK LIST): same track; on tablet and desktop, where they
+   are boxed buttons, the off tabs take the same dark fill and line. Phones keep their flat tab strip. */
+html body :is(.coll, .dlist) .ctabset > .ctab:not(#ds) { letter-spacing: var(--ctl-track) !important; }
+@media (min-width: 701px) {
+  html body :is(.coll, .dlist) .ctabset > .ctab:not(.on):not(#ds) {
+    background: var(--btn-bg) !important;
+    border-color: var(--btn-line) !important;
+  }
+}
+
+/* ⟳ BACK on two-faced cards: the bold label and 4px corners of every other control */
+html body .flipbtn:not(#ds) {
+  font-weight: var(--ctl-weight) !important;
+  border-radius: var(--r-ctl) !important;
+}

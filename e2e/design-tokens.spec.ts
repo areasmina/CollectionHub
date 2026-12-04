@@ -95,3 +95,24 @@ test('commander, deck and Forge buttons: Space Mono labels, 4px corners, BEST FO
   const fold = page.locator('.fexp-btn').first();
   if (await fold.count()) expect(await fold.evaluate((e) => getComputedStyle(e).fontFamily)).toMatch(/Space Mono/);
 });
+
+// Step 5 (Dec 4): the Collection and My Decks action rows use the same button: 11px Space Mono 700 with the 0.04em
+// track at every size, and every dark button has the One Bar's FLT fill and line (IMPORT stays volt).
+for (const [tab, head] of [['collection', '.chead2.os-chero'], ['decks', '.dlist .decksbar.os-chero']] as const) {
+  test(`${tab}: the action buttons share one style with the One Bar`, async ({ page }) => {
+    await page.evaluate((t) => localStorage.setItem('ch:tab', t), tab);
+    await page.reload();
+    await page.locator(head).first().click();
+    const acts = page.locator('.ctab-acts .slip-btn');
+    await expect(acts.first()).toBeVisible();
+    const flt = await page.locator('main .onebar .ob-filter').first().evaluate((e) => { const s = getComputedStyle(e); return `${s.backgroundColor}|${s.borderTopColor}`; });
+    for (const b of await acts.all()) {
+      const s = await b.evaluate((e) => { const c = getComputedStyle(e); return { cls: e.className, fs: c.fontSize, ls: c.letterSpacing, ff: c.fontFamily, fill: `${c.backgroundColor}|${c.borderTopColor}`, h: e.getBoundingClientRect().height }; });
+      expect(s.ff).toMatch(/Space Mono/);
+      expect(s.fs).toBe('11px');
+      expect(s.ls).toBe('0.44px');
+      expect(s.h).toBeGreaterThanOrEqual(44);
+      if (!/import/.test(s.cls)) expect(s.fill, s.cls).toBe(flt);
+    }
+  });
+}
