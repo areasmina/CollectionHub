@@ -1283,3 +1283,12 @@ html.hide-card-mana :is(.zmana, .manapips) {
   background: #14141a;
   color: #f4f1ea;
 }
+
+/* The deck strip scrolls with the page (Guillermo, Dec 4: "the tools and the next step … are sticking to the screen, do
+   not do that, leave them where they are"). It was pinned to the top on tablet and desktop since it was a one-line
+   status strip (ui-03-deck-page.css); now that it also holds TOOLS and the NEXT tips it covered the deck as you
+   scrolled. Phones already let it scroll. The Island (top bar) and the side panels are unchanged. */
+html main.dpage > .dstrip {
+  position: relative !important;
+  top: auto !important;
+}

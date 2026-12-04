@@ -514,8 +514,8 @@ export default function App() {
                   <span className="forge-card-icon" aria-hidden="true">
                     <BrandMark fire size={22} />
                   </span>
+                  {/* Dec 4 (Guillermo): the fire card alone says Forge; the word stays for screen readers */}
                   <span className="fword vh">FORGE</span>
-                  <NavRansom text="FORGE" seed={5} />
                 </button>
                 {forgeActionsOpen && (
                   <>
@@ -555,7 +555,15 @@ export default function App() {
                     const active = forgeCube.face === i;
                     const shortLbl = lbl === 'ANALYSIS' ? 'STATS' : lbl;
                     return (
-                      <button key={lbl} type="button" role="tab" aria-label={lbl} aria-selected={active} onClick={() => forgeCube.onFace(i)}>
+                      <button
+                        key={lbl}
+                        type="button"
+                        role="tab"
+                        aria-label={lbl}
+                        aria-selected={active}
+                        style={{ '--n': shortLbl.length } as React.CSSProperties}
+                        onClick={() => forgeCube.onFace(i)}
+                      >
                         {active ? (
                           <>
                             <span className="vh">{shortLbl}</span>

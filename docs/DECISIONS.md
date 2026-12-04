@@ -491,3 +491,8 @@ Status: **decided** · **rejected** · **parked**. Deck-building engine decision
 - Restored because they were rules: the Forge ANALYSIS and SUGGESTIONS panels (core intelligence, hidden by a CSS
   selector that only meant TO BUY); phone tap targets 44px and names 14px; the binder menu reachable by a visible button.
 - Audit and roadmap: https://claude.ai/artifact/AWHVFJrNQzmUiphvXVhGoN
+
+## 2026-12-04: Forge top bar (Guillermo, #169)
+- The Forge bar wears the Discover bar's look: no FORGE ransom word, the fire card alone marks the Forge; tabs, fonts,
+  ransom tiles and glide are Discover's. Styles in `src/styles/os/os-14-forge-bar.layer.css`.
+- The deck strip with TOOLS and the NEXT tips never pins to the top of the screen; it scrolls with the page.

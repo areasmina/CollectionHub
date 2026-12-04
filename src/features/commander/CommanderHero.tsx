@@ -168,6 +168,13 @@ export function CommanderHero({
           </div>
           {ready && <ReadyTiles ready={ready} fit={fit} bracket={bracket} onBracketChange={onBracketChange} brackets={BRACKETS} cardNames={names} note={binderNote} />}
         </div>
+        {/* SHORT stamp in the header's bottom-left corner (Guillermo, Dec 4), out of the
+            action row so it reads as a warning about this deck, not one more button. */}
+        {!error && short.length > 0 && (
+          <div className="os-hero-short">
+            <ShortAlert items={short} inline currentDeck={name} />
+          </div>
+        )}
       </section>
 
       {!error && (
@@ -182,7 +189,6 @@ export function CommanderHero({
             )}
           </p>
           <div className="dacts">
-            <ShortAlert items={short} inline currentDeck={name} />
             {page && hasReceipt && !forging && (
               <button type="button" className={`u-btn tobuy${missingCount ? ' money' : ''}`} aria-haspopup="dialog" aria-expanded={buyOpen} onClick={() => (haptic('open'), onOpenBuy())}>
                 {missingCount > 0 ? (

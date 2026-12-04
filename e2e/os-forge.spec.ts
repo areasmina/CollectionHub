@@ -16,7 +16,8 @@ test('Forge: chassis panels, mono role meters, island seg with paper CARDS and a
   const cards = island.locator('.fcube > button[aria-selected="true"]');
   await expect(cards).toHaveCount(1);
   expect(await cards.evaluate((e) => getComputedStyle(e).fontFamily)).toMatch(/Space Mono/i);
-  expect(await island.locator('.forgetop .u-btn.primary.forge').evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(255, 248, 36)');
+  // Dec 4: SAVE is painted as a chip inside its 44px tap box (the ::before), the height of Discover's sync button
+  expect(await island.locator('.forgetop .u-btn.primary.forge').evaluate((e) => getComputedStyle(e, '::before').backgroundColor)).toBe('rgb(255, 248, 36)');
   if (info.project.name === 'desktop') {
     const panel = page.locator('.dside.forge-analysis');
     await expect(panel).toHaveCount(1);
