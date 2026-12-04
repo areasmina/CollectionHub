@@ -34,14 +34,14 @@
   --mo-mono: 'Space Mono', ui-monospace, monospace;
   --mo-type: 'Special Elite', monospace;
 
-  /* Spacing & radii (4 · 8 · 12 · 16 · 24 · 32 · 48 scale) */
-  --mo-s1: 4px;
-  --mo-s2: 8px;
-  --mo-s3: 12px;
-  --mo-s4: 16px;
-  --mo-s5: 24px;
-  --mo-s6: 32px;
-  --mo-s7: 48px;
+  /* Spacing (4 · 8 · 12 · 16 · 24 · 32 · 48): the one scale is --space-* in the DESIGN SYSTEM block at the end */
+  --mo-s1: var(--space-1);
+  --mo-s2: var(--space-2);
+  --mo-s3: var(--space-3);
+  --mo-s4: var(--space-4);
+  --mo-s5: var(--space-5);
+  --mo-s6: var(--space-6);
+  --mo-s7: var(--space-7);
   --mo-r-sm: 4px;
   --mo-r-md: 8px;
   --mo-r-lg: 14px;
@@ -85,4 +85,63 @@
   --os-tape-ends: linear-gradient(90deg, rgba(0, 0, 0, 0.18), transparent 6% 94%, rgba(0, 0, 0, 0.18)) 0 0 / 100% 100% no-repeat,
     linear-gradient(180deg, rgba(255, 255, 255, 0.16), transparent 34% 72%, rgba(0, 0, 0, 0.1)) 0 0 / 100% 100% no-repeat;
   --os-tape-detail: var(--os-tape-crinkle), var(--os-tape-ends), var(--os-tape-sheen), var(--os-tape-fibre), var(--os-tape-grain);
+}
+
+/* ── DESIGN SYSTEM (Dec 4, roadmap phase 2): one spacing scale, one bar, one button ──
+   Every screen reads these. The values are the ones the app already uses most (measured on 6 screens at phone, tablet
+   and desktop), so pointing a rule at a token changes nothing on screen; a later change is one line here.
+   Rules (docs/THE_OVERHAUL.md, "The tokens"):
+   - margins, paddings and gaps come from --space-*; --space-half (2px) is only for hairline nudges;
+   - a control is drawn at --ctl-lg, --ctl-sm or --ctl-xs and never grows to reach a tap size: its invisible ::after
+     tap area does (--tap, os-13-touch-targets.layer.css);
+   - the one filled primary button per screen is volt (decided Dec 4); others are outline or ghost. */
+:root {
+  --space-half: 2px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  /* the two older names for the same scale (ui-01 parts, the Nov 12 spacing pass) */
+  --s1: var(--space-1);
+  --s2: var(--space-2);
+  --s3: var(--space-3);
+  --s4: var(--space-4);
+  --s5: var(--space-5);
+  --s6: var(--space-6);
+  --s7: var(--space-7);
+  --sp1: var(--space-1);
+  --sp2: var(--space-2);
+  --sp3: var(--space-3);
+  --sp4: var(--space-4);
+  --sp5: var(--space-5);
+  --sp6: var(--space-6);
+  --sp7: var(--space-7);
+
+  /* controls: drawn heights */
+  --ctl-lg: 44px; /* One Bar buttons, page actions, the Forge strip */
+  --ctl-sm: 32px; /* nav tabs, segments, chips, pills */
+  --ctl-xs: 24px; /* small buttons on a card tile (BACK, steppers) */
+  /* control labels: Space Mono, bold, uppercase */
+  --ctl-font: var(--os-mono);
+  --ctl-weight: 700;
+  --ctl-fs-lg: 11px;
+  --ctl-fs-sm: 10.5px;
+  --ctl-track: 0.04em;
+  /* corners */
+  --r-ctl: 4px; /* buttons, chips, fields */
+  --r-panel: 6px; /* bars, panels, sheets */
+  /* button colours */
+  --btn-primary-bg: var(--os-volt);
+  --btn-primary-fg: var(--os-ink);
+  --btn-bg: var(--os-chassis-2);
+  --btn-fg: var(--os-paper);
+  --btn-line: var(--os-line);
+
+  /* the One Bar (FILTER · search · DISPLAY): 44px buttons + 3px inset + hairline = 52px */
+  --bar-inset: 3px;
+  --bar-gap: var(--space-1);
+  --bar-h: calc(var(--ctl-lg) + 2 * var(--bar-inset) + 2px);
 }
