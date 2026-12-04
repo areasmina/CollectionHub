@@ -47,3 +47,4 @@
 @import './styles/os/os-14-forge-bar.layer.css' layer(legacy);
 @import './styles/os/os-15-stacks.layer.css' layer(legacy);
 @import './styles/os/os-16-deck-tile.layer.css' layer(legacy);
+@import './styles/os/os-17-swap.layer.css' layer(legacy);
