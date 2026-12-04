@@ -48,4 +48,5 @@
 @import './styles/os/os-15-stacks.layer.css' layer(legacy);
 @import './styles/os/os-16-deck-tile.layer.css' layer(legacy);
 @import './styles/os/os-17-swap.layer.css' layer(legacy);
-@import './styles/os/os-18-card-menu.layer.css' layer(legacy);
+@import './styles/os/os-18-system-bars.layer.css' layer(legacy);
+@import './styles/os/os-19-card-menu.layer.css' layer(legacy);

@@ -1,5 +1,5 @@
 import { haptic, reducedMotion } from '../../lib/haptics';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { db, type Card, type Entry } from '../../lib/db';
 import { EmptyState, priced, priceSum } from '../shared/helpers';
 import { cad } from '../../lib/prices';
@@ -17,9 +17,10 @@ import { colourByCard } from '../../lib/deckcolor';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { isCommander } from '../discover/Discover';
 import { removeEntry, setEntryQty } from '../../lib/binders';
-import { useRowWindow } from './rowWindow';
+import { useListWindow, useRowWindow } from './rowWindow';
 
 type MenuFn = (e: Entry, x: number, y: number) => void;
+const NO_DECKS: never[] = [];
 /** A card row / tile with the card menu: right-click, press and hold, or its menu button (CardMoreButton). */
 function MenuLi({ e, onMenu, className, children, tint }: { e: Entry; onMenu?: MenuFn; className: string; children: React.ReactNode; tint?: string }) {
   const press = useMenuPress(onMenu && ((x, y) => onMenu(e, x, y)));
@@ -217,55 +218,92 @@ const RemoveBtn = ({ e }: { e: Entry }) => (
   </button>
 );
 
-function Items({ list, cards, view, onMenu, onPick, used, tints, freeOf }: { list: Entry[]; cards: Map<string, Card>; view: string; onMenu?: MenuFn; onPick?: (e: Entry) => void; used?: Map<string, string[]>; tints?: Map<string, string[]>; freeOf?: (name: string) => number }) {
-  // a big binder draws only the rows near the screen (rowWindow.ts); short lists are drawn whole
-  const grid = useRef<HTMLUListElement>(null);
-  const win = useRowWindow(view === 'grid' ? list.length : 0, grid);
-  const pick = (e: Entry) => (onPick ? () => (haptic('open'), onPick(e)) : undefined);
-  // In your active decks: a small mark under the name ("in 2 decks · 1 free", the deck names on hover).
-  const markOf = (e: Entry) => {
-    const ds = used?.get(norm(e.name));
-    if (!ds?.length) return null;
-    const free = freeOf?.(e.name);
-    return (
-      <span className="inuse" title={`In ${ds.join(', ')}${free !== undefined ? ` (${free} free)` : ''}`}>
-        {/* one dot per deck, in that deck's colour */}
-        {(tints?.get(norm(e.name)) ?? []).map((c) => (
-          <i key={c} style={{ background: c }} aria-hidden="true" />
-        ))}
-        {' '}
-        in {ds.length} {ds.length === 1 ? 'deck' : 'decks'}
-        {free !== undefined ? ` · ${free} free` : ''}
+/** In your active decks: a small mark under the name ("in 2 decks · 1 free", the deck names on hover). */
+function InUse({ decks, tints, free }: { decks?: string[]; tints?: string[]; free?: number }) {
+  if (!decks?.length) return null;
+  return (
+    <span className="inuse" title={`In ${decks.join(', ')}${free !== undefined ? ` (${free} free)` : ''}`}>
+      {/* one dot per deck, in that deck's colour */}
+      {(tints ?? []).map((c) => (
+        <i key={c} style={{ background: c }} aria-hidden="true" />
+      ))}
+      {' '}
+      in {decks.length} {decks.length === 1 ? 'deck' : 'decks'}
+      {free !== undefined ? ` · ${free} free` : ''}
+    </span>
+  );
+}
+
+const setLine = (e: Entry) => [e.set?.toUpperCase(), e.cn, e.finish === 'etched' ? 'etched' : e.foil && 'foil', e.condition, e.lang && e.lang !== 'en' && e.lang.toUpperCase()].filter(Boolean).join(' ');
+
+/** What one card tile or row needs. Everything is a plain value or an object that only changes when its data does, so
+ *  a tile is drawn again only when something on it changed (Dec 4: scrolling a big binder used to redraw every tile on
+ *  screen each time a row came into view). */
+type TileProps = { e: Entry; card?: Card; onMenu?: MenuFn; onPick?: (e: Entry) => void; decks?: string[]; tints?: string[]; free?: number };
+
+const GridTile = memo(function GridTile({ e, card, onMenu, onPick, decks, tints, free }: TileProps) {
+  // Can lead a deck: a crown on the price sticker, nothing else (Guillermo, Nov 15 — the COMMANDER tape repeated what
+  // Discover already tells you, and took a corner of the art to say it)
+  const cmd = !!card && card.legal !== false && isCommander(card.type ?? '', card.text ?? '');
+  return (
+    <MenuLi e={e} onMenu={onMenu} className={`ztile owned ctile${decks?.length ? ' live' : ''}`} tint={tints?.[0]}>
+      {/* The card is its own title (owner's rule, Nov 6: names are read on the card). Price sticker, "in N decks"
+          and the Arena-style copy pips sit on the card and show on hover, or when the card is tapped (selected). */}
+      <span className="tname" title={setLine(e)}>
+        {e.name}
       </span>
-    );
+      <span className="cart">
+        <Thumb src={card?.img?.replace('/small/', '/normal/')} back={card?.back} className={`timg xart${e.foil ? ' foil' : ''}`} name={e.name} onPick={onPick ? () => (haptic('open'), onPick(e)) : undefined} />
+        <PriceLink card={priced(card, e.foil)} tape={e.cardId} crown={cmd} />
+        <InUse decks={decks} tints={tints} free={free} />
+        <Tally e={e} />
+      </span>
+    </MenuLi>
+  );
+});
+
+const ListRow = memo(function ListRow({ e, card, onMenu, onPick, decks, tints, free }: TileProps) {
+  return (
+    <MenuLi e={e} onMenu={onMenu} className="crow">
+      <QtyEdit e={e} />
+      <Thumb src={card?.img} back={card?.back} className={`thumb xart${e.foil ? ' foil' : ''}`} name={e.name} onPick={onPick ? () => (haptic('open'), onPick(e)) : undefined} />
+      <span className="cn">
+        <b>{e.name}</b>
+        <span>{setLine(e)}</span>
+        <InUse decks={decks} tints={tints} free={free} />
+      </span>
+      <PriceLink card={priced(card, e.foil)} tape={e.cardId} />
+      <RemoveBtn e={e} />
+    </MenuLi>
+  );
+});
+
+/** A spacer standing in for the cards or rows not drawn (rowWindow.ts): empty, exactly as tall as they would be. */
+const Spacer = ({ h, grid }: { h: number; grid?: boolean }) => (
+  <li data-spacer="" aria-hidden="true" style={{ ...(grid ? { gridColumn: '1 / -1' } : null), height: h, padding: 0, margin: 0, border: 0, background: 'none' }} />
+);
+
+function Items({ list, cards, view, onMenu, onPick, used, tints, freeOf }: { list: Entry[]; cards: Map<string, Card>; view: string; onMenu?: MenuFn; onPick?: (e: Entry) => void; used?: Map<string, string[]>; tints?: Map<string, string[]>; freeOf?: (name: string) => number }) {
+  // a big binder draws only the cards near the screen (rowWindow.ts): rows of the grid, rows of the list; short lists are
+  // drawn whole
+  const grid = useRef<HTMLUListElement>(null);
+  const rows = useRef<HTMLUListElement>(null);
+  const win = useRowWindow(view === 'grid' ? list.length : 0, grid);
+  const keys = useMemo(() => (view === 'grid' ? [] : list.map((e) => e.id)), [list, view]);
+  const lwin = useListWindow(keys, rows);
+  const tile = (e: Entry): TileProps => {
+    const k = norm(e.name);
+    const decks = used?.get(k);
+    return { e, card: cards.get(e.cardId), onMenu, onPick, decks, tints: tints?.get(k), free: decks?.length ? freeOf?.(e.name) : undefined };
   };
-  const cmd = (e: Entry) => {
-    const c = cards.get(e.cardId);
-    return !!c && c.legal !== false && isCommander(c.type ?? '', c.text ?? '');
-  };
-  const setLine = (e: Entry) => [e.set?.toUpperCase(), e.cn, e.finish === 'etched' ? 'etched' : e.foil && 'foil', e.condition, e.lang && e.lang !== 'en' && e.lang.toUpperCase()].filter(Boolean).join(' ');
   if (view === 'grid')
     return (
       <ul className="zgrid cgrid2" ref={grid} onPointerMove={tiltMove} onPointerOut={tiltOut}>
-        {win && win.before > 0 && <li data-spacer="" aria-hidden="true" style={{ gridColumn: '1 / -1', height: win.before, padding: 0, margin: 0, border: 0, background: 'none' }} />}
+        {win && win.before > 0 && <Spacer h={win.before} grid />}
         {(win ? list.slice(win.from, win.to) : list).map((e) => (
-          <MenuLi key={e.id} e={e} onMenu={onMenu} className={`ztile owned ctile${used?.get(norm(e.name))?.length ? ' live' : ''}`} tint={tints?.get(norm(e.name))?.[0]}>
-            {/* The card is its own title (owner's rule, Nov 6: names are read on the card). Price sticker, "in N decks"
-                and the Arena-style copy pips sit on the card and show on hover, or when the card is tapped (selected). */}
-            <span className="tname" title={setLine(e)}>
-              {e.name}
-            </span>
-            <span className="cart">
-              <Thumb src={cards.get(e.cardId)?.img?.replace('/small/', '/normal/')} back={cards.get(e.cardId)?.back} className={`timg xart${e.foil ? ' foil' : ''}`} name={e.name} onPick={pick(e)} />
-              {/* Can lead a deck: a crown on the price sticker, nothing else (Guillermo, Nov 15 — the COMMANDER tape
-                  repeated what Discover already tells you, and took a corner of the art to say it) */}
-              <PriceLink card={priced(cards.get(e.cardId), e.foil)} tape={e.cardId} crown={cmd(e)} />
-              {markOf(e)}
-              <Tally e={e} />
-            </span>
-          </MenuLi>
+          <GridTile key={e.id} {...tile(e)} />
         ))}
-        {win && win.after > 0 && <li data-spacer="" aria-hidden="true" style={{ gridColumn: '1 / -1', height: win.after, padding: 0, margin: 0, border: 0, background: 'none' }} />}
+        {win && win.after > 0 && <Spacer h={win.after} grid />}
       </ul>
     );
   return (
@@ -277,20 +315,12 @@ function Items({ list, cards, view, onMenu, onPick, used, tints, freeOf }: { lis
         <span>each</span>
         <span />
       </div>
-      <ul className="crows">
-        {list.map((e) => (
-          <MenuLi key={e.id} e={e} onMenu={onMenu} className="crow">
-            <QtyEdit e={e} />
-            <Thumb src={cards.get(e.cardId)?.img} back={cards.get(e.cardId)?.back} className={`thumb xart${e.foil ? ' foil' : ''}`} name={e.name} onPick={pick(e)} />
-            <span className="cn">
-              <b>{e.name}</b>
-              <span>{setLine(e)}</span>
-              {markOf(e)}
-            </span>
-            <PriceLink card={priced(cards.get(e.cardId), e.foil)} tape={e.cardId} />
-            <RemoveBtn e={e} />
-          </MenuLi>
+      <ul className="crows" ref={rows}>
+        {lwin && lwin.before > 0 && <Spacer h={lwin.before} />}
+        {(lwin ? list.slice(lwin.from, lwin.to) : list).map((e) => (
+          <ListRow key={e.id} {...tile(e)} />
         ))}
+        {lwin && lwin.after > 0 && <Spacer h={lwin.after} />}
       </ul>
     </>
   );
@@ -312,19 +342,24 @@ export function CardsView({ entries, cards, profile, binderName, q = '', setQ, t
     const t = setTimeout(() => setToast(null), 5000);
     return () => clearTimeout(t);
   }, [toast]);
-  const decks = useLiveQuery(() => (profile ? db.decks.where('profile').equals(profile).toArray() : []), [profile]) ?? [];
-  const used = inUse(decks);
-  const need = activeNeed(decks);
-  const tints = colourByCard(decks, norm); // each card glows in the colour of its deck
-  const onMenu: MenuFn | undefined = profile ? (e, x, y) => setMenu({ e, x, y }) : undefined;
+  const decks = useLiveQuery(() => (profile ? db.decks.where('profile').equals(profile).toArray() : []), [profile]) ?? NO_DECKS;
+  // worked out again only when the decks or the cards change, not on every draw (Dec 4 speed pass): with these kept, a
+  // card tile is only drawn again when something on it changed
+  const used = useMemo(() => inUse(decks), [decks]);
+  const need = useMemo(() => activeNeed(decks), [decks]);
+  const tints = useMemo(() => colourByCard(decks, norm), [decks]); // each card glows in the colour of its deck
+  const onMenu = useMemo<MenuFn | undefined>(() => (profile ? (e, x, y) => setMenu({ e, x, y }) : undefined), [profile]);
   // a card picture opens YOUR COPIES: every copy of that card, each one changed on its own (Guillermo, Nov 24)
   const [hand, setHand] = useState<string | null>(null);
   const closeHand = useCallback(() => setHand(null), []);
-  const onPick = profile ? (e: Entry) => setHand(e.name) : undefined;
-  const ownedCounts = new Map<string, number>();
-  for (const x of entries) ownedCounts.set(norm(x.name), (ownedCounts.get(norm(x.name)) ?? 0) + x.qty);
+  const onPick = useMemo(() => (profile ? (e: Entry) => setHand(e.name) : undefined), [profile]);
+  const ownedCounts = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const x of entries) m.set(norm(x.name), (m.get(norm(x.name)) ?? 0) + x.qty);
+    return m;
+  }, [entries]);
   const owned = (name: string) => ownedCounts.get(norm(name)) ?? 0;
-  const freeOf = (name: string) => Math.max(0, owned(name) - (need.get(norm(name)) ?? 0));
+  const freeOf = useCallback((name: string) => Math.max(0, (ownedCounts.get(norm(name)) ?? 0) - (need.get(norm(name)) ?? 0)), [ownedCounts, need]);
   // Always opens in grid; LIST switches for this visit only.
   const [view, setView] = useState<'list' | 'grid'>('grid');
   const [group, setGroup] = usePref<'on' | 'off'>('ch:collgroup', 'off');

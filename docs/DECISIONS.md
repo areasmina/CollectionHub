@@ -502,7 +502,7 @@ Status: **decided** · **rejected** · **parked**. Deck-building engine decision
 - The card menu button looks the same in every view and section, Moxfield-style (dark square, down caret), and shows
   only on hover (mouse) or when the card is selected (a tap or keyboard focus). It sits on the art, never on the name,
   mana cost, type line or rules text. Right-click and press-and-hold keep opening the menu. Styles in
-  `src/styles/os/os-18-card-menu.layer.css`, component `CardMoreButton` in `src/features/shared/CardItems.tsx`.
+  `src/styles/os/os-19-card-menu.layer.css`, component `CardMoreButton` in `src/features/shared/CardItems.tsx`.
 - The swap note on a grid card ("↔ for X") is a slim yellow tape like the price tape, on the lower art, on hover or
   selection only. List rows keep it in line (a row has the room); STACKS keeps its tab.
 - The commander page's SHORT stamp sits in the header's flow beside DECK ≈, not hanging off a corner (it covered START

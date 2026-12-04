@@ -125,3 +125,111 @@ export function useRowWindow(n: number, ul: RefObject<HTMLElement | null>): Wind
 
   return on ? win : null;
 }
+
+/*
+ * LIST view (Dec 4): the same idea for the list of rows, which was still drawn whole. Rows are not all the same height
+ * (a long name wraps, "in N decks" adds a line), so each drawn row's height is measured and remembered, and rows not
+ * drawn yet count as the average of the measured ones. When a row turns out taller or shorter than guessed while it
+ * sits above the screen, the browser's scroll anchoring keeps what you are looking at in place.
+ */
+
+/** Which rows to draw: `heights[i]` is row i's height (measured or guessed), `top` and `bottom` the part of the list
+ *  that must be covered, in px from the list's own top (the screen plus the extra rows on both sides). Pure. */
+export function listWindowFor(heights: ArrayLike<number>, top: number, bottom: number): Window {
+  const n = heights.length;
+  let y = 0;
+  let from = n;
+  for (let i = 0; i < n; i++) {
+    if (y + heights[i] > top) {
+      from = i;
+      break;
+    }
+    y += heights[i];
+  }
+  if (from === n) {
+    // scrolled past the end (the list got shorter): draw the last row
+    from = Math.max(0, n - 1);
+    y = 0;
+    for (let i = 0; i < from; i++) y += heights[i];
+  }
+  const before = y;
+  let to = from;
+  while (to < n && (to === from || y < bottom)) y += heights[to++];
+  let after = 0;
+  for (let i = to; i < n; i++) after += heights[i];
+  return { from, to, before, after };
+}
+
+/** The window to draw for a list of rows (keys in list order) in the list `ul`, or null when the list is short enough
+ *  to draw whole. Like useRowWindow: follows scroll, screen size and the list itself, and works out a new window before
+ *  the screen is painted. */
+export function useListWindow(keys: readonly (string | number | undefined)[], ul: RefObject<HTMLElement | null>): Window | null {
+  const n = keys.length;
+  const on = n > WINDOW_FROM;
+  const [measured, setWin] = useState<Window | null>(null);
+  const w = measured ?? { from: 0, to: Math.min(n, FIRST_CHUNK), before: 0, after: 0 };
+  const win = w.to <= n ? w : { from: Math.min(w.from, n), to: n, before: w.from < n ? w.before : 0, after: 0 };
+  const winRef = useRef(win);
+  const keysRef = useRef(keys);
+  const sizes = useRef(new Map<string | number, number>()); // measured row heights, by the row's key
+  const recompute = useRef(() => {});
+  const spins = useRef(0);
+
+  useLayoutEffect(() => {
+    winRef.current = win;
+    keysRef.current = keys;
+    recompute.current = () => {
+      const el = ul.current;
+      if (!el) return;
+      const ks = keysRef.current;
+      const rows = [...el.children].filter((c) => !c.hasAttribute('data-spacer')) as HTMLElement[];
+      if (!rows.length) return;
+      // remember each drawn row's height: the distance to the next row's top, the last one by its own box
+      const tops = rows.map((r) => r.getBoundingClientRect());
+      for (let i = 0; i < rows.length; i++) {
+        const k = ks[winRef.current.from + i];
+        if (k === undefined) continue;
+        const h = i + 1 < rows.length ? tops[i + 1].top - tops[i].top : tops[i].height;
+        if (h > 0) sizes.current.set(k, h);
+      }
+      let sum = 0;
+      let count = 0;
+      for (const h of sizes.current.values()) {
+        sum += h;
+        count++;
+      }
+      const guess = count ? sum / count : 0;
+      if (!guess) return;
+      const heights = new Float64Array(ks.length);
+      for (let i = 0; i < ks.length; i++) heights[i] = sizes.current.get(ks[i] as string | number) ?? guess;
+      // where the list's first row starts, on screen
+      const first = tops[0].top - (winRef.current.before > 0 ? winRef.current.before : 0);
+      const extra = OVERSCAN_ROWS * guess;
+      const next = listWindowFor(heights, -first - extra, innerHeight - first + extra);
+      if (measured && same(next, winRef.current)) return;
+      if (++spins.current > 6) return;
+      if (spins.current === 1) requestAnimationFrame(() => (spins.current = 0));
+      setWin(next);
+    };
+    if (on) recompute.current();
+  });
+
+  useEffect(() => {
+    const el = ul.current;
+    if (!on || !el) return;
+    let frame = 0;
+    const soon = () => (frame ||= requestAnimationFrame(() => ((frame = 0), recompute.current())));
+    addEventListener('scroll', soon, { passive: true });
+    addEventListener('resize', soon);
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(soon) : null;
+    ro?.observe(el);
+    return () => {
+      cancelAnimationFrame(frame);
+      removeEventListener('scroll', soon);
+      removeEventListener('resize', soon);
+      ro?.disconnect();
+    };
+  }, [on, ul]);
+
+  return on ? win : null;
+}
