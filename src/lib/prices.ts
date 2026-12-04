@@ -37,7 +37,10 @@ export async function loadRate() {
 }
 
 export const toCad = (usd: number | string | undefined, r = rate) => (usd == null || usd === '' ? undefined : Math.round(Number(usd) * r * 100) / 100);
-export const cad = (n: number) => `CA$${n.toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+// One formatter for every price: toLocaleString with options builds a new one on each call, which showed up as a real
+// cost while scrolling a big Collection (Dec 4 profile). Same output, built once.
+const CAD_FORMAT = new Intl.NumberFormat('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+export const cad = (n: number) => `CA$${CAD_FORMAT.format(n)}`;
 export const rateNote = () => `est. CAD: TCGplayer market price (USD) via Scryfall × ${rate.toFixed(4)} USD→CAD${rateDate ? ` (ECB, ${rateDate})` : ' (approx.)'}. ${PRICE_METHOD}`;
 
 /** One price method everywhere: what you own is valued at your printing and finish; anything you'd build or buy at the cheapest paper printing. */

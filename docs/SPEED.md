@@ -57,3 +57,36 @@ Discover, My Decks and the deck page did not change (differences are run-to-run 
   `CollectionView.tsx`. This is small next to the drawing cost, but free to fix.
 - The first Discover visit is slow on purpose: EDHREC is asked for at most 20 pages a second. Later visits read the
   saved pages.
+
+## Faster LIST and smoother scrolling (Dec 4): before and after
+
+`npm run test:speed` now also runs `perf/scroll.spec.ts`: with all 10,000 cards showing it scrolls the grid, then the
+list, at a steady 2,000 px a second for 6 seconds and times every frame (a frame over 50 ms is a visible hitch; 16.7 ms is
+perfectly smooth), and times switching to LIST. What changed:
+
+- **LIST draws only the rows near the screen** too (`useListWindow` in `rowWindow.ts`), like the grid since Dec 2. Rows
+  are not all the same height (long names wrap, "in N decks" adds a line), so each drawn row is measured and remembered;
+  checked by `e2e/huge-binder.spec.ts` (rows in order, no gaps, first to last, search).
+- **A tile is drawn again only when something on it changed** (`GridTile` / `ListRow` in `CardsView.tsx`): before, every
+  tile on screen was rebuilt each time a new row scrolled into view.
+- **One price formatter** (`cad` in `lib/prices.ts`), built once instead of on every price shown. Same text.
+
+Both columns: same day, same machine, same test; timings vary from run to run by roughly 10%. The speed test also gained one fix: it switches the new-user tour off
+(it covered the page and blocked SHOW MORE).
+
+| What you wait for | Phone before | Phone after | Desktop before | Desktop after |
+| --- | --- | --- | --- | --- |
+| Switch to LIST with all 10,000 showing | 39.2 s | 1.3 s | 5.6 s | 0.5 s |
+| LIST scrolling: frames drawn in 6 s (more is smoother) | 2 | 93 | 10 | 358 |
+| LIST scrolling: average frame | 2,225 ms | 65 ms | 615 ms | 16.7 ms |
+| Grid scrolling: average frame | 97 ms | 93 ms | 27.3 ms | 26.6 ms |
+| Grid scrolling: JavaScript time in 6 s | 1,255 ms | 616 ms | 1,195 ms | 491 ms |
+| Memory in use after the LIST test | 174 MB | 55 MB | 220 MB | 57 MB |
+| Collection: SHOW MORE until every card shows | 72 s | 55 s | 24 s | 22 s |
+
+Desktop LIST scrolling is now perfectly smooth (60 frames a second). Grid scrolling on the slowed phone is still choppy:
+its JavaScript halved, but most of each frame is the browser styling the newly drawn cards, and a browser trace shows why.
+A Dynamic Island rule, `.forge-island-wrap:has(.fundo, .u-btn.primary.forge) …` (`island-forge.css`,
+`os-14-forge-bar.layer.css`), makes the browser restyle every button on the page each time cards are added. Taking those
+rules out in a single test run cut the average grid frame from 84 ms to 58 ms. Fixing it means changing how the Island marks that
+state (a class set by code instead of `:has()`), so it is left for the design-system pass, which owns that CSS.

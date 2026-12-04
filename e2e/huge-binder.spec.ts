@@ -130,3 +130,75 @@ test('A list of up to 400 cards is drawn whole, exactly as before', async ({ pag
   await expect(tiles.locator('.tname', { hasText: /0300$/ })).toHaveCount(1);
   await expect(tiles.locator('.tname', { hasText: /0399$/ })).toHaveCount(1);
 });
+
+/** The LIST view's rows as drawn: each row's index (from its name), its top and its bottom, in px from the list's top. */
+const listRows = (page: Page) =>
+  page.locator('.crows').evaluate((ul) => {
+    const top = ul.getBoundingClientRect().top;
+    const kids = [...ul.children] as HTMLElement[];
+    return {
+      height: ul.getBoundingClientRect().height,
+      spacers: kids.filter((k) => k.hasAttribute('data-spacer')).map((k) => k.getBoundingClientRect().height),
+      rows: kids
+        .filter((k) => k.classList.contains('crow'))
+        .map((r) => ({ i: Number(r.querySelector('.cn b')!.textContent!.match(/\d+$/)![0]), top: r.getBoundingClientRect().top - top, bottom: r.getBoundingClientRect().bottom - top })),
+    };
+  });
+
+test('Huge binder, LIST view: only the rows near the screen are drawn, in order, with no gaps, from the first to the last', async ({ page }, info) => {
+  test.setTimeout(120_000);
+  await hugeBinder(page);
+  // every seventh card is in an active deck: its row gets the "in 1 deck" mark, so rows are not all the same height
+  await page.evaluate(async (N) => {
+    const db: IDBDatabase = await new Promise((ok) => (indexedDB.open('collectionhub').onsuccess = (e: any) => ok(e.target.result)));
+    const tx = db.transaction(['decks'], 'readwrite');
+    const cards = Array.from({ length: Math.ceil(N / 7) }, (_, k) => ({ name: `Huge Binder Card ${String(k * 7).padStart(4, '0')}`, qty: 1 }));
+    tx.objectStore('decks').put({ profile: 1, name: 'Huge Deck', commander: cards[0].name, cards, updated: Date.now() });
+    await new Promise((ok) => (tx.oncomplete = ok));
+  }, N);
+  await page.reload();
+  await expect(page.locator('.cgrid2 .inuse').first()).toBeAttached();
+  const more = page.locator('button.more');
+  while (await more.count()) await more.click();
+  await page.locator('.ob-display').first().click();
+  await page.getByRole('group', { name: 'View' }).getByRole('button', { name: /LIST/ }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.crows > .crow').first()).toBeVisible();
+  await page.evaluate(() => scrollTo(0, 0));
+
+  // at the top: far fewer than 1,000 rows, starting with row 0, and one spacer below them
+  await expect.poll(async () => (await listRows(page)).rows.slice(0, 3).map((r) => r.i)).toEqual([0, 1, 2]);
+  const first = await listRows(page);
+  expect(first.rows.length).toBeLessThan(N / 2);
+  expect(first.spacers.length).toBe(1);
+
+  // scrolled through the whole list: at every stop the drawn rows are consecutive cards, each starting where the one
+  // above it ends (the spacer above ends where the first drawn row starts), and a row crosses the middle of the screen
+  const listTop = await page.locator('.crows').evaluate((ul) => ul.getBoundingClientRect().top + scrollY);
+  for (const at of [0.2, 0.45, 0.7, 0.95]) {
+    const h = (await listRows(page)).height;
+    await page.evaluate((y) => scrollTo(0, y - innerHeight / 2), listTop + h * at);
+    await expect
+      .poll(async () => {
+        const L = await listRows(page);
+        const before = L.spacers.length && L.rows[0].i > 0 ? L.spacers[0] : 0;
+        const order = L.rows.every((r, k) => k === 0 || r.i === L.rows[k - 1].i + 1);
+        const joined = L.rows.every((r, k) => Math.abs(r.top - (k === 0 ? before : L.rows[k - 1].bottom)) < 1.5);
+        const mid = await page.evaluate(() => [...document.querySelectorAll('.crows > .crow')].some((r) => { const b = r.getBoundingClientRect(); return b.top <= innerHeight / 2 && b.bottom >= innerHeight / 2; }));
+        return { order, joined, mid };
+      }, { message: `scrolled ${at * 100}% down` })
+      .toEqual({ order: true, joined: true, mid: true });
+  }
+  // the very end: the last card's row, with its "in 1 deck" mark where it has one
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  await expect(page.locator('.crows > .crow', { hasText: name(N - 1) })).toBeVisible();
+  await expect(page.locator('.crows > .crow', { hasText: name(994) }).locator('.inuse')).toHaveText(/in 1 deck/);
+  await page.screenshot({ path: `test-results/huge-binder-list-end-${info.project.name}.png` });
+  // back to the top: row 0 again, right under the column heads
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect(page.locator('.crows > .crow').first().locator('.cn b')).toHaveText(name(0));
+  // search still finds a card from the far end, alone and with no spacers
+  await page.getByLabel('Search cards by name or rules text').fill(name(N - 1));
+  await expect(page.locator('.crows > .crow')).toHaveCount(1);
+  await expect(page.locator('.crows > li[data-spacer]')).toHaveCount(0);
+});
