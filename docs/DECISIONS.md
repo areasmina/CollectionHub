@@ -499,6 +499,16 @@ Status: **decided** · **rejected** · **parked**. Deck-building engine decision
 - The deck strip with TOOLS and the NEXT tips never pins to the top of the screen; it scrolls with the page.
 
 ## 2026-12-04: Commander page buttons (Guillermo, #175 and the Island PR)
-- Commander page (Dec 4): the SHORT stamp sits on the header's bottom-left corner. TO BUY · BEST FOR MY CARDS · FORGE
+- Commander page (Dec 4): the SHORT stamp sits in the header beside DECK ≈ (see the card menu entry below; it first hung off the bottom-left corner). TO BUY · BEST FOR MY CARDS · FORGE
   live in the Dynamic Island (Guillermo picked this over buttons inside the header), the same way the Forge's controls
   do: ☰ shows the sections, the fire card brings the actions back. The page keeps no button row under the header.
+
+## 2026-12-04: Card menu button, swap tag and SHORT stamp (Guillermo, from a marked phone screenshot)
+- The card menu button looks the same in every view and section, Moxfield-style (dark square, down caret), and shows
+  only on hover (mouse) or when the card is selected (a tap or keyboard focus). It sits on the art, never on the name,
+  mana cost, type line or rules text. Right-click and press-and-hold keep opening the menu. Styles in
+  `src/styles/os/os-19-card-menu.layer.css`, component `CardMoreButton` in `src/features/shared/CardItems.tsx`.
+- The swap note on a grid card ("↔ for X") is a slim yellow tape like the price tape, on the lower art, on hover or
+  selection only. List rows keep it in line (a row has the room); STACKS keeps its tab.
+- The commander page's SHORT stamp sits in the header's flow beside DECK ≈, not hanging off a corner (it covered START
+  while forging).

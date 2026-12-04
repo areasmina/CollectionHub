@@ -1,0 +1,207 @@
+/* ── Dec 4 (Guillermo): one card menu button and one swap tag, the same in every view and section ──────────────────────
+
+   1. The card menu button (src/features/shared/CardItems.tsx CardMoreButton): Collection, deck pages, the commander page,
+      the Forge, Explore's tag cards; grid, list and stacks. Moxfield's idea: a small dark square with a down caret, hidden
+      until the card is pointed at (mouse) or selected (a tap or keyboard focus). On a card picture it sits on the art's
+      right edge, under the name bar: never on the name, mana cost, type line or rules text. Right-click and
+      press-and-hold still open the same menu.
+   2. The swap tag ("↔ for Chameleon, Master of Disguise") under a card in the grid was a big yellow block that pushed
+      the next row down. It is now a slim yellow tape, like the price tape, laid on the art's lower-left, shown on hover
+      or selection. Screen readers still read it at all times (it fades, it never leaves the page).
+
+   About 70 older rules across the legacy files style .morebtn (dots, pills, corners). Rather than chase each one, these
+   rules carry `:not(#cm)`, which adds an id's weight, so they outrank every class-only rule in the legacy layer. Loaded
+   last in that layer (src/legacy.css). Sizes come from the design-system tokens in src/tokens.css (--ctl-*, --r-ctl,
+   --space-*). */
+
+/* ── 1. The button's look, everywhere ── */
+html body .cardmore:not(#cm) {
+  position: relative;
+  box-sizing: border-box !important;
+  display: inline-grid !important;
+  place-items: center !important;
+  flex: none !important;
+  width: var(--ctl-xs, 24px) !important; /* the design system's small button on a card tile */
+  min-width: var(--ctl-xs, 24px) !important;
+  height: var(--ctl-xs, 24px) !important;
+  min-height: var(--ctl-xs, 24px) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  background: rgba(14, 14, 18, 0.9) !important;
+  border: 1px solid rgba(244, 241, 234, 0.26) !important;
+  border-radius: var(--r-ctl, 4px) !important;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.55) !important;
+  color: var(--os-paper, #f4f1ea) !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
+  text-shadow: none !important;
+  transform: none !important;
+  filter: none !important;
+  cursor: pointer !important;
+  transition: opacity 0.14s ease, border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease !important;
+}
+html body .cardmore:not(#cm) > .cardmore-ico {
+  display: block !important;
+  width: 11px !important;
+  height: 11px !important;
+  pointer-events: none !important;
+}
+html body .cardmore:not(#cm):hover,
+html body .cardmore:not(#cm)[aria-expanded='true'] {
+  background: rgba(26, 26, 33, 0.96) !important;
+  border-color: var(--os-volt, #fff824) !important;
+  color: var(--os-volt, #fff824) !important;
+}
+html body .cardmore:not(#cm):focus-visible {
+  outline: 2px solid var(--os-volt, #fff824) !important;
+  outline-offset: 2px !important;
+}
+/* no painted extras from the older dot/pill rules; on a touch screen ::before is the invisible 44px tap area */
+html body .cardmore:not(#cm)::after {
+  content: none !important;
+}
+html body .cardmore:not(#cm)::before {
+  content: none !important;
+}
+@media (pointer: coarse) {
+  html body .cardmore:not(#cm)::before {
+    content: '' !important;
+    position: absolute !important;
+    inset: calc((var(--ctl-lg, 44px) - var(--ctl-xs, 24px)) / -2) !important; /* a 44px tap area, the phone rule, without growing the button */
+    width: auto !important;
+    height: auto !important;
+    background: transparent !important;
+    border: 0 !important;
+    transform: none !important;
+    z-index: 0 !important;
+  }
+}
+
+/* ── On a card picture (grid tiles, stacks, Explore's tag cards): the art's right edge, just under the name bar ──
+   margin-top in % is a share of the tile's WIDTH, and a card is 680/488 times as tall as it is wide, so 19% of the width
+   lands at about 14% of the card's height: below the name and mana cost, on the art. */
+html body li.ztile .cardmore:not(#cm),
+html body li.hasmenu > .cardmore:not(#cm) {
+  position: absolute !important;
+  top: 0 !important;
+  right: var(--space-2, 8px) !important;
+  bottom: auto !important;
+  left: auto !important;
+  margin-top: 19% !important;
+  z-index: 6 !important;
+}
+/* Explore's tag cards keep a 6px frame round the picture */
+html body li.hasmenu:not(.ztile):not(.zrow):not(.crow) > .cardmore:not(#cm) {
+  right: calc(var(--space-2, 8px) + 6px) !important;
+  margin-top: calc(19% + 6px) !important;
+}
+
+/* ── In a list row: the row's last thing, in line ── */
+html body li.zrow .cardmore:not(#cm),
+html body li.crow > .cardmore:not(#cm) {
+  position: relative !important;
+  inset: auto !important;
+  align-self: center !important;
+  justify-self: end !important;
+  z-index: 1 !important;
+}
+
+/* ── Shown only on hover (a mouse) or when the card is selected (a tap, or keyboard focus) ── */
+html body li.hasmenu .cardmore:not(#cm) {
+  opacity: 0 !important;
+}
+html body li.hasmenu:focus-within .cardmore:not(#cm),
+html body li.hasmenu .cardmore:not(#cm)[aria-expanded='true'] {
+  opacity: 1 !important;
+}
+@media (hover: hover) {
+  html body li.hasmenu:hover .cardmore:not(#cm) {
+    opacity: 1 !important;
+  }
+}
+@media (hover: none) {
+  /* a hidden button must not catch a tap meant for the card: the first tap selects, the next one opens */
+  html body li.hasmenu:not(:focus-within) .cardmore:not(#cm) {
+    pointer-events: none !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body .cardmore:not(#cm) {
+    transition: none !important;
+  }
+}
+
+/* ── 2. The swap tag on a grid tile: a slim yellow tape on the art's lower-left, on hover or selection ──
+   Grid only: STACKS turns it into a tab above the card (os-15-stacks.layer.css), and list rows keep it in line. 74% of
+   the width is about 53% of the card's height, the bottom of the art; translateY(-100%) hangs the tape above that line,
+   so a second line of text grows up into the art, never down onto the type line or the rules text. */
+html body ul.zgrid:not(.zstacks) > li.ztile > .swapmark:not(#cm) {
+  position: absolute !important;
+  top: 0 !important;
+  left: -4px !important;
+  right: auto !important;
+  bottom: auto !important;
+  margin: 74% 0 0 !important;
+  z-index: 5 !important;
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical !important;
+  -webkit-line-clamp: 3 !important; /* "↔ for Chameleon, Master of Disguise" fits whole on a small phone tile */
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+  width: auto !important;
+  max-width: calc(100% - 4px) !important;
+  min-height: 0 !important;
+  padding: var(--space-half, 2px) 7px !important;
+  background: var(--os-tape-detail), var(--os-volt, #fff824) !important;
+  color: var(--os-ink, #09090b) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.6) !important;
+  font: 700 var(--ctl-fs-sm, 10.5px)/1.25 var(--os-mono) !important;
+  letter-spacing: 0.02em !important;
+  text-align: left !important;
+  white-space: normal !important;
+  word-break: normal !important;
+  overflow-wrap: anywhere !important;
+  pointer-events: none !important;
+  /* folded away at rest, peels on like the price tape */
+  opacity: 0 !important;
+  transform-origin: 0 50% !important;
+  transform: translateY(-100%) perspective(240px) rotate(-2deg) rotateY(95deg) !important;
+  transition: transform 0.32s cubic-bezier(0.2, 1.4, 0.4, 1), opacity 0.1s linear !important;
+}
+html body ul.zgrid:not(.zstacks) > li.ztile:focus-within > .swapmark:not(#cm) {
+  opacity: 1 !important;
+  transform: translateY(-100%) rotate(-2deg) !important;
+}
+@media (hover: hover) {
+  html body ul.zgrid:not(.zstacks) > li.ztile:hover > .swapmark:not(#cm) {
+    opacity: 1 !important;
+    transform: translateY(-100%) rotate(-2deg) !important;
+  }
+}
+@media (max-width: 700px) {
+  html body ul.zgrid:not(.zstacks) > li.ztile > .swapmark:not(#cm) {
+    font-size: 9px !important;
+    padding: 2px 5px !important;
+    left: -3px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body ul.zgrid:not(.zstacks) > li.ztile > .swapmark:not(#cm) {
+    transition: opacity 0.1s linear !important;
+  }
+}
+
+/* ── In a list row the swap note is the same yellow tape, smaller and always on (a row has the room) ── */
+html body li.zrow .swapmark:not(#cm) {
+  background: var(--os-tape-detail), var(--os-volt, #fff824) !important;
+  color: var(--os-ink, #09090b) !important;
+  padding: 1px 6px !important;
+  font: 700 var(--ctl-fs-sm, 10.5px)/1.4 var(--os-mono) !important;
+  letter-spacing: 0.02em !important;
+  box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.6) !important;
+  border-radius: 0 !important;
+  transform: rotate(-1deg) !important;
+}

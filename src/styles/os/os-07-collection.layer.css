@@ -157,18 +157,6 @@ html .os-head .bindermenu .bmbtn:hover {
   border-color: var(--os-volt) !important;
 }
 
-/* ── Center three white dots (⋮) cleanly inside its corner button ── */
-html .ztile.ctile > .morebtn,
-html .ztile > .morebtn,
-html .ztile .tacts > .morebtn {
-  display: grid !important;
-  place-items: center !important;
-  padding: 0 !important;
-  text-align: center !important;
-  line-height: 1 !important;
-  right: 4px !important;
-}
-
 /* ── Collection List View Redesign (Image 7): crisp columns, dark mono qty stepper, no oversized white blocks ── */
 html .coll .colhead,
 html .coll .crow {
@@ -235,18 +223,6 @@ html .coll .crow .cn span {
   font-family: var(--os-mono) !important;
   font-size: 10.5px !important;
   color: var(--os-mute) !important;
-}
-html .coll .crow > .morebtn {
-  width: 36px !important;
-  min-width: 36px !important;
-  height: 36px !important;
-  min-height: 36px !important;
-  display: grid !important;
-  place-items: center !important;
-  background: var(--os-chassis-2) !important;
-  border: 1px solid var(--os-line) !important;
-  border-radius: 4px !important;
-  color: var(--os-paper) !important;
 }
 
 .os-coll-binder-bar {

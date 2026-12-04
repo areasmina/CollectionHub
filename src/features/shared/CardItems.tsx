@@ -79,6 +79,34 @@ export function ManaPips({ mana, size = 15 }: { mana?: string; size?: number }) 
   );
 }
 
+/**
+ * The card menu button, one look in every view and section (Guillermo, Dec 4: "should look like Moxfield"): a small dark
+ * square with a down caret, hidden until the card is pointed at (mouse) or selected (a tap, or keyboard focus). It sits
+ * on the art, never on the name, mana cost, type line or rules text. Right-click and press-and-hold open the same menu.
+ * Styles: src/styles/os/os-19-card-menu.layer.css.
+ */
+export function CardMoreButton({ name, onMenu, className }: { name: string; onMenu: (x: number, y: number) => void; className?: string }) {
+  return (
+    <button
+      type="button"
+      className={`morebtn cardmore${className ? ` ${className}` : ''}`}
+      aria-label={`More for ${name}`}
+      aria-haspopup="menu"
+      title="More (right-click or hold works too)"
+      onClick={(e) => {
+        e.stopPropagation();
+        const r = e.currentTarget.getBoundingClientRect();
+        haptic('open');
+        onMenu(r.left, r.bottom);
+      }}
+    >
+      <svg className="cardmore-ico" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false">
+        <path d="M2.5 4.25 6 7.75l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </button>
+  );
+}
+
 const dragProps = (name: string, on?: boolean) => (on ? { draggable: true, onDragStart: (e: React.DragEvent) => dragStart(e, name, 'deck'), onDragEnd: dragEnd } : {});
 
 export interface CardRowProps {
@@ -106,7 +134,7 @@ export function CardLine({ name, img, card, s, note, marker, markText, quiet, on
   const ownQty = s.mine.get(norm(name)) ?? 0;
 
   return (
-    <li className={`zrow ${st}${onMenu ? ' hasmenu' : ''}`} data-card={name} onClick={onOpen} {...press} {...dragProps(name, drag)}>
+    <li className={`zrow ${st}${onMenu ? ' hasmenu' : ''}`} data-card={name} tabIndex={onMenu ? -1 : undefined} onClick={onOpen} {...press} {...dragProps(name, drag)}>
       <Thumb src={card?.img ?? img} back={card?.back} className={`thumb xart${foil ? ' foil' : ''}`} name={name} onPick={st !== 'owned' ? onOpen : undefined} />
       <span className="info">
         <span className="zrow-head">
@@ -145,21 +173,7 @@ export function CardLine({ name, img, card, s, note, marker, markText, quiet, on
             <span className="swap-lbl">SWAP</span>
           </button>
         )}
-        {onMenu && (
-          <button
-            className="morebtn"
-            aria-label={`More for ${name}`}
-            title="More (right-click or hold works too)"
-            onClick={(e) => {
-              e.stopPropagation();
-              const r = e.currentTarget.getBoundingClientRect();
-              haptic('open');
-              onMenu(r.left, r.bottom);
-            }}
-          >
-            ⋮
-          </button>
-        )}
+        {onMenu && <CardMoreButton name={name} onMenu={onMenu} />}
       </span>
       {children}
     </li>
@@ -192,21 +206,7 @@ export function CardTile({ name, img, card, s, note, marker, markText, eager, on
             <span className="sr">Swap</span>
           </button>
         )}
-        {onMenu && (
-          <button
-            className="morebtn"
-            aria-label={`More for ${name}`}
-            title="More (right-click or hold works too)"
-            onClick={(e) => {
-              e.stopPropagation();
-              const r = e.currentTarget.getBoundingClientRect();
-              haptic('open');
-              onMenu(r.left, r.bottom);
-            }}
-          >
-            ⋮
-          </button>
-        )}
+        {onMenu && <CardMoreButton name={name} onMenu={onMenu} />}
       </span>
       <PriceLink card={card} tape={name} />
       {children}

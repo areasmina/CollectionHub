@@ -1,8 +1,10 @@
-import { expect, test } from '@playwright/test';
-import { cards, mockWorld, seed } from './mock';
+import { expect, test, type Page } from '@playwright/test';
+import { addSignet, cards, fits, mockWorld, seed } from './mock';
 
-// Dec 4 (Guillermo): on the commander page the SHORT stamp sits on the header's bottom-left corner, out of the TO BUY · BEST FOR MY CARDS · FORGE row, and FILTER · search · DISPLAY is exactly as wide as
-// START · EXPLORE · TUNE above it.
+// Dec 4 (Guillermo): on the commander page the SHORT stamp is out of the TO BUY · BEST FOR MY CARDS · FORGE row, and
+// FILTER · search · DISPLAY is exactly as wide as START · EXPLORE · TUNE above it.
+// Dec 4, round 2: hung off the header's corner it covered START while forging, so it now sits in the header's flow,
+// beside DECK ≈ on the collection-match line.
 test.beforeEach(async ({ page }) => {
   await mockWorld(page);
   await seed(page);
@@ -26,32 +28,44 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator('.onebar')).toBeVisible();
 });
 
-test('SHORT stamp sits on the header bottom-left corner, not in the action row', async ({ page }) => {
-  const stamp = page.locator('.vhero > .os-hero-short .short-stamp');
+const overlaps = (a: { x: number; y: number; width: number; height: number }, b: { x: number; y: number; width: number; height: number }) =>
+  a.x < b.x + b.width - 1 && b.x < a.x + a.width - 1 && a.y < b.y + b.height - 1 && b.y < a.y + a.height - 1;
+
+/** The stamp sits inside the header, on the collection-match line, and covers nothing around it. */
+async function stampFits(page: Page) {
+  const stamp = page.locator('.vhero .vmatch .os-hero-short .short-stamp');
   await expect(stamp).toBeVisible();
   await expect(stamp).toContainText('SHORT');
-  await expect(page.locator('.dstrip .dacts .shortin')).toHaveCount(0);
-  // measured in one go, once the page has settled (the hero grows while EDHREC's data and the tiles arrive)
-  const geo = () =>
-    page.evaluate(() => {
-      const r = (e: Element | null) => e!.getBoundingClientRect();
-      const hero = r(document.querySelector('.vhero'));
-      const s = r(document.querySelector('.vhero > .os-hero-short .short-stamp'));
-      const next = r(document.querySelector('nav[aria-label="Deckbuilding journey"]'));
-      const tiles = [...document.querySelectorAll('.vhero .vtile')].map((t) => r(t));
-      return {
-        // left edge inside the frame, on the frame's bottom line
-        left: s.left >= hero.left && s.left < hero.left + 40,
-        onEdge: s.top < hero.bottom && s.bottom > hero.bottom,
-        // it never covers what comes next (START · EXPLORE · TUNE) or the readiness tiles
-        clearOfNext: s.bottom <= next.top + 1,
-        clearOfTiles: tiles.every((t) => s.top >= t.bottom - 1 || s.right <= t.left || s.left >= t.right),
-      };
-    });
-  await expect.poll(geo).toEqual({ left: true, onEdge: true, clearOfNext: true, clearOfTiles: true });
+  const [hero, s, match] = await Promise.all([page.locator('.vhero').boundingBox(), stamp.boundingBox(), page.locator('.vhero .vmatch').boundingBox()]);
+  // inside the header frame and on its match line
+  expect(s!.x).toBeGreaterThanOrEqual(hero!.x);
+  expect(s!.x + s!.width).toBeLessThanOrEqual(hero!.x + hero!.width + 1);
+  expect(s!.y).toBeGreaterThanOrEqual(match!.y - 1);
+  expect(s!.y + s!.height).toBeLessThanOrEqual(match!.y + match!.height + 1);
+  // it never covers the readiness tiles, the action row or START · EXPLORE · TUNE
+  const others = page.locator('.vhero .vtile, .dstrip .dacts > *, nav[aria-label="Deckbuilding journey"], .vhero .vmatch .num, .vhero .vmatch small, .vhero .os-deckval');
+  for (const o of await others.all()) {
+    const b = await o.boundingBox();
+    if (b && b.width > 0) expect(overlaps(s!, b), `stamp covers ${await o.evaluate((e) => e.className)}`).toBe(false);
+  }
+  await fits(page, ['.vhero .os-hero-short .short-stamp']);
   // still opens the shortfall breakdown
   await stamp.click();
   await expect(page.locator('.shortpop')).toBeVisible();
+}
+
+test('SHORT stamp sits on the header\'s collection-match line, not in the action row, and covers nothing', async ({ page }) => {
+  await expect(page.locator('.dstrip .dacts .shortin')).toHaveCount(0);
+  await stampFits(page);
+});
+
+test('SHORT stamp still covers nothing while forging (TUNE, no action row under the header)', async ({ page }) => {
+  await addSignet(page);
+  await page.locator('.cgrid.os-rows .ccard').first().click();
+  await page.getByRole('button', { name: 'Swap Sol Ring', exact: true }).click();
+  await page.getByRole('dialog', { name: 'Swap Sol Ring' }).locator('.picks button', { hasText: 'Arcane Signet' }).first().click();
+  await expect(page.getByRole('navigation', { name: 'Deckbuilding journey' }).locator('[aria-current="step"]')).toHaveText(/TUNE/);
+  await stampFits(page);
 });
 
 test('FILTER · search · DISPLAY is as wide as START · EXPLORE · TUNE', async ({ page }) => {
