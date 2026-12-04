@@ -480,3 +480,14 @@ Status: **decided** · **rejected** · **parked**. Deck-building engine decision
   uploads/hearth/003f5f9e-…); only the most distinctive punk zine details (ransom letters, masking tape, the eye, the
   flat nav bar) fill the last 3 to 5%. Kept over the mockup on his earlier asks: flat nav bar, 3D deck stacks, real
   mana symbols, tab order. Merges: each step merges itself once GitHub's checks are green ("tune up later").
+
+## 2026-12-04: Audit after the Dec 2–3 direct pushes (Guillermo chose "Phase 0 plus branch protection")
+- 77 commits went straight to `main` on Dec 2–3 and CI stayed red for about 30 hours. Phase 0 (#166) brought it back.
+  Branch protection on `main` (PR + green CI required) is being turned on; any tool, Claude or another AI, works on a
+  branch and opens a PR. Same rule as Nov 26, now enforced by GitHub.
+- Kept from Dec 3 as Guillermo's choices: TO BUY hidden in the Forge; Forge suggestions sort lives in FILTER (the
+  suggestions bar is FILTER · search); views named STACKS · GRID · TEXT · TABLE; folded Collection and My Decks headers;
+  on phones the saved deck's strip keeps only TOOLS.
+- Restored because they were rules: the Forge ANALYSIS and SUGGESTIONS panels (core intelligence, hidden by a CSS
+  selector that only meant TO BUY); phone tap targets 44px and names 14px; the binder menu reachable by a visible button.
+- Audit and roadmap: https://claude.ai/artifact/AWHVFJrNQzmUiphvXVhGoN
