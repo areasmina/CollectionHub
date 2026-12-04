@@ -540,3 +540,24 @@ html main.dpage .vhero .vtile.vnote {
     linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px) !important;
   background-size: 10px 10px !important;
 }
+
+/* ── Dec 4 (Guillermo): SHORT stamp in the header's bottom-left corner, sitting on the frame's bottom edge ── */
+html main.dpage .vhero > .os-hero-short {
+  position: absolute;
+  left: 14px;
+  bottom: 0;
+  transform: translateY(calc(100% - 10px)); /* overlaps the frame by 10px, clear of the tiles inside it */
+  z-index: 3;
+  margin: 0;
+}
+html main.dpage .vhero > .os-hero-short > .shortin { width: auto !important; }
+/* the stamp hangs below the frame: keep it clear of the action row under it */
+html main.dpage .vhero:has(> .os-hero-short) + .dstrip { margin-top: 30px !important; }
+
+/* ── Dec 4 (Guillermo): FILTER · search · DISPLAY spans the page, the same width as START · EXPLORE · TUNE above it.
+   The quick-add wrapper around the one bar was a shrink-to-fit item of the .lists row. ── */
+html main.dpage .lists > .os-quickadd {
+  flex: 0 0 100% !important;
+  width: 100% !important;
+  align-self: stretch !important;
+}
