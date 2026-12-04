@@ -10,12 +10,28 @@ const small = (page: Page, scope: string) =>
     const root = document.querySelector(scope);
     if (!root) return [`pop-up not found: ${scope}`];
     const out: string[] = [];
+      // an invisible ::after can widen the tap area without growing the control on screen (os-13): count it, but
+      // only where a tap on its edges really lands on the control (not clipped or covered)
+      const hit = (el: Element) => {
+        const a = getComputedStyle(el, '::after');
+        if (a.content === 'none' || a.position !== 'absolute') return el.getBoundingClientRect();
+        el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        const r = el.getBoundingClientRect();
+        const w = Math.max(r.width, parseFloat(a.width) || 0), h = Math.max(r.height, parseFloat(a.height) || 0);
+        const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        const pts = [[cx, cy - h / 2 + 1], [cx, cy + h / 2 - 1], [cx - w / 2 + 1, cy], [cx + w / 2 - 1, cy]];
+        const lands = pts.every(([x, y]) => { const t = document.elementFromPoint(x, y); return !!t && (t === el || el.contains(t)); });
+        return lands ? { width: w, height: h } : r;
+      };
     for (const e of root.querySelectorAll('button, summary, select, a[href], [role=button], [role=radio], [role=tab], [role=menuitem], input[type=checkbox], input[type=color], label')) {
       const r0 = e.getBoundingClientRect();
       if (!(r0.width > 0 && r0.height > 0) || getComputedStyle(e).pointerEvents === 'none' || !(e as HTMLElement).checkVisibility({ visibilityProperty: true })) continue;
       const box = (e.matches('select, input') ? e.closest('label') : null) ?? e;
-      const r = box.getBoundingClientRect();
-      if (r.height < 43.5 || r.width < 43.5) out.push(`${e.tagName.toLowerCase()}.${(e.className || '').toString().trim().split(/\s+/).slice(0, 2).join('.')} ${Math.round(r.width)}x${Math.round(r.height)} "${(e.textContent || '').trim().slice(0, 16)}"`);
+      const r = hit(box);
+      // the one-letter size chips (S · M · L) stay narrow on purpose (Dec 4, Guillermo: keep the compact sheet); a wider
+      // tap area would land on the next chip, so they only need the full 44px height
+      const sizeChip = e.matches('.u-chip') && /^[SML]$/.test((e.textContent || '').trim());
+      if (r.height < 43.5 || (r.width < 43.5 && !sizeChip)) out.push(`${e.tagName.toLowerCase()}.${(e.className || '').toString().trim().split(/\s+/).slice(0, 2).join('.')} ${Math.round(r.width)}x${Math.round(r.height)} "${(e.textContent || '').trim().slice(0, 16)}"`);
     }
     return [...new Set(out)];
   }, scope);

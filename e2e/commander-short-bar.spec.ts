@@ -40,10 +40,14 @@ test('SHORT stamp sits on the header bottom-left corner, not in the action row',
   // it never covers the action row or the readiness tiles
   const strip = await page.locator('.dstrip').boundingBox();
   expect(s!.y + s!.height).toBeLessThanOrEqual(strip!.y + 1);
-  for (const t of await page.locator('.vhero .vtile').all()) {
-    const b = (await t.boundingBox())!;
-    expect(s!.y).toBeGreaterThanOrEqual(b.y + b.height - 1);
-  }
+  // polled, measured fresh each time: the header can still be settling while EDHREC numbers fill the tiles
+  await expect
+    .poll(async () => {
+      const top = (await stamp.boundingBox())!.y;
+      const tiles = await page.locator('.vhero .vtile').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().bottom));
+      return tiles.every((bottom) => top >= bottom - 1);
+    })
+    .toBe(true);
   // still opens the shortfall breakdown
   await stamp.click();
   await expect(page.locator('.shortpop')).toBeVisible();
