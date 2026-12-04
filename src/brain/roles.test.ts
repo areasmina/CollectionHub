@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { CORE_ROLES, JOB_WORD, parseRoles, ROLE_BITS, setBrainData, type Job } from './data';
 import { extraJobs, jobWord, roleOf } from '../lib/deckstats';
-import { rankSubs, reasonsFor } from '../lib/subs';
+import { rankSubs, reasonsFor, swapLine, swapMatch } from '../lib/subs';
 import vet from './fixtures/veteran-cards.json';
 
 // Real Oracle text (Scryfall, Nov 6 2026) of the cards the veteran playtest found misread.
@@ -90,5 +90,66 @@ describe('the other jobs (card roles upgrade, Nov 21)', () => {
     const gy = rankSubs({ name: 'Rest in Peace', type: 'Enchantment', cmc: 2 }, [{ name: 'Path to Exile', type: 'Instant', cmc: 1 }, { name: "Kaya's Guile", type: 'Instant', cmc: 2 }]).map((c) => c.name);
     expect(gy[0]).toBe("Kaya's Guile");
     expect(reasonsFor({ name: 'Rest in Peace', type: 'Enchantment', cmc: 2 }, { name: "Kaya's Guile", type: 'Instant', cmc: 2 })[0]).toBe('Same job: graveyard hate (Scryfall Tagger)');
+  });
+});
+
+describe('swap window chips: what a stand-in shares with the card in the slot (display only)', () => {
+  const bit = (r: (typeof ROLE_BITS)[number]) => 1 << ROLE_BITS.indexOf(r);
+  afterEach(() => setBrainData({ roles: null }));
+  const liliana = { name: 'Liliana, Dreadhorde General', type: 'Legendary Planeswalker — Liliana', cmc: 6 };
+  const roles = () =>
+    setBrainData({
+      roles: parseRoles({
+        v: 1,
+        cards: {
+          'liliana, dreadhorde general': bit('draw') | bit('removal') | bit('wipes') | bit('tokens'),
+          'krosan grip': bit('removal'),
+          'rampaging baloths': bit('tokens'),
+          'sol ring': bit('ramp'),
+        },
+      })!,
+    });
+
+  it('marks each of the slot card\'s Tagger jobs as shared or not, in role order', () => {
+    roles();
+    const m = swapMatch(liliana, { name: 'Krosan Grip', type: 'Instant', cmc: 3 });
+    expect(m.jobs).toEqual([
+      { role: 'draw', word: 'draw', shared: false },
+      { role: 'removal', word: 'removal', shared: true },
+      { role: 'wipes', word: 'board wipe', shared: false },
+      { role: 'tokens', word: 'makes tokens', shared: false },
+    ]);
+    expect(m.mv).toEqual({ sub: 3, slot: 6 });
+    expect(swapLine(m)).toEqual(['covers 1 of its 4 jobs', '3 mana cheaper']);
+  });
+
+  it('shows a shared non-deck-count job the score itself gives no credit for', () => {
+    roles();
+    const m = swapMatch(liliana, { name: 'Rampaging Baloths', type: 'Creature — Beast', cmc: 6 });
+    expect(m.jobs!.filter((j) => j.shared).map((j) => j.word)).toEqual(['makes tokens']);
+    expect(swapLine(m)).toEqual(['covers 1 of its 4 jobs', 'same mana value']);
+  });
+
+  it('lists jobs the stand-in adds, and says none when it shares nothing', () => {
+    roles();
+    const m = swapMatch(liliana, { name: 'Sol Ring', type: 'Artifact', cmc: 1 });
+    expect(m.extra).toEqual(['ramp']);
+    expect(swapLine(m)[0]).toBe('shares none of its tagged jobs');
+  });
+
+  it('leaves jobs unknown (not "none") when either card is not tagged', () => {
+    roles();
+    const m = swapMatch(liliana, { name: 'Untagged Card', type: 'Sorcery', cmc: 7, category: 'Sorceries' });
+    expect(m.jobs).toBeUndefined();
+    expect(swapLine(m)).toEqual(['1 mana more']);
+    expect(swapLine(swapMatch({ ...liliana, category: 'Planeswalkers' }, { name: 'X', category: 'Planeswalkers' }))).toEqual(['same EDHREC role']);
+  });
+
+  it('does not change the score or the reasons the ranking names', () => {
+    roles();
+    const before = reasonsFor(liliana, { name: 'Krosan Grip', type: 'Instant', cmc: 3 });
+    swapMatch(liliana, { name: 'Krosan Grip', type: 'Instant', cmc: 3 });
+    expect(reasonsFor(liliana, { name: 'Krosan Grip', type: 'Instant', cmc: 3 })).toEqual(before);
+    expect(before[0]).toBe('Same job: removal (Scryfall Tagger)');
   });
 });
