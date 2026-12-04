@@ -4,7 +4,8 @@ import { mockWorld, seed, settled } from './mock';
 /**
  * Round 7c (Guillermo, Nov 16): three things that belong to the whole app.
  *  - the jump rail is drawn over the cards, never behind them;
- *  - the ⋮ on a card is nearly invisible while you read the card and clear as soon as you point at it;
+ *  - the card menu button is hidden while you read the card and clear as soon as you point at it or select the card
+ *    (Dec 4: hidden at rest on touch screens too, shown when the card is selected);
  *  - the ⋮ options button is the first thing on every tool bar ("should be a world rule in the app").
  */
 test.beforeEach(async ({ page }) => {
@@ -38,26 +39,33 @@ test('The jump rail is painted over the cards, not behind them', async ({ page }
   expect(buried, 'rail tags covered by the cards').toEqual([]);
 });
 
-test('A card\'s ⋮ is faint until you point at it', async ({ page }) => {
+test('A card\'s menu button is hidden until you point at the card or select it', async ({ page }) => {
   await page.evaluate(() => localStorage.setItem('ch:tab', 'collection'));
   await page.reload();
   const tile = page.locator('.coll .ctile').first();
   await expect(tile).toBeVisible();
-  const more = tile.locator('.morebtn').first();
-  const rest = await more.evaluate((e) => Number(getComputedStyle(e).opacity));
-  const canHover = await page.evaluate(() => matchMedia('(hover: hover)').matches && matchMedia('(min-width: 701px)').matches);
-  if (!canHover) {
-    // a finger cannot hover: the dots keep enough presence to be found, and still stay out of the way
-    expect(rest).toBeGreaterThan(0.3);
-    expect(rest).toBeLessThan(0.7);
-  } else {
-    expect(rest).toBeLessThan(0.35);
+  const more = tile.locator('.cardmore').first();
+  const opacity = () => more.evaluate((e) => Number(getComputedStyle(e).opacity));
+  expect(await opacity()).toBe(0);
+  const canHover = await page.evaluate(() => matchMedia('(hover: hover)').matches);
+  if (canHover) {
     await tile.hover();
-    await expect.poll(() => more.evaluate((e) => Number(getComputedStyle(e).opacity))).toBe(1);
+    await expect.poll(opacity).toBe(1);
+    await page.mouse.move(0, 0);
+    await expect.poll(opacity).toBe(0);
+  } else {
+    // a hidden button never catches a tap meant for the card
+    expect(await more.evaluate((e) => getComputedStyle(e).pointerEvents)).toBe('none');
   }
-  // it is still a full tap target, whatever its colour
+  // selecting the card (a tap, or the keyboard) shows it, and it can then be pressed
+  await tile.focus();
+  await expect.poll(opacity).toBe(1);
+  expect(await more.evaluate((e) => getComputedStyle(e).pointerEvents)).not.toBe('none');
+  // it is still a full tap target, whatever its size on screen
   const box = (await more.boundingBox())!;
   expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(24);
+  await more.click();
+  await expect(page.getByRole('menu')).toBeVisible();
 });
 
 // Nov 16 rule ("⋮ first on every tool bar"), updated by the one bar (Nov 28): the first thing on a bar is the button

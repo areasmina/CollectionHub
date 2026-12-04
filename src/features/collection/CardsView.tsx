@@ -6,7 +6,7 @@ import { cad } from '../../lib/prices';
 import { cardTilt } from '../../lib/cardTilt';
 import { PriceLink, Thumb } from '../shared/CardPreview';
 import { SearchBox } from '../shared/ToolBar';
-import { useMenuPress } from '../shared/CardItems';
+import { CardMoreButton, useMenuPress } from '../shared/CardItems';
 import { Choice, DisplayBtn, OneBar, Sheet } from '../shared/OneBar';
 import { CardMenu, type Toast } from '../shared/CardMenu';
 import { YourCopies } from '../copies/YourCopies';
@@ -20,33 +20,19 @@ import { removeEntry, setEntryQty } from '../../lib/binders';
 import { useRowWindow } from './rowWindow';
 
 type MenuFn = (e: Entry, x: number, y: number) => void;
-/** A card row / tile with the card menu: right-click, press and hold, or its ⋯ button. */
+/** A card row / tile with the card menu: right-click, press and hold, or its menu button (CardMoreButton). */
 function MenuLi({ e, onMenu, className, children, tint }: { e: Entry; onMenu?: MenuFn; className: string; children: React.ReactNode; tint?: string }) {
   const press = useMenuPress(onMenu && ((x, y) => onMenu(e, x, y)));
   return (
     <li
       className={`${className}${onMenu ? ' hasmenu' : ''}`}
       style={tint ? ({ '--dc': tint } as React.CSSProperties) : undefined}
-      tabIndex={className.includes('ctile') ? 0 : undefined} // a tap selects the card: its price and copies show
+      tabIndex={className.includes('ctile') ? 0 : onMenu ? -1 : undefined} // a tap selects the card: its price, copies and menu button show
       aria-label={className.includes('ctile') ? e.name : undefined}
       {...press}
     >
       {children}
-      {onMenu && (
-        <button
-          className="morebtn"
-          aria-label={`More for ${e.name}`}
-          title="More (right-click or hold works too)"
-          onClick={(ev) => {
-            ev.stopPropagation();
-            const r = ev.currentTarget.getBoundingClientRect();
-            haptic('open');
-            onMenu(e, r.left, r.bottom);
-          }}
-        >
-          ⋮
-        </button>
-      )}
+      {onMenu && <CardMoreButton name={e.name} onMenu={(x, y) => onMenu(e, x, y)} />}
     </li>
   );
 }

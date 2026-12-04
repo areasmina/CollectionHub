@@ -496,3 +496,13 @@ Status: **decided** · **rejected** · **parked**. Deck-building engine decision
 - The Forge bar wears the Discover bar's look: no FORGE ransom word, the fire card alone marks the Forge; tabs, fonts,
   ransom tiles and glide are Discover's. Styles in `src/styles/os/os-14-forge-bar.layer.css`.
 - The deck strip with TOOLS and the NEXT tips never pins to the top of the screen; it scrolls with the page.
+
+## 2026-12-04: Card menu button, swap tag and SHORT stamp (Guillermo, from a marked phone screenshot)
+- The card menu button looks the same in every view and section, Moxfield-style (dark square, down caret), and shows
+  only on hover (mouse) or when the card is selected (a tap or keyboard focus). It sits on the art, never on the name,
+  mana cost, type line or rules text. Right-click and press-and-hold keep opening the menu. Styles in
+  `src/styles/os/os-17-card-menu.layer.css`, component `CardMoreButton` in `src/features/shared/CardItems.tsx`.
+- The swap note on a grid card ("↔ for X") is a slim yellow tape like the price tape, on the lower art, on hover or
+  selection only. List rows keep it in line (a row has the room); STACKS keeps its tab.
+- The commander page's SHORT stamp sits in the header's flow beside DECK ≈, not hanging off a corner (it covered START
+  while forging).

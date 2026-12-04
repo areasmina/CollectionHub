@@ -572,17 +572,6 @@
   font-weight: 700;
 }
 
-.moreBtn {
-  min-width: 28px;
-  min-height: 28px;
-  border: 1px solid var(--mo-line-2);
-  border-radius: var(--mo-r-sm);
-  background: var(--mo-surface);
-  color: var(--mo-text);
-  font-size: 14px;
-  flex: none;
-}
-
 .target {
   display: flex;
   align-items: center;
@@ -655,7 +644,6 @@
   }
   .pipBtn,
   .hudBtn,
-  .moreBtn,
   .addBtn {
     min-width: 44px;
     min-height: 44px;

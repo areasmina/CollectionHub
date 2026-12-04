@@ -12,6 +12,7 @@ import { JourneyBar } from '../journey/JourneyBar';
 import { resolveRows } from '../../lib/scryfall';
 import { findTags } from '../../lib/tags';
 import { CardMenu, type Toast } from '../shared/CardMenu';
+import { CardMoreButton } from '../shared/CardItems';
 import { ManaIcon } from '../shared/zine';
 import { SearchIcon } from '../shared/ToolBar';
 import { BarChips, Choice, DisplayBtn, FilterBtn, OneBar, Sheet } from '../shared/OneBar';
@@ -649,14 +650,16 @@ export function TagsNavigator({
               return (
                 <li
                   key={m.name}
-                  className={styles.cardItem}
+                  className={`${styles.cardItem} hasmenu`}
                   data-owned={m.owned}
+                  tabIndex={0} // a tap selects the card: its menu button shows (same as every card grid)
                   onContextMenu={(e) => {
                     e.preventDefault();
                     setMenu({ name: m.name, x: e.clientX, y: e.clientY });
                   }}
                 >
                   {img ? <img src={img} alt={m.name} loading="lazy" className={styles.cardImg} /> : <div className={styles.cardPlaceholder}>{m.name}</div>}
+                  <CardMoreButton name={m.name} onMenu={(x, y) => setMenu({ name: m.name, x, y })} />
                   <div className={styles.cardFoot}>
                     <div style={{ minWidth: 0 }}>
                       <div className={styles.cardName} title={m.name}>
@@ -677,18 +680,6 @@ export function TagsNavigator({
                           </button>
                         )
                       ))}
-                    <button
-                      type="button"
-                      className={styles.moreBtn}
-                      aria-label={`More for ${m.name}`}
-                      onClick={(e) => {
-                        const r = e.currentTarget.getBoundingClientRect();
-                        haptic('open');
-                        setMenu({ name: m.name, x: r.left, y: r.bottom });
-                      }}
-                    >
-                      ⋮
-                    </button>
                   </div>
                 </li>
               );

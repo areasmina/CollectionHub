@@ -293,49 +293,7 @@ html main.dpage .onebar > * {
   }
 }
 
-/* ── Mobile .morebtn (⋮): match desktop's clean dark pill centered vertically on the right edge ──
-   The pill (24x32) is drawn by ::before; the button itself stays a 44px tap target (phone rule), transparent around it. */
-@media (max-width: 700px) {
-  html .zgrid .ztile.ztile > .morebtn,
-  html .cgrid2 .ztile.ctile > .morebtn {
-    position: absolute !important;
-    right: 0 !important; /* flush: on narrow tiles the 44px target stays clear of the picture's middle */
-    left: auto !important;
-    top: 50% !important;
-    bottom: auto !important;
-    transform: translateY(-50%) !important;
-    width: 44px !important;
-    min-width: 44px !important;
-    height: 44px !important;
-    min-height: 44px !important;
-    padding: 0 !important;
-    display: inline-grid !important;
-    place-items: center !important;
-    background: transparent !important;
-    border: 0 !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
-    color: var(--os-paper) !important;
-    font-size: 14px !important;
-    line-height: 1 !important;
-    z-index: 6 !important;
-  }
-  html .zgrid .ztile.ztile > .morebtn::before,
-  html .cgrid2 .ztile.ctile > .morebtn::before {
-    content: '' !important;
-    position: absolute !important;
-    inset: 6px 4px 6px 16px !important; /* a 24x32 pill 4px in from the card's right edge, as before */
-    width: auto !important;
-    height: auto !important;
-    transform: none !important;
-    background: rgba(12, 12, 16, 0.86) !important;
-    border: 1px solid rgba(255, 255, 255, 0.18) !important;
-    border-radius: 4px !important;
-    z-index: -1 !important;
-    pointer-events: none !important;
-  }
-}
-
+/* The card menu button (all views) lives in os-17-card-menu.layer.css. */
 /* The STACKS view (cards overlapped in columns by type) lives in os-15-stacks.layer.css. */
 
 /* ── Creative color-coding for READINESS (green/volt/red), BRACKET FIT (baby-blue/orange), SALT (lavender/silver) ── */
@@ -447,18 +405,32 @@ html main.dpage .vhero .vtile.vnote {
   background-size: 10px 10px !important;
 }
 
-/* ── Dec 4 (Guillermo): SHORT stamp in the header's bottom-left corner, sitting on the frame's bottom edge ── */
-html main.dpage .vhero > .os-hero-short {
-  position: absolute;
-  left: 14px;
-  bottom: 0;
-  transform: translateY(calc(100% - 10px)); /* overlaps the frame by 10px, clear of the tiles inside it */
-  z-index: 3;
-  margin: 0;
+/* ── Dec 4, round 2 (Guillermo): the SHORT stamp hung off the header's bottom-left corner and covered START · EXPLORE ·
+   TUNE while forging (no action row under it). It now sits in the header's flow, beside DECK ≈ on the collection-match
+   line it is about: nothing to overlap at any width, in any step. Same hazard stamp, one notch slimmer to sit on a line. ── */
+html main.dpage .vhero .vmatch .vbar:has(> .os-hero-short) {
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  column-gap: var(--sp3, 12px) !important;
+  row-gap: var(--sp1, 4px) !important;
 }
-html main.dpage .vhero > .os-hero-short > .shortin { width: auto !important; }
-/* the stamp hangs below the frame: keep it clear of the action row under it */
-html main.dpage .vhero:has(> .os-hero-short) + .dstrip { margin-top: 30px !important; }
+html main.dpage .vhero .vmatch .vbar:has(> .os-hero-short) > small { flex: 1 1 100% !important; }
+html main.dpage .vhero .vmatch .os-hero-short { display: inline-flex !important; margin: 0 !important; }
+html main.dpage .vhero .vmatch .os-hero-short > .shortin { width: auto !important; margin: 0 !important; }
+html main.dpage .vhero .vmatch .os-hero-short > .shortin > button.short-stamp {
+  min-height: 28px !important;
+  padding: 4px 10px 7px !important;
+}
+@media (pointer: coarse) {
+  /* a finger still gets a 44px target: invisible, the stamp keeps its size (no growing for tap targets) */
+  html main.dpage .vhero .vmatch .os-hero-short > .shortin > button.short-stamp { overflow: visible !important; }
+  html main.dpage .vhero .vmatch .os-hero-short > .shortin > button.short-stamp::before {
+    content: '' !important;
+    position: absolute !important;
+    inset: -8px -2px !important;
+  }
+}
 
 /* ── Dec 4 (Guillermo): FILTER · search · DISPLAY spans the page, the same width as START · EXPLORE · TUNE above it.
    The quick-add wrapper around the one bar was a shrink-to-fit item of the .lists row. ── */
