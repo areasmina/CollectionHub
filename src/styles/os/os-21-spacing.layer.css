@@ -45,3 +45,20 @@ html body main.coll.dpage .titleacts > .ctab-hint:not(#ds) { margin-bottom: var(
   html body main.coll.dpage .collbar:not(#ds) { gap: var(--space-1) !important; }
 }
 html body main.coll.dpage .collbar > .dtools.onebar:not(#ds) { margin-bottom: var(--space-4) !important; }
+
+/* ----- My Decks ----- */
+/* the same screen head as Discover and Collection */
+html body main.dlist.dpage > .os-head:not(#ds) { margin-bottom: var(--space-2) !important; }
+html body main.dlist.dpage > .os-head > .os-hd:not(#ds) { padding-bottom: var(--space-2) !important; }
+html body main.dlist.dpage > .os-head > .os-kick:not(#ds) { gap: var(--space-2) !important; }
+/* the MY DECKS title block like Collection's: 16 above, 12 below; ▾ 8 from the title; tabs 16 from it */
+html body main.dlist.dpage .decksbar > .os-ctw.titlewrap:not(#ds) {
+  padding-top: var(--space-4) !important;
+  padding-bottom: var(--space-3) !important;
+}
+html body main.dlist.dpage .os-ctw > .os-title-chev:not(#ds) { margin-left: var(--space-2) !important; }
+html body main.dlist.dpage .os-ctw > .titleacts:not(#ds) { margin-left: var(--space-4) !important; }
+/* deck tiles: only the gaps between the lines of text (name row 7 -> 8, the lines below 5 -> 4). The 3D stack and the
+   tile's own size do not change. */
+html body main.dlist.dpage .dcard > .cinfo > .cinfo-head:not(#ds) { gap: var(--space-2) !important; }
+html body main.dlist.dpage .dcard > .cinfo > .cinfo-more:not(#ds) { gap: var(--space-1) !important; }
