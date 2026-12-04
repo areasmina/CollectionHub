@@ -159,3 +159,24 @@ test('Collection: the head, title block and bar sit on the spacing scale', async
   });
   for (const [k, v] of Object.entries(gaps)) expect(SCALE, `${k} = ${v}px`).toContain(v);
 });
+
+test('My Decks: the head, title block and deck tile text sit on the spacing scale', async ({ page }) => {
+  await page.evaluate(() => localStorage.setItem('ch:tab', 'decks'));
+  await page.reload();
+  await page.locator('.dlist .decksbar.os-chero').first().click();
+  await expect(page.locator('main.dlist .dcard').first()).toBeVisible();
+  const gaps = await page.evaluate(() => {
+    const px = (sel: string, prop: string) => parseFloat(getComputedStyle(document.querySelector(sel)!).getPropertyValue(prop));
+    return {
+      headBelow: px('main.dlist > .os-head', 'margin-bottom'),
+      wordmarkBelow: px('main.dlist > .os-head > .os-hd', 'padding-bottom'),
+      kicker: px('main.dlist > .os-head > .os-kick', 'column-gap'),
+      titleAbove: px('main.dlist .decksbar > .os-ctw', 'padding-top'),
+      titleBelow: px('main.dlist .decksbar > .os-ctw', 'padding-bottom'),
+      chev: px('main.dlist .os-ctw > .os-title-chev', 'margin-left'),
+      tileName: px('main.dlist .dcard > .cinfo > .cinfo-head', 'column-gap'),
+      tileLines: px('main.dlist .dcard > .cinfo > .cinfo-more', 'row-gap'),
+    };
+  });
+  for (const [k, v] of Object.entries(gaps)) expect(SCALE, `${k} = ${v}px`).toContain(v);
+});
