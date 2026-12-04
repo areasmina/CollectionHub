@@ -41,7 +41,7 @@ test('Forge suggestions drop the "yours" and "owned" tags', async ({ page }) => 
   await page.evaluate(() => localStorage.setItem('ch:tab', 'discover'));
   await page.reload();
   await page.locator('.cgrid li, .cgrid .ctile').first().click();
-  const forge = page.locator('.dacts .forge').first();
+  const forge = page.locator('.pillnav .cmdtop .forge'); // FORGE rides in the island on the commander page (Dec 4)
   await expect(forge).toBeVisible();
   await forge.click();
   await expect(page.locator('.fsugg')).toHaveCount(1);

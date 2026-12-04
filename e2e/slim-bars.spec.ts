@@ -36,7 +36,7 @@ test('The suggestions name themselves as your own cards', async ({ page }) => {
   await mockWorld(page);
   await seed(page);
   await page.locator('.ccard').first().click();
-  await page.locator('.dstrip .forge').click(); // the commander page opens the Forge
+  await page.locator('.pillnav .cmdtop .forge').click(); // the commander page opens the Forge (from the island, Dec 4)
   const sugg = page.locator('.fsugg');
   await expect(sugg).toHaveCount(1);
   if (await sugg.locator('.fgrab').isVisible()) await sugg.locator('.fgrab').click();

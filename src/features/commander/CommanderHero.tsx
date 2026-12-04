@@ -1,13 +1,13 @@
-import type { ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { pickBest, type FitResult } from '../../lib/bestfit';
 import type { Deck } from '../../lib/db';
 import { BRACKETS, GEARS, type EdhCard, type EdhPage } from '../../lib/edhrec';
 import { haptic } from '../../lib/haptics';
+import { setIslandActions } from '../../lib/nav';
 import { cad, fetchedNote } from '../../lib/prices';
 import type { Shortfall } from '../../lib/copies';
 import type { readiness } from '../../brain/validate';
 import type { bracketFit } from '../../brain/validate';
-import { BrandMark } from '../brand/BrandMark';
 import { CmdrCard } from '../shared/CardPreview';
 import { DeckLink, OutsideLinks, type Shared } from '../shared/helpers';
 import { ShortAlert } from '../shared/ShortAlert';
@@ -118,6 +118,26 @@ export function CommanderHero({
       </>
     ) : undefined;
 
+  // TO BUY · BEST FOR MY CARDS · FORGE ride in the Dynamic Island (Guillermo, Dec 4), not in a row under the header.
+  // The callbacks change every render, so the island calls them through this ref; the effect only re-runs when what
+  // the buttons show changes.
+  const act = useRef({ onOpenBuy, onRunBest, onStartForge });
+  useLayoutEffect(() => void (act.current = { onOpenBuy, onRunBest, onStartForge }));
+  const showBuy = !!page && hasReceipt && !forging && !error;
+  const showDeck = !!page && kind === 'average' && !forging && !error;
+  const buyCost = missingCount > 0 && pricesIn && toBuyCost > 0 ? cad(toBuyCost) : undefined;
+  useEffect(() => {
+    if (!showBuy && !showDeck) return setIslandActions(null);
+    setIslandActions({
+      buy: showBuy
+        ? { kind: missingCount > 0 ? 'buy' : 'pull', count: missingCount > 0 ? toBuyCount : pullCount, cost: buyCost, open: buyOpen, onClick: () => act.current.onOpenBuy() }
+        : undefined,
+      best: showDeck ? { busy: best.busy, done: best.done, onClick: () => act.current.onRunBest() } : undefined,
+      onForge: showDeck ? () => act.current.onStartForge() : undefined,
+    });
+  }, [showBuy, showDeck, missingCount, toBuyCount, pullCount, buyCost, buyOpen, best.busy, best.done]);
+  useEffect(() => () => setIslandActions(null), []);
+
   return (
     <>
       <section className="vhero" aria-label={`${label}: commander`}>
@@ -188,39 +208,6 @@ export function CommanderHero({
               <span>every card here is in your binder</span>
             )}
           </p>
-          <div className="dacts">
-            {page && hasReceipt && !forging && (
-              <button type="button" className={`u-btn tobuy${missingCount ? ' money' : ''}`} aria-haspopup="dialog" aria-expanded={buyOpen} onClick={() => (haptic('open'), onOpenBuy())}>
-                {missingCount > 0 ? (
-                  <>
-                    TO BUY <b>{toBuyCount}</b>
-                    {pricesIn && toBuyCost > 0 && <span className="u-sticker">≈{cad(toBuyCost)}</span>}
-                  </>
-                ) : (
-                  <>
-                    PULL <b>{pullCount}</b>
-                  </>
-                )}
-              </button>
-            )}
-            {page && kind === 'average' && !forging && (
-              <button
-                type="button"
-                className="u-btn bestfit"
-                aria-busy={best.busy}
-                onClick={onRunBest}
-                title="Check EDHREC's decks at power 3, 4 and 5 and every budget, and open the one you already own the most of"
-              >
-                {best.busy ? `CHECKING ${best.done}/9` : 'BEST FOR MY CARDS'}
-              </button>
-            )}
-            {page && kind === 'average' && !forging && (
-              <button type="button" className="u-btn primary forge" onClick={() => (haptic('open'), onStartForge())} title="Open The Forge: live role meters and ranked suggestions">
-                <BrandMark fire size={18} />
-                FORGE
-              </button>
-            )}
-          </div>
         </section>
       )}
 

@@ -87,7 +87,8 @@ test('Deck page (overhaul): hero, one strip, one toolbar; each fact once; themes
   const strip = page.locator('.dstrip');
   await expect(page.locator('.vhero .os-deckval, .vhero .vtile.vnote').first()).toContainText(/deck ≈CA\$/i);
   expect(await page.evaluate(() => [...document.querySelectorAll('main *')].filter((e) => !e.children.length && /^deck ≈CA\$/i.test(e.textContent!.trim())).length)).toBe(1);
-  await expect(strip.locator('.u-btn.primary')).toHaveText(/FORGE/);
+  // FORGE rides in the Dynamic Island with TO BUY and BEST FOR MY CARDS (Dec 4)
+  await expect(page.locator('.pillnav .cmdtop .u-btn.primary')).toHaveText(/FORGE/);
   await expect(page.locator('.u-btn.primary')).toHaveCount(1);
   // and the strip is no longer a 56px band of ink
   expect(await strip.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
@@ -762,7 +763,7 @@ test('OWNED ONLY is gone: a device that had it saved builds with PREFER OWNED', 
   await page.evaluate(() => localStorage.setItem('ch:own', 'owned'));
   await page.reload();
   await page.locator('.ccard').first().click();
-  await expect(page.locator('.dstrip .dacts')).toBeVisible();
+  await expect(page.locator('.pillnav .cmdtop')).toBeVisible();
   await expect(page.locator('.dstrip .cmode', { hasText: 'owned only' })).toHaveCount(0);
   const o = await opts(page, '.lists');
   await expect(o.getByRole('radiogroup', { name: 'Cards' })).toHaveCount(0);
@@ -789,8 +790,8 @@ test('C: the swap window says "in <deck>" when another deck uses the copy (no "f
 
 test('B: the TO BUY receipt flips to a PULL list of your cards, and prints', async ({ page }, info) => {
   await page.locator('.ccard').first().click();
-  // nothing to buy: the strip's button says PULL and opens the drawer (a bottom sheet on phones)
-  await page.locator('.dstrip .tobuy').click();
+  // nothing to buy: the island's button says PULL and opens the drawer (a bottom sheet on phones)
+  await page.locator('.pillnav .cmdtop .tobuy').click();
   const sheet = page.getByRole('dialog', { name: 'Pull list' });
   await expect(sheet).toBeVisible();
   if (info.project.name !== 'phone') expect(Math.round((await sheet.boundingBox())!.width)).toBe(360);
@@ -839,7 +840,7 @@ test('Platform space pass: every open deck category is a full-width block (owner
     expect(Math.abs(c1!.x - c0!.x)).toBeLessThan(2);
     expect(Math.abs(c1!.width - c0!.width)).toBeLessThan(2);
     // The deck takes the full width: TO BUY / PULL is a drawer now, not a column beside it
-    const [lists, strip] = await Promise.all([page.locator('.deckgrid > .lists').boundingBox(), page.locator('.dstrip').boundingBox()]);
+    const [lists, strip] = await Promise.all([page.locator('.deckgrid > .lists').boundingBox(), page.getByRole('navigation', { name: 'Deckbuilding journey' }).boundingBox()]);
     expect(Math.abs(lists!.width - strip!.width)).toBeLessThan(4);
     await expect(page.locator('aside.receipt')).toHaveCount(0);
   }
@@ -895,14 +896,16 @@ test('Cohesive UI overhaul: 3-tab pill nav (DISCOVER · DECKS · COLLECTION), 1-
   await expect(page.locator('.pillnav .pill button')).toHaveText(['DISCOVER', 'DECKS', 'COLLECTION']);
   // Open Commander and click ⚒ FORGE & EDIT directly without needing a swap first
   await page.locator('.ccard').first().click();
-  const forgeBtn = page.locator('.dstrip .u-btn.primary', { hasText: 'FORGE' });
+  const forgeBtn = page.locator('.pillnav .cmdtop .u-btn.primary', { hasText: 'FORGE' });
   await expect(forgeBtn).toBeVisible();
   await forgeBtn.click();
   await expect(page.locator('.forgetop')).toContainText('FORGE');
   // Leaving without any edits exits Forge cleanly without an unsaved-changes dialog
   await page.locator('.forgetop .fleave').click();
   await expect(page.locator('.forgetop')).toHaveCount(0);
-  // Tap DECKS in the global pill nav to jump straight to MY DECKS from anywhere
+  // Tap DECKS in the global pill nav to jump straight to MY DECKS from anywhere (on a commander page the island
+  // holds the deck actions: ☰ shows the sections, Dec 4)
+  await page.locator('.pillnav .cmd-nav-btn').click();
   await page.locator('.pillnav .pill button', { hasText: 'DECKS' }).click();
   await expect(page.locator('.decksbar')).toBeVisible();
   const decksFold = page.locator('.dlist .decksbar.os-chero').first();
