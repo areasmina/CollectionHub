@@ -497,3 +497,8 @@ Status: **decided** · **rejected** · **parked**. Deck-building engine decision
 - The Forge bar wears the Discover bar's look: no FORGE ransom word, the fire card alone marks the Forge; tabs, fonts,
   ransom tiles and glide are Discover's. Styles in `src/styles/os/os-14-forge-bar.layer.css`.
 - The deck strip with TOOLS and the NEXT tips never pins to the top of the screen; it scrolls with the page.
+
+## 2026-12-04: Commander page buttons (Guillermo, #175 and the Island PR)
+- Commander page (Dec 4): the SHORT stamp sits on the header's bottom-left corner. TO BUY · BEST FOR MY CARDS · FORGE
+  live in the Dynamic Island (Guillermo picked this over buttons inside the header), the same way the Forge's controls
+  do: ☰ shows the sections, the fire card brings the actions back. The page keeps no button row under the header.

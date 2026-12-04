@@ -41,6 +41,8 @@ for (const dock of ['bottom', 'top', 'left'] as const)
     await page.evaluate((d) => localStorage.setItem('ch:island_dock', d), dock);
     await page.reload();
     await page.locator('.ccard').first().click(); // a page with the back button
+    // the commander page's island holds its deck actions (Dec 4); ☰ brings the sections, with the fire card to go back
+    await page.locator(`.pillnav.dock-${dock} .cmd-nav-btn`).click();
     await page.waitForSelector('details.cat');
     await page.evaluate(() => window.scrollTo(0, 0));
     const nav = page.locator(`.pillnav.dock-${dock}`);

@@ -45,7 +45,7 @@ test('Collection: cards, unique and commanders sit as one even row; no carousel 
 
 test('Forge bar: one clean line with no deck name, buttons together, no tab diamonds', async ({ page }) => {
   await page.locator('.ccard').first().click();
-  await page.locator('.dstrip .forge').click();
+  await page.locator('.pillnav .cmdtop .forge').click();
   const bar = page.locator('.forgetop');
   await expect(bar).toBeVisible();
   await expect(bar).not.toContainText('Tatyova'); // the page already says which deck (Guillermo, Nov 15)

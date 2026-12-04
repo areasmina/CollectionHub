@@ -13,6 +13,7 @@ import {
   getBack,
   getForgeCube,
   getForgeIsland,
+  getIslandActions,
   getIslandActivity,
   getIslandCopies,
   getIslandDeckFocus,
@@ -20,6 +21,7 @@ import {
   onDiscoverSub,
   onForgeCubeChange,
   onForgeIslandChange,
+  onIslandActionsChange,
   onIslandActivityChange,
   onIslandCopiesChange,
   onIslandDeckFocusChange,
@@ -302,6 +304,15 @@ export default function App() {
   const prevSyncRef = useRef<SyncStatus>(syncSt.status);
   const [forgeNavMode, setForgeNavMode] = useState(false);
   const [forgeActionsOpen, setForgeActionsOpen] = useState(true);
+  // The commander page's TO BUY · BEST · FORGE ride in the island (Dec 4); ☰ swaps them for the sections, like the Forge.
+  const [islandActions, setIslandActionsState] = useState(() => getIslandActions());
+  const [actionsNavMode, setActionsNavMode] = useState(false);
+  useEffect(() => onIslandActionsChange(() => {
+    const next = getIslandActions();
+    setIslandActionsState(next);
+    if (!next) setActionsNavMode(false); // the next commander page opens on its actions
+  }), []);
+  const actionsOn = !!islandActions && !forgeState && !copiesState;
   useEffect(() => onForgeIslandChange(() => {
     const next = getForgeIsland();
     setForgeState(next);
@@ -416,7 +427,7 @@ export default function App() {
       )}
       <nav
         ref={navRef}
-        className={`pillnav notch dock-${dock}${navAway && !forgeState && !copiesState ? ' away' : ''}${islandOpen ? ' open' : ''}${pullDist > 0 ? ' stretching' : ''}${isRepositioning ? ' floating' : ''}${islandCollapsed ? ' collapsed' : ''}${forgeState && !forgeNavMode ? ' forging-island' : ''}${tab === 'decks' && deckFocus ? ' has-deck-aura' : ''}`}
+        className={`pillnav notch dock-${dock}${navAway && !forgeState && !copiesState ? ' away' : ''}${islandOpen ? ' open' : ''}${pullDist > 0 ? ' stretching' : ''}${isRepositioning ? ' floating' : ''}${islandCollapsed ? ' collapsed' : ''}${forgeState && !forgeNavMode ? ' forging-island' : ''}${actionsOn && !actionsNavMode ? ' actions-island' : ''}${tab === 'decks' && deckFocus ? ' has-deck-aura' : ''}`}
         aria-label="Sections"
         onFocus={() => setNavAway(false)}
         onPointerDown={onIslandDown()}
@@ -583,8 +594,78 @@ export default function App() {
                 </div>
               )}
             </div>
+          ) : actionsOn && !actionsNavMode ? (
+            <div className="cmdtop" role="toolbar" aria-label="Deck actions">
+              {backFn && (
+                <button className="pback" aria-label="Back" title="Back" onClick={() => (haptic('tap'), backFn())}>
+                  <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M11 2 L4 8 L11 14" fill="none" stroke="currentColor" strokeWidth="2.5" />
+                  </svg>
+                </button>
+              )}
+              {islandActions!.buy && (
+                <button
+                  type="button"
+                  className={`u-btn tobuy${islandActions!.buy.kind === 'buy' ? ' money' : ''}`}
+                  aria-haspopup="dialog"
+                  aria-expanded={islandActions!.buy.open}
+                  onClick={() => (haptic('open'), islandActions!.buy!.onClick())}
+                >
+                  {islandActions!.buy.kind === 'buy' ? (
+                    <>
+                      <span className="ca-long">TO </span>BUY <b>{islandActions!.buy.count}</b>
+                      {islandActions!.buy.cost && <span className="u-sticker ca-long">≈{islandActions!.buy.cost}</span>}
+                    </>
+                  ) : (
+                    <>
+                      PULL <b>{islandActions!.buy.count}</b>
+                    </>
+                  )}
+                </button>
+              )}
+              {islandActions!.best && (
+                <button
+                  type="button"
+                  className="u-btn bestfit"
+                  aria-busy={islandActions!.best.busy}
+                  aria-label={islandActions!.best.busy ? `Checking ${islandActions!.best.done} of 9` : 'BEST FOR MY CARDS'}
+                  onClick={islandActions!.best.onClick}
+                  title="Check EDHREC's decks at power 3, 4 and 5 and every budget, and open the one you already own the most of"
+                >
+                  {islandActions!.best.busy ? (
+                    `${islandActions!.best.done}/9`
+                  ) : (
+                    <>
+                      BEST<span className="ca-long"> FOR MY CARDS</span>
+                    </>
+                  )}
+                </button>
+              )}
+              {islandActions!.onForge && (
+                <button type="button" className="u-btn primary forge" onClick={() => (haptic('open'), islandActions!.onForge!())} title="Open The Forge: live role meters and ranked suggestions">
+                  <BrandMark fire size={16} />
+                  FORGE
+                </button>
+              )}
+              <button type="button" className="pjump cmd-nav-btn" aria-label="Sections menu" title="Switch sections" onClick={() => (haptic('tap'), setActionsNavMode(true))}>
+                ☰
+              </button>
+            </div>
           ) : (
             <>
+              {actionsOn && (
+                <button
+                  type="button"
+                  className="pback cmd-back-pill"
+                  aria-label="Back to deck actions"
+                  title="Back to deck actions"
+                  onClick={() => (haptic('tap'), setActionsNavMode(false))}
+                >
+                  <span className="forge-card-icon" aria-hidden="true">
+                    <BrandMark fire size={22} />
+                  </span>
+                </button>
+              )}
               {forgeState && (
                 <button
                   type="button"
@@ -598,12 +679,12 @@ export default function App() {
                   </span>
                 </button>
               )}
-              {!forgeState && !backFn && (
+              {!forgeState && !actionsOn && !backFn && (
                 <span className="pbrand" aria-hidden="true">
                   <BrandMark size={24} />
                 </span>
               )}
-              {!forgeState && backFn && (
+              {!forgeState && !actionsOn && backFn && (
                 <button className="pback" aria-label="Back" title="Back" onClick={() => (haptic('tap'), backFn())}>
                   <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true">
                     <path d="M11 2 L4 8 L11 14" fill="none" stroke="currentColor" strokeWidth="2.5" />
