@@ -25,14 +25,14 @@
    - No redundant hint banners repeating what the screen already displays.
 
 4. **ONE COLOUR, ONE MEANING**
-   - **Red (`#e60012`):** Reserved exclusively for the primary forward action (`FORGE`, `SAVE TO MY DECKS`) and active tab state.
-   - **Yellow (`#fff824`):** Money / prices and wildcard callouts (used like a flat highlighter pen).
+   - **Red (`#e60012`):** Active tab state, the frame and warnings. (Until Dec 4 it also filled the primary button.)
+   - **Volt yellow (`#fff824`):** The one filled primary button per screen (`FORGE`, `SAVE`; decided Dec 4), money / prices and wildcard callouts (used like a flat highlighter pen).
    - **Green (`#2bd65a`):** Ownership.
    - **Grey / Off-black:** Missing / unfilled slots.
    - Hazard diagonal stripes are retired; shortfall warnings use a compact informative chip (`⚠ 5 short · copies shared across decks`).
 
 5. **ONE SET OF 7 PARTS**
-   - **Button:** Red slab (one primary per screen), outline, and ghost (min 44px tap targets).
+   - **Button:** Volt slab (one primary per screen), outline, and ghost (44px tap areas, invisible when the button is drawn smaller).
    - **Chip:** Condensed uppercase with a 1px–2px outline. Yellow = money/wildcard.
    - **Sticker:** Flat yellow tape for price tags.
    - **Panel:** Off-black/carbon paper with hairline dividers (`#262626`).
@@ -44,6 +44,21 @@
    - Every margin and padding derives from this scale.
    - Groups sit 8px–12px apart, sections 24px–32px apart.
    - Gutter: 16px on phones, 24px on desktop.
+
+### The tokens (Dec 4, design-system pass)
+
+All values live in `src/tokens.css` (block DESIGN SYSTEM); new or touched rules use them, never a raw number.
+
+| Token | Value | Use |
+|---|---|---|
+| `--space-1` … `--space-7` | 4 · 8 · 12 · 16 · 24 · 32 · 48px (`--space-half` 2px for hairline nudges only) | every margin, padding and gap; `--s*`, `--sp*`, `--mo-s*` are the same values by older names |
+| `--gutter` | 16px phones, 24px from 701px | page edge |
+| `--ctl-lg` / `--ctl-sm` / `--ctl-xs` | 44 / 32 / 24px | drawn height: bar buttons and page actions / tabs, segments, chips / small buttons on a card |
+| `--tap` | 44px | invisible `::after` tap area; a control never grows to reach it |
+| `--ctl-font`, `--ctl-weight`, `--ctl-fs-lg`, `--ctl-fs-sm`, `--ctl-track` | Space Mono 700, 11px / 10.5px, 0.04em, uppercase | every button label (Anton is for display words, not buttons) |
+| `--r-ctl` / `--r-panel` | 4px / 6px | controls / bars, panels, sheets |
+| `--btn-primary-bg` | volt | the one filled primary button per screen; the rest are outline or ghost |
+| `--bar-h` | 52px | the One Bar: 44px buttons, 3px inset, hairline |
 
 ---
 

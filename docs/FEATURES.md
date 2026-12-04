@@ -154,6 +154,7 @@ Status: **Live** (merged to `main`, CI green) · **Partial** (live, known gaps l
 | Dec 4 fix: Forge ANALYSIS and SUGGESTIONS visible again on tablet/desktop (hidden by mistake on Dec 3); BINDERS button for the binder menu; phone 44px / 14px rules restored (`os-13-touch-targets.layer.css`) | Live | #166 | `e2e/forge.spec.ts`, `e2e/copy-details.spec.ts`, `e2e/tap-targets*.spec.ts`, `e2e/names-and-hint.spec.ts` |
 | Dec 4: commander page: the SHORT stamp sits on the header's bottom-left corner (out of the TO BUY · BEST · FORGE row); FILTER · search · DISPLAY spans the page, as wide as START · EXPLORE · TUNE (commander page and saved deck page) | Live | #175 | `e2e/commander-short-bar.spec.ts` |
 | Dec 4: commander page: TO BUY / PULL · BEST FOR MY CARDS · FORGE ride in the Dynamic Island (BACK · actions · ☰), like Forge mode; ☰ shows DISCOVER · DECKS · COLLECTION and the fire card brings the actions back; phones say BUY · BEST · FORGE; side docks write them downwards | Live | this PR | `e2e/hero-compose.spec.ts`, `e2e/island-taps.spec.ts` |
+| Design system step 1 (Dec 4): one set of tokens in `src/tokens.css` (spacing 4–48, control heights 44/32/24, label type, 4px/6px corners, volt primary, the 52px One Bar); the three older spacing scales read from it and the One Bar is drawn from it. No visible change (computed styles of every element on 6 screens at 3 sizes identical before and after) | Live | design-system step 1 | `e2e/design-tokens.spec.ts` |
 
 ## Sync and app
 

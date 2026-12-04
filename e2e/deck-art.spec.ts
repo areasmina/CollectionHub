@@ -101,3 +101,16 @@ test('CHANGE ART: the picked printing is marked, and USUAL ART goes back', async
   await expect(tileImg(page)).toHaveAttribute('src', new RegExp(tat.id));
   await expect.poll(() => saved(page)).toBeNull();
 });
+
+// Dec 4: the deck menu closes when the page really scrolls, but a scroll event that arrives just after it opened (for
+// a scroll that happened before) leaves it open; that late event closed it at random on phones.
+test('deck menu: a real scroll closes it, a late scroll event from before it opened does not', async ({ page }) => {
+  // one deck is a short page on tablet and desktop: make room to scroll
+  await page.evaluate(() => { document.body.style.minHeight = '3000px'; scrollTo(0, 120); });
+  const menu = await openMenu(page);
+  await page.evaluate(() => dispatchEvent(new Event('scroll')));
+  await page.waitForTimeout(150);
+  await expect(menu).toBeVisible();
+  await page.evaluate(() => scrollBy(0, 60));
+  await expect(menu).toBeHidden();
+});
