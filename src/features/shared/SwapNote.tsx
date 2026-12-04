@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { type PinSide } from '../../lib/pins';
 import { searchByText } from '../../lib/search';
-import { reasonsFor, whyIn, type SubCard } from '../../lib/subs';
+import { reasonsFor, swapLine, swapMatch, whyIn, type SubCard, type SwapMatch } from '../../lib/subs';
 import { comboBreaks, swapEffect } from '../../brain/combos';
 import { deckNeeds, type DeckContext, type Needs } from '../../brain/score';
 import { scryfallUrl } from './helpers';
@@ -24,7 +24,7 @@ export interface SwapOption {
 }
 
 /** A suggestion row: hover (mouse) shows it in the viewer; press and hold (touch) shows it full screen; tap swaps. */
-function Option({ o, missing, ctx, needs, notes = [], onPick, onLook }: { o: SwapOption; missing: SubCard; ctx?: DeckContext; needs?: Needs; notes?: { text: string; warn?: boolean }[]; onPick: () => void; onLook: (src?: string) => void }) {
+function Option({ o, missing, ctx, needs, notes = [], onPick, onLook }: { o: SwapOption; missing: SubCard; ctx?: DeckContext; needs?: Needs; notes?: { text: string; warn?: boolean }[]; onPick: () => void; onLook: (o?: SwapOption) => void }) {
   const timer = useRef<number>(undefined);
   const held = useRef(false);
   // The swap list reads at a glance (Guillermo, Nov 15): lift and inclusion as numbers, then at most two reasons in words.
@@ -32,17 +32,21 @@ function Option({ o, missing, ctx, needs, notes = [], onPick, onLook }: { o: Swa
   // own line below). The reasons are the named parts of the same score that ordered the list (lib/subs.ts scoreStandIn).
   const signal = o.sub.lift ?? undefined;
   const lift = signal !== undefined ? `${signal.toFixed(1)}× lift` : o.sub.synergy ? `${o.sub.synergy > 0 ? '+' : ''}${Math.round(o.sub.synergy * 100)}% synergy` : undefined;
+  // What it shares with the card in the slot (Scryfall Tagger jobs, mana value) shows as chips, so those reasons
+  // aren't repeated in words; the line under them says it in one phrase, then up to two of the brain's own reasons.
+  const match = swapMatch(missing, o.sub);
+  const said = swapLine(match);
   const why = reasonsFor(missing, o.sub, o.owned, ctx, needs)
-    .filter((r) => !/x lift$| synergy$|^In \d+% of decks$|^You own|^combo with /.test(r))
+    .filter((r) => !/x lift$| synergy$|^In \d+% of decks$|^You own|^combo with |^Same job: |^Does none of its jobs$|^Mana value \d|^Same mana value/.test(r))
     .slice(0, 2);
   return (
     <li>
       <button
         draggable={mouse()}
-        onDragStart={(e) => (e.dataTransfer.setData('text/x-card', o.sub.name), (e.dataTransfer.effectAllowed = 'move'), onLook(o.big))}
+        onDragStart={(e) => (e.dataTransfer.setData('text/x-card', o.sub.name), (e.dataTransfer.effectAllowed = 'move'), onLook(o))}
         onClick={() => (held.current ? (held.current = false) : onPick())}
-        onPointerEnter={(e) => e.pointerType === 'mouse' && mouse() && onLook(o.big)}
-        onFocus={(e) => mouse() && e.target.matches(':focus-visible') && onLook(o.big)}
+        onPointerEnter={(e) => e.pointerType === 'mouse' && mouse() && onLook(o)}
+        onFocus={(e) => mouse() && e.target.matches(':focus-visible') && onLook(o)}
         onContextMenu={(e) => e.preventDefault()}
         onPointerDown={(e) => {
           if (e.pointerType === 'mouse' || !o.big) return;
@@ -57,16 +61,27 @@ function Option({ o, missing, ctx, needs, notes = [], onPick, onLook }: { o: Swa
           <span className="ohead">
             <b>{o.sub.name}</b>
             {o.owned > 1 && <small className="oown">×{o.owned}</small>}
+            {/* EDHREC's two numbers, on the name's line: how much more this commander's decks play it (lift) and how many play it */}
+            {(lift !== undefined || o.sub.incl !== undefined) && (
+              <span className="ostats">
+                {lift !== undefined && <i className={`olift${(signal ?? 0) >= 1.25 || (o.sub.synergy ?? 0) >= 0.05 ? ' hi' : ''}`}>{lift}</i>}
+                {o.sub.incl !== undefined && <i className="oincl">{Math.round(o.sub.incl * 100)}% of decks</i>}
+              </span>
+            )}
           </span>
-          {/* EDHREC's two numbers first: how much more this commander's decks play it (lift) and how many play it */}
-          {(lift !== undefined || o.sub.incl !== undefined) && (
-            <span className="ostats">
-              {lift !== undefined && <i className={`olift${(signal ?? 0) >= 1.25 || (o.sub.synergy ?? 0) >= 0.05 ? ' hi' : ''}`}>{lift}</i>}
-              {o.sub.incl !== undefined && <i className="oincl">{Math.round(o.sub.incl * 100)}% of decks</i>}
+          <MatchChips m={match} slot={missing.name} />
+          {/* then one plain line of why you'd swap: what the chips add up to, then the brain's strongest reasons */}
+          {(said.length > 0 || why.length > 0) && (
+            <span className="owhy">
+              <em className="owhy-k">why swap</em>
+              {said.length > 0 && <span className="owhy-fact">{said.join(', ')}</span>}
+              {why.length > 0 && (
+                <span className="owhy-brain" title="The deck brain's read of this deck (worked out from your list, not card data)">
+                  {why.join(' · ')}
+                </span>
+              )}
             </span>
           )}
-          {/* then one plain line of why it fits (the two strongest reasons), and combo notes when there are any */}
-          {why.length > 0 && <span className="owhy">{why.join(' · ')}</span>}
           {notes.length > 0 && (
             <span className="whys">
               {notes.map((n) => (
@@ -86,6 +101,41 @@ function Option({ o, missing, ctx, needs, notes = [], onPick, onLook }: { o: Swa
         </span>
       </button>
     </li>
+  );
+}
+
+/**
+ * What a stand-in shares with the card in the slot, as chips: each of the slot card's Scryfall Tagger jobs lit when the
+ * stand-in does it too and struck when it doesn't, then its mana value against the slot's. Card data only, no opinion.
+ */
+function MatchChips({ m, slot }: { m: SwapMatch; slot: string }) {
+  const d = m.mv ? m.mv.sub - m.mv.slot : 0;
+  if (!m.jobs?.length && !m.mv && !m.role) return null;
+  return (
+    <span className="omatch" role="list" aria-label={`What it shares with ${slot}`}>
+      {m.jobs?.map((j) => (
+        <i
+          key={j.role}
+          role="listitem"
+          className={`mchip${j.shared ? ' on' : ' off'}`}
+          title={j.shared ? `Both cards do ${j.word} (Scryfall Tagger)` : `${slot} does ${j.word}; this card doesn't (Scryfall Tagger)`}
+        >
+          {!j.shared && <span className="sr-only">not </span>}
+          {j.word}
+        </i>
+      ))}
+      {!m.jobs && m.role && (
+        <i role="listitem" className="mchip on" title="The same EDHREC list on this commander's page">
+          {m.role}
+        </i>
+      )}
+      {m.mv && (
+        <i role="listitem" className={`mchip mv${d < 0 ? ' cheaper' : ''}`} title={`Mana value ${m.mv.sub}, the card in the slot costs ${m.mv.slot} (card data)`}>
+          MV {m.mv.sub}
+          {d !== 0 && <b>{d < 0 ? `\u00a0(−${-d})` : `\u00a0(+${d})`}</b>}
+        </i>
+      )}
+    </span>
   );
 }
 
@@ -136,7 +186,7 @@ export function SwapNote({
   onNext?: () => void;
   onClose: () => void;
 }) {
-  const [look, setLook] = useState<string | undefined>();
+  const [look, setLook] = useState<SwapOption | undefined>();
   const [q, setQ] = useState('');
   const [over, setOver] = useState(false); // a card dragged over the slot
   const box = useRef<HTMLDivElement>(null);
@@ -158,7 +208,9 @@ export function SwapNote({
     document.addEventListener('keydown', key);
     return () => (document.removeEventListener('keydown', key), back?.focus?.({ preventScroll: true }));
   }, []);
-  const shown = look ?? big;
+  const shown = look ? look.big : big;
+  // The slot card's own jobs, lit for the ones the hovered stand-in shares (empty when it isn't tagged).
+  const slotJobs = swapMatch(missing, look?.sub ?? missing).jobs ?? [];
   const needs = useMemo(() => (ctx ? deckNeeds(ctx) : undefined), [ctx]);
   const why = whyIn(missing);
   const now = replaced ?? name;
@@ -219,7 +271,18 @@ export function SwapNote({
           }}
         >
           {shown && <img src={shown} alt="" />}
-          <small className="slot-role-tag">{look ? `↔ instead of ${now}` : replaced ? `EDHREC’s card for this slot` : 'why it’s in the deck'}</small>
+          <small className="slot-role-tag">{look ? `↔ ${look.sub.name} instead of ${now}` : replaced ? `EDHREC’s card for this slot` : 'why it’s in the deck'}</small>
+          {slotJobs.length > 0 && (
+            <span className={`slotjobs${look ? ' vs' : ''}`} role="list" aria-label={look ? `Jobs of ${now} that ${look.sub.name} shares` : `Jobs of ${now}`}>
+              <em>{look ? 'shares' : 'its jobs'}</em>
+              {slotJobs.map((j) => (
+                <i key={j.role} role="listitem" className={`mchip${!look || j.shared ? ' on' : ' off'}`}>
+                  {look && !j.shared && <span className="sr-only">not </span>}
+                  {j.word}
+                </i>
+              ))}
+            </span>
+          )}
           {whyCard && (
             // kept in place while a suggestion is previewed, so the drop target doesn't change size mid-drag
             <div style={look ? { opacity: 0.35, transition: 'opacity 0.15s ease' } : { transition: 'opacity 0.15s ease' }}>
@@ -302,6 +365,9 @@ export function SwapNote({
           <small className="hint">
             {q.trim().length >= 2 ? `your cards matching “${q.trim()}”` : 'top 5 from your binder'}
             {mouse() ? ' · hover to preview, click or drag onto card' : ' · hold one to read it'}
+          </small>
+          <small className="hint mlegend" aria-hidden="true">
+            <i className="mchip on">lit</i> job it shares · <i className="mchip off">struck</i> job it doesn’t · Scryfall Tagger
           </small>
         </div>
       </div>

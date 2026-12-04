@@ -97,8 +97,12 @@ export function DeckMenu({
   useEffect(() => {
     const key = (e: KeyboardEvent) => e.key === 'Escape' && close();
     addEventListener('keydown', key);
-    addEventListener('scroll', close, { passive: true });
-    return () => (removeEventListener('keydown', key), removeEventListener('scroll', close));
+    // Close when the page really moves. A scroll event can arrive a frame after the menu opened for a scroll that
+    // happened before it (the browser sends scroll events on the next frame), and that one must not close it.
+    const y0 = scrollY;
+    const moved = () => Math.abs(scrollY - y0) > 4 && close();
+    addEventListener('scroll', moved, { passive: true });
+    return () => (removeEventListener('keydown', key), removeEventListener('scroll', moved));
   }, []);
   const act = (f: () => unknown) => () => (close(), f());
   // Commander art for this deck only: the same Scryfall printings as the card menu's CHANGE ARTWORK, loaded when opened.

@@ -23,16 +23,7 @@
   opacity: 0.9;
 }
 
-/* Spacing scale (4 · 8 · 12 · 16 · 24 · 32 · 48): new and touched rules use these, not one-off numbers. */
-:root {
-  --sp1: 4px;
-  --sp2: 8px;
-  --sp3: 12px;
-  --sp4: 16px;
-  --sp5: 24px;
-  --sp6: 32px;
-  --sp7: 48px;
-}
+/* Spacing scale (4 · 8 · 12 · 16 · 24 · 32 · 48, --sp1 to --sp7): now in src/tokens.css, DESIGN SYSTEM. */
 
 /* Loading card: the black-and-white pixel card spin from card-hunt (CardSpin.tsx) */
 .cardspin {

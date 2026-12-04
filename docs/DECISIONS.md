@@ -6,6 +6,7 @@ Status: **decided** · **rejected** · **parked**. Deck-building engine decision
 
 | Date | Decision | Status | Notes |
 |---|---|---|---|
+| 2026-12-04 | Design-system pass (roadmap phase 2): one spacing scale, one bar width, one button style, in 7 small PRs (tokens, Forge styles in one file, bar width, buttons x2, spacing per screen, clean-up). Tokens live in `src/tokens.css` (DESIGN SYSTEM); nothing grows unless listed and approved. The one filled primary button per screen is **volt** (FORGE, SAVE); red-filled buttons such as BEST FOR MY CARDS become outline; red stays for the active tab, the frame and warnings | decided | Guillermo, Dec 4: chose volt on the card, "I like it good do it". Plan: https://claude.ai/artifact/Auc7jkGHCVPN3Q2g1VANLe |
 | 2026-12-02 | Discover header art is the flaming eye again (fire, eyeball with moving iris, cherub, imp, hanging skull), at its old size and place; the five floating mana cards (Nov 26) are gone. The dual-card logo in the Island and Forge button is a separate thing and stays | decided | Guillermo, Dec 2: "bring back the eye logo we had before instead of the floating cards" |
 | 2026-11-11 | The comprehensive overhaul runs in five phases (audit, brains, design system, symbiote island, performance + sync + security hardening), each on a preview and merged only on Guillermo's OK; the small security fixes (headers, sync rate limits) go first. Brain stays rule-based. A new host the app talks to must be added to the Content-Security-Policy in `vercel.json` | decided | Guillermo, Nov 11 18:34; audit: claude.ai/artifact/Ht3ZfF72icsmvzkn8awwiL |
 | 2026-11-11 | Forge on phones: deck area is a horizontal swipe cube — CARDS / ANALYSIS / TO BUY — driven by a sticky tablist (`.fcube`); no visual difference on tablet/desktop where both panels stay side by side | decided | claude/spacing-composition-nov11 |
@@ -501,7 +502,7 @@ Status: **decided** · **rejected** · **parked**. Deck-building engine decision
 - The card menu button looks the same in every view and section, Moxfield-style (dark square, down caret), and shows
   only on hover (mouse) or when the card is selected (a tap or keyboard focus). It sits on the art, never on the name,
   mana cost, type line or rules text. Right-click and press-and-hold keep opening the menu. Styles in
-  `src/styles/os/os-17-card-menu.layer.css`, component `CardMoreButton` in `src/features/shared/CardItems.tsx`.
+  `src/styles/os/os-18-card-menu.layer.css`, component `CardMoreButton` in `src/features/shared/CardItems.tsx`.
 - The swap note on a grid card ("↔ for X") is a slim yellow tape like the price tape, on the lower art, on hover or
   selection only. List rows keep it in line (a row has the room); STACKS keeps its tab.
 - The commander page's SHORT stamp sits in the header's flow beside DECK ≈, not hanging off a corner (it covered START

@@ -83,7 +83,7 @@ export function ManaPips({ mana, size = 15 }: { mana?: string; size?: number }) 
  * The card menu button, one look in every view and section (Guillermo, Dec 4: "should look like Moxfield"): a small dark
  * square with a down caret, hidden until the card is pointed at (mouse) or selected (a tap, or keyboard focus). It sits
  * on the art, never on the name, mana cost, type line or rules text. Right-click and press-and-hold open the same menu.
- * Styles: src/styles/os/os-17-card-menu.layer.css.
+ * Styles: src/styles/os/os-18-card-menu.layer.css.
  */
 export function CardMoreButton({ name, onMenu, className }: { name: string; onMenu: (x: number, y: number) => void; className?: string }) {
   return (

@@ -17,7 +17,7 @@ test('Swap window: dark neo-brutalist styling, clean composition, refined undo b
   await expect(note).toBeVisible();
 
   // Verify modal fits within viewport
-  await fits(page, ['.swapnote']);
+  await fits(page, ['.swapnote', '.swapnote .omatch', '.swapnote .owhy']);
 
   // Check background color of the swapnote modal (should be dark carbon, not white)
   const bg = await note.evaluate((el) => window.getComputedStyle(el).backgroundColor);
@@ -33,10 +33,30 @@ test('Swap window: dark neo-brutalist styling, clean composition, refined undo b
   await expect(pickItem.locator('.ostats .olift')).toHaveText(/(× lift|% synergy)$/);
   await expect(pickItem.locator('.ostats .oincl')).toHaveText('20% of decks');
   await expect(pickItem.locator('.owhy')).toBeVisible();
-  expect(await pickItem.locator('.owhy').evaluate((el) => el.textContent!.split(' · ').length)).toBeLessThanOrEqual(2);
-  // The reasons come from the same score that ordered the picks, deck needs included (lib/subs.ts scoreStandIn): the
-  // mock deck has 3 ramp cards, under what the dial wants.
-  await expect(pickItem.locator('.owhy')).toContainText(/fills ramp \(deck has \d+, \w+ wants \d+–\d+\)/);
+  // What it shares with the card in the slot (Guillermo, Dec 4): Sol Ring's one Tagger job lit as a chip, and one "why swap" phrase that says what the chips add up to.
+  await expect(pickItem.locator('.omatch .mchip.on')).toHaveText('ramp');
+  await expect(pickItem.locator('.omatch .mchip.off')).toHaveCount(0);
+  await expect(pickItem.locator('.owhy .owhy-k')).toHaveText('why swap');
+  // (the mock world has no mana value for Arcane Signet's EDHREC entry, so no MV chip here; unit tests cover it)
+  await expect(pickItem.locator('.owhy-fact')).toHaveText('covers its job');
+  // then at most two of the brain's reasons, from the same score that ordered the picks, deck needs included (lib/subs.ts
+  // scoreStandIn): the mock deck has 3 ramp cards, under what the dial wants. Chips' facts aren't repeated in words.
+  expect(await pickItem.locator('.owhy-brain').evaluate((el) => el.textContent!.split(' · ').length)).toBeLessThanOrEqual(2);
+  await expect(pickItem.locator('.owhy-brain')).toContainText(/fills ramp \(deck has \d+, \w+ wants \d+–\d+\)/);
+  await expect(pickItem.locator('.owhy')).not.toContainText(/Same job|Mana value/);
+  // The dossier lists the slot card's own jobs, and lights the ones a hovered pick shares (mouse only)
+  await expect(note.locator('.viewer .slotjobs .mchip')).toHaveText(['ramp']);
+  if (info.project.name === 'desktop') {
+    await pickItem.hover();
+    await expect(note.locator('.viewer .slotjobs.vs .mchip.on')).toHaveText('ramp');
+    await expect(note.locator('.viewer .slot-role-tag')).toHaveText('↔ Arcane Signet instead of Sol Ring');
+    await page.mouse.move(0, 0);
+  }
+  // The dossier fills its column (an old 230px pin left an empty strip beside it)
+  if (info.project.name !== 'phone') {
+    const [v, b] = await Promise.all([note.locator('.viewer').boundingBox(), note.locator('.swapbody').boundingBox()]);
+    expect(b!.x + b!.width - (v!.x + v!.width)).toBeLessThan(20);
+  }
   for (const sel of ['.olift', '.owhy']) expect(await pickItem.locator(sel).evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe('rgb(255, 255, 255)');
 
   // Take screenshot of standard swap window

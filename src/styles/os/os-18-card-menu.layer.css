@@ -11,7 +11,8 @@
 
    About 70 older rules across the legacy files style .morebtn (dots, pills, corners). Rather than chase each one, these
    rules carry `:not(#cm)`, which adds an id's weight, so they outrank every class-only rule in the legacy layer. Loaded
-   last in that layer (src/legacy.css). Sizes come from tokens where tokens exist (--os-*, --sp*). */
+   last in that layer (src/legacy.css). Sizes come from the design-system tokens in src/tokens.css (--ctl-*, --r-ctl,
+   --space-*). */
 
 /* ── 1. The button's look, everywhere ── */
 html body .cardmore:not(#cm) {
@@ -20,16 +21,16 @@ html body .cardmore:not(#cm) {
   display: inline-grid !important;
   place-items: center !important;
   flex: none !important;
-  width: 28px !important;
-  min-width: 28px !important;
-  height: 28px !important;
-  min-height: 28px !important;
+  width: var(--ctl-xs, 24px) !important; /* the design system's small button on a card tile */
+  min-width: var(--ctl-xs, 24px) !important;
+  height: var(--ctl-xs, 24px) !important;
+  min-height: var(--ctl-xs, 24px) !important;
   margin: 0 !important;
   padding: 0 !important;
   overflow: visible !important;
   background: rgba(14, 14, 18, 0.9) !important;
   border: 1px solid rgba(244, 241, 234, 0.26) !important;
-  border-radius: 6px !important;
+  border-radius: var(--r-ctl, 4px) !important;
   box-shadow: 0 2px 0 rgba(0, 0, 0, 0.55) !important;
   color: var(--os-paper, #f4f1ea) !important;
   font-size: 0 !important;
@@ -42,8 +43,8 @@ html body .cardmore:not(#cm) {
 }
 html body .cardmore:not(#cm) > .cardmore-ico {
   display: block !important;
-  width: 12px !important;
-  height: 12px !important;
+  width: 11px !important;
+  height: 11px !important;
   pointer-events: none !important;
 }
 html body .cardmore:not(#cm):hover,
@@ -67,33 +68,13 @@ html body .cardmore:not(#cm)::before {
   html body .cardmore:not(#cm)::before {
     content: '' !important;
     position: absolute !important;
-    inset: -8px !important; /* 28 + 8 + 8 = 44px, the phone tap rule, without growing the button */
+    inset: calc((var(--ctl-lg, 44px) - var(--ctl-xs, 24px)) / -2) !important; /* a 44px tap area, the phone rule, without growing the button */
     width: auto !important;
     height: auto !important;
     background: transparent !important;
     border: 0 !important;
     transform: none !important;
     z-index: 0 !important;
-  }
-}
-
-/* phones: small card tiles, so a slimmer square (the 44px tap area stays, see ::before) */
-@media (max-width: 700px) {
-  html body .cardmore:not(#cm) {
-    width: 24px !important;
-    min-width: 24px !important;
-    height: 24px !important;
-    min-height: 24px !important;
-    border-radius: 5px !important;
-  }
-  html body .cardmore:not(#cm) > .cardmore-ico {
-    width: 11px !important;
-    height: 11px !important;
-  }
-}
-@media (max-width: 700px) and (pointer: coarse) {
-  html body .cardmore:not(#cm)::before {
-    inset: -10px !important; /* 24 + 10 + 10 = 44px */
   }
 }
 
@@ -104,7 +85,7 @@ html body li.ztile .cardmore:not(#cm),
 html body li.hasmenu > .cardmore:not(#cm) {
   position: absolute !important;
   top: 0 !important;
-  right: 6px !important;
+  right: var(--space-2, 8px) !important;
   bottom: auto !important;
   left: auto !important;
   margin-top: 19% !important;
@@ -112,7 +93,7 @@ html body li.hasmenu > .cardmore:not(#cm) {
 }
 /* Explore's tag cards keep a 6px frame round the picture */
 html body li.hasmenu:not(.ztile):not(.zrow):not(.crow) > .cardmore:not(#cm) {
-  right: 12px !important;
+  right: calc(var(--space-2, 8px) + 6px) !important;
   margin-top: calc(19% + 6px) !important;
 }
 
@@ -171,13 +152,13 @@ html body ul.zgrid:not(.zstacks) > li.ztile > .swapmark:not(#cm) {
   width: auto !important;
   max-width: calc(100% - 4px) !important;
   min-height: 0 !important;
-  padding: 2px 7px !important;
+  padding: var(--space-half, 2px) 7px !important;
   background: var(--os-tape-detail), var(--os-volt, #fff824) !important;
   color: var(--os-ink, #09090b) !important;
   border: 0 !important;
   border-radius: 0 !important;
   box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.6) !important;
-  font: 700 10.5px/1.25 var(--os-mono) !important;
+  font: 700 var(--ctl-fs-sm, 10.5px)/1.25 var(--os-mono) !important;
   letter-spacing: 0.02em !important;
   text-align: left !important;
   white-space: normal !important;
@@ -218,7 +199,7 @@ html body li.zrow .swapmark:not(#cm) {
   background: var(--os-tape-detail), var(--os-volt, #fff824) !important;
   color: var(--os-ink, #09090b) !important;
   padding: 1px 6px !important;
-  font: 700 10.5px/1.4 var(--os-mono) !important;
+  font: 700 var(--ctl-fs-sm, 10.5px)/1.4 var(--os-mono) !important;
   letter-spacing: 0.02em !important;
   box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.6) !important;
   border-radius: 0 !important;
