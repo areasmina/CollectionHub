@@ -137,3 +137,25 @@ test('Discover: the head, title block and commander rows sit on the spacing scal
   });
   for (const [k, v] of Object.entries(gaps)) expect(SCALE, `${k} = ${v}px`).toContain(v);
 });
+
+test('Collection: the head, title block and bar sit on the spacing scale', async ({ page }) => {
+  await page.evaluate(() => localStorage.setItem('ch:tab', 'collection'));
+  await page.reload();
+  await page.locator('.chead2.os-chero').first().click();
+  await expect(page.locator('main.coll .collbar .onebar')).toBeVisible();
+  const gaps = await page.evaluate(() => {
+    const px = (sel: string, prop: string) => parseFloat(getComputedStyle(document.querySelector(sel)!).getPropertyValue(prop));
+    return {
+      headBelow: px('main.coll > .os-head', 'margin-bottom'),
+      wordmarkBelow: px('main.coll > .os-head > .os-hd', 'padding-bottom'),
+      kicker: px('main.coll > .os-head > .os-kick', 'column-gap'),
+      heroRows: px('main.coll > .chead2', 'row-gap'),
+      titleAbove: px('main.coll .chead2 > .os-ctw', 'padding-top'),
+      titleBelow: px('main.coll .chead2 > .os-ctw', 'padding-bottom'),
+      chev: px('main.coll .os-ctw > .os-title-chev', 'margin-left'),
+      barParts: px('main.coll .collbar', 'row-gap'),
+      barBelow: px('main.coll .collbar > .onebar', 'margin-bottom'),
+    };
+  });
+  for (const [k, v] of Object.entries(gaps)) expect(SCALE, `${k} = ${v}px`).toContain(v);
+});

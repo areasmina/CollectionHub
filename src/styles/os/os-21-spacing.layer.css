@@ -21,3 +21,27 @@ html body main.disc.dpage .os-dhero > .os-dtw.titlewrap:not(#ds) {
 /* commander rows: picture to text 10 -> 12, the lines of text 3 -> 4 apart */
 html body main.disc.dpage li > button.ccard:not(#ds) { gap: var(--space-3) !important; }
 html body main.disc.dpage button.ccard > .cinfo:not(#ds) { gap: var(--space-1) !important; }
+
+/* ----- Collection ----- */
+/* the same screen head as Discover */
+html body main.coll.dpage > .os-head:not(#ds) { margin-bottom: var(--space-2) !important; }
+html body main.coll.dpage > .os-head > .os-hd:not(#ds) { padding-bottom: var(--space-2) !important; }
+html body main.coll.dpage > .os-head > .os-kick:not(#ds) { gap: var(--space-2) !important; }
+/* the BINDER title block: 14 above, 10 below -> 16 and 12; its rows 14 -> 16 apart */
+html body main.coll.dpage > .chead2.os-chero:not(#ds) { row-gap: var(--space-4) !important; }
+html body main.coll.dpage .chead2 > .os-ctw.titlewrap:not(#ds) {
+  padding-top: var(--space-4) !important;
+  padding-bottom: var(--space-3) !important;
+}
+/* the ▾ beside the title 6 -> 8; the binder chips under it 6 -> 8 below the title and apart; the binder menu 10 -> 8 */
+html body main.coll.dpage .os-ctw > .os-title-chev:not(#ds) { margin-left: var(--space-2) !important; }
+html body main.coll.dpage .os-ctw > .os-coll-binder-bar:not(#ds) { margin-top: var(--space-2) !important; gap: var(--space-2) !important; }
+html body main.coll.dpage .os-coll-binder-bar > .bindermenu:not(#ds) { margin-top: var(--space-2) !important; }
+/* tablet and desktop: the tabs and buttons 18 -> 16 from the title; the hint under the tabs 6 -> 8 */
+html body main.coll.dpage .os-ctw > .titleacts:not(#ds) { margin-left: var(--space-4) !important; }
+html body main.coll.dpage .titleacts > .ctab-hint:not(#ds) { margin-bottom: var(--space-2) !important; gap: var(--space-2) !important; }
+/* the bar: 14 -> 16 above the cards; on phones its parts 3 -> 4 apart (wider screens already use 8) */
+@media (max-width: 700px) {
+  html body main.coll.dpage .collbar:not(#ds) { gap: var(--space-1) !important; }
+}
+html body main.coll.dpage .collbar > .dtools.onebar:not(#ds) { margin-bottom: var(--space-4) !important; }
