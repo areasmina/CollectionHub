@@ -137,6 +137,17 @@ Status: **Live** (merged to `main`, CI green) · **Partial** (live, known gaps l
 | Physical copy reservations (optional per deck: shared or reserved; shared stays default), copy status per deck | Live | #12, #14 | `lib/allocation.test.ts` |
 | Deck generation modes: Prefer owned / Budget | Partial | #17 | PREFER OWNED / BUY UNDER live on commander pages; OWNED ONLY removed Nov 7 (the brain's `ownedOnly` stays, unused) (`brain/modes.test.ts`) |
 | Playtesting (Goldfish simulator + Draw Odds): `HandSheet.tsx` (`GOLDFISH | DRAW ODDS`) with free Commander mulligan, London mulligan bottoming, interactive lands & spell casting, Sol Ring / mana rock auto-tapping, Command Zone + commander tax `+2`, multi-turn untap/draw, and exact hypergeometric draw odds | Live | Sprint F2 | `src/features/hand/handMath.test.ts`, `src/features/hand/goldfish.test.ts` |
+| Dec 3 (Guillermo, direct to `main`): **Quick-Add** merged into the deck page's one search: typing shows up to 6 cards from your binder (+ ADD / IN DECK), `Ctrl+'` focuses it; "NOT IN DECK? + SEARCH … IN MY BINDER" opens MINE with the words | Partial: manual, no test yet | c0f7601, ac291ae | `e2e/deck-bar.spec.ts` (the MINE hand-off only) |
+| Dec 3: **Considering / maybeboard** under the deck (cards kept out of the 100; `Deck.maybeboard`, travels with sync) | Partial: manual, no test yet | d944c27 | none yet |
+| Dec 3: **Card packages** (save a set of card names, drop it into any deck). Saved in this browser only: not synced, not in backups | Partial: manual, no test yet | 52666be | none yet (`lib/packages.ts`) |
+| Dec 3: **Custom categories and colour tags** per deck card (`DeckCard.category`, `DeckCard.tagColor`), **multi-select bulk bar**, **clickable mana-curve filter**, SwapNote prev/next | Partial: manual, no test yet | 52666be | none yet |
+| Dec 3: **Optimise basics**, colour cost vs production, deck tokens list (`lib/optimizeBasics.ts`) | Partial: manual, no test yet | ac291ae | none yet (unit tests are roadmap 1.1) |
+| Dec 3: **Draw odds** (hypergeometric) in the hand sheet | Live | d944c27 | `features/hand/handMath.test.ts` |
+| Dec 3: **Deck settings** window, **keybinds** window, **clone deck**, MARK ACTIVE / INACTIVE in the deck menu | Partial: manual, no test yet | 55161b2, d944c27, b0f413b | none yet |
+| Dec 3: views **STACKS · GRID · TEXT · TABLE** (Archidekt-style cascading stacks), group by rarity / price / role / colour, new sorts (name Z→A, mana value ↓, type, rarity, colour) | Live | 16739aa, 089235d | `e2e/deck-bar.spec.ts`, `e2e/view-on-bar.spec.ts`, `lib/arrange.test.ts` (old sorts) |
+| Dec 3: Forge suggestions bar is FILTER · search (sort moved into FILTER); TO BUY hidden in the Forge | Live | ccc4a40 + #166 | `e2e/forge.spec.ts` |
+| Dec 3: saved-deck hero: ACTIVE stamp under the commander, crop marks, DECK price (on phones the strip keeps only TOOLS; price in the hero, legality on READINESS) | Live | f04c2c5, 183dc55 | `e2e/screens.spec.ts` ("Saved deck (overhaul)") |
+| Dec 4 fix: Forge ANALYSIS and SUGGESTIONS visible again on tablet/desktop (hidden by mistake on Dec 3); BINDERS button for the binder menu; phone 44px / 14px rules restored (`os-13-touch-targets.layer.css`) | Live | #166 | `e2e/forge.spec.ts`, `e2e/copy-details.spec.ts`, `e2e/tap-targets*.spec.ts`, `e2e/names-and-hint.spec.ts` |
 
 ## Sync and app
 
