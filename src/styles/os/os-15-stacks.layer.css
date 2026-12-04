@@ -312,3 +312,14 @@ html body .cstacks > details.cat {
   background: none !important;
   box-shadow: none !important;
 }
+/* a two-faced card's ⟳ BACK button sits over its name bar: on a covered card it shows only once the card is whole */
+html body :is(main.dpage .lists.is-stacks, .cstacks) > details.cat > ul.zgrid.zstacks > li.ztile:not(:last-child):not([data-lift]):not(:focus-within) .flipbtn {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  html body :is(main.dpage .lists.is-stacks, .cstacks) > details.cat > ul.zgrid.zstacks > li.ztile:not(:last-child):hover .flipbtn {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+}
