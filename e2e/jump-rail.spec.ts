@@ -18,7 +18,7 @@ test('Deck page: the jump rail lists the sections, fits the screen, and a tap la
     await expect(page.locator('.dpage .lists').first()).toBeAttached();
     await page.evaluate(() => scrollTo(0, 0));
     await expect(rail).toBeHidden();
-    await page.locator('.lists > .tbar').first().evaluate((e) => e.scrollIntoView({ block: 'start' }));
+    await page.locator('.lists > .os-quickadd > .tbar').first().evaluate((e) => e.scrollIntoView({ block: 'start' }));
   }
   await expect(rail).toBeVisible();
   await expect(rail.getByRole('button')).toHaveText(['CRE', 'INS', 'SOR', 'ART', 'ENC', 'LND']); // heard, not seen

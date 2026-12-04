@@ -27,7 +27,7 @@ test('Phone, commander page: FILTER, search and DISPLAY on one slim row', async 
   await mockWorld(page);
   await seed(page);
   await page.locator('.ccard').first().click();
-  await oneSlimRow(page, '.lists > .onebar');
+  await oneSlimRow(page, '.lists > .os-quickadd > .onebar');
 });
 
 test('Phone, saved deck: FILTER, search and DISPLAY on one slim row; the deck tools stay behind TOOLS on the strip', async ({ page }, info) => {
@@ -37,5 +37,5 @@ test('Phone, saved deck: FILTER, search and DISPLAY on one slim row; the deck to
   await page.evaluate(() => localStorage.setItem('ch:tab', 'decks'));
   await page.reload();
   await page.locator('.dcard').first().click();
-  await oneSlimRow(page, '.forgemain .lists > .onebar');
+  await oneSlimRow(page, '.forgemain .lists > .os-quickadd > .onebar');
 });

@@ -34,12 +34,12 @@ test('Detailed list view composition and placing in Forge', async ({ page }) => 
   // Capture desktop screenshot of the overhauled list view
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.screenshot({
-    path: 'C:/Users/areas/.gemini/antigravity/brain/ebdbe213-871a-4d82-8b68-48aa6175428d/detailed-list-overhaul-desktop.png'
+    path: 'test-results/detailed-list-overhaul-desktop.png'
   });
 
   // Capture mobile screenshot
   await page.setViewportSize({ width: 400, height: 750 });
   await page.screenshot({
-    path: 'C:/Users/areas/.gemini/antigravity/brain/ebdbe213-871a-4d82-8b68-48aa6175428d/detailed-list-overhaul-mobile.png'
+    path: 'test-results/detailed-list-overhaul-mobile.png'
   });
 });

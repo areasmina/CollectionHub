@@ -14,7 +14,7 @@ const viewTo = async (page: import('@playwright/test').Page, v: 'grid' | 'list')
   const d = await display(page);
   await d.getByRole('group', { name: 'View' }).getByRole('button', { name: new RegExp(v === 'list' ? 'TEXT|LIST' : v.toUpperCase()) }).click();
   await closeOpts(page);
-  await expect(btn).toContainText(v.toUpperCase());
+  await expect(btn).toContainText(v === 'list' ? 'TEXT' : 'GRID'); // the bar uses DISPLAY's word (☰ TEXT)
 };
 
 const go = async (page: import('@playwright/test').Page, tab: 'discover' | 'collection' | 'decks') => {
@@ -368,11 +368,13 @@ test('Decks list: right-click / hold a deck opens the deck menu (duplicate, shar
 });
 
 for (const [ok, text, name] of [[true, /Buzz sent/, 'sent'], [false, /blocked/, 'blocked']] as const) {
-  test.skip(`Haptics button: sends a test buzz and says what happened (${name})`, async ({ page }) => {
+  test(`Haptics button: sends a test buzz and says what happened (${name})`, async ({ page }) => {
     await page.addInitScript((v) => { (window as any).__buzz = []; navigator.vibrate = (p) => ((window as any).__buzz.push(p), v); }, ok);
     await page.goto('/');
     await go(page, 'collection');
-    await page.locator('.bmbtn').click(); // haptics live in the binder menu (no hamburger)
+    // haptics live in the binder menu: BINDERS in the header's actions (they fold away; a tap on the header shows them)
+    if (!(await page.locator('.ctab-acts .binders').first().isVisible())) await page.locator('.coll .chead2.os-chero').first().click();
+    await page.locator('.ctab-acts .binders').first().click();
     const btn = page.getByRole('menuitemcheckbox', { name: /Haptics/ });
     await btn.click(); // on by default: this turns it off
     await expect(page.locator('.hapnote')).toHaveText('Haptics off.');
@@ -663,9 +665,15 @@ test('Saved deck (overhaul): same hero and strip as the commander page, each fac
   await expect(page.locator('.dpanel .dmatch')).toHaveCount(0);
   await expect(page.locator('.dhero .vmeta')).toContainText('46 cards');
   await expect(page.locator('.dhero .vmeta')).toContainText('40 lands');
-  // the strip: the deck's price and what's missing, once
-  await expect(page.locator('.dstrip .dcost')).toHaveText(/^deck ≈CA\$/);
-  await expect(page.locator('.dstrip .dstatus')).toContainText('every card is yours');
+  // the strip: the deck's price and what's missing, once. On phones (Dec 3) the strip keeps only TOOLS and the
+  // price moves into the hero; legality stays on the hero's READINESS tile.
+  if (page.viewportSize()!.width <= 700) {
+    await expect(page.locator('.dhero .os-deckval')).toHaveText(/^DECK ≈CA\$/);
+    await expect(page.locator('.dstrip .dcost')).toHaveCount(0);
+  } else {
+    await expect(page.locator('.dstrip .dcost')).toHaveText(/^deck ≈CA\$/);
+    await expect(page.locator('.dstrip .dstatus')).toContainText('every card is yours');
+  }
   await expect(page.locator('.dpanel .misscost')).toHaveCount(0);
   // flat: no decoration on the hero or the side panel
   await expect(page.locator('.dhero .stamp, .dhero .tape, .dpanel .tape')).toHaveCount(0);

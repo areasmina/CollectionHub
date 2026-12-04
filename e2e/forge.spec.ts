@@ -20,7 +20,7 @@ test('Forge on a saved deck: focus mode, sorts, theme chips, own-card search, ta
   await expect(top).toHaveAttribute('aria-label', 'Forge: Tatyova Lands');
   await expect(top).not.toContainText('Tatyova Lands');
   await expect(page.locator('.pillnav')).toBeVisible(); // Dynamic Island stays accessible in the Forge
-  await page.screenshot({ path: `C:/Users/areas/.gemini/antigravity/brain/ebdbe213-871a-4d82-8b68-48aa6175428d/dynamic-island-in-forge-${info.project.name}.png` });
+  await page.screenshot({ path: `test-results/dynamic-island-in-forge-${info.project.name}.png` });
   const sugg = page.locator('.fsugg');
   // on phones the sheet peeks as one row; pull it up so sorts, radios and chips are visible
   if (await sugg.locator('.fgrab').isVisible()) await sugg.locator('.fgrab').click();
@@ -55,14 +55,13 @@ test('Forge on a saved deck: focus mode, sorts, theme chips, own-card search, ta
   await expect(sugg.getByRole('group', { name: 'Active filters' })).toContainText('THEME LANDFALL');
   await sugg.getByRole('group', { name: 'Active filters' }).getByRole('button', { name: 'Clear all' }).click();
   await expect(row).toHaveCount(1);
-  // sorts switch in DISPLAY, and the bar says which one is on
-  await sbar.getByRole('button', { name: /^Display:/ }).click();
-  const ds = page.getByRole('dialog', { name: 'Display' });
+  // sorts live in FILTER since Dec 3 (the suggestions bar is FILTER · search, no DISPLAY)
+  await sbar.getByRole('button', { name: /^Filter suggestions/ }).click();
+  const ds = page.getByRole('dialog', { name: 'Filter suggestions' });
   await expect(ds.getByRole('group', { name: 'Sort' }).getByRole('button')).toHaveText(['OUR PICK', 'EDHREC LIFT', 'POPULAR']);
   await ds.getByRole('group', { name: 'Sort' }).getByRole('button', { name: 'EDHREC LIFT' }).click();
-  await ds.getByRole('button', { name: 'DONE' }).click();
-  await expect(sbar.getByRole('button', { name: /^Display:/ })).toHaveText(/EDHREC LIFT/);
-  await expect(sbar.locator('.ob-dot')).toBeVisible();
+  await expect(ds.getByRole('group', { name: 'Sort' }).getByRole('button', { name: 'EDHREC LIFT' })).toHaveAttribute('aria-pressed', 'true');
+  await closeOpts(page);
   // search covers your own cards' text
   await sugg.getByRole('searchbox').fill('signet');
   await expect(sugg.locator('.frows li')).toHaveCount(1);
@@ -141,7 +140,7 @@ test('Every screen starts on the card grid; list and compact are in DISPLAY, whi
   const btn = page.locator('.dpage .lists .onebar .ob-display');
   await expect(btn).toHaveText(/GRID · M/);
   const d = await display(page, '.dpage .lists');
-  await d.getByRole('group', { name: 'View' }).getByRole('button', { name: /COMPACT/ }).click();
+  await d.getByRole('group', { name: 'View' }).getByRole('button', { name: /TABLE/ }).click();
   await expect(page.locator('ul.zcompact').first()).toBeVisible();
   await d.getByRole('group', { name: 'View' }).getByRole('button', { name: /GRID/ }).click();
   await expect(page.locator('ul.zcompact')).toHaveCount(0);

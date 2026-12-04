@@ -64,8 +64,8 @@ test('Card context menu: elevated zine aesthetic, zero emojis, clean alignment',
 
   // 4. Capture screenshot
   await page.waitForTimeout(300);
-  await page.screenshot({ path: `C:/Users/areas/.gemini/antigravity/brain/ebdbe213-871a-4d82-8b68-48aa6175428d/cardmenu-dark-no-emojis-${info.project.name}.png` });
-  await page.screenshot({ path: `C:/Users/areas/.gemini/antigravity/brain/ebdbe213-871a-4d82-8b68-48aa6175428d/cardmenu-zine-${info.project.name}.png` });
+  await page.screenshot({ path: `test-results/cardmenu-dark-no-emojis-${info.project.name}.png` });
+  await page.screenshot({ path: `test-results/cardmenu-zine-${info.project.name}.png` });
 });
 
 test('Deck context menu: unified dark specimen styling, zero emojis', async ({ page }, info) => {
@@ -103,5 +103,5 @@ test('Deck context menu: unified dark specimen styling, zero emojis', async ({ p
 
   // 4. Capture screenshot
   await page.waitForTimeout(200);
-  await page.screenshot({ path: `C:/Users/areas/.gemini/antigravity/brain/ebdbe213-871a-4d82-8b68-48aa6175428d/deckmenu-dark-no-emojis-${info.project.name}.png` });
+  await page.screenshot({ path: `test-results/deckmenu-dark-no-emojis-${info.project.name}.png` });
 });

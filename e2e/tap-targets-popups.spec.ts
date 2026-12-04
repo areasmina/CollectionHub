@@ -55,7 +55,9 @@ test('Phone: nothing under 44px inside the pop-ups (options, card menu, swap win
   await openImport(page);
   found.import = await small(page, '.importbox-pop');
   await page.keyboard.press('Escape');
-  await page.locator('.chead2 button').first().click();
+  // the binder menu: BINDERS in the header's actions (the header folds them away; a tap on it shows them)
+  if (!(await page.locator('.ctab-acts .binders').first().isVisible())) await page.locator('.coll .chead2.os-chero').first().click();
+  await page.locator('.ctab-acts .binders').first().click();
   await page.waitForSelector('.bindermenu button');
   found.binder = await small(page, '.bindermenu');
   await shot('binder-menu');
@@ -67,6 +69,7 @@ test('Phone: nothing under 44px inside the pop-ups (options, card menu, swap win
 
   // My Decks: import a deck, the deck menu (colour dots and custom shade)
   await go('decks');
+  await page.locator('.decksbar.os-chero').click(); // MY DECKS actions start folded (Dec 3)
   await page.getByRole('button', { name: 'IMPORT', exact: true }).click();
   found.deckImport = await small(page, '.dimport');
   await page.keyboard.press('Escape');

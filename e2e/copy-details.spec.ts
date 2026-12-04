@@ -59,7 +59,7 @@ test('DELETE THIS BINDER releases its cards to Unassigned Cards with their detai
   page.on('dialog', (d) => d.accept());
   await expect(page.locator('.cgrid2 > .ctile').first()).toBeVisible();
   await page.locator('.coll .chead2.os-chero').first().click();
-  await page.getByRole('button', { name: /BINDERS/i }).first().click();
+  await page.locator('.ctab-acts .binders').first().click();
   await page.getByRole('menu', { name: 'Binders' }).getByRole('menuitem', { name: 'DELETE THIS BINDER' }).click();
   await expect.poll(() => counterspells(page)).toEqual(['0 etched lightly_played ja x1', '0 normal near_mint en x2']);
 });

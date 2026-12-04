@@ -22,6 +22,8 @@ type Chip = { key: string; label: string; off: () => unknown };
 export type BarSheet = 'filter' | 'display' | null;
 
 const VIEWS = [['stacks', '▥ STACKS'], ['grid', '▦ GRID'], ['list', '☰ TEXT'], ['compact', '≡ TABLE']] as const;
+/** The view's name on the bar, the same word as in DISPLAY (☰ TEXT shows as TEXT, not "LIST"). */
+const viewName = (v: string) => (VIEWS.find(([k]) => k === v)?.[1] ?? v).replace(/^\S+\s/, '');
 const SIZES = [['s', 'S'], ['m', 'M'], ['l', 'L']] as const;
 
 /** One setting: its value, its choices, what to call it, and the page's usual value (no dot, no chip). */
@@ -148,7 +150,7 @@ export function DeckBar({
           label={label}
           filter={<FilterBtn what="cards" count={n} open={open === 'filter'} onClick={() => setOpen('filter')} />}
           search={<SearchBox q={q} setQ={(v) => (setQ(v), quickAdd && setQaOpen(true))} placeholder={quickAdd ? "search or quick add (Ctrl+')_" : 'search_'} ariaLabel="Search this deck" after={onMine ? <Scope onMine={() => onMine(q)} /> : undefined} />}
-          display={<DisplayBtn now={view === 'grid' || view === 'stacks' ? `${view.toUpperCase()} · ${zoom.toUpperCase()}` : view.toUpperCase()} open={open === 'display'} onClick={() => setOpen('display')} changed={changed || undefined} />}
+          display={<DisplayBtn now={view === 'grid' || view === 'stacks' ? `${viewName(view)} · ${zoom.toUpperCase()}` : viewName(view)} open={open === 'display'} onClick={() => setOpen('display')} changed={changed || undefined} />}
         />
         {quickAdd && qaMatches.length > 0 && (
           <ul className="os-qa-pop" role="listbox" aria-label="Quick add from binder">

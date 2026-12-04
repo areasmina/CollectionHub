@@ -257,6 +257,11 @@ export function Collection({
   );
   const collacts = (
     <div className="ctab-acts">
+      {/* The binder menu (switch, new, export, delete, sync) also opens on right-click / press-and-hold on the header;
+          this button keeps it one tap away for touch and keyboard users. */}
+      <button type="button" className="slip-btn binders" aria-haspopup="menu" aria-expanded={binderMenuOpen} onClick={() => (haptic('open'), setBinderMenuOpen(true))} title="Switch, add, export or delete binders">
+        BINDERS
+      </button>
       <button type="button" className="slip-btn deck" onClick={() => (haptic('open'), openDeckList())} title="View and build decks in this binder">
         + DECK
       </button>

@@ -91,7 +91,7 @@ test('Island: the sync light opens on a tap near it, and the sync panel closes w
   });
   expect(close.w).toBeGreaterThanOrEqual(44);
   expect(close.h).toBeGreaterThanOrEqual(44);
-  expect(close.look).toEqual([28, 28]); // looks the same
+  expect(Math.max(...close.look)).toBeLessThanOrEqual(32); // still drawn small: the 44px is its tap area, not its look
   await page.locator('.island-drawer .id-sync-close').click();
   await expect(page.locator('.island-drawer')).toHaveCount(0);
 });

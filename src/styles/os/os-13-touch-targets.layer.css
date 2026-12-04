@@ -1,0 +1,23 @@
+/* Phone touch rule (audit roadmap phase 3, Guillermo): every button, chip and field in a pop-up is at least 44px to
+   tap. Imported last so it wins over the compact Dec 3 sheet and swap styles; mouse screens keep the compact look. */
+@media (max-width: 700px) {
+  /* FILTER // PARAMS: the PIN / UNPIN fields */
+  html .ob-sheet label.sbox {
+    min-height: 44px !important;
+  }
+  html .ob-sheet label.sbox input {
+    min-height: 42px !important;
+  }
+  /* DISPLAY // MATRIX: the one-letter size chips (S · M · L) */
+  html .ob-sheet .ob-choice > .fs-row > .u-chip,
+  html .ob-sheet .fs-group > .fs-row > .u-chip {
+    min-width: 44px !important;
+    min-height: 44px !important;
+  }
+  /* the swap window's search field */
+  html .note-pop.swapnote .swapq.top,
+  html .note-pop.swapnote .swapq.top input {
+    min-height: 44px !important;
+    height: 44px !important;
+  }
+}
