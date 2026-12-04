@@ -1,0 +1,132 @@
+/* The commander page's deck actions in the Dynamic Island (Guillermo, Dec 4: "the circled buttons can be in the
+   island instead, just in the way it transforms in Forge mode"). On the commander page the island reads
+   BACK · TO BUY · BEST FOR MY CARDS · FORGE · ☰, and ☰ swaps them for DISCOVER · DECKS · COLLECTION (the fire card
+   swaps back), as the Forge does. The bar keeps the Discover bar's flat zine look; each button keeps its colour from
+   the old row (TO BUY dark with the volt price sticker, BEST red, FORGE volt with the red edge), painted as a 32px
+   chip inside a 44px tap box, so nothing is drawn bigger. Phones drop the long words (BUY 60 · BEST · FORGE).
+   Imported last, in the legacy layer. */
+
+html body .pillnav.pillnav.actions-island .cmdtop {
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+html body .pillnav.pillnav.actions-island .cmdtop > button:not(.pback) {
+  position: relative !important;
+  isolation: isolate !important;
+  flex: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  min-width: 0 !important;
+  width: auto !important;
+  padding: 0 11px !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  font: 700 10.5px/1 var(--os-mono) !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  white-space: nowrap !important;
+  transform: none !important;
+}
+html body .pillnav.pillnav.actions-island .cmdtop > button:not(.pback)::before {
+  content: '' !important;
+  position: absolute !important;
+  inset: 50% 0 auto !important;
+  height: 32px !important;
+  transform: translateY(-50%) !important;
+  z-index: -1 !important;
+  border-radius: 4px !important;
+  pointer-events: none !important;
+  transition: border-color 0.16s ease, filter 0.16s ease !important;
+}
+/* TO BUY / PULL: the dark button with its volt price sticker */
+html body .pillnav.pillnav.actions-island .cmdtop > .tobuy { color: var(--os-paper) !important; }
+html body .pillnav.pillnav.actions-island .cmdtop > .tobuy::before {
+  background: var(--os-chassis-2) !important;
+  border: 1px solid var(--os-line) !important;
+}
+html body .pillnav.pillnav.actions-island .cmdtop > .tobuy:hover::before { border-color: var(--os-paper) !important; }
+html body .pillnav.pillnav.actions-island .cmdtop > .tobuy b { font-weight: 700 !important; color: var(--os-paper) !important; }
+html body .pillnav.pillnav.actions-island .cmdtop > .tobuy .u-sticker {
+  margin-left: 2px !important;
+  padding: 3px 5px !important;
+  font: 700 10px/1 var(--os-mono) !important;
+  background: var(--os-volt) !important;
+  color: var(--os-ink) !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+/* BEST FOR MY CARDS: red */
+html body .pillnav.pillnav.actions-island .cmdtop > .bestfit { color: #fff !important; }
+html body .pillnav.pillnav.actions-island .cmdtop > .bestfit::before { background: var(--os-red, #e60012) !important; }
+html body .pillnav.pillnav.actions-island .cmdtop > .bestfit:hover::before { filter: brightness(1.12) !important; }
+/* FORGE: volt with the red edge and the fire card */
+html body .pillnav.pillnav.actions-island .cmdtop > .forge {
+  color: var(--os-ink) !important;
+  margin-right: 3px !important; /* room for the red edge */
+}
+html body .pillnav.pillnav.actions-island .cmdtop > .forge::before {
+  background: var(--os-volt) !important;
+  box-shadow: 2px 2px 0 var(--os-red) !important;
+}
+html body .pillnav.pillnav.actions-island .cmdtop > .forge:hover::before { filter: brightness(1.06) !important; }
+html body .pillnav.pillnav.actions-island .cmdtop > .forge .brandmark2 { flex: none !important; }
+/* ☰: the same small dark chip as the Forge bar's */
+html body .pillnav.pillnav.actions-island .cmdtop > .cmd-nav-btn {
+  width: 40px !important;
+  padding: 0 !important;
+  font: 400 15px/1 var(--os-mono) !important;
+  color: var(--os-paper) !important;
+}
+html body .pillnav.pillnav.actions-island .cmdtop > .cmd-nav-btn::before {
+  background: var(--os-chassis-2) !important;
+  border: 1px solid var(--os-line) !important;
+}
+html body .pillnav.pillnav.actions-island .cmdtop > .cmd-nav-btn:hover::before { border-color: var(--os-volt) !important; }
+html body .pillnav.pillnav.actions-island .cmdtop > button:focus-visible { outline: 2px solid var(--os-volt) !important; outline-offset: -2px !important; }
+/* the fire card that swaps the sections back for the deck actions */
+html body .pillnav.pillnav .cmd-back-pill { display: inline-flex !important; align-items: center !important; justify-content: center !important; }
+
+/* Phones: short words, so BACK · BUY 60 · BEST · FORGE · ☰ fit on a 360px screen */
+@media (max-width: 700px) {
+  html body .pillnav.pillnav.actions-island .cmdtop .ca-long { display: none !important; }
+  html body .pillnav.pillnav.actions-island .cmdtop > button:not(.pback):not(.cmd-nav-btn) { padding: 0 9px !important; }
+  html body .pillnav.pillnav.actions-island:is(.dock-top, .dock-bottom):not(.collapsed) {
+    width: max-content !important;
+    max-width: calc(100vw - 16px) !important;
+  }
+}
+
+/* Side docks: the thin 46px rail, words written downwards, like the Forge's side bar */
+html body .pillnav.pillnav.actions-island:is(.dock-left, .dock-right):not(.collapsed) .cmdtop {
+  flex-direction: column !important;
+  width: 34px !important;
+}
+html body .pillnav.pillnav.actions-island:is(.dock-left, .dock-right):not(.collapsed) .cmdtop .ca-long,
+html body .pillnav.pillnav.actions-island:is(.dock-left, .dock-right):not(.collapsed) .cmdtop .brandmark2 {
+  display: none !important;
+}
+html body .pillnav.pillnav.actions-island:is(.dock-left, .dock-right):not(.collapsed) .cmdtop > button:not(.pback) {
+  writing-mode: vertical-rl !important;
+  width: 34px !important;
+  height: auto !important;
+  min-height: 44px !important;
+  padding: 10px 0 !important;
+  margin: 0 !important;
+}
+html body .pillnav.pillnav.actions-island:is(.dock-left, .dock-right):not(.collapsed) .cmdtop > button:not(.pback)::before {
+  inset: 0 1px !important;
+  height: auto !important;
+  transform: none !important;
+}

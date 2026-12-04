@@ -31,23 +31,24 @@ test('SHORT stamp sits on the header bottom-left corner, not in the action row',
   await expect(stamp).toBeVisible();
   await expect(stamp).toContainText('SHORT');
   await expect(page.locator('.dstrip .dacts .shortin')).toHaveCount(0);
-  const [hero, s] = await Promise.all([page.locator('.vhero').boundingBox(), stamp.boundingBox()]);
-  // left edge inside the frame, on the bottom edge (overlapping the frame's bottom line)
-  expect(s!.x).toBeGreaterThanOrEqual(hero!.x);
-  expect(s!.x).toBeLessThan(hero!.x + 40);
-  expect(s!.y).toBeLessThan(hero!.y + hero!.height);
-  expect(s!.y + s!.height).toBeGreaterThan(hero!.y + hero!.height);
-  // it never covers the action row or the readiness tiles
-  const strip = await page.locator('.dstrip').boundingBox();
-  expect(s!.y + s!.height).toBeLessThanOrEqual(strip!.y + 1);
-  // polled, measured fresh each time: the header can still be settling while EDHREC numbers fill the tiles
-  await expect
-    .poll(async () => {
-      const top = (await stamp.boundingBox())!.y;
-      const tiles = await page.locator('.vhero .vtile').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().bottom));
-      return tiles.every((bottom) => top >= bottom - 1);
-    })
-    .toBe(true);
+  // measured in one go, once the page has settled (the hero grows while EDHREC's data and the tiles arrive)
+  const geo = () =>
+    page.evaluate(() => {
+      const r = (e: Element | null) => e!.getBoundingClientRect();
+      const hero = r(document.querySelector('.vhero'));
+      const s = r(document.querySelector('.vhero > .os-hero-short .short-stamp'));
+      const next = r(document.querySelector('nav[aria-label="Deckbuilding journey"]'));
+      const tiles = [...document.querySelectorAll('.vhero .vtile')].map((t) => r(t));
+      return {
+        // left edge inside the frame, on the frame's bottom line
+        left: s.left >= hero.left && s.left < hero.left + 40,
+        onEdge: s.top < hero.bottom && s.bottom > hero.bottom,
+        // it never covers what comes next (START · EXPLORE · TUNE) or the readiness tiles
+        clearOfNext: s.bottom <= next.top + 1,
+        clearOfTiles: tiles.every((t) => s.top >= t.bottom - 1 || s.right <= t.left || s.left >= t.right),
+      };
+    });
+  await expect.poll(geo).toEqual({ left: true, onEdge: true, clearOfNext: true, clearOfTiles: true });
   // still opens the shortfall breakdown
   await stamp.click();
   await expect(page.locator('.shortpop')).toBeVisible();

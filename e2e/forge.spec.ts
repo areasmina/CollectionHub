@@ -165,8 +165,8 @@ test('TO BUY groups by EDHREC play rate, cheapest first, with subtotals', async 
   });
   await page.reload();
   await page.locator('.ccard').first().click();
-  await expect(page.locator('.dstrip .tobuy')).toContainText('TO BUY 2');
-  await page.locator('.dstrip .tobuy').click();
+  await expect(page.locator('.pillnav .cmdtop .tobuy')).toContainText('TO BUY 2');
+  await page.locator('.pillnav .cmdtop .tobuy').click();
   const r = page.getByRole('dialog', { name: 'To buy' }).locator('aside.receipt');
   // EDHREC plays both in 25% of decks: one band, cheapest first (Counterspell before Rhystic Study)
   await expect(r.locator('.rgroup .rgh').first()).toContainText('IN 25–50% OF DECKS');
