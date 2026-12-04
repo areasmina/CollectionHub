@@ -336,101 +336,7 @@ html main.dpage .onebar > * {
   }
 }
 
-/* ── Archidekt-Style Cascading Stacks View (with smooth parting hover reveal) ── */
-@media (min-width: 701px) {
-  html main.dpage .lists.is-stacks {
-    display: grid !important;
-    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)) !important;
-    align-items: start !important;
-    column-gap: 12px !important;
-    row-gap: 16px !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    box-sizing: border-box !important;
-  }
-  html main.dpage .lists.is-stacks > :not(details.cat) {
-    grid-column: 1 / -1 !important;
-  }
-  html main.dpage .lists.is-stacks > details.cat {
-    min-width: 0 !important;
-    margin: 0 !important;
-  }
-  html main.dpage .lists.is-stacks > details.cat > summary {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 6px !important;
-    padding: 6px 9px !important;
-    background: var(--os-chassis) !important;
-    border: 1px solid var(--os-line) !important;
-    border-radius: 5px !important;
-    margin-bottom: 6px !important;
-  }
-  html main.dpage .lists.is-stacks > details.cat > summary .h {
-    font-size: 11.5px !important;
-    letter-spacing: 0.04em !important;
-    white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-  }
-  html main.dpage .lists.is-stacks > details.cat > summary .dots,
-  html main.dpage .lists.is-stacks > details.cat > summary .owncnt {
-    display: none !important;
-  }
-  html main.dpage .lists.is-stacks > details.cat > summary .gval {
-    display: inline-block !important;
-    font: 700 10px/1 var(--os-mono) !important;
-    color: var(--os-mute) !important;
-    white-space: nowrap !important;
-  }
-}
-
-html ul.zgrid.zstacks {
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 0 !important;
-  padding: 2px 0 28px !important;
-  overflow: visible !important;
-}
-html ul.zgrid.zstacks[data-zoom='s'] { --stack-peek: 26px; }
-html ul.zgrid.zstacks[data-zoom='m'] { --stack-peek: 30px; }
-html ul.zgrid.zstacks[data-zoom='l'] { --stack-peek: 34px; }
-html ul.zgrid.zstacks > li {
-  position: relative;
-  width: 100% !important;
-  max-width: 240px !important;
-  flex: none !important;
-  transform: none !important;
-  transition: margin-top 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
-}
-html ul.zgrid.zstacks > li + li {
-  /* Card aspect-ratio is 63/88 (height = 139.68% of width); pull up so exactly --stack-peek of each title bar shows */
-  margin-top: calc(-139.68% + var(--stack-peek, 30px)) !important;
-}
-/* Archidekt parting-stack reveal: hovering a card smoothly parts the stack below it so the full card is readable in place */
-html ul.zgrid.zstacks > li:hover + li {
-  margin-top: 8px !important;
-}
-html ul.zgrid.zstacks > li:hover,
-html ul.zgrid.zstacks > li:focus-within {
-  z-index: 20 !important;
-}
-html ul.zgrid.zstacks > li > .ztile {
-  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease;
-}
-html ul.zgrid.zstacks > li:hover > .ztile {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.78);
-}
-@media (prefers-reduced-motion: reduce) {
-  html ul.zgrid.zstacks > li,
-  html ul.zgrid.zstacks > li > .ztile {
-    transition: none !important;
-  }
-  html ul.zgrid.zstacks > li:hover > .ztile {
-    transform: none !important;
-  }
-}
+/* The STACKS view (cards overlapped in columns by type) lives in os-15-stacks.layer.css. */
 
 /* ── Creative color-coding for READINESS (green/volt/red), BRACKET FIT (baby-blue/orange), SALT (lavender/silver) ── */
 html main.dpage .vhero .vtile.fit.f-fits > summary,
@@ -539,4 +445,25 @@ html main.dpage .vhero .vtile.vnote {
     linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px) !important;
   background-size: 10px 10px !important;
+}
+
+/* ── Dec 4 (Guillermo): SHORT stamp in the header's bottom-left corner, sitting on the frame's bottom edge ── */
+html main.dpage .vhero > .os-hero-short {
+  position: absolute;
+  left: 14px;
+  bottom: 0;
+  transform: translateY(calc(100% - 10px)); /* overlaps the frame by 10px, clear of the tiles inside it */
+  z-index: 3;
+  margin: 0;
+}
+html main.dpage .vhero > .os-hero-short > .shortin { width: auto !important; }
+/* the stamp hangs below the frame: keep it clear of the action row under it */
+html main.dpage .vhero:has(> .os-hero-short) + .dstrip { margin-top: 30px !important; }
+
+/* ── Dec 4 (Guillermo): FILTER · search · DISPLAY spans the page, the same width as START · EXPLORE · TUNE above it.
+   The quick-add wrapper around the one bar was a shrink-to-fit item of the .lists row. ── */
+html main.dpage .lists > .os-quickadd {
+  flex: 0 0 100% !important;
+  width: 100% !important;
+  align-self: stretch !important;
 }

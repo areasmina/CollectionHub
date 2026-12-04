@@ -1,4 +1,5 @@
 import './Commander.css';
+import { onStackClickCapture } from '../../lib/stackLift';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { allocate } from '../../lib/allocation';
@@ -608,7 +609,7 @@ export function CommanderView({ name, s, onBack: back, no }: { name: string; s: 
                 />
               </div>
             )}
-            <div className={`lists${view === 'stacks' ? ' is-stacks' : ''}`} {...(forging ? drop : {})}>
+            <div className={`lists${view === 'stacks' ? ' is-stacks' : ''}`} onClickCapture={view === 'stacks' ? onStackClickCapture : undefined} {...(forging ? drop : {})}>
               <DeckBar
                 sheet={barSheet}
                 onSheet={setBarSheet}

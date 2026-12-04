@@ -25,53 +25,137 @@
   text-decoration: underline;
 }
 
-/* the tag search lives in the one bar (Nov 28); its dropdown hangs from it */
-.tagSearch {
-  position: relative;
-}
-
 .formatNote {
   margin: -4px 0 0;
   color: var(--mo-muted);
   font-size: 12px;
 }
 
-.dropdown {
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 0;
-  right: 0;
-  z-index: var(--mo-z-pop);
-  max-height: 300px;
-  overflow-y: auto;
+/* Tag results (Dec 4): every tag the search reaches, in the page flow under the one bar. The old dropdown hung inside
+   the bar, which cuts off whatever sticks out, so it was never seen. */
+.results {
   background: var(--mo-surface);
   border: 1px solid var(--mo-line-strong);
   border-top: 2px solid var(--mo-red);
   border-radius: var(--mo-r-sm);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.85);
-  list-style: none;
-  margin: 0;
-  padding: var(--mo-s1);
+  padding: var(--mo-s2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--mo-s2);
 }
 
-.dropdownBtn {
-  width: 100%;
+.resultsHead {
+  display: flex;
+  align-items: center;
+  gap: var(--mo-s2);
+}
+
+.resultsCount {
+  font-family: var(--mo-mono);
+  font-size: 12px;
+  color: var(--mo-text);
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.resultsKey {
+  font-family: var(--mo-mono);
+  font-size: 11px;
+  color: var(--mo-muted);
+  white-space: nowrap;
+}
+
+.resultsClose {
+  min-width: 44px;
+  min-height: 44px;
+  background: transparent;
+  border: 1px solid var(--mo-line-2);
+  border-radius: var(--mo-r-sm);
+  color: var(--mo-text);
+}
+
+.resultsEmpty {
+  margin: 0;
+  color: var(--mo-muted);
+  font-size: 13px;
+}
+
+.resultsList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: min(60vh, 520px);
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 4px;
+  align-content: start;
+}
+
+.resultRow {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+}
+
+.resultRow[data-empty='true'] .resultOpen {
+  opacity: 0.6;
+}
+
+.resultOpen {
+  flex: 1;
+  min-width: 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: var(--mo-s2);
-  padding: 9px 10px;
-  min-height: 40px;
-  background: transparent;
-  border: 0;
+  min-height: 44px;
+  padding: 6px 10px;
+  background: var(--mo-surface-2);
+  border: 1px solid var(--mo-line-2);
   border-radius: var(--mo-r-sm);
   color: var(--mo-text);
   text-align: left;
   font-size: 13px;
 }
 
-.dropdownBtn:hover {
-  background: var(--mo-surface-hover);
+.resultOpen:hover,
+.resultAdd:hover {
+  border-color: var(--mo-red);
+}
+
+.resultLabel {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.resultAlias {
+  color: var(--mo-muted);
+  font-size: 11px;
+}
+
+.resultAdd {
+  min-width: 56px;
+  min-height: 44px;
+  background: transparent;
+  border: 1px solid var(--mo-line-2);
+  border-radius: var(--mo-r-sm);
+  color: var(--mo-hazard);
+  font-family: var(--mo-mono);
+  font-size: 11px;
+}
+
+.resultsMore {
+  align-self: center;
+  min-height: 44px;
+  padding: 6px 14px;
+  background: transparent;
+  border: 1px solid var(--mo-line-2);
+  border-radius: var(--mo-r-sm);
+  color: var(--mo-text);
+  font-family: var(--mo-mono);
+  font-size: 12px;
 }
 
 .dropdownMeta {
@@ -96,6 +180,11 @@
   color: var(--mo-muted);
   font-family: var(--mo-mono);
   font-size: 12px;
+}
+
+.allChip {
+  color: var(--mo-text);
+  border-style: dashed;
 }
 
 .starterChip[aria-pressed='true'] {

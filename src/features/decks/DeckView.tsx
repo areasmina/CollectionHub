@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
+import { onStackClickCapture } from '../../lib/stackLift';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { binderCandidates } from '../../brain/candidates';
 import { inUseChip } from '../../brain/chips';
@@ -849,7 +850,7 @@ export function DeckView({
               }
             />
           </div>
-          <div className={`lists${view === 'stacks' ? ' is-stacks' : ''}`} {...drop}>
+          <div className={`lists${view === 'stacks' ? ' is-stacks' : ''}`} onClickCapture={view === 'stacks' ? onStackClickCapture : undefined} {...drop}>
             <DeckBar
               quickAdd={{ binder, deckNames: new Set(deck.cards.map((c) => norm(c.name))), onAdd: (n) => void addCard(n) }}
               label="Deck cards: filter, search and display"
