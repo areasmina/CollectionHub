@@ -228,9 +228,6 @@ html main.dpage .vhero .vtile.f-over > summary {
   letter-spacing: 0.1em !important;
   text-transform: uppercase !important;
 }
-@media (max-width: 700px) {
-  .os-vcard-active .dlight { min-height: 44px !important; } /* phone rule: 44px tap targets */
-}
 .os-vcard-active .dlight[aria-pressed='true'] {
   border-color: var(--os-owned) !important;
   box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.9), 3px 3px 0 rgba(34, 197, 94, 0.5) !important;

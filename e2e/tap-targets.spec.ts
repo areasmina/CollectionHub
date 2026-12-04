@@ -14,6 +14,19 @@ const small = (page: Page) =>
       return r.width > 0 && r.height > 0 && s.pointerEvents !== 'none' && (e as HTMLElement).checkVisibility({ visibilityProperty: true, contentVisibilityAuto: true });
     };
     const out: string[] = [];
+      // an invisible ::after can widen the tap area without growing the control on screen (os-13): count it, but
+      // only where a tap on its edges really lands on the control (not clipped or covered)
+      const hit = (el: Element) => {
+        const a = getComputedStyle(el, '::after');
+        if (a.content === 'none' || a.position !== 'absolute') return el.getBoundingClientRect();
+        el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        const r = el.getBoundingClientRect();
+        const w = Math.max(r.width, parseFloat(a.width) || 0), h = Math.max(r.height, parseFloat(a.height) || 0);
+        const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        const pts = [[cx, cy - h / 2 + 1], [cx, cy + h / 2 - 1], [cx - w / 2 + 1, cy], [cx + w / 2 - 1, cy]];
+        const lands = pts.every(([x, y]) => { const t = document.elementFromPoint(x, y); return !!t && (t === el || el.contains(t)); });
+        return lands ? { width: w, height: h } : r;
+      };
     for (const e of document.querySelectorAll('button, summary, select, [role=button], [role=radio], [role=tab]')) {
       if (!vis(e) || e.closest('.pillnav, .island, [hidden]')) continue; // the island is phase 4
       // the jump rail is a slim strip by design: its tap area is widened by a ::before, checked separately below
@@ -22,7 +35,7 @@ const small = (page: Page) =>
       if (e.matches('.themebadge, .tagbadge')) continue;
       // a control inside a taller tappable box (label.sbox, a card tile) counts by that box
       const box = (e.matches('select, input') ? e.closest('label') : null) ?? e;
-      const r = box.getBoundingClientRect();
+      const r = hit(box);
       if (r.height < 43.5 || r.width < 43.5) out.push(`${e.tagName.toLowerCase()}.${(e.className || '').toString().trim().split(/\s+/).slice(0, 2).join('.')} ${Math.round(r.width)}x${Math.round(r.height)} "${(e.textContent || '').trim().slice(0, 16)}"`);
     }
     return [...new Set(out)];
