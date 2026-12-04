@@ -1,0 +1,16 @@
+/* ── Design system step 3 (Dec 4): one bar width ──
+   Discover is the reference: FILTER · search · DISPLAY spans its column edge to edge, on the page gutter, with no
+   second frame around it. Collection (.collbar) and My Decks (.decktoolbar) wrapped the bar in a dark band of their
+   own (a top hairline, an ink fill, and on phones 4–8px of side padding), which set the bar in from the edge and drew
+   a box in a box. The wrappers stay (they pin the bar and hold the filter chips under it); only their band and side
+   padding go. Heights and the space above and below are unchanged.
+   Kept on purpose: when Collection shows its list ribbon (ALL · UNLISTED · + NEW LIST) or a page shows tabs above the
+   bar, ribbon and bar stay one joined block (decision of Nov 15), so those cases keep the band. */
+html .dpage.coll:not(:has(.coll-listbar, .ctabs)) #cpane-cards .collbar,
+html .dpage.dlist:not(:has(> .ctabs)) > .decktoolbar {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  border-color: transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
