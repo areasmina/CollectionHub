@@ -15,6 +15,8 @@ test('Phone: no card or deck name under 14px on Discover, a commander page, Coll
         const t = w.currentNode as Text;
         const e = t.parentElement!;
         if (!names.some((n) => t.data.toLowerCase().includes(n)) || !e.checkVisibility() || e.closest('.popnote, .vpop, p, small')) continue; // names, not sentences
+        // Dec 4 (Guillermo): the My Decks tile name keeps its Dec 3 size; leave the deck section's type as it is
+        if (e.closest('.dgrid > .dtile .cinfo')) continue;
         const fs = parseFloat(getComputedStyle(e).fontSize);
         if (fs < 14) out.add(`${e.tagName.toLowerCase()}.${e.className} ${fs}`);
       }

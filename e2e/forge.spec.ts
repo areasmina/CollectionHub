@@ -174,13 +174,17 @@ test('TO BUY groups by EDHREC play rate, cheapest first, with subtotals', async 
   await page.screenshot({ path: `test-results/tobuy-groups-${info.project.name}.png` });
 });
 
-test('Compact list: names stay readable on a phone', async ({ page }, info) => {
+test('Compact list: names stay on one readable line on a phone', async ({ page }, info) => {
   await page.evaluate(() => localStorage.setItem('ch:cardview', 'compact'));
   await page.reload();
   await page.locator('.ccard').first().click();
   const nm = page.locator('ul.zcompact li.zrow .nm', { hasText: 'Lotus Cobra' }).first();
   await nm.scrollIntoViewIfNeeded();
   await page.screenshot({ path: `test-results/compact-${info.project.name}.png` });
-  expect(await nm.evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(true); // not cut off
+  // Dec 4 (Guillermo): the compact list keeps its one-line Dec 3 rows; a long name ends in "…" rather than taking a
+  // second line, and the type stays as it was. It is still a readable name, never squashed to nothing.
+  if (info.project.name === 'phone') expect(await nm.evaluate((e) => getComputedStyle(e).textOverflow)).toBe('ellipsis');
+  else expect(await nm.evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(true); // room enough: not cut off
+  expect(await nm.evaluate((e) => e.getBoundingClientRect().width)).toBeGreaterThan(80);
   await page.screenshot({ path: `test-results/compact-${info.project.name}.png` });
 });

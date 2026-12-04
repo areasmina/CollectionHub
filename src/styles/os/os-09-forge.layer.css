@@ -1284,6 +1284,142 @@ html.hide-card-mana :is(.zmana, .manapips) {
   color: #f4f1ea;
 }
 
+/* ── Forge side panels on tablet and desktop (Dec 4, Guillermo: "tablet and desktop are big enough to have ANALYSIS
+   and SUGGESTIONS on the side"). ──
+   Desktop keeps its three columns (the strip that covered the panels' tops is made to scroll away in PR 169).
+   Tablet (701–1099px) had no side at all: the deck took the full width and the two panels stacked above and below it.
+   Now the deck is on the left and one 300px side column on the right holds SUGGESTIONS, then ANALYSIS, scrolling with
+   the page. TO BUY stays hidden. */
+@media (min-width: 701px) and (max-width: 1099px) {
+  html.forging main.dpage .deckgrid.forge-split,
+  html.forging .deckgrid.forge-split {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 300px !important;
+    grid-template-areas: 'lists sug' 'lists an' 'lists rest' !important;
+    grid-template-rows: auto auto 1fr !important;
+    column-gap: 16px !important;
+    row-gap: 16px !important;
+    align-items: start !important;
+    flex-wrap: nowrap !important;
+  }
+  html.forging .deckgrid.forge-split > .lists {
+    grid-area: lists !important;
+    width: auto !important;
+    min-width: 0 !important;
+    flex: none !important;
+  }
+  html.forging .deckgrid.forge-split > .dside {
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    flex: none !important;
+    position: static !important;
+    max-height: none !important;
+  }
+  html.forging .deckgrid.forge-split > .forge-suggestions { grid-area: sug !important; }
+  html.forging .deckgrid.forge-split > .forge-analysis { grid-area: an !important; }
+  html.forging .deckgrid.forge-split > .forge-buy { grid-area: rest !important; }
+}
+
+/* ── Folded side panels (the "−" button), Dec 4 (Guillermo: "the two panels on the sides when collapsed are broken").
+   The fold kept the panel's inner boxes at their open widths and left the mini curve, chips and dots showing, so the
+   38px rail was cut off with bars and dots spilling out. Folded, a panel is now only its name and its "+" button:
+   desktop, a clean 38px rail docked at its side (the name reads bottom to top); tablet, a slim bar in the side column. */
+@media (min-width: 701px) {
+  html.forging .deckgrid.forge-split > .dside.is-contracted :is(.fcurve, .fm-mini-body, .fmeters-mini, .fsugg-mini-body, .dpanel > h2, .dpanel > .dfold, .dpanel > .dbody, .decknotes, .dpanel-notes, .curve-wrap) {
+    display: none !important;
+  }
+  html.forging .deckgrid.forge-split > .dside.is-contracted :is(aside.dpanel, section.fmeters, section.fsugg) {
+    position: static !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+    transform: none !important;
+    max-height: none !important;
+  }
+  html.forging .deckgrid.forge-split > .dside.is-contracted .fpanes-wrap {
+    width: auto !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  html.forging .deckgrid.forge-split > .dside.is-contracted :is(.fmeters-header, .fsugg-header) > .fexp-btn,
+  html.forging .deckgrid.forge-split > .dside.is-contracted .fexp-btn.corner {
+    position: static !important;
+    width: 26px !important;
+    min-width: 26px !important;
+    height: 26px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: inline-grid !important;
+    place-items: center !important;
+    flex: none !important;
+  }
+}
+@media (min-width: 1100px) {
+  html.forging .deckgrid.forge-split > .dside.is-contracted {
+    position: sticky !important;
+    top: 64px !important;
+    min-height: 180px !important;
+    padding: 10px 0 !important;
+    justify-content: flex-start !important;
+    background: var(--os-chassis) !important;
+    overflow: hidden !important;
+  }
+  html.forging .deckgrid.forge-split > .dside.is-contracted :is(.fmeters-header, .fsugg-header) {
+    display: flex !important;
+    flex-direction: column-reverse !important; /* the + on top, then the name */
+    align-items: center !important;
+    gap: 10px !important;
+    width: 100% !important;
+    padding: 0 !important;
+  }
+  html.forging .deckgrid.forge-split > .dside.is-contracted :is(.fmeters-header h3, .fsugg-header .fpanes, .fsugg-header .fpanes > button) {
+    writing-mode: vertical-rl !important;
+    transform: rotate(180deg) !important;
+    white-space: nowrap !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+    font: 700 10.5px/1 var(--os-mono) !important;
+    letter-spacing: 0.14em !important;
+    color: var(--os-mute) !important;
+  }
+}
+@media (min-width: 701px) and (max-width: 1099px) {
+  html.forging .deckgrid.forge-split > .dside.is-contracted {
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    padding: 8px 12px !important;
+    display: block !important;
+  }
+  html.forging .deckgrid.forge-split > .dside.is-contracted :is(.fmeters-header, .fsugg-header) {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    width: 100% !important;
+    padding: 0 !important;
+  }
+  html.forging .deckgrid.forge-split > .dside.is-contracted :is(.fmeters-header h3, .fsugg-header .fpanes) {
+    writing-mode: horizontal-tb !important;
+    transform: none !important;
+    margin: 0 !important;
+  }
+}
+
 /* The deck strip scrolls with the page (Guillermo, Dec 4: "the tools and the next step … are sticking to the screen, do
    not do that, leave them where they are"). It was pinned to the top on tablet and desktop since it was a one-line
    status strip (ui-03-deck-page.css); now that it also holds TOOLS and the NEXT tips it covered the deck as you

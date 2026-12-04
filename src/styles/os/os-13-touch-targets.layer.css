@@ -1,23 +1,39 @@
-/* Phone touch rule (audit roadmap phase 3, Guillermo): every button, chip and field in a pop-up is at least 44px to
-   tap. Imported last so it wins over the compact Dec 3 sheet and swap styles; mouse screens keep the compact look. */
+/* Phone touch rule (audit roadmap phase 3): every button, chip and field is at least 44px to TAP, without growing on
+   screen (Guillermo, Dec 4: keep the compact look and the space it saves). Each control keeps its own drawn size; an
+   invisible ::after centred on it widens the tap area to 44 x 44. Mouse screens are untouched.
+   Exception: the one-letter S · M · L size chips stay 33 wide (44 tall). Side by side 6px apart, a 44px tap area
+   would land on the neighbouring chip, so only their height counts (e2e/tap-targets-popups.spec.ts). */
 @media (max-width: 700px) {
-  /* FILTER // PARAMS: the PIN / UNPIN fields */
+  html .os-vcard-active .dlight,
+  html .ob-sheet label.sbox,
+  html .note-pop.swapnote .swapq.top {
+    position: relative !important;
+  }
+  /* the saved deck's ACTIVE stamp, the PIN / UNPIN fields, the swap window's search */
+  html .os-vcard-active .dlight::after,
+  html .ob-sheet label.sbox::after,
+  html .note-pop.swapnote .swapq.top::after {
+    content: '' !important;
+    position: absolute !important;
+    left: 50% !important;
+    top: 50% !important;
+    width: max(100%, 44px) !important;
+    height: max(100%, 44px) !important;
+    transform: translate(-50%, -50%) !important;
+    background: none !important;
+    border: 0 !important;
+  }
+  /* the field box clipped its corners with overflow: hidden, which also cut the tap area off; round the tab instead */
   html .ob-sheet label.sbox {
-    min-height: 44px !important;
+    overflow: visible !important;
   }
-  html .ob-sheet label.sbox input {
-    min-height: 42px !important;
+  html .ob-sheet label.sbox > .tab {
+    border-radius: 3px 0 0 3px !important;
   }
-  /* DISPLAY // MATRIX: the one-letter size chips (S · M · L) */
-  html .ob-sheet .ob-choice > .fs-row > .u-chip,
-  html .ob-sheet .fs-group > .fs-row > .u-chip {
-    min-width: 44px !important;
-    min-height: 44px !important;
-  }
-  /* the swap window's search field */
-  html .note-pop.swapnote .swapq.top,
-  html .note-pop.swapnote .swapq.top input {
-    min-height: 44px !important;
-    height: 44px !important;
+  /* in a field, the text box itself stays on top so tapping into the text still places the caret */
+  html .ob-sheet label.sbox > input,
+  html .note-pop.swapnote .swapq.top > input {
+    position: relative !important;
+    z-index: 1 !important;
   }
 }
