@@ -36,11 +36,12 @@ test('Collection opens on the cards, with the tiles and charts a tap away on the
   if (info.project.name === 'phone') {
     expect(imp.y).toBeGreaterThanOrEqual(on.y + on.height);
     expect(imp.y - (on.y + on.height)).toBeLessThanOrEqual(12);
-    const cut = await page.locator('.coll nav.ctabs').evaluate((nav) => [...nav.querySelectorAll('.ctab, .slip-btn')].filter((e) => {
+    // polled: the header's unfold animation can still be running on the first look
+    const cut = () => page.locator('.coll nav.ctabs').evaluate((nav) => [...nav.querySelectorAll('.ctab, .slip-btn')].filter((e) => {
       const r = e.getBoundingClientRect(), n = nav.getBoundingClientRect();
       return e.scrollWidth > e.clientWidth + 1 || r.height > 46 || r.left < n.left - 1 || r.right > n.right + 1;
     }).map((e) => e.textContent));
-    expect(cut).toEqual([]);
+    await expect.poll(cut).toEqual([]);
   } else expect(Math.abs(imp.y + imp.height / 2 - (on.y + on.height / 2))).toBeLessThanOrEqual(4);
   expect((await page.locator('.coll .ctab.on').boundingBox())!.height).toBeGreaterThanOrEqual(44);
   const pop = await openImport(page);
