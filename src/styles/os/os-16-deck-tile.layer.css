@@ -1,0 +1,68 @@
+/* My Decks tile, tightened (Dec 4, "more cohesive and sleek, less empty space"). In layer(legacy), after os-08, so it
+   only refines that box: the 3D stack above is not touched, and nothing here sits on card art.
+   1. The full deck name: up to 4 lines, hyphenated rather than cut ("SPELL-SLINGER", not "SPELLSLING/ER").
+   2. A meta row that was hidden behind the ▾: colour identity (real mana symbols) on the left, whole-deck ≈CA$ on the right.
+   3. The % row is its own height again: the 44px tap area stays, but as an invisible hit area, not empty space. */
+html .dgrid > .dtile .cinfo {
+  gap: var(--sp1) !important;
+  padding: var(--sp2) var(--sp2) 6px 9px !important;
+}
+html .dgrid > .dtile .cinfo-head {
+  align-items: flex-start !important;
+  min-height: 0 !important;
+}
+html .dgrid > .dtile .cinfo-pill {
+  align-self: stretch !important;
+  height: auto !important;
+  min-height: 14px !important;
+}
+html .dgrid > .dtile .cinfo .nm b {
+  -webkit-line-clamp: 4 !important;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  overflow-wrap: anywhere;
+}
+html .dgrid > .dtile .cinfo-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp1) var(--sp2);
+  flex-wrap: wrap;
+  min-width: 0;
+}
+html .dgrid > .dtile .cinfo-meta .pips {
+  padding-top: 0;
+  gap: 2px;
+}
+html .dgrid > .dtile .cinfo-meta .pip {
+  width: 14px !important;
+  height: 14px !important;
+}
+html .dgrid > .dtile.off .cinfo-meta .pips {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+html .dgrid > .dtile .cinfo-price {
+  font: 700 10.5px/1 var(--os-mono);
+  letter-spacing: 0.02em;
+  color: var(--os-paper);
+  white-space: nowrap;
+}
+html .dgrid > .dtile .cinfo .cmatch {
+  position: relative !important;
+  min-height: 0 !important;
+  padding: 2px 0 !important;
+}
+/* The tap area: 44px tall, centred on the slim % row, drawn by nothing. */
+html .dgrid > .dtile .cinfo .cmatch::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 44px;
+  transform: translateY(-50%);
+}
+html .dgrid > .dtile[data-peek='true'] .cinfo-more {
+  padding-top: 6px !important;
+}

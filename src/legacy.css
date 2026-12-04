@@ -46,4 +46,5 @@
 @import './styles/os/os-13-touch-targets.layer.css' layer(legacy);
 @import './styles/os/os-14-forge-bar.layer.css' layer(legacy);
 @import './styles/os/os-15-stacks.layer.css' layer(legacy);
+@import './styles/os/os-16-deck-tile.layer.css' layer(legacy);
 @import './styles/os/os-17-card-menu.layer.css' layer(legacy);
