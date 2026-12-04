@@ -13,7 +13,6 @@
 @import './styles/styles-09-pill-menu-and-spacing.css' layer(legacy);
 @import './styles/styles-10-collection-tile-v3.css' layer(legacy);
 @import './styles/styles-11-one-toolbar-and-cleanup.css' layer(legacy);
-@import './styles/styles-12-forge.css' layer(legacy);
 @import './styles/styles-13-platform-layout.css' layer(legacy);
 @import './styles/ui-01-overhaul-parts.css' layer(legacy);
 @import './styles/ui-02-dynamic-island.css' layer(legacy);
@@ -24,7 +23,6 @@
 @import './styles/ui-07-toolbar-and-collection-stats.css' layer(legacy);
 @import './styles/ui-08-swap-window.css' layer(legacy);
 @import './styles/ui-09-island-sync-popup.css' layer(legacy);
-@import './styles/ui-10-forge-split-and-lists.css' layer(legacy);
 @import './styles/ui-11-context-menus.css' layer(legacy);
 @import './styles/ui-12-phone-polish-and-tile-menu.css' layer(legacy);
 @import './styles/polish-01-spacing-pass.css' layer(legacy);
@@ -39,12 +37,10 @@
 @import './styles/os/os-06-commander.layer.css' layer(legacy);
 @import './styles/os/os-07-collection.layer.css' layer(legacy);
 @import './styles/os/os-08-decks.layer.css' layer(legacy);
-@import './styles/os/os-09-forge.layer.css' layer(legacy);
 @import './styles/os/os-10-sheets.layer.css' layer(legacy);
 @import './styles/os/os-11-card-tilt.layer.css' layer(legacy);
 @import './styles/os/os-12-backdrop.layer.css' layer(legacy);
 @import './styles/os/os-13-touch-targets.layer.css' layer(legacy);
-@import './styles/os/os-14-forge-bar.layer.css' layer(legacy);
 @import './styles/os/os-15-stacks.layer.css' layer(legacy);
 @import './styles/os/os-16-deck-tile.layer.css' layer(legacy);
 @import './styles/os/os-17-swap.layer.css' layer(legacy);

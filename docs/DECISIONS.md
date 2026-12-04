@@ -495,7 +495,7 @@ Status: **decided** · **rejected** · **parked**. Deck-building engine decision
 
 ## 2026-12-04: Forge top bar (Guillermo, #169)
 - The Forge bar wears the Discover bar's look: no FORGE ransom word, the fire card alone marks the Forge; tabs, fonts,
-  ransom tiles and glide are Discover's. Styles in `src/styles/os/os-14-forge-bar.layer.css`.
+  ransom tiles and glide are Discover's. Styles in `src/styles/os/os-14-forge-bar.layer.css` (since design-system step 2: section 1.4 of `src/features/forge/forge.css`).
 - The deck strip with TOOLS and the NEXT tips never pins to the top of the screen; it scrolls with the page.
 
 ## 2026-12-04: Commander page buttons (Guillermo, #175 and the Island PR)

@@ -1,0 +1,3667 @@
+/* THE FORGE: every Forge style in one file (design-system pass step 2, Dec 4). Before this, the Forge's look was spread
+   over eight files in three cascade layers that overrode each other. Their rules are here unchanged and in their old
+   order, grouped by layer, so the Forge looks exactly as it did:
+   1. layer(legacy): the old chapters, then the OVERRIDE // OS look, then the rules moved out of the old big files.
+   2. layer(features): the Forge top bar and suggestions panel (was Forge.css, loaded with the commander and deck pages).
+   3. unlayered: the forge realm backdrop and the compact suggestions drawer.
+   Within a layer a later rule wins a tie, and unlayered rules beat layered ones (but a layered !important beats an
+   unlayered !important). Change a Forge look by editing the rule here, never by adding an override elsewhere.
+   The Island's Forge mode stays with the Island (src/features/island/island-forge.css). */
+
+@layer legacy {
+
+  /* ===== 1.1 from styles-12-forge.css: legacy chapter styles-12 (focus mode, live suggestions, drag and drop, Nov 6) ===== */
+  /* ===== The Forge (approved plan, Nov 6): focus mode, live suggestions, drag and drop ===== */
+  /* Focus mode: the nav, the hub strip and the page decoration step back; a dark workbench with a red glow and a slow grid drift. */
+  html.forging .decor,
+  html.forging .credits {
+    display: none;
+  }
+  html.forging body {
+    background:
+      radial-gradient(120% 60% at 50% -10%, rgba(230, 0, 18, 0.22), transparent 60%),
+      linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 32px 32px,
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 32px 32px,
+      #070707;
+    animation: forgedrift 40s linear infinite;
+  }
+  @keyframes forgedrift {
+    to {
+      background-position: 0 0, 0 32px, 32px 0, 0 0;
+    }
+  }
+
+
+  /* ANALYSIS meters */
+  .fmeters {
+    background: var(--surface);
+    border: 3px solid var(--text);
+    padding: 12px 14px;
+    box-shadow: 6px 6px 0 var(--accent);
+  }
+  .fmeters h3 {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin: 0 0 8px;
+    font-family: var(--an);
+    font-weight: 400;
+    font-size: 20px;
+    letter-spacing: 1px;
+  }
+  .fm {
+    display: grid;
+    grid-template-columns: 74px 1fr 40px 34px;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--se);
+    font-size: 13px;
+  }
+  .fm .fl {
+    font-family: var(--an);
+    letter-spacing: 0.5px;
+  }
+  .fm .fbar {
+    height: 10px;
+    background: #2a2a2a;
+    border: 1px solid #555;
+  }
+  .fm .fbar i {
+    display: block;
+    height: 100%;
+    background: var(--text);
+    transition: width 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .fm.low .fbar i {
+    background: var(--hazard);
+  }
+  .fm.ok .fbar i {
+    background: #39ff88;
+  }
+  .fm.high .fbar i {
+    background: #ff8a3d;
+  }
+  .fm b {
+    text-align: right;
+  }
+  @keyframes fdelta {
+    0% {
+      transform: translateY(6px) scale(1.4);
+      opacity: 0;
+    }
+    15% {
+      transform: none;
+      opacity: 1;
+    }
+    80% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+  .fcurve span {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: stretch;
+    text-align: center;
+  }
+  .fcurve i {
+    display: block;
+    background: var(--text);
+    min-height: 2px;
+    transition: height 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .fcurve span.lit i {
+    background: #39ff88;
+    box-shadow: 0 0 10px #39ff88;
+  }
+  .fcurve small {
+    font-family: var(--se);
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* SUGGESTIONS */
+
+  /* Drag and drop */
+  .lists [data-card].dropover::after {
+    content: '⇄ DROP TO SWAP';
+    position: absolute;
+    left: 50%;
+    top: 40%;
+    transform: translate(-50%, -50%) rotate(-4deg);
+    z-index: 5;
+    background: var(--hazard);
+    color: var(--ink);
+    font-family: var(--an);
+    font-size: 14px;
+    padding: 2px 8px;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .dragghost {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 200;
+    width: 80px;
+    pointer-events: none;
+    filter: drop-shadow(6px 6px 0 var(--accent));
+  }
+  .dragghost img {
+    width: 100%;
+    border-radius: 5px;
+    display: block;
+  }
+  html.dragging,
+  html.dragging * {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /* Phones: the meters run across the top (sticky under the Forge bar); suggestions are a bottom sheet that peeks at the top 3. */
+  @media (max-width: 700px) {
+    html.forging .fmeters {
+      position: sticky;
+      top: 58px;
+      z-index: 35;
+      padding: 6px 8px;
+      box-shadow: 0 4px 0 var(--accent);
+    }
+    html.forging .fmeters h3,
+    html.forging .fcurve {
+      display: none;
+    }
+    html.forging .fm {
+      grid-template-columns: 1fr;
+      gap: 1px;
+      text-align: center;
+      font-size: 12px;
+      position: relative;
+    }
+    html.forging .fm .fl {
+      font-size: 10px;
+    }
+    html.forging .fm .fbar {
+      height: 5px;
+    }
+    html.forging .fm .fdelta {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      font-size: 11px;
+    }
+    html.forging .fneeds {
+      margin-top: 4px;
+      font-size: 12px;
+      padding: 2px 6px;
+    }
+  }
+
+  /* Forge round 2: RESERVED tag, SUGGESTIONS | TO BUY panes, the theme reason */
+
+  /* Phones: suggestions collapsed into a compact 125px peek sheet (panes & sorts visible); slides up to 82vh on tap */
+
+  /* Compact list (phones' default, Nov 6): one line per card: name · mana · price · owned; no art */
+  ul.zcompact > li.zrow .thumb {
+    display: none;
+  }
+  ul.zcompact > li.zrow .info {
+    flex: 1 1 auto;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+  }
+  ul.zcompact > li.zrow .note {
+    flex: none;
+    white-space: nowrap;
+    font-size: 11px;
+  }
+  ul.zcompact > li.zrow .swapmark {
+    flex: none;
+    white-space: nowrap;
+    font-size: 11px;
+  }
+
+  /* TO BUY grouped by play rate (Nov 6): a dotted header per band with its subtotal; GC and COMBO marks */
+  .receipt .rgh {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 6px 0 2px;
+    padding-bottom: 2px;
+    border-bottom: 1px dotted #141414;
+    font-family: var(--an);
+    font-size: 13px;
+    letter-spacing: 0.5px;
+  }
+  ul.zcompact > li.zrow .info {
+    display: flex;
+  }
+  ul.zcompact > li.zrow .nm {
+    font-size: 16px;
+  }
+  ul.zcompact > li.zrow .acts {
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* ===== 1.2 from ui-10-forge-split-and-lists.css: legacy chapter ui-10 (split view, lists) ===== */
+  /* ==========================================================================
+     Expandable & Contractable Analysis & Suggestions (Forge Split View)
+     ========================================================================== */
+
+  @media (min-width: 1100px) {
+    html.forging .deckgrid.forge-split {
+      display: grid !important;
+      grid-template-columns: 320px minmax(0, 1fr) 350px !important;
+      gap: 20px !important;
+      align-items: start !important;
+      transition: grid-template-columns 0.25s cubic-bezier(0.2, 0.9, 0.2, 1) !important;
+    }
+
+    html.forging .forge-analysis {
+      position: sticky;
+      top: 64px;
+      max-height: calc(100dvh - 80px);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: width 0.25s ease, max-width 0.25s ease;
+    }
+    html.forging .forge-suggestions {
+      position: sticky;
+      top: 64px;
+      max-height: calc(100dvh - 80px);
+      overflow-y: auto;
+      transition: width 0.25s ease, max-width 0.25s ease;
+    }
+  }
+
+  /* Expand / Contract Buttons & Headers */
+
+  /* Contracted / Mini Analysis */
+  .fmeters.contracted .fmeters-header {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 4px !important;
+  }
+  .fmeters.contracted .fmeters-header h3 {
+    font-size: 14px !important;
+    display: flex !important;
+    justify-content: space-between !important;
+  }
+
+  /* Expanded Analysis: Veteran MTG Features */
+
+  /* Contracted / Mini Suggestions */
+  .fsugg.contracted .fsugg-header {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 4px !important;
+  }
+  .fsugg.contracted .fsugg-header h3 {
+    font-size: 14px !important;
+    display: flex !important;
+    justify-content: space-between !important;
+  }
+  .mini-card-thumb {
+    width: 32px !important;
+    height: 44px !important;
+    object-fit: cover !important;
+    border-radius: 2px !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  }
+  .mini-card-thumb-fallback {
+    width: 32px !important;
+    height: 44px !important;
+    background: #222226 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-family: var(--an, sans-serif) !important;
+    font-size: 12px !important;
+    color: #888888 !important;
+    border-radius: 2px !important;
+  }
+  .mini-card-info {
+    display: flex !important;
+    flex-direction: column !important;
+    min-width: 0 !important;
+    flex: 1 !important;
+  }
+  .mini-card-lift {
+    font-family: var(--an, sans-serif) !important;
+    font-size: 10px !important;
+    color: #39ff88 !important;
+  }
+
+  /* Tablet layout for Forge split: full width lists so toolbar never overflows, side panels side by side below */
+  @media (min-width: 701px) and (max-width: 1099px) {
+    html.forging .deckgrid.forge-split {
+      flex-wrap: wrap !important;
+    }
+  }
+
+  /* Prevent toolbar overflow when both Forge split columns are expanded */
+
+
+  /* ==========================================================================
+     Deck Card Detailed List View (.zlist)
+     ========================================================================== */
+  ul.zlist:not(.zcompact) {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  /* Card Thumbnail */
+
+  /* Info container */
+
+  /* Head row: Name + Mana Pips + Type line */
+
+  /* Mana Pips */
+  .manapips {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    vertical-align: middle;
+    flex-shrink: 0;
+  }
+
+  /* Card Type line */
+
+  /* Subline: Ownership, swapmark, other binder, banned */
+
+  /* Action button cluster (Level horizontal layout) */
+
+  /* Price sticker in list */
+
+  /* Swap button */
+
+  /* Missing card swap button: highlighted */
+
+  /* More options button (⋮) */
+
+  /* ==========================================================================
+     GLOBAL RULE: THEMES HORIZONTAL SCROLL
+     Themes are scrollable sideways to fit unlimited themes in one compact row
+     across the commander filter menu, suggestions panel, and all other views.
+     ========================================================================== */
+  .themes,
+  .dtools .fbody .themes,
+  .dpage .themes,
+  .tbar .fbody .themes,
+  .optrow .themes {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: thin !important;
+    scrollbar-color: rgba(255, 255, 255, 0.25) transparent !important;
+    gap: 6px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 2px 2px 6px 2px !important;
+    box-sizing: border-box !important;
+    border: 0 !important;
+    background: transparent !important;
+  }
+
+  .themes::-webkit-scrollbar,
+  .dtools .fbody .themes::-webkit-scrollbar {
+    height: 4px !important;
+  }
+  .themes::-webkit-scrollbar-track,
+  .dtools .fbody .themes::-webkit-scrollbar-track {
+    background: transparent !important;
+  }
+  .themes::-webkit-scrollbar-thumb,
+  .dtools .fbody .themes::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.25) !important;
+    border-radius: 4px !important;
+  }
+  .themes::-webkit-scrollbar-thumb:hover,
+  .dtools .fbody .themes::-webkit-scrollbar-thumb:hover {
+    background: var(--u-red, #e60012) !important;
+  }
+
+  .themes button,
+  .themes .u-chip,
+  .fchips button.theme {
+    flex: 0 0 auto !important;
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+  }
+
+
+  /* JUST BUILD IT button on top of suggestions panel */
+  .just-build-banner.sugg-top-action {
+    margin: 0 0 var(--s3, 12px) 0 !important;
+    width: 100% !important;
+  }
+  .just-build-banner.sugg-top-action .btn-just-build {
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  /* ===== 1.3 from os-09-forge.layer.css: OVERRIDE // OS step 8b (Dec 2) ===== */
+  /* OVERRIDE // OS step 8b, The Forge (mockup screen 05). In layer(legacy), last. Look only: no change to the role
+     counts, the suggestion order or the Live Suggestions / Theme Chips behaviour.
+     The analysis and suggestion panels become chassis boxes with the zine shadow; headings, role meters and reasons in
+     Space Mono; the role bar fills volt (green when in range, red when short); suggestion rows read thumb · name · mono
+     reason. The island's Forge mode wears the mockup's pill: red FORGE stamp, CARDS · STATS · BUY as a seg, SAVE volt. */
+
+  /* ── panels ── */
+  html .dside.forge-analysis,
+  html .dside.forge-suggestions,
+  html .dside.forge-buy {
+    background: var(--os-chassis) !important;
+    border: 1px solid var(--os-line) !important;
+    border-radius: 4px !important;
+    box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.9), 4px 4px 0 rgba(230, 0, 18, 0.65) !important;
+    outline: 0 !important;
+    transform: none !important;
+  }
+  /* Dec 3 (Guillermo): TO BUY is hidden in the Forge. Only that panel: ANALYSIS and SUGGESTIONS (Live Suggestions,
+     Theme Chips) stay on screen. */
+  html .dside.forge-buy {
+    display: none !important;
+  }
+  html .fmeters-header h3,
+  html .fm-sec-title,
+  html .fsugg-header .fpanes > button {
+    font: 700 11px/1.2 var(--os-mono) !important; letter-spacing: 0.1em !important; text-transform: uppercase;
+    color: var(--os-paper) !important;
+  }
+  html .fsugg-header .fpanes > button:not([aria-selected='true']) { color: var(--os-mute) !important; }
+  html .fsugg-header .fpanes > button[aria-selected='true'] { box-shadow: inset 0 -2px 0 var(--os-volt) !important; border-color: transparent !important; }
+  html .fmeters-header .fmatch { font: 400 10.5px/1.2 var(--os-mono) !important; color: var(--os-owned) !important; letter-spacing: 0.06em; }
+
+  /* ── role meters (RAMP 11/10 style) ── */
+  html .fmeters li.fm > .fl,
+  html .fmeters li.fm > b {
+    font: 700 11px/1 var(--os-mono) !important; letter-spacing: 0.06em !important; color: var(--os-paper) !important;
+  }
+  html .fmeters li.fm > .fl { color: var(--os-mute) !important; }
+  html .fmeters li.fm > .fbar { background: var(--os-line) !important; border: 0 !important; border-radius: 1px !important; height: 6px !important; }
+  html .fmeters li.fm > .fbar > i { background: var(--os-volt) !important; border-radius: 1px !important; }
+  html .fmeters li.fm.ok > .fbar > i { background: var(--os-owned) !important; }
+  html .fmeters li.fm.low > .fbar > i { background: var(--os-red) !important; }
+  html .fmeters .fdelta { font: 700 10px/1 var(--os-mono) !important; }
+  html .fmeters .fdelta.up { color: var(--os-owned) !important; }
+
+  /* ── suggestion rows: thumb · name · mono reason (mockup .lrow) ── */
+  html .forge-suggestions .frows > li {
+    border: 0 !important; border-bottom: 1px dashed var(--os-line) !important; border-radius: 0 !important;
+    background: transparent !important; box-shadow: none !important; transform: none !important;
+  }
+  html .forge-suggestions .frow .fbody > b { font: 700 13px/1.25 var(--os-ui) !important; color: var(--os-paper) !important; letter-spacing: 0 !important; }
+  html .forge-suggestions .frow .whys,
+  html .forge-suggestions .frow .whys > span {
+    font: 400 10.5px/1.35 var(--os-mono) !important; letter-spacing: 0.04em !important; text-transform: uppercase; color: var(--os-mute) !important;
+  }
+  html .forge-suggestions .frow .whys .cgain { color: var(--os-owned) !important; font-weight: 700 !important; }
+  html .forge-suggestions .fadd {
+    font: 700 11px/1 var(--os-mono) !important; letter-spacing: 0.06em !important;
+    background: transparent !important; color: var(--os-paper) !important; border: 1px solid var(--os-line) !important; border-radius: 4px !important;
+    box-shadow: none !important;
+  }
+  html .forge-suggestions .fadd:hover { border-color: var(--os-volt) !important; color: var(--os-volt) !important; }
+  /* EDHREC theme chips in the suggestion sheet: volt outline when on (mockup .chip.on) */
+  html .ob-sugg-sheet .u-chip.theme { font: 700 11px/1 var(--os-mono) !important; letter-spacing: 0.04em !important; border-radius: 3px !important; }
+  html .ob-sugg-sheet .u-chip.theme[aria-pressed='true'] { background: rgba(255, 248, 36, 0.12) !important; border-color: var(--os-volt) !important; color: var(--os-volt) !important; }
+
+  /* JUST BUILD IT: a quiet chassis strip with a volt action, not a red alarm */
+  html .forge-suggestions .just-build-banner { background: transparent !important; border: 0 !important; box-shadow: none !important; }
+  html .forge-suggestions .just-build-banner .build-arrow { color: var(--os-volt) !important; font-family: var(--os-mono) !important; }
+  html .just-build-banner .btn-just-build {
+    background: var(--os-chassis-2) !important; border: 1px solid var(--os-line) !important; border-left: 3px solid var(--os-volt) !important;
+    border-radius: 4px !important; box-shadow: none !important;
+  }
+  html .just-build-banner .btn-just-build:hover { border-color: var(--os-volt) !important; }
+  html .just-build-banner .btn-just-build .build-text strong { font: 700 12px/1.2 var(--os-mono) !important; letter-spacing: 0.06em !important; color: var(--os-paper) !important; }
+  html .just-build-banner .btn-just-build .build-text small { font: 400 10.5px/1.3 var(--os-mono) !important; color: var(--os-mute) !important; }
+  html .just-build-banner .btn-just-build .build-arrow { color: var(--os-volt) !important; font: 700 11px/1 var(--os-mono) !important; }
+
+  /* ── the island in Forge mode ── */
+  html .forge-island-wrap .fstamp {
+    background: var(--os-red) !important; color: #fff !important; border: 0 !important; border-radius: 4px !important;
+    font: 700 11px/1 var(--os-mono) !important; letter-spacing: 0.06em !important; box-shadow: none !important;
+  }
+  html .forge-island-wrap .fcube {
+    background: var(--os-chassis) !important; border: 1px solid var(--os-line) !important; border-radius: 4px !important;
+    box-shadow: none !important; overflow: hidden; gap: 0 !important; padding: 0 !important;
+  }
+  html .forge-island-wrap .fcube > button {
+    background: transparent !important; color: var(--os-mute) !important; border: 0 !important; border-radius: 0 !important;
+    box-shadow: none !important; font: 700 11px/1 var(--os-mono) !important; letter-spacing: 0.06em !important;
+  }
+  html .forge-island-wrap .fcube > button + button { border-left: 1px solid var(--os-line) !important; }
+  html .forge-island-wrap .fcube > button:is([aria-pressed='true'], [aria-selected='true'], .on) {
+    background: var(--os-paper) !important; color: var(--os-ink) !important;
+  }
+  html .forge-island-wrap .fcube .fc-long { font: inherit !important; }
+  html .forge-island-wrap .forgetop .u-btn.primary.forge {
+    background: var(--os-volt) !important; color: var(--os-ink) !important; border: 0 !important; border-radius: 4px !important;
+    box-shadow: 2px 2px 0 var(--os-red) !important; font: 700 11px/1 var(--os-mono) !important; letter-spacing: 0.06em !important;
+  }
+  html .forge-island-wrap .forgetop .fleave { font: 700 11px/1 var(--os-mono) !important; letter-spacing: 0.06em !important; }
+  /* the analysis section's own 3px paper frame goes: the panel's chassis box is the frame now */
+  html .dside.forge-analysis .fmeters { border: 0 !important; box-shadow: none !important; background: transparent !important; }
+
+  /* ── Velvet red ambient backdrop in Forge mode ── */
+  html.forging body {
+    background-color: #160408 !important;
+    background-image:
+      radial-gradient(circle, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+      radial-gradient(ellipse at 50% 0%, rgba(110, 14, 28, 0.58) 0%, rgba(42, 6, 14, 0.88) 55%, #160408 100%) !important;
+    background-size: 20px 20px, 100% 100% !important;
+  }
+
+  /* ── Minimalist corner collapse/expand buttons (replaces loud red triangle) ── */
+  html .fexp-btn.corner {
+    top: 8px !important;
+    right: 8px !important;
+    width: 24px !important;
+    min-width: 24px !important;
+    height: 24px !important;
+    min-height: 24px !important;
+    border: 1px solid var(--os-line) !important;
+    border-radius: 4px !important;
+    background: var(--os-chassis-2) !important;
+    color: var(--os-mute) !important;
+    display: grid !important;
+    place-items: center !important;
+    transition: border-color 0.14s ease, color 0.14s ease;
+  }
+  html .fexp-btn.corner::before {
+    display: none !important;
+  }
+  html .fexp-btn.corner:hover,
+  html .fexp-btn.corner:focus-visible {
+    border-color: var(--os-paper) !important;
+    color: var(--os-paper) !important;
+  }
+  html .fexp-btn.corner > .fexp-sign {
+    position: static !important;
+    font: 700 14px/1 var(--os-mono) !important;
+    color: inherit !important;
+  }
+
+  /* ── Phase 2: Non-scrolling expanded Analysis, velvet hairlines, stronger curve animations, unsquished Suggestions bar ── */
+  html .dside.forge-analysis:not(.is-contracted),
+  html .dside.forge-analysis .fmeters.expanded {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  html.forging .dside.forge-analysis,
+  html.forging .dside.forge-suggestions {
+    border-color: rgba(230, 0, 18, 0.38) !important;
+  }
+
+  /* Stronger Forge curve & meter feedback */
+  html .fmeters .fcurve > span > i {
+    transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease !important;
+  }
+  html .fmeters .fcurve > span.lit > i {
+    background: var(--os-volt) !important;
+    animation: osForgeBarPulse 1.1s ease-out 2 !important;
+  }
+  html .fmeters .fdelta {
+    animation: osDeltaPop 0.45s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+  @keyframes osForgeBarPulse {
+    0%, 100% { filter: brightness(1); box-shadow: 0 0 0 rgba(255, 248, 36, 0); }
+    45% { filter: brightness(1.3); box-shadow: 0 0 10px rgba(255, 248, 36, 0.7); }
+  }
+  @keyframes osDeltaPop {
+    0% { transform: scale(0.7); opacity: 0; }
+    60% { transform: scale(1.18); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html .fmeters .fcurve > span > i,
+    html .fmeters .fcurve > span.lit > i,
+    html .fmeters .fdelta {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+
+  /* Eye-catching collapsed state + distinct SUGGESTIONS / UPGRADES / WILDCARD accents */
+  html .dside.forge-suggestions.is-contracted {
+    border-left: 3px solid var(--os-volt) !important;
+  }
+  html .fsugg-header .fpanes > button.fpanes-upgrades[aria-selected='true'] {
+    box-shadow: inset 0 -2px 0 #38e8ff !important;
+    color: #38e8ff !important;
+  }
+  html .fsugg-header .fpanes > button.fpanes-wild[aria-selected='true'] {
+    box-shadow: inset 0 -2px 0 #ff5ec4 !important;
+    color: #ff5ec4 !important;
+  }
+  html .forge-suggestions .fwild-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 0;
+    border-bottom: 1px dashed var(--os-line);
+    margin-bottom: 4px;
+  }
+
+  /* Unsquish Suggestions OneBar so SEARCH input has breathing room */
+  html .forge-suggestions .onebar > :is(.ob-filter, .ob-display) {
+    padding: 0 7px !important;
+    font-size: 10px !important;
+  }
+  html .forge-suggestions .onebar > .tsearch {
+    min-width: 110px;
+    flex: 1 1 auto;
+  }
+
+  /* ── Mobile Forge Island bar fit & Hazard-Sign TOOLS button ── */
+  @media (max-width: 700px) {
+    html .forge-island-wrap .fcube {
+      min-width: 0 !important;
+      flex: 1 1 auto !important;
+    }
+    html .forge-island-wrap .fcube .fc-long {
+      display: none !important;
+    }
+    html .forge-island-wrap .fcube .fc-short {
+      display: inline !important;
+    }
+    html .forge-island-wrap .fcube > button {
+      padding: 0 7px !important;
+      font-size: 10px !important;
+      letter-spacing: 0.04em !important;
+      white-space: nowrap !important;
+      min-width: 0 !important;
+      gap: 4px !important;
+    }
+  }
+
+  html .os-tools-warn {
+    position: relative !important;
+    background: linear-gradient(180deg, rgba(255, 248, 36, 0.16), rgba(18, 18, 22, 0.96)) !important;
+    border: 1.5px solid var(--os-volt) !important;
+    color: var(--os-volt) !important;
+    box-shadow: 2px 2px 0 var(--os-red) !important;
+    padding: 0 12px !important;
+    overflow: hidden;
+  }
+  html .os-tools-warn::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: repeating-linear-gradient(-45deg, var(--os-volt) 0 6px, #111 6px 12px);
+  }
+  html .os-tools-warn .os-warn-ico {
+    color: var(--os-volt);
+    font-size: 12px;
+  }
+  html .os-tools-warn .os-warn-cnt {
+    margin-left: 4px;
+    padding: 2px 5px;
+    background: var(--os-volt);
+    color: var(--os-ink);
+    font: 700 9.5px/1 var(--os-mono);
+    border-radius: 2px;
+  }
+  .os-tools-summary {
+    padding: 10px 14px;
+    border-bottom: 1px dashed var(--os-line);
+    background: rgba(255, 248, 36, 0.05);
+  }
+  .os-tools-summary .dstatus {
+    margin: 0 0 6px !important;
+    font: 700 11px/1.4 var(--os-mono);
+    color: var(--os-paper);
+  }
+
+  /* ── Uniform Forge Dynamic Island (matches Discover/Decks/Collection sleek height) ── */
+  html .pillnav.forging-island .island-membrane {
+    padding: 5px 8px !important;
+  }
+  html .pillnav.forging-island .forge-island-wrap {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 4px !important;
+  }
+  html .pillnav.forging-island .forgetop {
+    min-height: 44px !important;
+    gap: 4px !important;
+  }
+  html .forge-island-wrap .fstamp {
+    height: 44px !important;
+    min-height: 44px !important;
+    padding: 0 7px !important;
+    border-radius: 4px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    flex: 0 0 auto !important;
+  }
+  html .forge-island-wrap .fcube {
+    height: 44px !important;
+    min-height: 44px !important;
+    display: inline-flex !important;
+    align-items: stretch !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+  html .forge-island-wrap .fcube > button {
+    height: 100% !important;
+    min-height: 44px !important;
+    padding: 0 8px !important;
+    white-space: nowrap !important;
+  }
+  @media (max-width: 430px) {
+    html .forge-island-wrap .fstamp {
+      padding: 0 6px !important;
+      font-size: 10px !important;
+    }
+    html .forge-island-wrap .fcube > button {
+      padding: 0 6px !important;
+      font-size: 9.5px !important;
+      letter-spacing: 0.02em !important;
+    }
+    html .pillnav.forging-island .forgetop :is(.fundo, .u-btn.primary.forge, .fleave) {
+      min-height: 44px !important;
+      height: 44px !important;
+      padding: 0 6px !important;
+      font-size: 9.5px !important;
+    }
+  }
+  .os-tools-meta-rows {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  html .os-tools-record {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 0;
+  }
+
+  /* ── Desktop Forge Dynamic Island: hide phone-only .fcube, keep pill crisp & unclipped ── */
+  @media (min-width: 701px) {
+    html .pillnav.forging-island {
+      width: max-content !important;
+      max-width: calc(100vw - 24px) !important;
+    }
+    html .pillnav.forging-island .island-membrane {
+      padding: 5px 10px !important;
+    }
+    html .pillnav.forging-island .forge-island-wrap {
+      gap: 8px !important;
+    }
+    html .pillnav.forging-island .fcube {
+      display: none !important;
+    }
+  }
+
+  /* ── Option A + C Combo Swap Modal (Tactical Replacement Rail left + Dossier Inspector right) ── */
+  html .note-pop.swapnote {
+    background: #0e0e12 !important;
+    border: 1px solid var(--os-line) !important;
+    border-top: 2px solid var(--os-red) !important;
+    border-radius: 6px !important;
+    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.78) !important;
+    width: min(920px, calc(100vw - 24px)) !important;
+    max-height: 92dvh !important;
+  }
+  html .note-pop.swapnote .nh {
+    background: #131318 !important;
+    border-bottom: 1px solid var(--os-line) !important;
+    padding: 8px 12px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+  }
+  html .note-pop.swapnote .swapq.top {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    flex: 0 0 auto !important;
+    padding: 0 !important;
+    margin: 0 0 8px !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+  html .note-pop.swapnote .swapq.top input {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 0 10px !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    background: #141419 !important;
+    border: 1px solid var(--os-line) !important;
+    border-radius: 4px !important;
+    color: var(--os-paper) !important;
+    font: 600 12px/1.3 var(--os-mono) !important;
+  }
+  html .note-pop.swapnote .swapq.top input:focus {
+    border-color: var(--os-volt) !important;
+    outline: none !important;
+  }
+  @media (min-width: 701px) {
+    html .note-pop.swapnote .swapbody {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) 280px !important;
+      gap: 12px !important;
+      align-items: start !important;
+      padding: 10px 12px !important;
+    }
+    html .note-pop.swapnote .picks {
+      order: 1 !important;
+      min-width: 0 !important;
+    }
+    html .note-pop.swapnote .picks ul {
+      max-height: none !important;
+      overflow-y: visible !important;
+      gap: 5px !important;
+    }
+    html .note-pop.swapnote .viewer {
+      order: 2 !important;
+      align-self: start !important;
+      height: auto !important;
+      min-height: 0 !important;
+      background: #111116 !important;
+      border: 1px solid var(--os-line) !important;
+      border-radius: 6px !important;
+      padding: 8px 10px !important;
+    }
+    html .note-pop.swapnote .viewer img {
+      max-height: 175px !important;
+      width: auto !important;
+      margin: 0 auto 4px !important;
+    }
+    html .note-pop.swapnote .viewer :is(.slot-role-tag, .whys, p, li) {
+      font-size: 10.5px !important;
+      line-height: 1.25 !important;
+      margin: 2px 0 !important;
+    }
+    html .note-pop.swapnote .viewer ul {
+      gap: 2px !important;
+      margin: 3px 0 0 !important;
+    }
+    html .note-pop.swapnote .viewer ul li:nth-child(n + 5) {
+      display: none !important;
+    }
+  }
+  html .note-pop.swapnote .picks ul {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 5px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  html .note-pop.swapnote .picks li > button {
+    background: #141419 !important;
+    border: 1px solid var(--os-line) !important;
+    border-radius: 4px !important;
+    padding: 6px 8px !important;
+    gap: 8px !important;
+  }
+  html .note-pop.swapnote .picks li > button img {
+    width: 34px !important;
+    height: 47px !important;
+  }
+  html .note-pop.swapnote .picks li > button b {
+    font-size: 13px !important;
+    line-height: 1.15 !important;
+  }
+  html .note-pop.swapnote .picks li > button small,
+  html .note-pop.swapnote .picks li > button .why {
+    font-size: 10.5px !important;
+    line-height: 1.25 !important;
+  }
+  html .note-pop.swapnote .picks li > button:hover {
+    border-color: var(--os-volt) !important;
+  }
+  html .note-pop.swapnote .viewer .pinrow {
+    margin-top: 6px !important;
+    padding-top: 6px !important;
+    border-top: 1px dashed var(--os-line) !important;
+  }
+  html .note-pop.swapnote .viewer .pin-btns {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 6px !important;
+  }
+  html .note-pop.swapnote .viewer .pin-btn {
+    padding: 5px 6px !important;
+    font-size: 10.5px !important;
+  }
+  html .note-pop.swapnote .viewer .pin-hint {
+    font-size: 9.5px !important;
+    margin-top: 4px !important;
+  }
+  html .note-pop.swapnote .viewer .scrylink {
+    padding: 5px 8px !important;
+    font-size: 10.5px !important;
+    margin-top: 6px !important;
+  }
+
+  /* ── Pin / Unpin Forge Side Panels (.is-contracted): slim 36px vertical edge rail giving full width to deck/stacks ── */
+  @media (min-width: 960px) {
+    html .deckgrid.forge-split.an-contracted {
+      grid-template-columns: 38px minmax(0, 1fr) 310px !important;
+    }
+    html .deckgrid.forge-split.sug-contracted {
+      grid-template-columns: 280px minmax(0, 1fr) 38px !important;
+    }
+    html .deckgrid.forge-split.an-contracted.sug-contracted {
+      grid-template-columns: 38px minmax(0, 1fr) 38px !important;
+    }
+    html .dside.is-contracted {
+      width: 38px !important;
+      min-width: 38px !important;
+      max-width: 38px !important;
+      padding: 8px 4px !important;
+      overflow: hidden !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      cursor: pointer !important;
+    }
+    html .dside.is-contracted :is(.fmeters-mini, .fsugg-mini-body, .decknotes, .dpanel-notes, .curve-wrap) {
+      display: none !important;
+    }
+    html .dside.is-contracted :is(.fmeters-header, .fsugg-header) {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      gap: 10px !important;
+      padding: 0 !important;
+      width: 100% !important;
+    }
+    html .dside.is-contracted :is(.fmeters-header h3, .fsugg-header .fpanes) {
+      writing-mode: vertical-rl !important;
+      transform: rotate(180deg) !important;
+      white-space: nowrap !important;
+      font: 700 10.5px/1 var(--os-mono) !important;
+      letter-spacing: 0.14em !important;
+      color: var(--os-mute) !important;
+      margin: 4px 0 0 !important;
+    }
+    html .dside.is-contracted:hover :is(.fmeters-header h3, .fsugg-header .fpanes) {
+      color: var(--os-volt) !important;
+    }
+    html .dside.is-contracted :is(.fmeters-header > button, .fsugg-header > button, .fpanel-toggle, .panel-toggle, .contract-btn) {
+      position: static !important;
+      width: 26px !important;
+      min-width: 26px !important;
+      height: 26px !important;
+      min-height: 26px !important;
+      padding: 0 !important;
+      display: inline-grid !important;
+      place-items: center !important;
+      margin: 0 !important;
+    }
+    html .dside.forge-suggestions.is-contracted .fsugg-header .fpanes > button:not([aria-selected='true']) {
+      display: none !important;
+    }
+  }
+
+  /* ── Forge Fire / Fine Red-Black Woven Grid Texture (Image 6) ── */
+  html.forging body {
+    background-color: #0b0506 !important;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(168, 22, 18, 0.14) 0 1px, transparent 1px 3px),
+      repeating-linear-gradient(90deg, rgba(168, 22, 18, 0.1) 0 1px, transparent 1px 3px),
+      radial-gradient(ellipse 85% 40% at 50% 104%, rgba(210, 32, 18, 0.14) 0%, transparent 72%) !important;
+    background-attachment: fixed !important;
+  }
+
+  /* ── Commander Hero: Subtle Granulated Xerox Dot-Matrix Grain (Image 5) ── */
+  html .vhero,
+  html .vhero.dhero {
+    background-color: #101116 !important;
+    background-image:
+      radial-gradient(rgba(255, 255, 255, 0.065) 1px, transparent 1px),
+      radial-gradient(rgba(255, 255, 255, 0.024) 0.5px, transparent 0.5px) !important;
+    background-size: 16px 16px, 4px 4px !important;
+    background-position: 0 0, 2px 2px !important;
+  }
+
+  /* ── BALANCE TO 100 Red Accent Banner Button (Image 4a) ── */
+  html .just-build-banner.sugg-top-action {
+    margin: 0 0 10px !important;
+  }
+  html .just-build-banner .btn-just-build {
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    padding: 12px 16px !important;
+    background: linear-gradient(90deg, rgba(168, 12, 22, 0.3) 0%, rgba(24, 10, 12, 0.94) 52%, rgba(16, 12, 15, 0.96) 100%) !important;
+    border: 1.5px solid #e60012 !important;
+    border-left: 6px solid #e60012 !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
+    text-align: left !important;
+    cursor: pointer;
+    transition: background 0.16s ease, box-shadow 0.16s ease !important;
+  }
+  html .just-build-banner .btn-just-build:hover {
+    background: linear-gradient(90deg, rgba(200, 16, 28, 0.38) 0%, rgba(30, 12, 14, 0.96) 55%, rgba(20, 14, 18, 0.98) 100%) !important;
+    box-shadow: 0 0 16px rgba(230, 0, 18, 0.22) !important;
+  }
+  html .just-build-banner .btn-just-build .build-text {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 3px !important;
+  }
+  html .just-build-banner .btn-just-build .build-text strong {
+    font: 900 17px/1.1 var(--an, 'Archivo Black', sans-serif) !important;
+    letter-spacing: 0.04em !important;
+    color: #ffffff !important;
+    text-transform: uppercase !important;
+  }
+  html .just-build-banner .btn-just-build .build-text small {
+    font: 400 11.5px/1.25 var(--os-mono) !important;
+    color: #c6c6d0 !important;
+  }
+  html .just-build-banner .btn-just-build .build-arrow {
+    font: 900 14.5px/1 var(--an, 'Archivo Black', sans-serif) !important;
+    letter-spacing: 0.05em !important;
+    color: #e60012 !important;
+    white-space: nowrap !important;
+    flex: 0 0 auto !important;
+  }
+
+  /* ── DECK TOOLS: warning SHORT badge beside title + spacious Win/Loss row ── */
+  .os-tools-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .os-tools-title-wrap .shortwrap {
+    margin: 0 !important;
+  }
+  .os-tools-title-wrap .shortwrap .shortbtn {
+    background: rgba(255, 214, 10, 0.14) !important;
+    border: 1.5px solid #ffd60a !important;
+    color: #ffe866 !important;
+    font: 700 11px/1 var(--os-mono) !important;
+    letter-spacing: 0.08em !important;
+    padding: 5px 9px !important;
+    border-radius: 4px !important;
+    box-shadow: 2px 2px 0 rgba(230, 0, 18, 0.85) !important;
+  }
+  .os-tools-record-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    background: rgba(255, 255, 255, 0.025);
+    border-bottom: 1px solid var(--os-line);
+  }
+  .os-tools-rec-info {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .os-tools-rec-lbl {
+    font: 700 10px/1 var(--os-mono);
+    letter-spacing: 0.12em;
+    color: var(--os-mute);
+  }
+  .os-tools-record-row .drec-val {
+    font: 700 15px/1 var(--os-mono) !important;
+    color: var(--os-paper) !important;
+    letter-spacing: 0.04em !important;
+  }
+  .os-tools-rec-acts {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .os-tools-record-row .drec-btn {
+    min-height: 34px !important;
+    padding: 0 12px !important;
+    border-radius: 4px !important;
+    font: 700 11px/1 var(--os-mono) !important;
+    letter-spacing: 0.06em !important;
+    cursor: pointer;
+  }
+  .os-tools-record-row .drec-btn.win {
+    background: rgba(34, 197, 94, 0.14) !important;
+    border: 1px solid rgba(34, 197, 94, 0.55) !important;
+    color: #6ee7a0 !important;
+  }
+  .os-tools-record-row .drec-btn.win:hover {
+    background: rgba(34, 197, 94, 0.24) !important;
+    border-color: #6ee7a0 !important;
+  }
+  .os-tools-record-row .drec-btn.loss {
+    background: rgba(239, 68, 68, 0.14) !important;
+    border: 1px solid rgba(239, 68, 68, 0.55) !important;
+    color: #fca5a5 !important;
+  }
+  .os-tools-record-row .drec-btn.loss:hover {
+    background: rgba(239, 68, 68, 0.24) !important;
+    border-color: #fca5a5 !important;
+  }
+  .os-tools-record-row .drec-btn.reset {
+    background: transparent !important;
+    border: 1px solid var(--os-line) !important;
+    color: var(--os-mute) !important;
+    padding: 0 10px !important;
+  }
+
+  /* ── Display Matrix Card Data Toggles ── */
+  html.hide-card-prices :is(.ctag.price, .zprice, .os-cmeta-price, .gval) {
+    display: none !important;
+  }
+  html.hide-card-mana :is(.zmana, .manapips) {
+    display: none !important;
+  }
+
+  /* ── Archidekt-Style Quick Add Bar (Ctrl + ') ── */
+  .os-quickadd {
+    position: relative;
+    margin: 0 0 8px;
+    z-index: 15;
+    /* the one bar inside never pushes past the page on small phones (320px): FILTER · search · DISPLAY stay on screen */
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  .os-qa-form {
+    display: flex;
+    align-items: center;
+    background: #121217;
+    border: 1px solid var(--os-line);
+    border-radius: 5px;
+    overflow: hidden;
+    min-height: 36px;
+  }
+  .os-qa-form:focus-within {
+    border-color: var(--os-volt);
+  }
+  .os-qa-tag {
+    background: #1a1a22;
+    color: var(--os-volt);
+    border-right: 1px solid var(--os-line);
+    font: 700 10px/1 var(--os-mono);
+    letter-spacing: 0.08em;
+    padding: 0 10px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+  }
+  .os-qa-form input {
+    flex: 1 1 auto;
+    min-width: 0;
+    background: transparent;
+    border: 0;
+    color: var(--os-paper);
+    font: 500 12.5px/1 var(--os-mono);
+    padding: 0 10px;
+    outline: none;
+  }
+  .os-qa-go {
+    background: var(--os-volt);
+    color: var(--os-ink);
+    border: 0;
+    font: 700 10.5px/1 var(--os-mono);
+    letter-spacing: 0.06em;
+    padding: 0 12px;
+    height: 36px;
+    cursor: pointer;
+  }
+  .os-qa-pop {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    margin: 0;
+    padding: 4px;
+    list-style: none;
+    background: #14141a;
+    border: 1px solid var(--os-line);
+    border-radius: 6px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.85);
+    max-height: 260px;
+    overflow-y: auto;
+  }
+  .os-qa-pop li button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 8px;
+    background: transparent;
+    border: 0;
+    border-radius: 4px;
+    color: var(--os-paper);
+    text-align: left;
+    cursor: pointer;
+  }
+  .os-qa-pop li button:hover {
+    background: rgba(255, 248, 36, 0.08);
+  }
+  .os-qa-pop li img {
+    width: 24px;
+    height: 34px;
+    object-fit: cover;
+    border-radius: 2px;
+    flex: none;
+  }
+  .os-qa-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .os-qa-meta b {
+    font: 700 12px/1.2 var(--os-ui);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .os-qa-meta small {
+    font: 400 10px/1.2 var(--os-mono);
+    color: var(--os-mute);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .os-qa-badge {
+    font: 700 9.5px/1 var(--os-mono);
+    padding: 3px 6px;
+    border-radius: 3px;
+    background: rgba(255, 248, 36, 0.14);
+    color: var(--os-volt);
+    border: 1px solid rgba(255, 248, 36, 0.4);
+  }
+  .os-qa-badge.in {
+    background: rgba(34, 197, 94, 0.14);
+    color: var(--os-owned);
+    border-color: rgba(34, 197, 94, 0.4);
+  }
+
+  /* ── Color Cost vs. Production & Deck Tokens in Forge ANALYSIS ── */
+  .os-col-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-top: 6px;
+  }
+  .os-col-row {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr);
+    gap: 8px;
+    align-items: center;
+  }
+  .os-col-pip {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: inline-grid;
+    place-items: center;
+    font: 700 10px/1 var(--os-mono);
+  }
+  .os-col-tracks {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .os-col-line {
+    display: grid;
+    grid-template-columns: 58px minmax(0, 1fr);
+    align-items: center;
+    gap: 6px;
+  }
+  .os-col-line small {
+    font: 700 9.5px/1 var(--os-mono);
+    color: var(--os-mute);
+  }
+  .os-col-track {
+    height: 5px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .os-col-track > i {
+    display: block;
+    height: 100%;
+    border-radius: 2px;
+  }
+  .os-token-list {
+    list-style: none;
+    margin: 6px 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .os-token-list li {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 7px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--os-line);
+    border-radius: 3px;
+    font: 700 10px/1.2 var(--os-mono);
+    color: var(--os-paper);
+  }
+  .os-token-list li small {
+    color: var(--os-volt);
+  }
+
+  /* ── Hypergeometric Custom Calculator in HandSheet ── */
+  .os-hcalc {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--os-line);
+    border-radius: 5px;
+    font: 700 10.5px/1 var(--os-mono);
+    letter-spacing: 0.06em;
+    color: var(--os-mute);
+  }
+  .os-hstep {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #101015;
+    border: 1px solid var(--os-line);
+    border-radius: 4px;
+    padding: 2px 4px;
+  }
+  .os-hstep button {
+    width: 22px;
+    height: 22px;
+    border: 0;
+    background: transparent;
+    color: var(--os-paper);
+    font: 700 13px/1 var(--os-mono);
+    cursor: pointer;
+  }
+  .os-hstep button:hover {
+    color: var(--os-volt);
+  }
+  .os-hstep b {
+    min-width: 18px;
+    text-align: center;
+    color: var(--os-volt);
+  }
+
+  /* ── Considering / Maybeboard Strip ── */
+  .os-maybeboard {
+    grid-column: 1 / -1 !important;
+    margin-top: 14px !important;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px dashed var(--os-line);
+    border-radius: 6px;
+    padding: 6px 10px;
+  }
+  .os-mb-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 6px 0 4px;
+  }
+  .os-mb-form {
+    display: flex;
+    gap: 6px;
+  }
+  .os-mb-form input {
+    flex: 1 1 auto;
+    min-width: 0;
+    background: #111116;
+    border: 1px solid var(--os-line);
+    border-radius: 4px;
+    color: var(--os-paper);
+    font: 500 12px/1 var(--os-mono);
+    padding: 7px 10px;
+    outline: none;
+  }
+  .os-mb-form input:focus {
+    border-color: var(--os-volt);
+  }
+  .os-mb-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 6px;
+  }
+  .os-mb-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 8px;
+    background: var(--os-chassis);
+    border: 1px solid var(--os-line);
+    border-radius: 4px;
+  }
+  .os-mb-name {
+    font: 600 12px/1.2 var(--os-ui);
+    color: var(--os-paper);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .os-mb-acts {
+    display: inline-flex;
+    gap: 4px;
+    flex: none;
+  }
+  .os-mb-acts .u-btn {
+    min-height: 26px !important;
+    padding: 0 7px !important;
+    font-size: 10px !important;
+  }
+
+  /* ── Keybinds Modal ── */
+  .os-keybinds {
+    max-width: 440px !important;
+  }
+  .os-kb-list {
+    list-style: none;
+    margin: 0;
+    padding: 12px 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .os-kb-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 7px 10px;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid var(--os-line);
+    border-radius: 4px;
+    font: 500 12px/1.3 var(--os-ui);
+    color: var(--os-paper);
+  }
+  .os-kb-list kbd {
+    background: #14141a;
+    border: 1px solid var(--os-volt);
+    color: var(--os-volt);
+    border-radius: 3px;
+    padding: 3px 7px;
+    font: 700 10.5px/1 var(--os-mono);
+    white-space: nowrap;
+  }
+
+  /* ── Unified Deck Settings Modal ── */
+  .os-dsettings {
+    max-width: 480px !important;
+  }
+  .os-ds-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px;
+  }
+  .os-ds-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .os-ds-field > span {
+    font: 700 10.5px/1 var(--os-mono);
+    letter-spacing: 0.1em;
+    color: var(--os-mute);
+  }
+  .os-ds-field input {
+    background: #121217;
+    border: 1px solid var(--os-line);
+    border-radius: 4px;
+    color: var(--os-paper);
+    font: 600 13px/1.2 var(--os-ui);
+    padding: 9px 10px;
+    outline: none;
+  }
+  .os-ds-field input:focus {
+    border-color: var(--os-volt);
+  }
+  .os-ds-toggles {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .os-ds-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 9px 10px;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid var(--os-line);
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  .os-ds-check input {
+    margin-top: 2px;
+    accent-color: var(--os-volt);
+  }
+  .os-ds-check span {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .os-ds-check b {
+    font: 700 11px/1.2 var(--os-mono);
+    color: var(--os-paper);
+  }
+  .os-ds-check small {
+    font: 400 11px/1.3 var(--os-ui);
+    color: var(--os-mute);
+  }
+  .os-ds-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 8px;
+    border-top: 1px solid var(--os-line);
+  }
+  .os-ds-del {
+    border-color: rgba(230, 0, 18, 0.55) !important;
+    color: #fca5a5 !important;
+  }
+
+  /* ── Interactive Mana Curve Bar Active State ── */
+  .fcurve > span.is-clickable,
+  .curve > button.is-clickable {
+    cursor: pointer;
+  }
+  .fcurve > span.is-mv-on > i,
+  .curve > button.is-mv-on > .bar {
+    background: var(--os-volt) !important;
+    box-shadow: 0 0 8px rgba(255, 248, 36, 0.55);
+  }
+  .fcurve > span.is-mv-on > small,
+  .curve > button.is-mv-on > .mv {
+    color: var(--os-volt) !important;
+    font-weight: 700 !important;
+  }
+
+  /* ── SwapNote ← / → Card Stepping ── */
+  .os-swap-step {
+    display: inline-flex;
+    gap: 4px;
+    margin-right: 6px;
+  }
+  .os-step-btn {
+    width: 26px;
+    height: 26px;
+    border: 1px solid var(--os-line);
+    border-radius: 4px;
+    background: #14141a;
+    color: var(--os-paper);
+    font: 700 12px/1 var(--os-mono);
+    cursor: pointer;
+  }
+  .os-step-btn:hover:not(:disabled) {
+    border-color: var(--os-volt);
+    color: var(--os-volt);
+  }
+  .os-step-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  /* ── Card Packages Modal ── */
+  .os-pkg-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .os-pkg-new {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .os-pkg-new input,
+  .os-pkg-new textarea {
+    background: #121217;
+    border: 1px solid var(--os-line);
+    border-radius: 4px;
+    color: var(--os-paper);
+    font: 500 12px/1.3 var(--os-mono);
+    padding: 7px 10px;
+    outline: none;
+  }
+
+  /* ── Floating Multi-Select Bulk Action Bar ── */
+  .os-bulkbar {
+    position: fixed;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    z-index: 1200;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 12px;
+    background: rgba(16, 16, 22, 0.96);
+    border: 1.5px solid var(--os-volt);
+    border-radius: 8px;
+    box-shadow: 3px 3px 0 var(--os-red), 0 12px 32px rgba(0, 0, 0, 0.85);
+  }
+  .os-bulk-cnt {
+    font: 700 11px/1 var(--os-mono);
+    color: var(--os-volt);
+    letter-spacing: 0.08em;
+    padding-right: 4px;
+  }
+  .os-bulkbar .u-btn {
+    min-height: 30px !important;
+    padding: 0 9px !important;
+    font-size: 10.5px !important;
+  }
+
+  /* ── Inline Archidekt-Style View / Group / Sort Control Strip (Commander & Saved Decks) ── */
+  .os-arch-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 6px 0 8px;
+  }
+  .os-arch-ctl {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 8px;
+    height: 30px;
+    background: #131318;
+    border: 1px solid var(--os-line);
+    border-radius: 4px;
+  }
+  .os-arch-ctl:focus-within {
+    border-color: var(--os-volt);
+  }
+  .os-arch-ctl > span {
+    font: 700 9.5px/1 var(--os-mono);
+    letter-spacing: 0.08em;
+    color: var(--os-mute);
+    white-space: nowrap;
+  }
+  .os-arch-ctl > select {
+    background: transparent;
+    border: 0;
+    color: var(--os-paper);
+    font: 700 10.5px/1 var(--os-mono);
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    outline: none;
+    padding-right: 4px;
+  }
+  .os-arch-ctl > select option {
+    background: #14141a;
+    color: #f4f1ea;
+  }
+
+  /* ── Forge side panels on tablet and desktop (Dec 4, Guillermo: "tablet and desktop are big enough to have ANALYSIS
+     and SUGGESTIONS on the side"). ──
+     Desktop keeps its three columns (the strip that covered the panels' tops is made to scroll away in PR 169).
+     Tablet (701–1099px) had no side at all: the deck took the full width and the two panels stacked above and below it.
+     Now the deck is on the left and one 300px side column on the right holds SUGGESTIONS, then ANALYSIS, scrolling with
+     the page. TO BUY stays hidden. */
+  @media (min-width: 701px) and (max-width: 1099px) {
+    html.forging main.dpage .deckgrid.forge-split,
+    html.forging .deckgrid.forge-split {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) 300px !important;
+      grid-template-areas: 'lists sug' 'lists an' 'lists rest' !important;
+      grid-template-rows: auto auto 1fr !important;
+      column-gap: 16px !important;
+      row-gap: 16px !important;
+      align-items: start !important;
+      flex-wrap: nowrap !important;
+    }
+    html.forging .deckgrid.forge-split > .lists {
+      grid-area: lists !important;
+      width: auto !important;
+      min-width: 0 !important;
+      flex: none !important;
+    }
+    html.forging .deckgrid.forge-split > .dside {
+      width: auto !important;
+      min-width: 0 !important;
+      max-width: none !important;
+      flex: none !important;
+      position: static !important;
+      max-height: none !important;
+    }
+    html.forging .deckgrid.forge-split > .forge-suggestions { grid-area: sug !important; }
+    html.forging .deckgrid.forge-split > .forge-analysis { grid-area: an !important; }
+    html.forging .deckgrid.forge-split > .forge-buy { grid-area: rest !important; }
+  }
+
+  /* ── Folded side panels (the "−" button), Dec 4 (Guillermo: "the two panels on the sides when collapsed are broken").
+     The fold kept the panel's inner boxes at their open widths and left the mini curve, chips and dots showing, so the
+     38px rail was cut off with bars and dots spilling out. Folded, a panel is now only its name and its "+" button:
+     desktop, a clean 38px rail docked at its side (the name reads bottom to top); tablet, a slim bar in the side column. */
+  @media (min-width: 701px) {
+    html.forging .deckgrid.forge-split > .dside.is-contracted :is(.fcurve, .fm-mini-body, .fmeters-mini, .fsugg-mini-body, .dpanel > h2, .dpanel > .dfold, .dpanel > .dbody, .decknotes, .dpanel-notes, .curve-wrap) {
+      display: none !important;
+    }
+    html.forging .deckgrid.forge-split > .dside.is-contracted :is(aside.dpanel, section.fmeters, section.fsugg) {
+      position: static !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      background: none !important;
+      box-shadow: none !important;
+      transform: none !important;
+      max-height: none !important;
+    }
+    html.forging .deckgrid.forge-split > .dside.is-contracted .fpanes-wrap {
+      width: auto !important;
+      min-width: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    html.forging .deckgrid.forge-split > .dside.is-contracted :is(.fmeters-header, .fsugg-header) > .fexp-btn,
+    html.forging .deckgrid.forge-split > .dside.is-contracted .fexp-btn.corner {
+      position: static !important;
+      width: 26px !important;
+      min-width: 26px !important;
+      height: 26px !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      display: inline-grid !important;
+      place-items: center !important;
+      flex: none !important;
+    }
+  }
+  @media (min-width: 1100px) {
+    html.forging .deckgrid.forge-split > .dside.is-contracted {
+      position: sticky !important;
+      top: 64px !important;
+      min-height: 180px !important;
+      padding: 10px 0 !important;
+      justify-content: flex-start !important;
+      background: var(--os-chassis) !important;
+      overflow: hidden !important;
+    }
+    html.forging .deckgrid.forge-split > .dside.is-contracted :is(.fmeters-header, .fsugg-header) {
+      display: flex !important;
+      flex-direction: column-reverse !important; /* the + on top, then the name */
+      align-items: center !important;
+      gap: 10px !important;
+      width: 100% !important;
+      padding: 0 !important;
+    }
+    html.forging .deckgrid.forge-split > .dside.is-contracted :is(.fmeters-header h3, .fsugg-header .fpanes, .fsugg-header .fpanes > button) {
+      writing-mode: vertical-rl !important;
+      transform: rotate(180deg) !important;
+      white-space: nowrap !important;
+      width: auto !important;
+      height: auto !important;
+      min-height: 0 !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      border: 0 !important;
+      background: none !important;
+      box-shadow: none !important;
+      font: 700 10.5px/1 var(--os-mono) !important;
+      letter-spacing: 0.14em !important;
+      color: var(--os-mute) !important;
+    }
+  }
+  @media (min-width: 701px) and (max-width: 1099px) {
+    html.forging .deckgrid.forge-split > .dside.is-contracted {
+      width: auto !important;
+      min-width: 0 !important;
+      max-width: none !important;
+      padding: 8px 12px !important;
+      display: block !important;
+    }
+    html.forging .deckgrid.forge-split > .dside.is-contracted :is(.fmeters-header, .fsugg-header) {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 10px !important;
+      width: 100% !important;
+      padding: 0 !important;
+    }
+    html.forging .deckgrid.forge-split > .dside.is-contracted :is(.fmeters-header h3, .fsugg-header .fpanes) {
+      writing-mode: horizontal-tb !important;
+      transform: none !important;
+      margin: 0 !important;
+    }
+  }
+
+  /* The deck strip scrolls with the page (Guillermo, Dec 4: "the tools and the next step … are sticking to the screen, do
+     not do that, leave them where they are"). It was pinned to the top on tablet and desktop since it was a one-line
+     status strip (ui-03-deck-page.css); now that it also holds TOOLS and the NEXT tips it covered the deck as you
+     scrolled. Phones already let it scroll. The Island (top bar) and the side panels are unchanged. */
+  html main.dpage > .dstrip {
+    position: relative !important;
+    top: auto !important;
+  }
+
+  /* ===== 1.4 from os-14-forge-bar.layer.css: the Forge bar like Discover's (Dec 4) ===== */
+  /* The Forge bar wears the Discover bar's clothes (Guillermo, Dec 4: "remove the Forge ransom letters, the icon should
+     be enough … make the bar like the one in Discover: same animation, fonts and design").
+     - The FORGE ransom word is gone from the bar (App.tsx); the fire card alone marks the Forge, the word stays for
+       screen readers.
+     - CARDS · STATS are written like Discover's tabs: the active one in ransom tiles of the same size with the red rule,
+       the others in the same 10.5px Space Mono grey; each tab's width comes from its letter count (--n) and glides when
+       the face changes, as Discover's do.
+     - UNDO and LEAVE (✕) read like Discover's quiet tabs; ☰ is drawn as the same small dark chip as Discover's sync
+       button; SAVE keeps its volt colour and red edge, drawn at that chip's height.
+     - Every control keeps a 44px tall tap box (nothing is drawn bigger: the chips are painted inside it).
+     Only the top and bottom docks; the side docks keep their own vertical layout (island-side-dock.css). Behaviour,
+     order and docking are unchanged. Imported last, in the legacy layer, so it outranks island-forge.css and os-09. */
+
+  html body .pillnav.pillnav.forging-island:not(.dock-left):not(.dock-right) .forgetop .fstamp {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    min-width: 40px !important;
+    justify-content: center !important;
+    gap: 0 !important;
+  }
+
+  /* the faces: Discover's tabs */
+  html body .pillnav.pillnav.forging-island:not(.dock-left):not(.dock-right) .fcube {
+    flex: 0 0 auto !important;
+    gap: 2px !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+  html body .pillnav.pillnav.forging-island:not(.dock-left):not(.dock-right) .fcube > button {
+    --tab-pad: 10px;
+    --tile: 11px;
+    --tile-gap: 1px;
+    flex: none !important;
+    width: calc(var(--n, 5) * 0.65em + 2 * var(--tab-pad)) !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font: 700 10.5px/1 var(--os-mono) !important;
+    letter-spacing: 0.05em !important;
+    color: var(--os-mute) !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 3px !important;
+    box-shadow: none !important;
+    transition: width 0.34s var(--mo-ease-spring), color 0.18s ease, background-color 0.18s ease !important;
+  }
+  html body .pillnav.pillnav.forging-island:not(.dock-left):not(.dock-right) .fcube > button:hover {
+    color: var(--os-paper) !important;
+    background: rgba(255, 255, 255, 0.06) !important;
+  }
+  html body .pillnav.pillnav.forging-island:not(.dock-left):not(.dock-right) .fcube > button[aria-selected='true'] {
+    width: calc(var(--n, 5) * (var(--tile) + var(--tile-gap)) - var(--tile-gap) + 2 * var(--tab-pad)) !important;
+    color: var(--os-paper) !important;
+    background: transparent !important;
+  }
+  html body .pillnav.pillnav.forging-island:not(.dock-left):not(.dock-right) .fcube .navransom {
+    --tile: 11px;
+    --tile-gap: 1px;
+  }
+  /* the dividers between the old segmented faces go: Discover's tabs have none */
+  html body .pillnav.pillnav.forging-island:not(.dock-left):not(.dock-right) .fcube > button + button {
+    border-left: 0 !important;
+  }
+
+  /* UNDO and LEAVE: quiet tabs */
+  html body .pillnav.pillnav.forging-island:not(.dock-left):not(.dock-right) .forgetop :is(.fundo, .fleave) {
+    min-width: 36px !important;
+    padding: 0 8px !important;
+    font: 700 10.5px/1 var(--os-mono) !important;
+    letter-spacing: 0.05em !important;
+    color: var(--os-mute) !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 3px !important;
+    box-shadow: none !important;
+    transition: color 0.18s ease, background-color 0.18s ease !important;
+  }
+  html body .pillnav.pillnav.forging-island:not(.dock-left):not(.dock-right) .forgetop :is(.fundo, .fleave):hover {
+    color: var(--os-paper) !important;
+    background: rgba(255, 255, 255, 0.06) !important;
+  }
+
+  /* ☰ and SAVE: chips painted inside their 44px tap boxes */
+  html body .pillnav.pillnav.forging-island:not(.dock-left):not(.dock-right) .forgetop :is(.forge-nav-btn, .u-btn.primary.forge) {
+    position: relative !important;
+    isolation: isolate !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+  html body .pillnav.pillnav.forging-island:not(.dock-left):not(.dock-right) .forgetop :is(.forge-nav-btn, .u-btn.primary.forge)::before {
+    content: '' !important;
+    position: absolute !important;
+    inset: 50% 0 auto !important;
+    height: 32px !important;
+    transform: translateY(-50%) !important;
+    z-index: -1 !important;
+    border-radius: 4px !important;
+    pointer-events: none !important;
+  }
+  html body .pillnav.pillnav.forging-island:not(.dock-left):not(.dock-right) .forgetop .forge-nav-btn {
+    width: 40px !important;
+    min-width: 40px !important;
+    padding: 0 !important;
+    font: 400 15px/1 var(--os-mono) !important;
+    color: var(--os-paper) !important;
+  }
+  html body .pillnav.pillnav.forging-island:not(.dock-left):not(.dock-right) .forgetop .forge-nav-btn::before {
+    background: var(--os-chassis-2) !important;
+    border: 1px solid var(--os-line) !important;
+  }
+  html body .pillnav.pillnav.forging-island:not(.dock-left):not(.dock-right) .forgetop .forge-nav-btn:hover::before {
+    border-color: var(--os-volt) !important;
+  }
+  html body .pillnav.pillnav.forging-island:not(.dock-left):not(.dock-right) .forgetop .u-btn.primary.forge {
+    padding: 0 12px !important;
+    margin-right: 3px !important; /* room for the red edge */
+    font: 700 10.5px/1 var(--os-mono) !important;
+    letter-spacing: 0.06em !important;
+    color: var(--os-ink) !important;
+  }
+  html body .pillnav.pillnav.forging-island:not(.dock-left):not(.dock-right) .forgetop .u-btn.primary.forge::before {
+    background: var(--os-volt) !important;
+    box-shadow: 2px 2px 0 var(--os-red) !important;
+  }
+  /* Phones: the bar is as wide as what it holds and sits centred, like Discover's, instead of spanning the screen */
+  @media (max-width: 700px) {
+    html body .pillnav.pillnav.forging-island:is(.dock-top, .dock-bottom):not(.collapsed) {
+      width: max-content !important;
+      max-width: calc(100vw - 16px) !important;
+    }
+    html body .pillnav.pillnav.forging-island:is(.dock-top, .dock-bottom) .forge-island-wrap {
+      gap: 2px !important;
+    }
+    html body .pillnav.pillnav.forging-island:is(.dock-top, .dock-bottom) .forge-island-wrap:has(.fundo, .u-btn.primary.forge) :is(.fundo, .fleave) {
+      min-width: 36px !important;
+      padding: 0 6px !important;
+    }
+  }
+
+  /* Narrow phones with UNDO and SAVE on the bar: the fire card steps aside so ☰ stays on screen (as before, Nov 28) */
+  @media (max-width: 380px) {
+    html body .pillnav.pillnav.forging-island:is(.dock-top, .dock-bottom) .forge-island-wrap:has(.fundo, .u-btn.primary.forge) .fstamp {
+      display: none !important;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html body .pillnav.pillnav.forging-island .fcube > button {
+      transition: none !important;
+    }
+  }
+
+  /* ===== 1.5 from forge.legacy.css: rules moved out of styles.css, ui.css and polish.css (cleanup Phase A) ===== */
+
+  .swapnote li button {
+    -webkit-touch-callout: none;
+    user-select: none;
+  }
+  .whys > span.cwarn {
+    background: var(--accent);
+    color: var(--white);
+  }
+  .whys > span.cgain {
+    background: #d9c7f2;
+  }
+  .swapnote .nh .was {
+    font-family: var(--se);
+    font-size: 13px;
+  }
+  .swapnote .viewer.dropover img {
+    outline: 4px dashed var(--accent);
+    outline-offset: 4px;
+  }
+  .swapnote .swapq.top {
+    min-width: 0;
+  }
+  @media (max-width: 700px) {
+    .swapnote .nh > span:first-child {
+      max-width: calc(100% - 56px);
+    }
+  }
+  .swapnote:focus { outline: none; }
+  .whycard {
+    margin: 6px 0;
+    font-family: var(--se);
+    font-size: 13px;
+  }
+  .whycard .wh {
+    margin: 0 0 4px;
+    font-weight: 700;
+  }
+  .whycard .wparts {
+    margin: 0 0 4px;
+    padding-left: 16px;
+  }
+  .whycard .wcombo,
+  .whycard .wnote {
+    margin: 2px 0;
+    font-size: 12px;
+  }
+  .whycard .wnote {
+    color: var(--r, #e5141f);
+  }
+  html.forging main {
+    padding-bottom: 48px;
+  }
+  .fmeters .fmatch {
+    font-size: 15px;
+    color: var(--hazard);
+  }
+  .fmeters ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 5px;
+  }
+  .fdelta {
+    font-family: var(--an);
+    font-size: 13px;
+    padding: 0 4px;
+    animation: fdelta 2.2s ease-out forwards;
+  }
+  .fdelta.up {
+    color: #0a0a0a;
+    background: #39ff88;
+  }
+  .fdelta.down {
+    color: #fff;
+    background: var(--accent);
+  }
+  .fcurve {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 4px;
+    height: 64px;
+    margin-top: 10px;
+  }
+  .fneeds {
+    margin: 10px 0 0;
+    padding: 4px 8px;
+    background: var(--hazard);
+    color: var(--ink);
+    font-family: var(--an);
+    font-size: 15px;
+    letter-spacing: 0.5px;
+  }
+  .dropover {
+    outline: 4px dashed var(--hazard) !important;
+    outline-offset: 2px;
+    position: relative;
+  }
+  @media (max-width: 700px) {
+    html.forging .fmeters ul {
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+    }
+    html.forging .fm b {
+      text-align: center;
+    }
+  }
+  @media (min-width: 1200px) {
+    html.forging .dside {
+      top: 64px;
+    }
+
+  }
+  @media (min-width: 701px) and (max-width: 1199px) {
+    html.forging .dside {
+      top: 62px;
+    }
+
+  }
+  @media (min-width: 701px) {
+    html.forging {
+      --navh: 0px; /* the Forge has its own top bar */
+    }
+    html:not(.forging) .dtools.tbar {
+      top: calc(var(--navh) + 6px);
+    }
+  }
+  .dstrip.forging {
+    position: relative;
+  }
+  @media (min-width: 701px) {
+    html:not(.forging) .dpage .lists > .tbar {
+      top: calc(var(--navh) + 56px + var(--s2));
+    }
+  }
+  .just-build-banner {
+    margin: 6px 0 10px;
+    width: 100%;
+  }
+  .dpanel .fmeters {
+    background: none;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+  }
+  .swapnote .nh {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 14px !important;
+    padding: 12px 18px !important;
+    background: #181820 !important;
+    border-bottom: 1px solid #262632 !important;
+    flex: none !important;
+  }
+
+  .swapnote .nh .swap-title {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    font: 800 13px/1 var(--u-display, sans-serif) !important;
+    letter-spacing: 0.04em !important;
+    color: #888899 !important;
+    white-space: nowrap !important;
+  }
+
+  .swapnote .nh .swap-for {
+    color: var(--u-yellow, #ffd400) !important;
+    font: 800 13px/1 var(--u-display, sans-serif) !important;
+    letter-spacing: 0.06em !important;
+  }
+
+  .swapnote .nh .was {
+    font: 400 12px/1 var(--u-mono, monospace) !important;
+    color: #88889a !important;
+    white-space: nowrap !important;
+    text-overflow: ellipsis !important;
+    overflow: hidden !important;
+  }
+
+  .swapnote .close:hover {
+    background: #e60012 !important;
+    color: #ffffff !important;
+    border-color: #e60012 !important;
+  }
+  .swapnote .swapbody {
+    display: flex !important;
+    gap: 20px !important;
+    padding: 18px 20px 20px !important;
+    overflow-y: auto !important;
+    max-height: calc(88dvh - 65px) !important;
+    flex: 1 1 auto !important;
+  }
+  .swapnote .viewer {
+    flex: 0 0 230px !important;
+    width: 230px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+  }
+
+  .swapnote .scrylink:hover {
+    background: #e60012 !important;
+    color: #ffffff !important;
+    border-color: #e60012 !important;
+  }
+
+  .swapnote .whycard .wh {
+    margin: 0 0 4px !important;
+    font: 700 12px/1.3 var(--u-mono, monospace) !important;
+    color: #ffffff !important;
+  }
+
+  .swapnote .whycard .wparts {
+    margin: 0 0 4px !important;
+    padding-left: 14px !important;
+    list-style: square !important;
+  }
+
+  .swapnote .whycard .wcombo {
+    margin: 3px 0 !important;
+    color: #d8b4fe !important;
+    font-size: 11px !important;
+  }
+
+  .swapnote .whycard .wnote {
+    margin: 3px 0 !important;
+    color: #ff6666 !important;
+    font-size: 11px !important;
+  }
+  .swapnote .picks {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  .swapnote .undo {
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 10px 14px !important;
+    border-radius: 6px !important;
+    background: linear-gradient(135deg, rgba(255, 212, 0, 0.14), rgba(255, 212, 0, 0.04)) !important;
+    border: 1.5px solid #ffd400 !important;
+    color: #ffd400 !important;
+    box-shadow: 0 4px 12px rgba(255, 212, 0, 0.08) !important;
+    cursor: pointer !important;
+    transition: all 0.15s ease !important;
+  }
+
+  .swapnote .undo:hover {
+    background: rgba(255, 212, 0, 0.22) !important;
+    border-color: #ffe033 !important;
+    box-shadow: 0 4px 18px rgba(255, 212, 0, 0.22) !important;
+    transform: translateY(-1px) !important;
+  }
+
+  .swapnote .undo span {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+  }
+
+  .swapnote .undo .undo-badge {
+    font: 800 10px/1 var(--u-display, sans-serif) !important;
+    letter-spacing: 0.08em !important;
+    padding: 3px 6px !important;
+    background: rgba(255, 212, 0, 0.2) !important;
+    border: 1px solid rgba(255, 212, 0, 0.5) !important;
+    border-radius: 3px !important;
+    color: #ffd400 !important;
+  }
+
+  .swapnote li button img {
+    width: 54px !important;
+    height: 75px !important;
+    border-radius: 4px !important;
+    border: 1px solid #363646 !important;
+    object-fit: cover !important;
+    flex: none !important;
+  }
+
+  .swapnote li b {
+    font: 800 13px/1.2 var(--u-display, sans-serif) !important;
+    color: #ffffff !important;
+    letter-spacing: 0.02em !important;
+    margin-bottom: 4px !important;
+    display: block !important;
+  }
+
+  .swapnote .whys > span.cwarn {
+    background: rgba(230, 0, 18, 0.18) !important;
+    color: #ff7777 !important;
+    border: 1px solid rgba(230, 0, 18, 0.45) !important;
+  }
+
+  .swapnote .whys > span.cgain {
+    background: rgba(180, 100, 255, 0.16) !important;
+    color: #d8b4fe !important;
+    border: 1px solid rgba(180, 100, 255, 0.35) !important;
+  }
+  .swapnote .picks .hint {
+    display: block !important;
+    margin: 8px 0 6px !important;
+    font: 400 11px/1.4 var(--u-mono, monospace) !important;
+    color: #77778a !important;
+  }
+
+  .swapnote .pin-btns {
+    display: flex !important;
+    gap: 10px !important;
+    width: 100% !important;
+  }
+
+  .swapnote .pin-btn {
+    flex: 1 1 50% !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    text-transform: uppercase !important;
+    background: #191920 !important;
+    color: #cccccc !important;
+    border: 1.5px solid #333342 !important;
+    cursor: pointer !important;
+    transition: all 0.15s cubic-bezier(0.2, 0, 0, 1) !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4) !important;
+  }
+
+  .swapnote .pin-btn .pin-tag-mark {
+    font-size: 13px !important;
+    font-weight: 900 !important;
+  }
+
+  .swapnote .pin-btn:hover:not(:disabled) {
+    transform: translateY(-1px) !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6) !important;
+    color: #ffffff !important;
+  }
+
+  .swapnote .pin-btn.pin-in:hover:not(:disabled) {
+    border-color: var(--u-green, #00f5a0) !important;
+    color: #00f5a0 !important;
+  }
+
+  .swapnote .pin-btn.pin-out:hover:not(:disabled) {
+    border-color: var(--u-red, #e60012) !important;
+    color: #ff6666 !important;
+  }
+
+  .swapnote .pin-btn:active:not(:disabled) {
+    transform: translateY(1px) !important;
+  }
+
+  .swapnote .pin-btn:disabled {
+    opacity: 0.35 !important;
+    cursor: not-allowed !important;
+  }
+
+  .swapnote .pin-btn.pin-in.is-active {
+    background: var(--u-green, #00f5a0) !important;
+    color: #000000 !important;
+    border-color: #00f5a0 !important;
+    box-shadow: 0 0 14px rgba(0, 245, 160, 0.4) !important;
+    transform: none !important;
+  }
+
+  .swapnote .pin-btn.pin-out.is-active {
+    background: var(--u-red, #e60012) !important;
+    color: #ffffff !important;
+    border-color: #e60012 !important;
+    box-shadow: 0 0 14px rgba(230, 0, 18, 0.4) !important;
+    transform: none !important;
+  }
+  @media (max-width: 700px) {
+    .swapnote .nh {
+      flex-wrap: wrap !important;
+      gap: 8px !important;
+      padding: 10px 14px !important;
+    }
+    .swapnote .nh .swap-title-wrap {
+      max-width: calc(100% - 46px) !important;
+    }
+    .swapnote .swapbody {
+      flex-direction: column !important;
+      gap: 14px !important;
+      padding: 12px 14px 16px !important;
+    }
+    .swapnote .viewer {
+      flex: none !important;
+      width: 100% !important;
+      flex-direction: row !important;
+      flex-wrap: wrap !important;
+      align-items: center !important;
+      gap: 12px !important;
+    }
+  }
+  .fmeters-header,
+  .fsugg-header {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    margin-bottom: 8px !important;
+  }
+  .fmeters-header h3,
+  .fsugg-header h3 {
+    margin: 0 !important;
+  }
+  .fsugg-header .fpanes-wrap {
+    flex: 1 !important;
+    min-width: 0 !important;
+  }
+  .fsugg-header .fpanes-wrap .fpanes {
+    margin-bottom: 0 !important;
+  }
+
+  .fexp-btn {
+    background: #18181b !important;
+    color: #f4efe4 !important;
+    border: 1px solid rgba(255, 255, 255, 0.22) !important;
+    font-family: var(--an, sans-serif) !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.08em !important;
+    padding: 3px 8px !important;
+    border-radius: 2px !important;
+    cursor: pointer !important;
+    transition: all 0.15s ease !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    white-space: nowrap !important;
+    box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.7) !important;
+  }
+  .fexp-btn:hover {
+    background: var(--u-red, #e60012) !important;
+    border-color: var(--u-red, #e60012) !important;
+    color: #ffffff !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 2px 3px 0 rgba(0, 0, 0, 0.9) !important;
+  }
+  .fmeters.contracted {
+    padding: 10px 8px !important;
+    box-shadow: 3px 3px 0 var(--accent, #e60012) !important;
+  }
+  .fmeters.contracted .fmeters-header .fexp-btn {
+    width: 100% !important;
+    justify-content: center !important;
+    padding: 3px 4px !important;
+  }
+  .fmeters.contracted .fcurve.mini-curve {
+    height: 44px !important;
+    gap: 2px !important;
+    margin-top: 6px !important;
+    padding: 4px 2px !important;
+    background: rgba(0, 0, 0, 0.3) !important;
+    border-radius: 2px !important;
+    border: 1px dashed rgba(255, 255, 255, 0.15) !important;
+  }
+  .fmeters.contracted .fcurve.mini-curve small {
+    display: none !important;
+  }
+  .fm-mini-body {
+    margin-top: 8px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+  }
+  .fm-mini-row {
+    display: flex !important;
+    justify-content: space-between !important;
+    gap: 4px !important;
+  }
+  .fm-mini-chip {
+    font-family: var(--se, monospace) !important;
+    font-size: 11px !important;
+    color: #cccccc !important;
+    background: #111114 !important;
+    padding: 2px 5px !important;
+    border-radius: 2px !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    white-space: nowrap !important;
+  }
+  .fm-mini-chip b {
+    color: #ffffff !important;
+    font-family: var(--an, sans-serif) !important;
+  }
+  .fm-mini-dots {
+    display: flex !important;
+    justify-content: space-around !important;
+    gap: 3px !important;
+    padding: 4px !important;
+    background: #0d0d0f !important;
+    border-radius: 2px !important;
+  }
+  .fm-dot {
+    width: 10px !important;
+    height: 10px !important;
+    border-radius: 50% !important;
+    background: #555555 !important;
+    display: inline-block !important;
+  }
+  .fm-dot.ok {
+    background: #39ff88 !important;
+    box-shadow: 0 0 6px rgba(57, 255, 136, 0.5) !important;
+  }
+  .fm-dot.low {
+    background: var(--hazard, #ffcc00) !important;
+    box-shadow: 0 0 6px rgba(255, 204, 0, 0.5) !important;
+  }
+  .fm-dot.high {
+    background: #ff8a3d !important;
+    box-shadow: 0 0 6px rgba(255, 138, 61, 0.5) !important;
+  }
+  .fm-velocity-bar {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    padding: 5px 8px !important;
+    margin: 6px 0 10px !important;
+    background: #111114 !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-radius: 2px !important;
+    font-family: var(--se, monospace) !important;
+    font-size: 11px !important;
+    color: var(--u-muted, #999999) !important;
+  }
+  .fm-velocity-bar b {
+    color: #39ff88 !important;
+    font-family: var(--an, sans-serif) !important;
+    font-size: 13px !important;
+  }
+
+  .fm-sec-title {
+    font-family: var(--an, sans-serif) !important;
+    font-size: 11px !important;
+    letter-spacing: 0.08em !important;
+    color: var(--u-muted, #888888) !important;
+    margin: 10px 0 4px !important;
+    text-transform: uppercase !important;
+  }
+  .fm-pips-sec {
+    margin-top: 10px !important;
+    padding-top: 8px !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+  }
+  .fm-pips-track {
+    display: flex !important;
+    height: 8px !important;
+    border-radius: 2px !important;
+    overflow: hidden !important;
+    background: #222226 !important;
+    border: 1px solid rgba(255, 255, 255, 0.15) !important;
+    margin-bottom: 6px !important;
+  }
+  .fm-pip-bar {
+    display: block !important;
+    height: 100% !important;
+  }
+  .fm-pip-bar.col-W, .fm-pip-chip.col-W { background: #fef08a !important; color: #1c1917 !important; }
+  .fm-pip-bar.col-U, .fm-pip-chip.col-U { background: #38bdf8 !important; color: #082f49 !important; }
+  .fm-pip-bar.col-B, .fm-pip-chip.col-B { background: #71717a !important; color: #ffffff !important; }
+  .fm-pip-bar.col-R, .fm-pip-chip.col-R { background: #ef4444 !important; color: #ffffff !important; }
+  .fm-pip-bar.col-G, .fm-pip-chip.col-G { background: #22c55e !important; color: #052e16 !important; }
+
+  .fm-pips-legend {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 4px !important;
+  }
+  .fm-pip-chip {
+    font-family: var(--se, monospace) !important;
+    font-size: 11px !important;
+    padding: 1px 6px !important;
+    border-radius: 2px !important;
+    font-weight: 700 !important;
+  }
+  .fm-pip-advice {
+    margin: 6px 0 0 !important;
+    font-family: var(--se, monospace) !important;
+    font-size: 11px !important;
+    line-height: 1.35 !important;
+    color: var(--u-muted, #aaaaaa) !important;
+  }
+  .fm-pip-advice b {
+    color: #ffffff !important;
+  }
+
+  .fm-types-sec {
+    margin-top: 10px !important;
+    padding-top: 8px !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+  }
+  .fm-type-chips {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 4px !important;
+  }
+  .fm-type-chip {
+    background: #141416 !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    padding: 2px 6px !important;
+    border-radius: 2px !important;
+    font-family: var(--se, monospace) !important;
+    font-size: 11px !important;
+    color: #cccccc !important;
+  }
+  .fm-type-chip b {
+    color: #ffffff !important;
+    font-family: var(--an, sans-serif) !important;
+  }
+  .fsugg.contracted {
+    padding: 10px 8px !important;
+  }
+  .fsugg.contracted .fsugg-header .fexp-btn {
+    width: 100% !important;
+    justify-content: center !important;
+    padding: 3px 4px !important;
+  }
+
+  .fsugg-mini-body {
+    margin-top: 8px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+  }
+  .fsugg-mini-label {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    font-family: var(--an, sans-serif) !important;
+    font-size: 11px !important;
+    letter-spacing: 0.08em !important;
+    color: var(--u-muted, #888888) !important;
+    border-bottom: 1px dashed rgba(255, 255, 255, 0.15) !important;
+    padding-bottom: 4px !important;
+  }
+  .fsugg-mini-cards {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+  }
+  .fsugg-mini-card {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 4px !important;
+    background: #101013 !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    border-radius: 2px !important;
+    cursor: pointer !important;
+    transition: all 0.15s ease !important;
+  }
+  .fsugg-mini-card:hover {
+    background: #1c1c22 !important;
+    border-color: var(--accent, #e60012) !important;
+    transform: translateX(2px) !important;
+  }
+  .fsugg-mini-card.owned {
+    border-left: 3px solid #39ff88 !important;
+  }
+  .fsugg-mini-card.placing {
+    border-color: var(--hazard, #ffcc00) !important;
+    background: rgba(255, 204, 0, 0.1) !important;
+  }
+  .mini-card-name {
+    font-family: var(--se, monospace) !important;
+    font-size: 11px !important;
+    color: #ffffff !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  .forge-analysis.is-contracted .dpanel .dfold,
+  .forge-analysis.is-contracted .dpanel .dbody {
+    display: none !important;
+  }
+  @media (min-width: 701px) and (max-width: 1099px) {
+    html.forging .deckgrid.forge-split > .lists {
+      flex: 1 1 100% !important;
+      width: 100% !important;
+      min-width: 100% !important;
+    }
+    html.forging .deckgrid.forge-split > .dside {
+      flex: 1 1 calc(50% - 10px) !important;
+      max-width: 100% !important;
+      position: static !important;
+    }
+  }
+  @media (max-width: 700px) {
+    html.forging .fcube > button small {
+      margin-left: 4px;
+      padding: 1px 4px;
+      background: #fff824;
+      color: #0a0a0a;
+      font: 700 11px var(--u-mono, monospace);
+      vertical-align: 2px;
+    }
+    html.forging .fcube .fcube-dots i.on {
+      background: #fff824;
+    }
+    html.forging .deckgrid.forge-split > .lists,
+    html.forging .deckgrid.forge-split > .forge-analysis,
+    html.forging .deckgrid.forge-split > .forge-buy {
+      display: block !important;
+      flex: 0 0 100% !important;
+      width: 100% !important;
+      min-width: 100% !important;
+      max-width: 100% !important;
+      max-height: none !important;
+      margin: 0 !important;
+      padding: 0 var(--gutter, 16px) var(--s4) !important;
+      box-sizing: border-box;
+      position: relative !important;
+      top: auto !important;
+      overflow: visible !important;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+    }
+    html.forging .deckgrid.forge-split > .lists { order: 1 !important; }
+    html.forging .deckgrid.forge-split > .forge-analysis { order: 2 !important; }
+    html.forging .deckgrid.forge-split > .forge-buy { order: 3 !important; }
+    html.forging .deckgrid.forge-split > .forge-suggestions {
+      order: 4 !important;
+      flex: 0 0 0 !important;
+      width: 0 !important;
+      min-width: 0 !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      overflow: visible !important;
+    }
+    html.forging .forge-analysis .fexp-btn,
+    html.forging .fsugg .fexp-btn {
+      display: none !important;
+    }
+
+    html.forging .deckgrid.forge-split .fmeters {
+      position: static !important;
+    }
+    html.forging .fsugg.up {
+      max-height: 82vh !important;
+    }
+    html.forging .fsugg:not(.up) .just-build-banner {
+      display: none !important;
+    }
+    html.forging main {
+      padding-bottom: 108px !important;
+    }
+  }
+  .fbuylist h3 {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s2);
+    margin: 0 0 var(--s3);
+    font: 400 22px/1 var(--u-display, 'Anton', sans-serif);
+    letter-spacing: 0.04em;
+    color: #fff;
+  }
+  .fbuylist h3 small {
+    font: 400 12px var(--u-mono, monospace);
+    color: #b5b5b5;
+    letter-spacing: 0;
+  }
+  .fbuylist ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid #262626;
+  }
+  .fbuylist li a {
+    flex: none;
+    text-decoration: none;
+  }
+  .fbuylist .fbuy-find {
+    color: #fff824;
+    font: 400 13px var(--u-display, 'Anton', sans-serif);
+    letter-spacing: 0.06em;
+  }
+  .fbuylist .fbuy-none {
+    margin: 0;
+    padding: var(--s3);
+    border: 2px solid #2bd65a;
+    color: #2bd65a;
+    font: 400 14px var(--se, 'Special Elite', monospace);
+  }
+  @media (max-width: 700px) {
+    html.forging .dstrip {
+      position: relative !important;
+      top: auto !important;
+      z-index: 20 !important;
+    }
+  }
+  html.forging .vhero {
+    z-index: 39 !important;
+  }
+  @media (max-width: 700px) {
+    .forgetop {
+      gap: 6px !important;
+    }
+    .forgetop .ftitle small,
+    .forgetop .fundo small {
+      display: none !important;
+    }
+  }
+  .swapnote .pin-btn {
+    height: 44px !important;
+    min-height: 44px !important;
+    border-width: 2px !important;
+    border-radius: 0 !important;
+    font: 400 15px/1 var(--u-display, 'Anton', sans-serif) !important;
+    letter-spacing: 0.08em !important;
+  }
+  .swapnote .pin-btn.pin-in {
+    background: #0d1f13 !important;
+    color: #2bd65a !important;
+    border-color: #2bd65a !important;
+    box-shadow: 3px 3px 0 #2bd65a !important;
+    transform: rotate(-1deg) !important;
+  }
+  .swapnote .pin-btn.pin-out {
+    background: #220407 !important;
+    color: #ff4d5a !important;
+    border-color: #e60012 !important;
+    box-shadow: 3px 3px 0 #e60012 !important;
+    transform: rotate(1deg) !important;
+  }
+  .swapnote .pin-btn.pin-in:hover:not(:disabled),
+  .swapnote .pin-btn.pin-in.is-active {
+    background: #2bd65a !important;
+    color: #0a0a0a !important;
+    border-color: #2bd65a !important;
+    box-shadow: 3px 3px 0 #f4efe4 !important;
+  }
+  .swapnote .pin-btn.pin-out:hover:not(:disabled),
+  .swapnote .pin-btn.pin-out.is-active {
+    background: #e60012 !important;
+    color: #fff !important;
+    border-color: #e60012 !important;
+    box-shadow: 3px 3px 0 #f4efe4 !important;
+  }
+  .swapnote .pin-btn:active:not(:disabled) {
+    box-shadow: 1px 1px 0 currentColor !important;
+  }
+  @media (max-width: 699px) {
+    .fsugg .fgrab { min-height: 44px !important; }
+  }
+  html:has(.swapnote) .pillnav { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
+  @media (max-width: 699px) { html:has(.swapnote) .pillnav.dock-bottom { translate: 0 140% !important; opacity: 1 !important; } }
+  @media (max-width: 700px) {
+    html.forging:has(.fsugg.up) .pillnav.dock-bottom {
+      translate: 0 140% !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+  }
+  .forgetop { transition: top 0.25s ease; }
+  @media (max-width: 1099px) {
+    html:has(.pillnav.dock-top:not(.away):not(.collapsed)) .forgetop { top: 46px !important; }
+  }
+  @media (max-width: 700px) {
+    html.forging:has(.pillnav.dock-top:not(.away):not(.collapsed)) .fcube { top: calc(var(--forgetop-h, 56px) + 46px); }
+    html.forging .fsugg.up { z-index: 70 !important; }
+    html.forging:has(.pillnav.dock-bottom:not(.away):not(.collapsed)) .fsugg:not(.up) { bottom: calc(46px + env(safe-area-inset-bottom, 0px)) !important; }
+    html.forging:has(.pillnav.dock-bottom.forging-island:not(.away):not(.collapsed)) .fsugg:not(.up) { bottom: calc(118px + env(safe-area-inset-bottom, 0px)) !important; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .forgetop, html.forging .fsugg { transition: none !important; }
+  }
+  .fsugg .fqnote { margin: 0 0 var(--s2, 8px); }
+  .fsugg .fwhynot { margin: var(--s2, 8px) 0; padding-left: 18px; color: var(--u-muted, #b8b8c0); }
+  .fsugg .fwhynot li + li { margin-top: 4px; }
+  @media (max-width: 1099px) {
+    html:has(.pillnav.dock-top:not(.away):not(.collapsed)) .forgetop.stuck::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 46px; background: var(--u-ink); }
+  }
+  .swapnote li button .obody { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 auto; }
+  .swapnote li button .ohead { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+  .swapnote li button .ohead b { margin: 0 !important; font: 400 16px/1.15 var(--u-display, sans-serif) !important; letter-spacing: 0.02em !important; overflow-wrap: anywhere; }
+  .swapnote li button .oown { flex: none; font: 400 11px/1 var(--u-mono, monospace); color: #39ff88; }
+  .swapnote li button .ostats { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .swapnote li button .ostats i { font: 700 12px/1 var(--u-mono, monospace); font-style: normal; color: #cfcfe0; }
+  .swapnote li button .ostats .olift { padding: 3px 6px; border: 1px solid #4a4a5a; color: #cfcfe0; }
+  .swapnote li button .ostats .olift.hi { background: #ffcc00; border-color: #ffcc00; color: #141414; transform: rotate(-1.5deg); }
+  .swapnote li button .ostats .oincl { color: #9a9aac; font-weight: 400; }
+  .swapnote li button .owhy { font: 400 11px/1.35 var(--u-mono, monospace); color: #9a9aac; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .swapnote li button .whys { margin-top: 0 !important; }
+  @media (max-width: 700px) {
+    html.forging .forgetop {
+      margin-bottom: 0 !important;
+    }
+    html.forging .fcube {
+      margin-top: 0 !important;
+    }
+  }
+  .forgetop {
+    padding-top: 2px;
+    padding-bottom: 2px;
+  }
+  @media (max-width: 700px) {
+    .forgetop {
+      min-height: 46px !important;
+      margin-bottom: 0 !important;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+    }
+    html.forging .fsugg:not(.up) {
+      max-height: 58px !important;
+    }
+    html.forging .fsugg:not(.up) .fgrab::after {
+      content: '▲';
+      font: 400 8px var(--u-mono, monospace);
+      color: var(--u-muted, #b8b8c0);
+    }
+    html.forging .fsugg.up .fgrab::after {
+      content: '▼';
+      font: 400 8px var(--u-mono, monospace);
+      color: var(--u-muted, #b8b8c0);
+    }
+    html.forging .fsugg > .fsugg-header {
+      min-height: 44px;
+      margin-top: 0;
+      padding-top: 14px !important;
+    }
+    html.forging .fsugg .fpanes {
+      margin-bottom: 0;
+    }
+  }
+  .fmeters.expanded .fmeters-header,
+  .fsugg.expanded .fsugg-header {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    align-items: start !important;
+    column-gap: 10px !important;
+    row-gap: 2px !important;
+  }
+  .fmeters.expanded .fmeters-header h3,
+  .fsugg.expanded .fsugg-header h3 {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 2px !important;
+    min-width: 0 !important;
+  }
+  .fmeters.expanded .fmeters-header h3 .fmatch,
+  .fsugg.expanded .fsugg-header h3 small {
+    margin: 0 !important;
+    font: 400 11px var(--u-mono, monospace) !important;
+    letter-spacing: 0.04em !important;
+    color: var(--u-muted, #9a9aa6) !important;
+  }
+  .fmeters.expanded .fmeters-header .fexp-btn,
+  .fsugg.expanded .fsugg-header .fexp-btn {
+    align-self: start !important;
+    white-space: nowrap !important;
+    min-height: 28px !important;
+  }
+  .fmeters.contracted .fmeters-header h3,
+  .fsugg.contracted .fsugg-header h3 {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 2px !important;
+    font-size: 15px !important;
+    line-height: 1.1 !important;
+  }
+  .fmeters.contracted .fmeters-header h3 .fmatch,
+  .fsugg.contracted .fsugg-header h3 small {
+    font: 400 11px var(--u-mono, monospace) !important;
+    letter-spacing: 0.04em !important;
+    color: var(--u-muted, #9a9aa6) !important;
+    white-space: nowrap !important;
+  }
+  .fmeters.contracted .fexp-btn,
+  .fsugg.contracted .fexp-btn {
+    min-height: 32px !important;
+    font-size: 11px !important;
+    letter-spacing: 0.06em !important;
+  }
+  .fmeters.contracted .fm-mini-chip,
+  .fsugg.contracted .fsugg-mini-label {
+    font-size: 12px !important;
+  }
+  .fsugg.contracted .mini-card-name {
+    font-size: 11.5px !important;
+    line-height: 1.25 !important;
+    white-space: normal !important;
+    overflow: hidden !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+  }
+  .fm-combo-sec {
+    margin-top: 10px;
+  }
+  .fm-sec-title.sub {
+    margin-top: 8px;
+    opacity: 0.85;
+  }
+  .fm-combos {
+    list-style: none;
+    margin: 4px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .fm-combos li.early {
+    border-left-color: var(--hazard, #ffcc00);
+  }
+  .fm-combos li small {
+    font: 400 10.5px var(--u-mono, monospace);
+    color: var(--u-muted, #9a9aa6);
+    white-space: nowrap;
+  }
+  .fm-combos.near li b {
+    font-weight: 700;
+    color: var(--good, #39ff88);
+  }
+  .fm-combo-none,
+  .fm-combo-more {
+    margin: 4px 0 0;
+    font: 400 11.5px var(--u-mono, monospace);
+    color: var(--u-muted, #9a9aa6);
+    list-style: none;
+  }
+  .fsugg.contracted .fpanes {
+    flex-direction: column !important;
+    gap: 2px !important;
+  }
+  .fsugg.contracted .fpanes button {
+    width: 100% !important;
+    justify-content: space-between !important;
+    min-height: 30px !important;
+    font-size: 11.5px !important;
+  }
+  .fmeters .fmeters-header,
+  .fsugg .fsugg-header {
+    position: relative;
+  }
+  .fexp-btn.corner {
+    position: absolute !important;
+    top: -8px !important;
+    right: -8px !important;
+    z-index: 4 !important;
+    width: 44px !important;
+    min-width: 44px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: #fff !important;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .fexp-btn.corner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--accent, #e60012);
+    clip-path: polygon(100% 0, 100% 100%, 0 0);
+    transition: filter 0.15s ease;
+  }
+  .fexp-btn.corner:hover::before,
+  .fexp-btn.corner:focus-visible::before {
+    filter: brightness(1.25);
+  }
+  .fexp-btn.corner > .fexp-sign {
+    position: absolute;
+    top: 5px;
+    right: 6px;
+    font: 700 17px/1 var(--u-display, 'Anton', sans-serif);
+    color: #fff;
+    pointer-events: none;
+  }
+  @media (min-width: 701px) {
+    .fmeters .fmeters-header > h3,
+    .fsugg .fsugg-header > .fpanes-wrap,
+    .fsugg .fsugg-header > h3 {
+      padding-right: 34px !important;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fexp-btn.corner::before { transition: none; }
+  }
+  @media (min-width: 1100px) {
+    html.forging .deckgrid.forge-split.an-contracted {
+      grid-template-columns: 218px minmax(0, 1fr) 350px !important;
+    }
+    html.forging .deckgrid.forge-split.sug-contracted {
+      grid-template-columns: 320px minmax(0, 1fr) 218px !important;
+    }
+    html.forging .deckgrid.forge-split.an-contracted.sug-contracted {
+      grid-template-columns: 218px minmax(0, 1fr) 218px !important;
+    }
+  }
+}
+
+
+/* ===== 2. from Forge.css ===== */
+@layer features {
+/* ---------- 9. The Forge: one flat bar on top (FORGE · deck · undo · save · leave) and a flat suggestions panel ---------- */
+.forgetop {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  margin: 0 calc(-1 * var(--gutter, 16px)) var(--s4);
+  padding: var(--s2) var(--gutter, 16px);
+  min-height: 56px;
+  background: var(--u-ink);
+  border-bottom: 2px solid var(--u-red);
+}
+.forgetop .fstamp {
+  font: 400 20px/1 var(--u-display);
+  letter-spacing: 2px;
+  color: var(--u-red);
+}
+.forgetop .ftitle {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: var(--s3);
+  border-left: 1px solid var(--u-line2);
+}
+.forgetop .ftitle b {
+  font: 400 17px/1.1 var(--u-display);
+  letter-spacing: 0.02em;
+  color: var(--u-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.forgetop .ftitle small,
+.forgetop .fres {
+  font: 400 11px/1.2 var(--u-mono);
+  color: var(--u-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.forgetop .fres {
+  margin-left: var(--s2);
+}
+.forgetop .fundo {
+  max-width: 34ch;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.forgetop .fundo small {
+  font: 400 11px var(--u-mono);
+  color: var(--u-muted);
+  margin-left: var(--s1);
+}
+@media (max-width: 600px) {
+  .forgetop {
+    gap: var(--s2);
+  }
+  .forgetop .fundo small,
+  .forgetop .ftitle small {
+    display: none;
+  }
+  .forgetop .fstamp {
+    font-size: 16px;
+  }
+  .forgetop .u-btn {
+    padding: 0 var(--s3);
+  }
+}
+
+/* Suggestions: dark carbon panel, hairlines, the same chips and tabs as the rest of the app */
+.fsugg {
+  background: var(--u-carbon);
+  color: var(--u-text);
+  border: 1px solid var(--u-line);
+  padding: var(--s4);
+}
+.fsugg h3 {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0 0 var(--s3);
+  font: 400 20px/1 var(--u-display);
+  letter-spacing: 1px;
+}
+.fsugg h3 small,
+.fpanes button small {
+  font: 400 12px var(--u-mono);
+  letter-spacing: 0;
+  color: var(--u-muted);
+}
+.fsugg .fgrab {
+  display: none;
+}
+.fpanes {
+  display: flex;
+  margin: 0 0 var(--s3);
+  border-bottom: 1px solid var(--u-line2);
+}
+.fpanes button {
+  flex: 1 1 0;
+  min-height: var(--tap);
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  font: 400 17px/1 var(--u-display);
+  letter-spacing: 1px;
+  color: var(--u-muted);
+  cursor: pointer;
+}
+.fpanes [aria-selected='true'] {
+  color: var(--u-text);
+  border-bottom-color: var(--u-red);
+}
+.fbuy > .receipt {
+  margin: 0;
+  box-shadow: none;
+  max-width: none;
+}
+/* sort and own/missing: one segmented row each, the active one red */
+.fsugg .fq {
+  display: flex;
+  margin-bottom: var(--s3);
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.fsugg .fq input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--tap);
+  padding: 0 var(--s3);
+  background: var(--u-ink);
+  color: var(--u-text);
+  border: 1px solid var(--u-line2);
+  font: 400 15px var(--u-mono);
+}
+.fchips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin-bottom: var(--s3);
+}
+.fchips button {
+  min-height: 32px;
+  padding: 0 var(--s3);
+  background: none;
+  border: 1px solid var(--u-line2);
+  color: var(--u-text);
+  font: 400 12px/1 var(--u-mono);
+  cursor: pointer;
+}
+.fchips button.need {
+  border-color: var(--u-yellow);
+  color: var(--u-yellow);
+}
+.fchips button.theme {
+  border-style: dashed;
+  color: var(--u-muted);
+}
+.fchips button[aria-pressed='true'] {
+  background: var(--u-red);
+  border-color: var(--u-red);
+  color: #fff;
+}
+.fcf {
+  margin-bottom: var(--s3);
+}
+.fcf > summary {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  font: 400 13px/1 var(--u-display);
+  letter-spacing: 0.04em;
+  color: var(--u-muted);
+  cursor: pointer;
+}
+.fcf form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s2);
+  margin-top: var(--s2);
+}
+.fcf form .sbox {
+  grid-column: 1 / -1;
+  padding: 0;
+  box-shadow: none;
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--u-line2);
+  background: var(--u-ink);
+}
+.fcf form .sbox .tab {
+  padding: 0 var(--s2);
+  font: 400 12px var(--u-display);
+  color: var(--u-muted);
+}
+.fcf form .sbox input {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  background: none;
+  border: 0;
+  color: var(--u-text);
+  font: 400 14px var(--u-mono);
+}
+.fsugg .fcfnote,
+.fsugg .fsrc,
+.fsugg > .small {
+  margin: 0 0 var(--s3);
+  font: 400 11px/1.4 var(--u-mono);
+  color: var(--u-muted);
+}
+.fsugg .fsrc {
+  margin: var(--s3) 0 0;
+}
+.fplace {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+  margin: 0 0 var(--s3);
+  padding: var(--s2) var(--s3);
+  border: 1px solid var(--u-red);
+  font: 400 13px/1.4 var(--u-body);
+}
+.fplace button {
+  background: none;
+  border: 0;
+  color: var(--u-muted);
+  text-decoration: underline;
+  font: inherit;
+  cursor: pointer;
+}
+/* the rows: image · name and reasons · price | + ADD */
+.frows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.frows > li {
+  display: flex;
+  align-items: stretch;
+  border-top: 1px solid var(--u-line);
+}
+.frows > li:first-child {
+  border-top: 0;
+}
+.frows > li.sel {
+  outline: 2px solid var(--u-red);
+  outline-offset: -2px;
+}
+.frows > li.blocked {
+  opacity: 0.55;
+}
+.frow {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s2) 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  text-align: left;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.frow img,
+.frow .noimg {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 3px;
+  background: #1a1a1a;
+}
+.frow .fbody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+}
+.frow .fbody > b {
+  font: 400 15px/1.15 var(--u-display);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.frow .whys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+}
+.frow .whys > span {
+  padding: 1px var(--s1);
+  border: 1px solid var(--u-line2);
+  background: none;
+  color: var(--u-muted);
+  font: 400 11px/1.3 var(--u-mono);
+  transform: none;
+}
+.frow .whys .cgain {
+  border-color: var(--u-yellow);
+  color: var(--u-yellow);
+}
+.frow .whys .cown {
+  border-color: var(--u-green);
+  color: var(--u-green);
+}
+.frow .whys .cfit {
+  border-style: dashed;
+  color: var(--u-text);
+}
+.frow .whys .cwarn {
+  border-color: var(--u-red);
+  color: var(--u-text);
+}
+.frow .fprice {
+  flex: 0 0 auto;
+  font: 400 12px var(--u-mono);
+  color: var(--u-yellow);
+}
+.frows > li.own .fprice {
+  color: var(--u-green);
+}
+.fadd {
+  flex: 0 0 auto;
+  min-width: 64px;
+  margin-left: var(--s2);
+  background: none;
+  border: 0;
+  border-left: 1px solid var(--u-line);
+  color: var(--u-text);
+  font: 400 14px/1 var(--u-display);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.fadd:hover {
+  color: var(--u-red);
+}
+.fmore {
+  width: 100%;
+  min-height: var(--tap);
+  margin-top: var(--s2);
+  background: none;
+  border: 1px solid var(--u-line2);
+  color: var(--u-text);
+  font: 400 14px var(--u-display);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.fsugg.dropover::before {
+  content: 'DROP TO CUT';
+  display: block;
+  margin: calc(-1 * var(--s4)) calc(-1 * var(--s4)) var(--s3);
+  padding: var(--s1);
+  background: var(--u-red);
+  color: #fff;
+  font: 400 15px var(--u-display);
+  text-align: center;
+}
+
+/* Phones: the suggestions become a bottom sheet (a 125px peek with the panes and sorts; tap the handle to pull it up) */
+@media (max-width: 700px) {
+  html.forging .fsugg {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 45;
+    overflow: hidden;
+    overscroll-behavior: contain;
+    padding: 0 var(--s4) var(--s4);
+    border-width: 2px 0 0;
+    border-color: var(--u-red);
+    transition: max-height 0.3s ease;
+  }
+  html.forging .fsugg.up {
+    overflow-y: auto;
+  }
+  html.forging .fsugg:not(.up) .fchips,
+  html.forging .fsugg:not(.up) .fcf,
+  html.forging .fsugg:not(.up) .fsrc,
+  html.forging .fsugg:not(.up) .frows {
+    display: none;
+  }
+  .fpanes button {
+    min-height: 44px;
+  }
+  .fpanes .fpanes-buy {
+    display: none;
+  }
+  html.forging .fsugg .fgrab {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 3;
+    width: 150px;
+    height: 44px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+  }
+  html.forging .fsugg .fgrab span {
+    display: block;
+    width: 48px;
+    height: 4px;
+    margin: 0 auto;
+    background: var(--u-line2);
+    border-radius: 2px;
+  }
+  html.forging .fsugg .fpanes button {
+    min-height: 44px;
+    font-size: 15px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.forging .fsugg {
+    transition: none;
+  }
+}
+
+/* Forge Suggestions Panel - Themes bar */
+}
+
+
+/* ===== 3. from forge-realm.css (unlayered) ===== */
+/* Moved from src/tokens.css (cleanup Phase A, Nov 28): imported in its original order from src/app.css,
+   unlayered as before, so nothing changes on screen. */
+/* ── Dwarf Blacksmith Forge Realm (html.forging) ── */
+html.forging body {
+  background-color: #080607 !important;
+  background-image:
+    radial-gradient(ellipse 90% 38% at 50% 0%, rgba(230, 0, 18, 0.16) 0%, rgba(255, 85, 0, 0.06) 45%, transparent 75%),
+    radial-gradient(ellipse 80% 30% at 50% 100%, rgba(255, 68, 0, 0.11) 0%, transparent 65%) !important;
+}
+html.forging .dtools.tbar,
+html.forging .dpanel,
+html.forging .fsugg {
+  border-color: #36191c !important;
+}
+html.forging .lists.drop-over {
+  outline: 2px solid #ff4418 !important;
+  box-shadow: inset 0 0 28px rgba(255, 68, 24, 0.18) !important;
+}
+
+
+/* ===== 3. from suggestions.css (unlayered) ===== */
+/* Moved from src/tokens.css (cleanup Phase A, Nov 28): imported in its original order from src/app.css,
+   unlayered as before, so nothing changes on screen. */
+/* ── Suggestions Drawer: compact layout & side-scrollable filter/tag options ── */
+.fsugg .fchips {
+  display: flex;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+  overflow-x: auto !important;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  margin-bottom: 6px !important;
+  padding-bottom: 2px !important;
+}
+@media (max-width: 700px) {
+  html.forging .fsugg:not(.up) .fchips {
+    display: none !important;
+  }
+  .fsugg .fchips > button {
+    min-height: 44px !important;
+  }
+}
+.fsugg .fchips::-webkit-scrollbar {
+  display: none;
+}
+.fsugg .fchips > button {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+}
+.fsugg .just-build-banner {
+  margin: 4px 0 6px !important;
+}
+.fsugg .btn-just-build {
+  padding: 6px 10px !important;
+  min-height: 44px !important;
+}
+.fsugg label.sbox.fq {
+  min-height: 40px !important;
+  margin-bottom: 6px !important;
+}
+.fsugg label.sbox.fq > .tab {
+  font-size: 11px !important;
+  padding: 0 8px !important;
+}
