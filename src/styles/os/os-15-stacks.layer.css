@@ -14,7 +14,7 @@
    (×15, ✦ FOIL, ↔ for X, in other binder) move into a slim tab above it, so they stay readable in the peek. */
 
 /* Root of every rule below: the deck/commander card lists in STACKS view (the class is only set in that view). */
-html body main.dpage .lists.is-stacks {
+html body :is(main.dpage .lists.is-stacks, .cstacks) {
   --stack-gap: 12px;
   /* name bar of a real card ≈ 14% of its width from the top edge, plus a hair so the whole bar shows */
   --stack-peek: calc(14.5% + 4px);
@@ -34,21 +34,30 @@ html body main.dpage .lists.is-stacks {
 html.forging body main.dpage .deckgrid.forge-split > .lists.is-stacks {
   display: grid !important;
 }
-html body main.dpage .lists.is-stacks:has(ul.zstacks[data-zoom='s']) { --stack-col: 140px; }
-html body main.dpage .lists.is-stacks:has(ul.zstacks[data-zoom='m']) { --stack-col: 180px; }
-html body main.dpage .lists.is-stacks:has(ul.zstacks[data-zoom='l']) { --stack-col: 240px; }
+html body :is(main.dpage .lists.is-stacks, .cstacks):has(ul.zstacks[data-zoom='s']) { --stack-col: 140px; }
+html body :is(main.dpage .lists.is-stacks, .cstacks):has(ul.zstacks[data-zoom='m']) { --stack-col: 180px; }
+html body :is(main.dpage .lists.is-stacks, .cstacks):has(ul.zstacks[data-zoom='l']) { --stack-col: 240px; }
+/* Dec 4 ("use all the available space"): above phone size the columns share the whole width. src/lib/stackLayout.ts
+   works out how many columns go in a row and how wide each is (rows as even as they can be); useStackLayout puts
+   them here. Without them (first paint) the auto-fill rule above stands. */
+@media (min-width: 701px) {
+  html body :is(main.dpage .lists.is-stacks, .cstacks)[style*='--stack-cols'] {
+    grid-template-columns: repeat(var(--stack-cols), var(--stack-w)) !important;
+    justify-content: space-between !important;
+  }
+}
 @media (max-width: 700px) {
   /* phones: S three columns, M two, L one (capped so one card is not a whole screen tall) */
-  html body main.dpage .lists.is-stacks { --stack-gap: 8px; }
-  html body main.dpage .lists.is-stacks:has(ul.zstacks[data-zoom='s']) { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
-  html body main.dpage .lists.is-stacks:has(ul.zstacks[data-zoom='m']) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-  html body main.dpage .lists.is-stacks:has(ul.zstacks[data-zoom='l']) { grid-template-columns: minmax(0, 300px) !important; justify-content: center !important; }
+  html body :is(main.dpage .lists.is-stacks, .cstacks) { --stack-gap: 8px; }
+  html body :is(main.dpage .lists.is-stacks, .cstacks):has(ul.zstacks[data-zoom='s']) { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  html body :is(main.dpage .lists.is-stacks, .cstacks):has(ul.zstacks[data-zoom='m']) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  html body :is(main.dpage .lists.is-stacks, .cstacks):has(ul.zstacks[data-zoom='l']) { grid-template-columns: minmax(0, 300px) !important; justify-content: center !important; }
 }
 /* the bar, jump rail, hints and the Considering box keep the full width */
-html body main.dpage .lists.is-stacks > :not(details.cat) {
+html body :is(main.dpage .lists.is-stacks, .cstacks) > :not(details.cat) {
   grid-column: 1 / -1 !important;
 }
-html body main.dpage .lists.is-stacks > details.cat {
+html body :is(main.dpage .lists.is-stacks, .cstacks) > details.cat {
   min-width: 0 !important;
   width: auto !important;
   margin: 0 !important;
@@ -56,7 +65,7 @@ html body main.dpage .lists.is-stacks > details.cat {
 }
 
 /* Column heading: name and count on the first line, value and owned count on a quiet second line, nothing cut off. */
-html body main.dpage .lists.is-stacks > details.cat > summary {
+html body :is(main.dpage .lists.is-stacks, .cstacks) > details.cat > summary {
   display: flex !important;
   flex-wrap: wrap !important;
   align-items: center !important;
@@ -70,12 +79,12 @@ html body main.dpage .lists.is-stacks > details.cat > summary {
   border-radius: 4px !important;
   grid-template-columns: none !important;
 }
-html body main.dpage .lists.is-stacks > details.cat > summary .pm {
+html body :is(main.dpage .lists.is-stacks, .cstacks) > details.cat > summary .pm {
   flex: 0 0 auto !important;
   width: 16px !important;
   height: 16px !important;
 }
-html body main.dpage .lists.is-stacks > details.cat > summary .h {
+html body :is(main.dpage .lists.is-stacks, .cstacks) > details.cat > summary .h {
   flex: 1 1 0 !important;
   min-width: 0 !important;
   font-size: 12px !important;
@@ -84,12 +93,12 @@ html body main.dpage .lists.is-stacks > details.cat > summary .h {
   white-space: normal !important;
   overflow-wrap: anywhere !important;
 }
-html body main.dpage .lists.is-stacks > details.cat > summary .dots,
-html body main.dpage .lists.is-stacks > details.cat > summary .owncnt {
+html body :is(main.dpage .lists.is-stacks, .cstacks) > details.cat > summary .dots,
+html body :is(main.dpage .lists.is-stacks, .cstacks) > details.cat > summary .owncnt {
   display: none !important;
 }
-html body main.dpage .lists.is-stacks > details.cat > summary .gval,
-html body main.dpage .lists.is-stacks > details.cat > summary .n {
+html body :is(main.dpage .lists.is-stacks, .cstacks) > details.cat > summary .gval,
+html body :is(main.dpage .lists.is-stacks, .cstacks) > details.cat > summary .n {
   display: inline-block !important;
   order: 2 !important;
   font: 700 10px/1.2 var(--os-mono) !important;
@@ -98,18 +107,18 @@ html body main.dpage .lists.is-stacks > details.cat > summary .n {
   padding: 0 !important;
 }
 /* force the value + owned line under the name */
-html body main.dpage .lists.is-stacks > details.cat > summary::after {
+html body :is(main.dpage .lists.is-stacks, .cstacks) > details.cat > summary::after {
   content: '' !important;
   order: 1 !important;
   flex-basis: 100% !important;
   height: 0 !important;
 }
-html body main.dpage .lists.is-stacks > details.cat > summary .n {
+html body :is(main.dpage .lists.is-stacks, .cstacks) > details.cat > summary .n {
   margin-left: auto !important;
 }
 
 /* ── The column of cards ── */
-html body main.dpage .lists.is-stacks > details.cat > ul.zgrid.zstacks {
+html body :is(main.dpage .lists.is-stacks, .cstacks) > details.cat > ul.zgrid.zstacks {
   display: flex !important;
   flex-direction: column !important;
   flex-wrap: nowrap !important;
@@ -121,7 +130,7 @@ html body main.dpage .lists.is-stacks > details.cat > ul.zgrid.zstacks {
   overflow: visible !important;
   grid-template-columns: none !important;
 }
-html body main.dpage .lists.is-stacks > details.cat > ul.zgrid.zstacks > li.ztile {
+html body :is(main.dpage .lists.is-stacks, .cstacks) > details.cat > ul.zgrid.zstacks > li.ztile {
   position: relative !important;
   /* each card is its own layer: its ⋮ button and tapes stay on it and never float over the cards lying on top */
   isolation: isolate !important;
@@ -137,26 +146,26 @@ html body main.dpage .lists.is-stacks > details.cat > ul.zgrid.zstacks > li.ztil
   transform: none !important;
   transition: margin-bottom var(--stack-time) var(--stack-ease) !important;
 }
-html body main.dpage .lists.is-stacks > details.cat > ul.zgrid.zstacks > li.ztile > * {
+html body :is(main.dpage .lists.is-stacks, .cstacks) > details.cat > ul.zgrid.zstacks > li.ztile > * {
   flex-shrink: 0 !important;
 }
 /* the last card of a column shows whole; a pointed-at, focused or tapped card parts the stack below it */
-html body main.dpage .lists.is-stacks > details.cat > ul.zgrid.zstacks > li.ztile:last-child,
-html body main.dpage .lists.is-stacks > details.cat > ul.zgrid.zstacks > li.ztile[data-lift],
-html body main.dpage .lists.is-stacks > details.cat > ul.zgrid.zstacks > li.ztile:focus-within {
+html body :is(main.dpage .lists.is-stacks, .cstacks) > details.cat > ul.zgrid.zstacks > li.ztile:last-child,
+html body :is(main.dpage .lists.is-stacks, .cstacks) > details.cat > ul.zgrid.zstacks > li.ztile[data-lift],
+html body :is(main.dpage .lists.is-stacks, .cstacks) > details.cat > ul.zgrid.zstacks > li.ztile:focus-within {
   margin-bottom: 0 !important;
 }
-html body main.dpage .lists.is-stacks > details.cat > ul.zgrid.zstacks > li.ztile:not(:last-child):is([data-lift], :focus-within) {
+html body :is(main.dpage .lists.is-stacks, .cstacks) > details.cat > ul.zgrid.zstacks > li.ztile:not(:last-child):is([data-lift], :focus-within) {
   margin-bottom: 8px !important;
 }
 @media (hover: hover) and (pointer: fine) {
-  html body main.dpage .lists.is-stacks > details.cat > ul.zgrid.zstacks > li.ztile:not(:last-child):hover {
+  html body :is(main.dpage .lists.is-stacks, .cstacks) > details.cat > ul.zgrid.zstacks > li.ztile:not(:last-child):hover {
     margin-bottom: 8px !important;
   }
 }
 
 /* The card picture: always the full 63:88 card, never squeezed by the overlap. */
-html body main.dpage .lists.is-stacks > details.cat > ul.zgrid.zstacks > li.ztile > .timg {
+html body :is(main.dpage .lists.is-stacks, .cstacks) > details.cat > ul.zgrid.zstacks > li.ztile > .timg {
   display: block !important;
   width: 100% !important;
   height: auto !important;
@@ -168,17 +177,17 @@ html body main.dpage .lists.is-stacks > details.cat > ul.zgrid.zstacks > li.ztil
 }
 /* Cards you don't own are dimmed in every view. A see-through card would show the card under it in a stack, so here
    the same dimming is done with brightness: the card stays solid and looks as it does in GRID. */
-html body main.dpage .lists.is-stacks > details.cat > ul.zgrid.zstacks > li.ztile:is(.missing, .other) > .timg {
+html body :is(main.dpage .lists.is-stacks, .cstacks) > details.cat > ul.zgrid.zstacks > li.ztile:is(.missing, .other) > .timg {
   opacity: 1 !important;
   filter: brightness(0.45) !important;
 }
-html body main.dpage .lists.is-stacks > details.cat > ul.zgrid.zstacks > li.ztile:is(:hover, [data-lift], :focus-within) > .timg {
+html body :is(main.dpage .lists.is-stacks, .cstacks) > details.cat > ul.zgrid.zstacks > li.ztile:is(:hover, [data-lift], :focus-within) > .timg {
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.8), 0 0 0 1px var(--os-volt, #fff824) !important;
 }
 
 /* Notes (×15, ✦ FOIL, Game Changer · ↔ for X · in other binder) become a slim tab above the card. The tab is part of
    the card's own height, so the same overlap leaves tab + name bar showing. */
-html body main.dpage .lists.is-stacks > details.cat > ul.zgrid.zstacks > li.ztile > :is(.tnote, .swapmark, .tagother) {
+html body :is(main.dpage .lists.is-stacks, .cstacks) > details.cat > ul.zgrid.zstacks > li.ztile > :is(.tnote, .swapmark, .tagother) {
   order: -1 !important;
   position: static !important;
   display: block !important;
@@ -203,21 +212,103 @@ html body main.dpage .lists.is-stacks > details.cat > ul.zgrid.zstacks > li.ztil
 }
 /* The price tape sticks out past the card's corner; on a covered card it would sit on the card above, so it shows
    only on a card that is fully visible. */
-html body main.dpage .lists.is-stacks > details.cat > ul.zgrid.zstacks > li.ztile:not(:last-child):not([data-lift]):not(:focus-within) > .price {
+html body :is(main.dpage .lists.is-stacks, .cstacks) > details.cat > ul.zgrid.zstacks > li.ztile:not(:last-child):not([data-lift]):not(:focus-within) > .price {
   opacity: 0 !important;
   pointer-events: none !important;
   transition: opacity 0.15s ease !important;
 }
 @media (hover: hover) and (pointer: fine) {
-  html body main.dpage .lists.is-stacks > details.cat > ul.zgrid.zstacks > li.ztile:not(:last-child):hover > .price {
+  html body :is(main.dpage .lists.is-stacks, .cstacks) > details.cat > ul.zgrid.zstacks > li.ztile:not(:last-child):hover > .price {
     opacity: 1 !important;
     pointer-events: auto !important;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html body main.dpage .lists.is-stacks > details.cat > ul.zgrid.zstacks > li.ztile,
-  html body main.dpage .lists.is-stacks > details.cat > ul.zgrid.zstacks > li.ztile > .timg {
+  html body :is(main.dpage .lists.is-stacks, .cstacks) > details.cat > ul.zgrid.zstacks > li.ztile,
+  html body :is(main.dpage .lists.is-stacks, .cstacks) > details.cat > ul.zgrid.zstacks > li.ztile > .timg {
     transition: none !important;
   }
+}
+
+/* ── STACKS in the Collection (Dec 4) ── the same columns, with the Collection's own card tile: the file-tab name goes
+   (the name bar of the card is what shows in the peek), the card box (.cart) is the full 63:88 card. */
+html body .cstacks {
+  margin: 0 0 16px !important;
+}
+html body .cstacks > details.cat > ul.zgrid.zstacks > li.ctile > .tname {
+  display: none !important;
+}
+html body .cstacks > details.cat > ul.zgrid.zstacks > li.ctile > .cart {
+  position: relative !important;
+  display: block !important;
+  width: 100% !important;
+  aspect-ratio: 63 / 88 !important;
+  border-radius: 4.75% / 3.4% !important;
+  transform: none !important;
+  box-shadow: 0 -3px 8px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(0, 0, 0, 0.6) !important;
+}
+html body .cstacks > details.cat > ul.zgrid.zstacks > li.ctile > .cart > .timg {
+  width: 100% !important;
+  height: 100% !important;
+}
+html body .cstacks > details.cat > ul.zgrid.zstacks > li.ctile:is(:hover, [data-lift], :focus-within) > .cart {
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.8), 0 0 0 1px var(--os-volt, #fff824) !important;
+}
+
+/* ── Moving groups (Dec 4: "drag and move around the groups") ── see src/features/shared/groupDrag.ts.
+   A group's title is its handle: a grab hand with a mouse; on touch, hold then drag. Nothing grows: the title keeps its
+   size, the marks are a yellow edge and a dimmed group. */
+html body details.cat > summary[data-grip] {
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  -webkit-touch-callout: none !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  html body details.cat > summary[data-grip] {
+    cursor: grab !important;
+  }
+}
+html.ch-groupdrag,
+html.ch-groupdrag * {
+  cursor: grabbing !important;
+}
+html body details.cat[data-drag='from'] {
+  opacity: 0.45 !important;
+}
+/* where it will land: a yellow edge on the side of the group it will go to (columns: left / right; blocks: top / bottom) */
+html body details.cat[data-drop] > summary {
+  border-color: var(--os-volt, #fff824) !important;
+}
+html body :is(main.dpage .lists.is-stacks, .cstacks) > details.cat[data-drop='before'] > summary { box-shadow: inset 4px 0 0 var(--os-volt, #fff824) !important; }
+html body :is(main.dpage .lists.is-stacks, .cstacks) > details.cat[data-drop='after'] > summary { box-shadow: inset -4px 0 0 var(--os-volt, #fff824) !important; }
+html body :not(.is-stacks):not(.cstacks) > details.cat[data-drop='before'] > summary { box-shadow: inset 0 4px 0 var(--os-volt, #fff824) !important; }
+html body :not(.is-stacks):not(.cstacks) > details.cat[data-drop='after'] > summary { box-shadow: inset 0 -4px 0 var(--os-volt, #fff824) !important; }
+/* the group's name following the pointer */
+.groupghost {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 10000;
+  pointer-events: none;
+  padding: 4px 8px;
+  background: var(--os-volt, #fff824);
+  color: var(--os-ink, #09090b);
+  font: 700 11px/1.2 var(--os-mono, monospace);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-radius: 4px;
+  box-shadow: 3px 3px 0 var(--os-ink, #09090b);
+}
+/* DISPLAY: how to move groups */
+.grouporder .go-how {
+  flex: 1 1 12em;
+  font: 400 11px/1.35 var(--os-mono, monospace);
+  color: var(--os-mute, #9a9aa2);
+}
+/* the Collection's group boxes are framed elsewhere; in STACKS a column is just its title and its cards, as in a deck */
+html body .cstacks > details.cat {
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
 }

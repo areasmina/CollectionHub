@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { onStackClickCapture } from '../../lib/stackLift';
+import { useGroupOrder, useStackLayout } from '../shared/groupDrag';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { binderCandidates } from '../../brain/candidates';
 import { inUseChip } from '../../brain/chips';
@@ -146,7 +147,7 @@ export function DeckView({
       cheapest(staleCheap).catch(() => {});
     }
   }, [deck.id, cardsRaw, cheapRaw]); // eslint-disable-line react-hooks/exhaustive-deps
-  const [view, setView] = useStored<'grid' | 'stacks' | 'list' | 'compact'>(VIEW_KEY, 'grid', ['grid', 'stacks', 'list', 'compact']);
+  const [view, setView] = useStored<'grid' | 'stacks' | 'list' | 'compact'>(VIEW_KEY, 'stacks', ['grid', 'stacks', 'list', 'compact']);
   const [zoom, setZoom] = useStored<'s' | 'm' | 'l'>('ch:cmdrzoom', 'm', ['s', 'm', 'l']);
   const [openSearch, setOpenSearch] = useState(0);
   const [mineQ, setMineQ] = useState('');
@@ -423,6 +424,11 @@ export function DeckView({
   });
   for (const c of sorted) if (c.name !== deck.commander) sections.get(keyOf(c))?.push(c);
   const Item = view === 'grid' || view === 'stacks' ? CardTile : CardLine;
+  // your order of the groups (drag a group's title), kept per deck and grouping on this device
+  const shownSections = [...sections].filter(([, cs]) => cs.length);
+  const groupOrder = useGroupOrder(`deck:${deck.id ?? norm(deck.commander ?? deck.name)}:${grouping}`, shownSections.map(([h]) => h), view === 'stacks');
+  const orderedSections = groupOrder.order.map((h) => [h, sections.get(h)!] as const);
+  const stackFit = useStackLayout(orderedSections.length, zoom, view === 'stacks');
 
   // TOOLS (Nov 28): the deck's analysis and playtest tools behind one button on the strip, each with a line on what it does
   const deckTools: DeckTool[] = [
@@ -850,7 +856,7 @@ export function DeckView({
               }
             />
           </div>
-          <div className={`lists${view === 'stacks' ? ' is-stacks' : ''}`} onClickCapture={view === 'stacks' ? onStackClickCapture : undefined} {...drop}>
+          <div className={`lists${view === 'stacks' ? ' is-stacks' : ''}`} ref={stackFit.ref} style={stackFit.style} onClickCapture={view === 'stacks' ? onStackClickCapture : undefined} {...drop}>
             <DeckBar
               quickAdd={{ binder, deckNames: new Set(deck.cards.map((c) => norm(c.name))), onAdd: (n) => void addCard(n) }}
               label="Deck cards: filter, search and display"
@@ -862,23 +868,22 @@ export function DeckView({
               setZoom={setZoom}
               sort={{ value: sort, options: SORTS, set: (v) => setSort(v as SortKey), usual: 'mv' }}
               group={{ value: grouping, options: GROUPINGS, set: (v) => setGrouping(v as Grouping), usual: 'type' }}
+              groupOrder={groupOrder}
               show={{ value: show, options: SHOWS, set: (v) => setShow(v as Show), usual: 'all' }}
               only={{ value: only, options: ONLYS, set: (v) => setOnly(v as Only), usual: 'all' }}
               shown={sorted.filter((c) => c.name !== deck.commander).reduce((n, c) => n + c.qty, 0)}
               total={deck.cards.filter((c) => c.name !== deck.commander).reduce((n, c) => n + c.qty, 0)}
               onMine={binder.length > 0 ? (typed) => (setMineQ(typed), setOpenSearch((n) => n + 1)) : undefined}
             />
-            <JumpRail headers={[...sections].filter(([, cs]) => cs.length).map(([h]) => h)} />
+            <JumpRail headers={groupOrder.order} />
             {swapHint === 'show' && <p className="forgehint">tap a card to swap it · drag a suggestion onto a card to swap, or onto the list to add · drag a card out to cut it</p>}
             {(() => {
               let tileIdx = 0;
-              return [...sections]
-                .filter(([, cs]) => cs.length)
-                .map(([h, cs]) => {
+              return orderedSections.map(([h, cs]) => {
                   const ls = summarize(cs.map((c) => c.name), s.mine, s.other);
                   return (
-                    <details key={h} id={jumpId(h)} className="cat" open>
-                      <summary>
+                    <details key={h} id={jumpId(h)} className="cat" open {...groupOrder.box(h)}>
+                      <summary {...groupOrder.title(h)}>
                         <span className="pm" aria-hidden="true" />
                         <span className="h">
                           {h} ({cs.reduce((n, c) => n + c.qty, 0)})

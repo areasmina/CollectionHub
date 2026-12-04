@@ -512,3 +512,16 @@ Status: **decided** · **rejected** · **parked**. Deck-building engine decision
   selection only. List rows keep it in line (a row has the room); STACKS keeps its tab.
 - The commander page's SHORT stamp sits in the header's flow beside DECK ≈, not hanging off a corner (it covered START
   while forging).
+
+## 2026-12-04: STACKS is the default view everywhere; groups can be moved (Guillermo)
+- Card lists open in STACKS on the commander page, saved decks, the Forge and the Collection. This replaces "cards open
+  as a grid" (2026-11-13) and "the Collection always opens in grid, LIST for one visit". Any other view you pick is kept
+  on that device (Collection now remembers its view too).
+- A GRID saved before this change is moved to STACKS once (GRID was the old default, so it mostly was not a choice);
+  TEXT and TABLE stay. After that one move nothing is overridden.
+- STACKS columns share the whole width above phone size, in even rows, between a smallest and a largest card width per
+  SIZE; phones keep S 3 / M 2 / L 1 across. Card pictures keep 63:88.
+- Groups (Creatures, Instants, ...) are moved by dragging their title: no extra handle; on touch a hold starts the drag so
+  a swipe still scrolls. The order is per deck (per commander on the commander page, one for the Collection) and per
+  grouping, kept on this device only (not synced, so the sync format is unchanged). RESET ORDER in DISPLAY.
+

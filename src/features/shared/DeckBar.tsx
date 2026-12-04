@@ -66,6 +66,7 @@ export function DeckBar({
   onSheet,
   footExtra,
   quickAdd,
+  groupOrder,
 }: {
   label: string;
   q: string;
@@ -96,6 +97,8 @@ export function DeckBar({
   footExtra?: ReactNode;
   /** Optional Quick-Add integration merged directly into the main search bar (Ctrl + '). */
   quickAdd?: { binder: Card[]; deckNames: Set<string>; onAdd: (name: string) => void };
+  /** your own order of the groups (drag a group's title): RESET in DISPLAY puts the usual order back */
+  groupOrder?: { custom: boolean; reset: () => void };
 }) {
   const [own, setOwn] = useState<BarSheet>(null);
   const [qaOpen, setQaOpen] = useState(false);
@@ -133,7 +136,7 @@ export function DeckBar({
   const close = useCallback(() => setOpen(null), [setOpen]);
   const n = (show.value !== show.usual ? 1 : 0) + (only.value !== only.usual ? 1 : 0) + extraCount;
   const reset = () => (haptic('select'), show.set(show.usual), only.set(only.usual), extraReset?.());
-  const changed = [sort.value !== sort.usual ? `sorted ${nameOf(sort).toLowerCase()}` : '', group && group.value !== group.usual ? `grouped by ${nameOf(group).toLowerCase()}` : ''].filter(Boolean).join(', ');
+  const changed = [sort.value !== sort.usual ? `sorted ${nameOf(sort).toLowerCase()}` : '', group && group.value !== group.usual ? `grouped by ${nameOf(group).toLowerCase()}` : '', groupOrder?.custom ? 'groups in your order' : ''].filter(Boolean).join(', ');
   const chips: Chip[] = [
     ...extraChips,
     ...(show.value !== show.usual ? [{ key: 'show', label: nameOf(show), off: () => show.set(show.usual) }] : []),
@@ -227,6 +230,7 @@ export function DeckBar({
           {(view === 'grid' || view === 'stacks') && <Choice label="Card size" now={zoom.toUpperCase()} value={zoom} options={SIZES} onChange={setZoom} />}
           <Choice label="Sort" now={nameOf(sort)} value={sort.value} options={sort.options} onChange={sort.set} />
           {group && <Choice label="Group" now={nameOf(group)} value={group.value} options={group.options} onChange={group.set} />}
+          {groupOrder && <GroupOrderRow {...groupOrder} />}
           <div className="fs-group">
             <span className="lbl">Card Data</span>
             <span className="fs-row">
@@ -259,5 +263,22 @@ export function DeckBar({
         </Sheet>
       )}
     </>
+  );
+}
+
+/** DISPLAY: how to move the groups, and RESET once you have moved one (back to the usual order). */
+export function GroupOrderRow({ custom, reset }: { custom: boolean; reset: () => void }) {
+  return (
+    <div className="fs-group grouporder">
+      <span className="lbl">Group order</span>
+      <span className="fs-row">
+        <small className="go-how">{custom ? 'Yours. ' : ''}Drag a group by its title to move it (on touch: hold, then drag).</small>
+        {custom && (
+          <button type="button" className="u-chip" onClick={reset}>
+            RESET ORDER
+          </button>
+        )}
+      </span>
+    </div>
   );
 }

@@ -15,12 +15,27 @@ export default defineConfig({
   reporter: [['list']],
   // The first-run tour (src/lib/tour.ts) starts switched off in every check, so its card never covers the page under
   // test; e2e/os-tour.spec.ts clears it to test the tour itself.
+  // Card lists open in STACKS since Dec 4. The checks written before that were written for GRID, so they start there
+  // (with the one-time GRID -> STACKS move marked done); e2e/stacks-default.spec.ts clears these to test the new default.
   use: {
     baseURL: 'http://localhost:4173',
     serviceWorkers: 'block',
     colorScheme: 'dark',
     launchOptions,
-    storageState: { cookies: [], origins: [{ origin: 'http://localhost:4173', localStorage: [{ name: 'ch:tutorial', value: 'off' }] }] },
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: 'http://localhost:4173',
+          localStorage: [
+            { name: 'ch:tutorial', value: 'off' },
+            { name: 'ch:cardview', value: 'grid' },
+            { name: 'ch:cardview:stacks', value: '1' },
+            { name: 'ch:collview', value: 'grid' },
+          ],
+        },
+      ],
+    },
   },
   projects: [
     { name: 'phone', use: { ...devices['Pixel 7'], launchOptions } },
