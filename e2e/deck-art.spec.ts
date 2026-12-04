@@ -27,7 +27,12 @@ test.beforeEach(async ({ page }) => {
 
 const tileImg = (page: Page) => page.locator('.dtile .dcard img').first();
 const openMenu = async (page: Page) => {
-  await page.locator('.dtile .dcard').first().click({ button: 'right' });
+  // Bring the tile into view first: the menu closes on scroll, and on a phone the click's own scroll-into-view could
+  // land just after the menu opened and close it again.
+  const tile = page.locator('.dtile .dcard').first();
+  await tile.scrollIntoViewIfNeeded();
+  await page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));
+  await tile.click({ button: 'right' });
   const menu = page.locator('.cardmenu.deckmenu');
   await expect(menu).toBeVisible();
   return menu;
