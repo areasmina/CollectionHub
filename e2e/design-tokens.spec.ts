@@ -116,3 +116,24 @@ for (const [tab, head] of [['collection', '.chead2.os-chero'], ['decks', '.dlist
     }
   });
 }
+
+// Step 6 (Dec 4): every layout gap on the spacing scale, one screen at a time. Discover first.
+const SCALE = [0, 2, 4, 8, 12, 16, 24, 32, 48];
+test('Discover: the head, title block and commander rows sit on the spacing scale', async ({ page }) => {
+  await page.evaluate(() => localStorage.setItem('ch:tab', 'discover'));
+  await page.reload();
+  await expect(page.locator('main.disc li > button.ccard').first()).toBeVisible();
+  const gaps = await page.evaluate(() => {
+    const px = (sel: string, prop: string) => parseFloat(getComputedStyle(document.querySelector(sel)!).getPropertyValue(prop));
+    return {
+      headBelow: px('main.disc > .os-head', 'margin-bottom'),
+      wordmarkBelow: px('main.disc > .os-head > .os-hd', 'padding-bottom'),
+      kicker: px('main.disc > .os-head > .os-kick', 'column-gap'),
+      titleAbove: px('main.disc .os-dhero > .os-dtw', 'padding-top'),
+      titleBelow: px('main.disc .os-dhero > .os-dtw', 'padding-bottom'),
+      row: px('main.disc li > button.ccard', 'column-gap'),
+      rowText: px('main.disc button.ccard > .cinfo', 'row-gap'),
+    };
+  });
+  for (const [k, v] of Object.entries(gaps)) expect(SCALE, `${k} = ${v}px`).toContain(v);
+});
