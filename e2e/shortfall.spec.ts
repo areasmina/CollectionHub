@@ -63,7 +63,7 @@ test('Copies Shortfall Zine Popover in Forge and Decks overview', async ({ page 
 
   // Capture desktop screenshot with popover open
   await page.screenshot({
-    path: 'C:/Users/areas/.gemini/antigravity/brain/ebdbe213-871a-4d82-8b68-48aa6175428d/shortfall-popover-desktop.png'
+    path: 'test-results/shortfall-popover-desktop.png'
   });
 
   // Test filter
@@ -83,7 +83,7 @@ test('Copies Shortfall Zine Popover in Forge and Decks overview', async ({ page 
 
   // Capture mobile screenshot with centered modal
   await page.screenshot({
-    path: 'C:/Users/areas/.gemini/antigravity/brain/ebdbe213-871a-4d82-8b68-48aa6175428d/shortfall-popover-mobile.png'
+    path: 'test-results/shortfall-popover-mobile.png'
   });
 
   // Close via backdrop tap

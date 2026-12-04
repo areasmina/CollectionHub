@@ -19,7 +19,7 @@ test('The jump rail is painted over the cards, not behind them', async ({ page }
   const rail = page.getByRole('navigation', { name: 'Jump to section' });
   if (info.project.name === 'phone') {
     await expect(page.locator('.dpage .lists').first()).toBeAttached();
-    await page.locator('.lists > .tbar').first().evaluate((e) => e.scrollIntoView({ block: 'start' }));
+    await page.locator('.lists > .os-quickadd > .tbar').first().evaluate((e) => e.scrollIntoView({ block: 'start' }));
   }
   await expect(rail).toBeVisible();
   await settled(page);

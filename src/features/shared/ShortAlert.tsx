@@ -17,40 +17,21 @@ function cleanDeckName(d: string, fallback?: string): string {
 export function ShortAlert({ items, inline, currentDeck }: { items: Shortfall[]; inline?: boolean; currentDeck?: string }) {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState('');
-  const [pos, setPos] = useState<{ top: number; right: number } | null>(null);
   const popRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const real = useLiveQuery(async () => new Set((await db.decks.toArray()).map((d) => d.name)), []) ?? new Set<string>();
 
-  const updatePos = () => {
-    if (typeof window !== 'undefined' && window.innerWidth <= 700) {
-      setPos(null);
-      return;
-    }
-    if (triggerRef.current) {
-      const r = triggerRef.current.getBoundingClientRect();
-      const right = Math.max(12, Math.min(window.innerWidth - r.right, window.innerWidth - 490));
-      const top = Math.min(r.bottom + 8, window.innerHeight - 300);
-      setPos({ top, right });
-    }
-  };
-
   useEffect(() => {
     if (!open) return;
-    updatePos();
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
     const onPointer = (e: PointerEvent) => {
       if (popRef.current && !popRef.current.contains(e.target as Node) && triggerRef.current && !triggerRef.current.contains(e.target as Node)) {
         setOpen(false);
       }
     };
-    window.addEventListener('resize', updatePos);
-    window.addEventListener('scroll', updatePos, true);
     addEventListener('keydown', onKey);
     addEventListener('pointerdown', onPointer);
     return () => {
-      window.removeEventListener('resize', updatePos);
-      window.removeEventListener('scroll', updatePos, true);
       removeEventListener('keydown', onKey);
       removeEventListener('pointerdown', onPointer);
     };

@@ -8,6 +8,16 @@
 html .dside.forge-analysis,
 html .dside.forge-suggestions,
 html .dside.forge-buy {
+  background: var(--os-chassis) !important;
+  border: 1px solid var(--os-line) !important;
+  border-radius: 4px !important;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.9), 4px 4px 0 rgba(230, 0, 18, 0.65) !important;
+  outline: 0 !important;
+  transform: none !important;
+}
+/* Dec 3 (Guillermo): TO BUY is hidden in the Forge. Only that panel: ANALYSIS and SUGGESTIONS (Live Suggestions,
+   Theme Chips) stay on screen. */
+html .dside.forge-buy {
   display: none !important;
 }
 html .fmeters-header h3,
@@ -729,6 +739,10 @@ html.hide-card-mana :is(.zmana, .manapips) {
   position: relative;
   margin: 0 0 8px;
   z-index: 15;
+  /* the one bar inside never pushes past the page on small phones (320px): FILTER · search · DISPLAY stay on screen */
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 .os-qa-form {
   display: flex;

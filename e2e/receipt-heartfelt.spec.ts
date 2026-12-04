@@ -57,5 +57,5 @@ test('TO BUY receipt: total cost only at the top, single prices on items, heartf
 
   // 5. Screenshot verification
   await page.waitForTimeout(400);
-  await page.screenshot({ path: `C:/Users/areas/.gemini/antigravity/brain/ebdbe213-871a-4d82-8b68-48aa6175428d/receipt-heartfelt-${info.project.name}.png` });
+  await page.screenshot({ path: `test-results/receipt-heartfelt-${info.project.name}.png` });
 });

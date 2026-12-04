@@ -18,7 +18,6 @@ import { cad } from '../../lib/prices';
 import { gameChangers, warmMemCards, warmMemCheap, withCheapest } from '../../lib/scryfall';
 import { DeckCompare } from './DeckCompare';
 import { DeckArsenalStats } from './DeckArsenalStats';
-import { Meter } from '../shared/parts';
 import { DeckLight, priced as atFinish, priceSum, type Shared } from '../shared/helpers';
 import { SearchBox } from '../shared/ToolBar';
 import { ShortAlert } from '../shared/ShortAlert';

@@ -48,7 +48,7 @@ test('Phone, island on top: the Forge tabs sit inside the Island under the Forge
   await islandOnTop(page);
   const ftop = await box(page, '.pillnav .forgetop');
   const cube = await box(page, '.pillnav .fcube');
-  const tools = await box(page, '.lists > .dtools.tbar');
+  const tools = await box(page, '.lists > .os-quickadd > .dtools.tbar');
   const hint = await box(page, '.lists > .forgehint');
   expect(cube.top).toBeGreaterThanOrEqual(ftop.bottom - 2);
   expect(tools.top).toBeGreaterThanOrEqual(cube.bottom - 1);

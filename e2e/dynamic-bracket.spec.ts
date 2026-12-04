@@ -39,7 +39,7 @@ test('Bracket fit tile and popover dynamically adapt to deck composition and tar
 
   // Take screenshot of open popover on Commander page
   await page.screenshot({
-    path: `C:/Users/areas/.gemini/antigravity/brain/ebdbe213-871a-4d82-8b68-48aa6175428d/bracket-fit-open-${info.project.name}.png`,
+    path: `test-results/bracket-fit-open-${info.project.name}.png`,
   });
 
   // Switch target bracket to B3
@@ -51,7 +51,7 @@ test('Bracket fit tile and popover dynamically adapt to deck composition and tar
     const tileText = await fitTile.locator('summary b').textContent();
     expect(tileText).toBeDefined();
     await page.screenshot({
-      path: `C:/Users/areas/.gemini/antigravity/brain/ebdbe213-871a-4d82-8b68-48aa6175428d/bracket-target-changed-${info.project.name}.png`,
+      path: `test-results/bracket-target-changed-${info.project.name}.png`,
     });
   }
 
@@ -106,6 +106,6 @@ test('Bracket fit tile and popover dynamically adapt to deck composition and tar
   await expect(emptyFitTile.locator('.vbracket-sec:has-text("SIGNALS")')).toHaveCount(0);
 
   await page.screenshot({
-    path: `C:/Users/areas/.gemini/antigravity/brain/ebdbe213-871a-4d82-8b68-48aa6175428d/bracket-fit-empty-${info.project.name}.png`,
+    path: `test-results/bracket-fit-empty-${info.project.name}.png`,
   });
 });

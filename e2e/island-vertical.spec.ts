@@ -48,11 +48,11 @@ test('Dynamic island docked to left edge is oriented vertically', async ({ page 
   // Capture screenshot of vertical left-docked island
   if ((page.viewportSize()?.width ?? 1280) >= 1000) {
     await page.screenshot({
-      path: 'C:/Users/areas/.gemini/antigravity/brain/ebdbe213-871a-4d82-8b68-48aa6175428d/island-dock-left-desktop.png'
+      path: 'test-results/island-dock-left-desktop.png'
     });
   } else if ((page.viewportSize()?.width ?? 1280) <= 500) {
     await page.screenshot({
-      path: 'C:/Users/areas/.gemini/antigravity/brain/ebdbe213-871a-4d82-8b68-48aa6175428d/island-dock-left-mobile.png'
+      path: 'test-results/island-dock-left-mobile.png'
     });
   }
 
@@ -75,7 +75,7 @@ test('Dynamic island docked to left edge is oriented vertically', async ({ page 
 
   if ((page.viewportSize()?.width ?? 1280) >= 1000) {
     await page.screenshot({
-      path: 'C:/Users/areas/.gemini/antigravity/brain/ebdbe213-871a-4d82-8b68-48aa6175428d/island-dock-right-desktop.png'
+      path: 'test-results/island-dock-right-desktop.png'
     });
   }
 });

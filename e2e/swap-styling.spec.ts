@@ -41,7 +41,7 @@ test('Swap window: dark neo-brutalist styling, clean composition, refined undo b
 
   // Take screenshot of standard swap window
   await page.screenshot({
-    path: `C:/Users/areas/.gemini/antigravity/brain/ebdbe213-871a-4d82-8b68-48aa6175428d/swapnote-dark-specimen-${info.project.name}.png`,
+    path: `test-results/swapnote-dark-specimen-${info.project.name}.png`,
   });
 
   // 2. Perform the swap to Arcane Signet
@@ -64,7 +64,7 @@ test('Swap window: dark neo-brutalist styling, clean composition, refined undo b
 
   // Capture screenshot showing the elegant UNDO banner, left specimen, and right suggestions
   await page.screenshot({
-    path: `C:/Users/areas/.gemini/antigravity/brain/ebdbe213-871a-4d82-8b68-48aa6175428d/swapnote-swapped-undo-${info.project.name}.png`,
+    path: `test-results/swapnote-swapped-undo-${info.project.name}.png`,
   });
 
   // Verify Undo works

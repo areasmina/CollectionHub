@@ -41,7 +41,6 @@ import { BuyList, ForgeCube, ForgeTop, useForgeMode } from '../forge/ForgeTop';
 import { ForgeMeters } from '../forge/ForgeMeters';
 import { ForgeSuggest, useDeckDrop } from '../forge/ForgeSuggest';
 import { JumpRail, jumpId } from '../shared/JumpRail';
-import { Meter } from '../shared/parts';
 import { CardLine, CardTile, useMenuPress } from '../shared/CardItems';
 import { CmdrCard } from '../shared/CardPreview';
 import { DeckLight, OutsideLinks, priced as atFinish, priceSum, useBinder, useStored, VIEW_KEY, type Shared } from '../shared/helpers';

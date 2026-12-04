@@ -7,7 +7,6 @@ import { cad, fetchedNote } from '../../lib/prices';
 import type { Shortfall } from '../../lib/copies';
 import type { readiness } from '../../brain/validate';
 import type { bracketFit } from '../../brain/validate';
-import { Meter } from '../shared/parts';
 import { BrandMark } from '../brand/BrandMark';
 import { CmdrCard } from '../shared/CardPreview';
 import { DeckLink, OutsideLinks, type Shared } from '../shared/helpers';

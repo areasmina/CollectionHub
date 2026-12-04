@@ -47,11 +47,11 @@ test('Commander page: one row; DISPLAY changes view, size and sort; FILTER holds
   await display.getByRole('group', { name: 'Card size' }).getByRole('button', { name: 'L', exact: true }).click();
   await expect(page.locator('ul.zgrid').first()).toHaveAttribute('data-zoom', 'l');
   await display.getByRole('group', { name: 'Sort' }).getByRole('button', { name: 'NAME A→Z' }).click();
-  await display.getByRole('group', { name: 'View' }).getByRole('button', { name: /LIST/ }).click();
+  await display.getByRole('group', { name: 'View' }).getByRole('button', { name: /TEXT/ }).click();
   await expect(page.locator('ul.zlist:not(.zcompact)').first()).toBeVisible();
   await expect(display.getByRole('group', { name: 'Card size' })).toHaveCount(0); // size is a grid setting
   await display.getByRole('button', { name: 'DONE' }).click();
-  await expect(disp).toHaveText(/LIST/);
+  await expect(disp).toHaveText(/TEXT/);
   await expect(disp.locator('.ob-dot')).toBeVisible();
   await expect(disp).toHaveAttribute('aria-label', /sorted name a→z/);
 

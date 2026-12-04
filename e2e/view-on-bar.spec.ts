@@ -47,7 +47,7 @@ test('Commander page: opens as a grid; DISPLAY names the view and size and chang
   // the views, remembered on this device
   await pick(page, 'View', /TEXT|LIST/);
   await expect(page.locator('ul.zlist:not(.zcompact)').first()).toBeVisible();
-  await expect(disp).toContainText('LIST');
+  await expect(disp).toContainText('TEXT');
   await pick(page, 'View', /TABLE|COMPACT/);
   await expect(page.locator('ul.zcompact').first()).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('ch:cardview'))).toBe('compact');

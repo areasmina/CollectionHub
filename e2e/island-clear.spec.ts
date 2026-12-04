@@ -75,7 +75,7 @@ test('Island docked top: hosts the Forge bar in-viewport and never covers the de
     });
     expect(ok, `${sel} is clipped or covered`).toBe(true);
   }
-  expect(await under(page, '.lists > .dtools.tbar')).toBe(0);
+  expect(await under(page, '.lists > .os-quickadd > .dtools.tbar')).toBe(0);
   await page.screenshot({ path: `test-results/island-clear-forge-top-${info.project.name}.png` });
 });
 
