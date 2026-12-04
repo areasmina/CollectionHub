@@ -44,3 +44,23 @@ for (const tab of ['discover', 'collection', 'decks'] as const) {
     expect(m.fz).toBe('11px');
   });
 }
+
+// Step 3 (Dec 4): one bar width. On every list screen the One Bar lines up with the screen head above it (the page
+// gutter on both sides), and nothing draws a second box around it.
+for (const tab of ['discover', 'collection', 'decks'] as const) {
+  test(`${tab}: the One Bar spans the page like the head above it, with no box around it`, async ({ page }) => {
+    await page.evaluate((t) => localStorage.setItem('ch:tab', t), tab);
+    await page.reload();
+    const bar = page.locator('main .onebar').first();
+    await expect(bar).toBeVisible();
+    const [b, h] = await Promise.all([bar.boundingBox(), page.locator('main .os-head').boundingBox()]);
+    expect(Math.abs(b!.x - h!.x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(b!.x + b!.width - (h!.x + h!.width))).toBeLessThanOrEqual(1);
+    const wrap = await bar.evaluate((e) => {
+      const s = getComputedStyle(e.parentElement!);
+      return { bg: s.backgroundColor, line: s.borderTopColor, w: parseFloat(s.borderTopWidth) };
+    });
+    expect(wrap.bg).toBe('rgba(0, 0, 0, 0)');
+    if (wrap.w > 0) expect(wrap.line).toBe('rgba(0, 0, 0, 0)');
+  });
+}
