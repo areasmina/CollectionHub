@@ -18,6 +18,8 @@ export function duplicateDeck(deck: Deck, name: string) {
 export const deleteDeck = (id: number) => db.decks.delete(id);
 export const renameDeck = (id: number, name: string) => db.decks.update(id, { name });
 export const setDeckColour = (id: number, color: string) => db.decks.update(id, { color });
+/** This deck's commander art (a printing from Scryfall), or undefined to go back to the usual art. */
+export const setDeckCmdrArt = (id: number, art: import('./deckart').DeckArt | undefined) => db.decks.update(id, { cmdrArt: art });
 export const setDeckNote = (id: number, note: string) => db.decks.update(id, { note });
 
 /** Deck light: on = active (its cards count as in use in the binder), off = put away. */

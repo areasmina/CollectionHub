@@ -16,6 +16,7 @@ import { ManaIcon } from '../shared/zine';
 import { SearchIcon } from '../shared/ToolBar';
 import { BarChips, Choice, DisplayBtn, FilterBtn, OneBar, Sheet } from '../shared/OneBar';
 import { TagGraph } from './TagGraph';
+import { TagResults } from './TagResults';
 import {
   countOwnedForTag,
   createTagIndex,
@@ -50,7 +51,9 @@ export function TagsNavigator({
   const [sheet, setSheet] = useState<'filter' | 'display' | null>(null);
   const closeSheet = useCallback(() => setSheet(null), []);
   const [query, setQuery] = useState('');
-  const [dropOpen, setDropOpen] = useState(false);
+  // the tag results under the bar: open while words are typed, or on ALL TAGS (every tag A–Z)
+  const [allOpen, setAllOpen] = useState(false);
+  const [allNarrower, setAllNarrower] = useState(false);
   const [focusTag, setFocusTag] = useState<number>(0);
   const [conditions, setConditions] = useState<TagCondition[]>([]);
   const [show, setShow] = useState<Show>('owned');
@@ -158,10 +161,16 @@ export function TagsNavigator({
 
   const starters = useMemo(() => (index ? starterTags(index) : []), [index]);
 
+  // No cap: the search reaches every tag in the snapshot (it used to stop at 20, in a list the bar cut off).
   const searchHits = useMemo(() => {
     if (!index || !query.trim()) return [];
-    return findTags(index.data, query, 20);
+    return findTags(index.data, query, Infinity);
   }, [index, query]);
+  const allTags = useMemo(
+    () => (index ? index.data.tags.map((_, i) => i).sort((a, b) => index.data.tags[a].label.localeCompare(index.data.tags[b].label)) : []),
+    [index],
+  );
+  const resultsOpen = query.trim() !== '' || allOpen;
 
   const matches = useMemo(() => {
     if (!index) return [];
@@ -235,6 +244,7 @@ export function TagsNavigator({
   const pickTag = (tagIdx: number, addAsCondition = false) => {
     haptic('select');
     setFocusTag(tagIdx);
+    setAllNarrower(false);
     setLimit(PAGE_SIZE);
     setConditions((prev) => {
       if (!addAsCondition) return [{ tagIdx, mode: 'include' }];
@@ -276,6 +286,12 @@ export function TagsNavigator({
     ...colours.map((p) => ({ key: p, label: `COLOUR ${p}`, off: () => togglePip(p) })),
     ...(cardFilter.trim() ? [{ key: 'name', label: `NAME “${cardFilter.trim()}”`, off: () => setCardFilter('') }] : []),
   ];
+
+  const openFromResults = (tagIdx: number, add: boolean) => {
+    pickTag(tagIdx, add);
+    setQuery('');
+    setAllOpen(false);
+  };
 
   const activeTag = index.data.tags[focusTag];
   const selectedSet = new Set(conditions.filter((c) => c.mode === 'include' || c.mode === 'or').map((c) => c.tagIdx));
@@ -319,7 +335,7 @@ export function TagsNavigator({
         label="Tags: filter, search and display"
         filter={<FilterBtn what="cards" count={nFilters} open={sheet === 'filter'} onClick={() => setSheet('filter')} />}
         search={
-          <label className={`sbox dark tsearch ${styles.tagSearch}`}>
+          <label className="sbox dark tsearch">
             <span className="tab">SEARCH</span>
             <SearchIcon />
             <input
@@ -328,44 +344,39 @@ export function TagsNavigator({
               aria-label="Search Scryfall tags"
               enterKeyHint="search"
               value={query}
-              onFocus={() => setDropOpen(true)}
-              onBlur={() => setTimeout(() => setDropOpen(false), 160)}
               onChange={(e) => {
                 setQuery(e.target.value);
-                setDropOpen(true);
+                setAllOpen(false);
+              }}
+              onKeyDown={(e) => {
+                // Enter opens the best match; Escape closes the results (the native clear empties the words)
+                if (e.key === 'Enter' && searchHits.length) {
+                  e.preventDefault();
+                  openFromResults(searchHits[0], query.startsWith('+') && conditions.length > 0);
+                } else if (e.key === 'Escape') {
+                  setQuery('');
+                  setAllOpen(false);
+                }
               }}
             />
-            {dropOpen && searchHits.length > 0 && (
-              <ul className={styles.dropdown} role="listbox" aria-label="Matching tags">
-                {searchHits.map((tIdx) => {
-                  const c = countOwnedForTag(index, tIdx, ownedSet);
-                  return (
-                    <li key={tIdx}>
-                      <button
-                        type="button"
-                        className={styles.dropdownBtn}
-                        onMouseDown={(e) => {
-                          e.preventDefault();
-                          pickTag(tIdx, conditions.length > 0 && query.startsWith('+'));
-                          setQuery('');
-                          setDropOpen(false);
-                        }}
-                      >
-                        <span>{index.data.tags[tIdx].label}</span>
-                        <span className={styles.dropdownMeta}>
-                          {c.owned}/{c.total} yours
-                        </span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
           </label>
         }
         display={<DisplayBtn now={mode.toUpperCase()} open={sheet === 'display'} onClick={() => setSheet('display')} />}
       />
       <BarChips chips={filterChips} clear={resetFilters} />
+      {resultsOpen && (
+        <TagResults
+          key={query.trim().toLowerCase() || 'all'}
+          index={index}
+          hits={query.trim() ? searchHits : allTags}
+          query={query}
+          owned={ownedSet}
+          canAdd={conditions.length > 0}
+          onOpen={(t) => openFromResults(t, false)}
+          onAdd={(t) => openFromResults(t, true)}
+          onClose={() => (setQuery(''), setAllOpen(false))}
+        />
+      )}
       {sheet === 'filter' && (
         <Sheet
           title="FILTER CARDS"
@@ -435,6 +446,14 @@ export function TagsNavigator({
             {index.data.tags[tIdx].label}
           </button>
         ))}
+        <button
+          type="button"
+          className={`${styles.starterChip} ${styles.allChip}`}
+          aria-pressed={allOpen && !query.trim()}
+          onClick={() => (haptic('tap'), setQuery(''), setAllOpen((o) => !o))}
+        >
+          ALL {index.data.tags.length.toLocaleString()} TAGS A–Z
+        </button>
       </div>
 
       <div className={styles.split}>
@@ -527,7 +546,7 @@ export function TagsNavigator({
                   <div className={styles.branchGroup}>
                     <span className={styles.branchLabel}>NARROWER ({focusCounts.children.length})</span>
                     <div className={styles.branchChips}>
-                      {focusCounts.children.slice(0, 60).map((c) => (
+                      {(allNarrower ? focusCounts.children : focusCounts.children.slice(0, 60)).map((c) => (
                         <button key={c.idx} type="button" className={styles.branchChip} data-empty={c.owned === 0} onClick={() => pickTag(c.idx, false)}>
                           <span>{c.label}</span>
                           <span className={styles.branchOwned}>
@@ -535,6 +554,11 @@ export function TagsNavigator({
                           </span>
                         </button>
                       ))}
+                      {!allNarrower && focusCounts.children.length > 60 && (
+                        <button type="button" className={styles.branchChip} onClick={() => setAllNarrower(true)}>
+                          SHOW ALL {focusCounts.children.length}
+                        </button>
+                      )}
                     </div>
                   </div>
                 )}

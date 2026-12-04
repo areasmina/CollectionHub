@@ -27,6 +27,7 @@ import { BarChips, Choice, DisplayBtn, OneBar, Sheet } from '../shared/OneBar';
 import { DeckMenu, type MenuAt } from './DeckMenu';
 import { DeckView } from './DeckView';
 import { clampDeg, DeckStack3D } from './DeckStack3D';
+import { withDeckArt } from '../../lib/deckart';
 import { HistoryDrawer } from './HistoryDrawer';
 import { DeckTile, ImportDeckPop } from './ImportDeckPop';
 import {
@@ -509,7 +510,7 @@ export function Decks(s: Shared) {
             const sum = { ...summarize(d.cards.map((c) => c.name), s.mine, s.other), ...shareById.get(d.id) };
             const totalCards = d.cards.reduce((n, x) => n + x.qty, 0);
             // No commander set: show the deck's most expensive card instead of a blank tile.
-            const lead = d.commander ? cmdrs.get(norm(d.commander)) : undefined;
+            const lead = withDeckArt(d.commander ? cmdrs.get(norm(d.commander)) : undefined, d);
             const autoThemes = themesOf(d);
             const c = lead ?? d.cards.map((x) => priced.get(norm(x.name))).reduce<Card | undefined>((best, x) => (x?.img && Number(x.usd ?? 0) > Number(best?.usd ?? -1) ? x : best), undefined);
             // The same rules the deck page checks (100 cards, banned, colours, singleton), once the card data is in:
