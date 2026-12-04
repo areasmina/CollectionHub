@@ -87,6 +87,6 @@ Both columns: same day, same machine, same test; timings vary from run to run by
 Desktop LIST scrolling is now perfectly smooth (60 frames a second). Grid scrolling on the slowed phone is still choppy:
 its JavaScript halved, but most of each frame is the browser styling the newly drawn cards, and a browser trace shows why.
 A Dynamic Island rule, `.forge-island-wrap:has(.fundo, .u-btn.primary.forge) …` (`island-forge.css`,
-`os-14-forge-bar.layer.css`), makes the browser restyle every button on the page each time cards are added. Taking those
+the os-14 part of `features/forge/forge.css`), makes the browser restyle every button on the page each time cards are added. Taking those
 rules out in a single test run cut the average grid frame from 84 ms to 58 ms. Fixing it means changing how the Island marks that
 state (a class set by code instead of `:has()`), so it is left for the design-system pass, which owns that CSS.
