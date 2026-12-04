@@ -511,7 +511,10 @@ test('My decks in Collection + Forge: a swap starts the Forge, SAVE DECK opens t
 test('One card menu: ⋯ / right-click on commander page and Collection cards, same items', async ({ page }) => {
   await page.locator('.ccard').first().click();
   await settled(page); // a page still growing scrolls under the menu, and a scroll closes it
-  await page.getByRole('button', { name: 'More for Sol Ring' }).click();
+  // the menu button shows on hover or once the card is selected (Dec 4): select it first, as a finger would
+  const more = page.getByRole('button', { name: 'More for Sol Ring' });
+  await more.focus();
+  await more.click();
   const m = page.getByRole('menu', { name: 'Sol Ring options' });
   await expect(m.getByRole('button', { name: /SWAP…/i })).toBeVisible();
   await expect(m.getByRole('button', { name: 'NEVER USE' })).toBeVisible();

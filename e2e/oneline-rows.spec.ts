@@ -16,6 +16,8 @@ test('Deck page, compact view on a phone: every card is one line and nothing spi
   // the type line is hidden here, the name stays readable, and the card menu still opens
   await expect(rows.first().locator('.zrow-type')).toBeHidden();
   await expect(rows.first().locator('.nm')).toBeVisible();
+  // the menu button shows once the row is selected (Dec 4): a tap selects it
+  await rows.first().focus();
   await rows.first().getByRole('button', { name: /^More for / }).click();
   await expect(page.locator('.cardmenu, .deckmenu, [role="menu"]').first()).toBeVisible();
 });
