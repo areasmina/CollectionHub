@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
+// Lives in tests/ (not src/) because it reads files with node:fs, which the app's TypeScript setup does not include.
 // Design-system pass step 2 (Dec 4): every Forge style lives in src/features/forge/forge.css. The eight files it replaced
 // overrode each other across three cascade layers; this keeps them from coming back.
 const gone = [
