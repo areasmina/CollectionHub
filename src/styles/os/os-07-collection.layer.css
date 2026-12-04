@@ -368,3 +368,55 @@ html .coll .ztile.ctile > .inuse {
   text-overflow: ellipsis !important;
   z-index: 4 !important;
 }
+
+/* ── Phone: the opened header menu (Collection ▾ and My Decks ▾), Dec 4 (Guillermo: "broken in mobile").
+   One row could not hold the tabs and the actions: CARDS · 2,606 and ANALYTICS were cut off and + DECK broke onto two
+   lines. Now two clean rows, each filling the width: the tabs as one segmented control, the actions as equal buttons.
+   Same 44px height, same mono 11px type, nothing wraps or is cut. Mouse screens keep their one row. */
+@media (max-width: 700px) {
+  html :is(.coll, .dlist) nav.ctabs {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    overflow: visible !important;
+  }
+  html :is(.coll, .dlist) nav.ctabs > .ctabset {
+    display: flex !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+  html :is(.coll, .dlist) nav.ctabs > .ctabset > .ctab {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    padding: 0 6px !important;
+  }
+  html :is(.coll, .dlist) nav.ctabs > .ctab-acts {
+    display: flex !important;
+    gap: 8px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    flex-wrap: nowrap !important;
+  }
+  html :is(.coll, .dlist) nav.ctabs > .ctab-acts > .slip-btn {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    padding: 0 6px !important;
+    white-space: nowrap !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+  }
+  html :is(.coll, .dlist) nav.ctabs > .ctab-hint {
+    align-self: flex-start !important;
+    margin: -2px 0 0 !important;
+  }
+}
