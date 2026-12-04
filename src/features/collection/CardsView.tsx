@@ -59,9 +59,14 @@ function usePref<T extends string>(key: string, initial: T): [T, (v: T) => void]
 
 /** Single-card tilt (Override OS step 10): the card under a mouse leans toward it at a quarter of the deck stacks'
  *  strength, and goes flat again when the mouse leaves. Touch and reduced motion never tilt. */
+/** The tilting picture under the pointer: on the picture itself, or on the card menu button that sits over it. */
+function tiltArt(t: EventTarget | null) {
+  const el = t instanceof Element ? t : null;
+  return el?.closest<HTMLElement>('.ctile .cart') ?? el?.closest('.ctile > .cardmore')?.parentElement?.querySelector<HTMLElement>('.cart') ?? null;
+}
 function tiltMove(e: React.PointerEvent<HTMLElement>) {
   if (e.pointerType !== 'mouse' || reducedMotion()) return;
-  const art = (e.target as HTMLElement).closest<HTMLElement>('.ctile .cart');
+  const art = tiltArt(e.target);
   if (!art) return;
   const r = art.getBoundingClientRect();
   if (!r.width || !r.height) return;
@@ -70,8 +75,8 @@ function tiltMove(e: React.PointerEvent<HTMLElement>) {
   art.style.setProperty('--cty', `${ry.toFixed(2)}deg`);
 }
 function tiltOut(e: React.PointerEvent<HTMLElement>) {
-  const art = (e.target as HTMLElement).closest<HTMLElement>('.ctile .cart');
-  if (!art || art.contains(e.relatedTarget as Node | null)) return;
+  const art = tiltArt(e.target);
+  if (!art || tiltArt(e.relatedTarget) === art) return; // moving between the picture and its menu button keeps the lean
   art.style.removeProperty('--ctx');
   art.style.removeProperty('--cty');
 }
