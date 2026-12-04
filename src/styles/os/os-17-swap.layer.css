@@ -1,0 +1,197 @@
+/* ── Swap window: shared-job chips and a denser candidate list (Dec 4, 2026) ──
+   Each candidate row reads in three short lines: name + EDHREC numbers, the chips of what it shares with the card in
+   the slot (Scryfall Tagger jobs lit / struck, mana value), then one "why swap" line. The viewer shows the slot card's
+   own jobs, and lights the ones the hovered candidate shares. Card art is untouched. */
+
+html .note-pop.swapnote .sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  white-space: nowrap !important;
+}
+
+/* Row line 1: name left, EDHREC numbers on the same line, pushed right */
+html .note-pop.swapnote .picks li > button .obody {
+  gap: 4px !important;
+}
+html .note-pop.swapnote .picks li > button .ohead {
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  column-gap: 8px !important;
+  row-gap: 3px !important;
+}
+html .note-pop.swapnote .picks li > button .ohead .ostats {
+  margin-left: auto !important;
+  flex-wrap: nowrap !important;
+  gap: 6px !important;
+}
+html .note-pop.swapnote .picks li > button .ostats .olift {
+  padding: 2px 5px !important;
+  font-size: 11px !important;
+}
+html .note-pop.swapnote .picks li > button .ostats .oincl {
+  font-size: 11px !important;
+  white-space: nowrap !important;
+}
+
+/* Row line 2 (and the viewer's job strip): the chips */
+html .note-pop.swapnote :is(.omatch, .slotjobs) {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 4px !important;
+  min-width: 0 !important;
+}
+html .note-pop.swapnote .mchip {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 2px !important;
+  padding: 2px 6px !important;
+  border: 1px solid var(--os-line) !important;
+  border-radius: 2px !important;
+  font: 700 10.5px/1.2 var(--os-mono, monospace) !important;
+  font-style: normal !important;
+  letter-spacing: 0.02em !important;
+  text-transform: lowercase !important;
+  white-space: nowrap !important;
+  color: var(--os-mute) !important;
+  background: transparent !important;
+}
+/* lit: a job both cards do (the one loud highlight on the row) */
+html .note-pop.swapnote .mchip.on {
+  background: var(--os-volt) !important;
+  border-color: var(--os-volt) !important;
+  color: #09090b !important;
+}
+/* struck: a job the slot card does and this one doesn't */
+html .note-pop.swapnote .mchip.off {
+  color: #9a9aa6 !important;
+  text-decoration: line-through !important;
+  text-decoration-color: var(--os-red, #e60012) !important;
+  text-decoration-thickness: 2px !important;
+  border-style: dashed !important;
+}
+/* mana value: neutral, with the difference in bold */
+html .note-pop.swapnote .mchip.mv {
+  text-transform: none !important;
+  color: var(--os-paper) !important;
+  border-color: #3a3a46 !important;
+}
+html .note-pop.swapnote .mchip.mv b {
+  font: inherit !important;
+  display: inline !important;
+  vertical-align: baseline !important;
+  position: static !important;
+  margin: 0 !important;
+  line-height: inherit !important;
+  letter-spacing: inherit !important;
+  color: var(--os-mute) !important;
+}
+html .note-pop.swapnote .mchip.mv.cheaper b {
+  color: var(--os-paper) !important;
+}
+
+/* Row line 3: why swap */
+html .note-pop.swapnote .picks li > button .owhy {
+  display: block !important;
+  -webkit-line-clamp: unset !important;
+  overflow: visible !important;
+  font: 400 11px/1.35 var(--os-mono, monospace) !important;
+  color: #b4b4c0 !important;
+}
+html .note-pop.swapnote .owhy .owhy-k {
+  font-style: normal !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.06em !important;
+  color: var(--os-volt) !important;
+  margin-right: 6px !important;
+}
+html .note-pop.swapnote .owhy .owhy-k::after {
+  content: ' ›';
+}
+html .note-pop.swapnote .owhy .owhy-fact {
+  color: var(--os-paper) !important;
+}
+html .note-pop.swapnote .owhy .owhy-fact + .owhy-brain::before {
+  content: ' · ';
+  color: var(--os-mute);
+}
+html .note-pop.swapnote .owhy .owhy-brain {
+  color: #9a9aac !important;
+}
+
+/* Viewer: the slot card's jobs under its image */
+html .note-pop.swapnote .viewer .slotjobs {
+  margin: 4px 0 2px !important;
+}
+html .note-pop.swapnote .viewer .slotjobs em {
+  font: 700 10px/1 var(--os-mono, monospace) !important;
+  font-style: normal !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.06em !important;
+  color: var(--os-mute) !important;
+  margin-right: 2px !important;
+}
+/* before a hover the slot's own jobs are plain (nothing compared yet) */
+html .note-pop.swapnote .viewer .slotjobs:not(.vs) .mchip.on {
+  background: transparent !important;
+  border-color: #4a4a56 !important;
+  color: var(--os-paper) !important;
+}
+
+/* Footer: hint and the chip legend on one line where they fit */
+html .note-pop.swapnote .picks .hint.mlegend {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 4px !important;
+  margin-top: 2px !important;
+}
+html .note-pop.swapnote .picks .hint.mlegend .mchip {
+  font-size: 9.5px !important;
+  padding: 1px 4px !important;
+}
+
+/* Desktop and tablet: a wider dossier column so the slot card's text wraps less; the list gets the rest */
+@media (min-width: 701px) {
+  html .note-pop.swapnote {
+    width: min(960px, calc(100vw - 24px)) !important;
+  }
+  html .note-pop.swapnote .swapbody {
+    grid-template-columns: minmax(0, 1fr) 300px !important;
+  }
+  /* an older rule pinned the dossier at 230px inside its column, leaving an empty strip on its right: fill the column */
+  html .note-pop.swapnote .viewer {
+    flex: none !important;
+    width: auto !important;
+    max-width: none !important;
+  }
+  html .note-pop.swapnote .viewer img {
+    max-height: 210px !important;
+  }
+  html .note-pop.swapnote .picks li > button {
+    padding: 7px 10px !important;
+    align-items: flex-start !important;
+  }
+}
+
+/* Phone: the row keeps its height budget; numbers stay on the name line when they fit */
+@media (max-width: 700px) {
+  html .note-pop.swapnote .mchip {
+    font-size: 10px !important;
+    padding: 1px 5px !important;
+  }
+  html .note-pop.swapnote .picks li > button .ohead b {
+    font-size: 15px !important;
+  }
+  /* the why line stays at two lines on a phone, as before (hold a row to read the card itself) */
+  html .note-pop.swapnote .picks li > button .owhy {
+    display: -webkit-box !important;
+    -webkit-box-orient: vertical !important;
+    -webkit-line-clamp: 2 !important;
+    overflow: hidden !important;
+  }
+}

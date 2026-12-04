@@ -43,6 +43,55 @@ export function sharedRoles(a: string, b: string): (typeof ROLE_BITS)[number][] 
   return ROLE_BITS.filter((_, i) => x & y & (1 << i));
 }
 
+/** A Tagger role as a short chip word for the swap window (the deck-count roles spelled out). Display only. */
+const CHIP_WORD: Partial<Record<(typeof ROLE_BITS)[number], string>> = { wipes: 'board wipe', tutors: 'tutor', counters: 'counterspell' };
+export const chipWord = (r: (typeof ROLE_BITS)[number]) => CHIP_WORD[r] ?? roleWord(r);
+
+/**
+ * What a stand-in has in common with the card in the slot, for the swap window to show (presentation only: it reads the
+ * same facts scoreStandIn weighs, and changes no score). `jobs` lists the slot card's Scryfall Tagger roles, each marked
+ * whether the stand-in has it too; undefined when either card isn't in the Tagger file (unknown, not "none").
+ */
+export interface SwapMatch {
+  jobs?: { role: (typeof ROLE_BITS)[number]; word: string; shared: boolean }[];
+  /** Jobs the stand-in brings that the slot card doesn't have (Tagger), so a swap that adds something says so. */
+  extra?: string[];
+  /** The same EDHREC list on the commander page. */
+  role?: string;
+  /** The same main card type. */
+  type?: string;
+  /** Mana values, when both are known. */
+  mv?: { sub: number; slot: number };
+}
+export function swapMatch(slot: SubCard, c: SubCard): SwapMatch {
+  const out: SwapMatch = {};
+  const x = tagBits(slot.name);
+  const y = tagBits(c.name);
+  if (x != null && y != null) {
+    out.jobs = ROLE_BITS.flatMap((r, i) => (x & (1 << i) ? [{ role: r, word: chipWord(r), shared: !!(y & (1 << i)) }] : []));
+    out.extra = ROLE_BITS.filter((_, i) => y & ~x & (1 << i)).map(chipWord);
+  }
+  if (slot.category && c.category === slot.category) out.role = slot.category;
+  const t = mainType(c.type);
+  if (t && t === mainType(slot.type)) out.type = t;
+  if (slot.cmc != null && c.cmc != null) out.mv = { sub: c.cmc, slot: slot.cmc };
+  return out;
+}
+
+/** One plain "why swap" phrase from a SwapMatch: which of the slot's jobs it covers, and the mana value difference. */
+export function swapLine(m: SwapMatch): string[] {
+  const out: string[] = [];
+  if (m.jobs?.length) {
+    const hit = m.jobs.filter((j) => j.shared).map((j) => j.word);
+    out.push(!hit.length ? 'shares none of its tagged jobs' : hit.length === m.jobs.length ? `covers ${m.jobs.length > 1 ? 'all its jobs' : 'its job'}` : `covers ${hit.length} of its ${m.jobs.length} jobs`);
+  } else if (!m.jobs && m.role) out.push(`same EDHREC role`);
+  if (m.mv) {
+    const d = m.mv.sub - m.mv.slot;
+    out.push(d === 0 ? 'same mana value' : d < 0 ? `${-d} mana cheaper` : `${d} mana more`);
+  }
+  return out;
+}
+
 /** One part of a stand-in's score: a brain part (brain/score.ts Part) plus whether the swap window names it as a reason. */
 export interface StandInPart extends Part {
   /** Named among the reasons even at no score (a different mana value is still worth saying). */
