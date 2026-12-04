@@ -21,7 +21,7 @@ import { DeckArsenalStats } from './DeckArsenalStats';
 import { DeckLight, priced as atFinish, priceSum, type Shared } from '../shared/helpers';
 import { SearchBox } from '../shared/ToolBar';
 import { ShortAlert } from '../shared/ShortAlert';
-import { PageDecor, Title } from '../shared/zine';
+import { PageDecor, Pips, Title } from '../shared/zine';
 import { DeckFilterButton, STATUS_LABEL } from './DeckFilterSheet';
 import { BarChips, Choice, DisplayBtn, OneBar, Sheet } from '../shared/OneBar';
 import { DeckMenu, type MenuAt } from './DeckMenu';
@@ -516,8 +516,10 @@ export function Decks(s: Shared) {
             // The same rules the deck page checks (100 cards, banned, colours, singleton), once the card data is in:
             // an imported or hand-edited deck that can't be played yet says so on its tile.
             const partnerCard = d.partner ? priced.get(norm(d.partner)) : undefined;
+            const ci = lead ? pairIdentity(lead.ci, partnerCard?.ci) : undefined;
+            const price = priced.size > 0 ? priceSum(d.cards.map((x) => ({ card: x.foil ? atFinish(priced.get(norm(x.name)), true) : priced.get(norm(x.name)), qty: x.qty }))) : undefined;
             const broken = priced.size
-              ? rulesLabel(deckRules({ deck: d.cards, cardOf: (n) => priced.get(norm(n)), commander: d.commander, partner: d.partner, identity: lead ? pairIdentity(lead.ci, partnerCard?.ci) : [], skipIdentity: !lead }))
+              ? rulesLabel(deckRules({ deck: d.cards, cardOf: (n) => priced.get(norm(n)), commander: d.commander, partner: d.partner, identity: ci ?? [], skipIdentity: !lead }))
               : undefined;
             return (
               <li
@@ -580,6 +582,12 @@ export function Decks(s: Shared) {
                         <b>{d.name}</b>
                       </span>
                     </span>
+                    {(ci || price !== undefined) && (
+                      <span className="cinfo-meta">
+                        {ci ? <Pips ci={ci} size={14} /> : <span />}
+                        {price !== undefined && <span className="cinfo-price" title="Whole-deck estimate from Scryfall prices">≈{cad(price)}</span>}
+                      </span>
+                    )}
                     <span
                       className="cmatch"
                       role="button"
@@ -661,7 +669,6 @@ export function Decks(s: Shared) {
                       <span className="cfoot">
                         <span>
                           {totalCards} cards
-                          {priced.size > 0 && <> · ≈{cad(priceSum(d.cards.map((x) => ({ card: x.foil ? atFinish(priced.get(norm(x.name)), true) : priced.get(norm(x.name)), qty: x.qty }))))}</>}
                         </span>
                         {(d.wins ?? 0) + (d.losses ?? 0) > 0 && (
                           <span className={`drec-badge${(d.wins ?? 0) >= (d.losses ?? 0) ? ' hot' : ''}`} title="Pod win–loss record">
