@@ -47,3 +47,4 @@
 @import './styles/os/os-18-system-bars.layer.css' layer(legacy);
 @import './styles/os/os-30-cmd-island.layer.css' layer(legacy);
 @import './styles/os/os-19-card-menu.layer.css' layer(legacy);
+@import './styles/os/os-20-buttons.layer.css' layer(legacy);

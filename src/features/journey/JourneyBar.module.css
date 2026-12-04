@@ -9,7 +9,7 @@
   padding: 0;
   list-style: none;
   border: 1px solid var(--os-line, #2a2a34);
-  border-radius: 5px;
+  border-radius: var(--r-panel, 6px);
   background: var(--os-chassis, #121216);
   overflow: hidden;
 }
@@ -31,8 +31,9 @@
   border: 0;
   background: #14151a;
   color: #a8a9b4;
-  font: 800 12px/1 var(--an, 'Archivo Black', var(--os-mono, monospace));
-  letter-spacing: 0.06em;
+  /* design-system step 4 (Dec 4): the control label, Space Mono 700 11px (was Anton 12px) */
+  font: var(--ctl-weight, 700) var(--ctl-fs-lg, 11px)/1 var(--ctl-font, var(--os-mono, monospace));
+  letter-spacing: var(--ctl-track, 0.04em);
   text-transform: uppercase;
   cursor: pointer;
 }

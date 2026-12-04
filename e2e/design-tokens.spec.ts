@@ -64,3 +64,34 @@ for (const tab of ['discover', 'collection', 'decks'] as const) {
     if (wrap.w > 0) expect(wrap.line).toBe('rgba(0, 0, 0, 0)');
   });
 }
+
+// Step 4 (Dec 4): one button style on the commander page, the deck page and the Forge. Labels are Space Mono 700 (no
+// Anton), control corners 4px, and the one filled primary is volt: BEST FOR MY CARDS is an outline, not red.
+test('commander, deck and Forge buttons: Space Mono labels, 4px corners, BEST FOR MY CARDS is an outline', async ({ page }) => {
+  await page.evaluate(() => localStorage.setItem('ch:tab', 'discover'));
+  await page.reload();
+  await page.locator('.cgrid.os-rows .ccard').first().click();
+  const best = page.locator('.pillnav.actions-island .cmdtop > .bestfit');
+  await expect(best).toBeVisible();
+  const chip = await best.evaluate((e) => { const s = getComputedStyle(e, '::before'); return { bg: s.backgroundColor, bw: s.borderTopWidth, h: e.getBoundingClientRect().height }; });
+  expect(chip.bg).toBe('rgba(0, 0, 0, 0)');
+  expect(chip.bw).toBe('1px');
+  expect(chip.h).toBe(44); // the tap box did not change
+  const font = (sel: string) => page.locator(sel).first().evaluate((e) => { const s = getComputedStyle(e); return `${s.fontFamily}|${s.fontWeight}`; });
+  for (const sel of ['main nav ol > li > button', '.dtools.tbar.onebar .ob-scope > button']) {
+    const f = await font(sel);
+    expect(f, sel).toMatch(/Space Mono/);
+    expect(f, sel).not.toMatch(/Anton/);
+    expect(f.split('|')[1], sel).toBe('700');
+  }
+  await page.getByRole('button', { name: /FORGE/ }).first().click();
+  await expect(page.locator('.forge-island-wrap')).toBeVisible();
+  expect(await page.locator('.forgetop .fleave').evaluate((e) => getComputedStyle(e).borderTopLeftRadius)).toBe('4px');
+  const tools = page.locator('.dstrip .dacts > .u-btn.ghost').first();
+  if (await tools.isVisible()) {
+    const t = await tools.evaluate((e) => { const s = getComputedStyle(e); return `${s.fontSize}|${s.borderTopLeftRadius}`; });
+    expect(t).toBe('11px|4px');
+  }
+  const fold = page.locator('.fexp-btn').first();
+  if (await fold.count()) expect(await fold.evaluate((e) => getComputedStyle(e).fontFamily)).toMatch(/Space Mono/);
+});
