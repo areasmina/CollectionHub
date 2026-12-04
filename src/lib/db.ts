@@ -70,6 +70,8 @@ export interface Deck {
   tags?: string[];
   inactive?: boolean; // light off: a deck you're not playing now; its cards don't count as in use
   color?: string; // the deck's own colour (hex); its cards glow in it across the app
+  /** The commander art picked for this deck (deck menu → CHANGE ART); pictures only, see lib/deckart. */
+  cmdrArt?: import('./deckart').DeckArt;
   wins?: number;
   losses?: number;
 }

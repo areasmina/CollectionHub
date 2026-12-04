@@ -1,11 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Deck } from '../../lib/db';
+import { deckArtOf } from '../../lib/deckart';
 import { deckColour, hsvHex } from '../../lib/deckcolor';
 import { getDeckSnapshots, saveDeckSnapshot } from '../../lib/deckhistory';
 import { deckArena, deckCsv, deckText, download } from '../../lib/export';
 import { haptic } from '../../lib/haptics';
 import { freeDeckName } from '../../lib/nav';
-import { addDeckTag, deleteDeck, duplicateDeck, removeDeckTag, renameDeck, setDeckActive, setDeckColour } from '../../lib/decks';
+import { printingsOf } from '../../lib/scryfall';
+import { addDeckTag, deleteDeck, duplicateDeck, removeDeckTag, renameDeck, setDeckActive, setDeckCmdrArt, setDeckColour } from '../../lib/decks';
 
 export type MenuAt = { x: number; y: number; anchor?: DOMRect };
 
@@ -99,6 +101,15 @@ export function DeckMenu({
     return () => (removeEventListener('keydown', key), removeEventListener('scroll', close));
   }, []);
   const act = (f: () => unknown) => () => (close(), f());
+  // Commander art for this deck only: the same Scryfall printings as the card menu's CHANGE ARTWORK, loaded when opened.
+  const [arts, setArts] = useState<Awaited<ReturnType<typeof printingsOf>> | null | 'loading'>(null);
+  const art = deckArtOf(deck);
+  const openArts = async () => {
+    haptic('select');
+    if (arts) return setArts(null);
+    setArts('loading');
+    setArts(await printingsOf(deck.commander!.split(' // ')[0]));
+  };
   return (
     <>
       <div className="backdrop menuback" onClick={close} onContextMenu={(e) => (e.preventDefault(), close())} />
@@ -146,6 +157,48 @@ export function DeckMenu({
               <small className="cmenu-meta">{deck.inactive ? 'count cards as in use' : 'pause deck · free up copies'}</small>
             </button>
           </li>
+          {deck.commander && deck.id && (
+            <li>
+              <button role="menuitem" aria-expanded={!!arts} onClick={openArts}>
+                <span className="cmenu-main">CHANGE ART…</span>
+                <small className="cmenu-meta">
+                  {art ? `${art.set.toUpperCase()} ${art.cn} · ` : ''}commander printing {arts ? '▲' : '▼'}
+                </small>
+              </button>
+              {arts === 'loading' && <p className="small artsload">Loading printings from Scryfall…</p>}
+              {arts && arts !== 'loading' && (
+                <ul className="artgrid" aria-label={`${deck.commander} printings`}>
+                  {arts.length === 0 && <li className="small">Scryfall has no other printing.</li>}
+                  {art && (
+                    <li>
+                      <button title="Back to the usual art" onClick={act(() => (haptic('tap'), setDeckCmdrArt(deck.id!, undefined)))}>
+                        <span className="artreset">USUAL ART</span>
+                        <small>RESET</small>
+                      </button>
+                    </li>
+                  )}
+                  {arts.map((p) => (
+                    <li key={p.id}>
+                      <button
+                        aria-pressed={art?.id === p.id}
+                        title={`${p.setName} #${p.cn}`}
+                        onClick={act(() => {
+                          if (!p.img) return;
+                          haptic('success');
+                          return setDeckCmdrArt(deck.id!, { name: deck.commander!, id: p.id, set: p.set, cn: p.cn, img: p.img, ...(p.back ? { back: p.back } : {}) });
+                        })}
+                      >
+                        {p.img && <img src={p.img} alt={`${p.setName} #${p.cn}`} loading="lazy" />}
+                        <small>
+                          {p.set.toUpperCase()} {p.cn}
+                        </small>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          )}
           <li className="colourrow">
             <span className="cl">
               DECK COLOUR <small>cards glow in it</small>

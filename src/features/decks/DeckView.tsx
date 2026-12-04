@@ -54,6 +54,7 @@ import { BracketStat, GROUPINGS, PickCommander, type Grouping } from './DeckMeta
 import { DeckBar } from '../shared/DeckBar';
 import { DeckPanel } from './DeckPanel';
 import { HistoryDrawer } from './HistoryDrawer';
+import { withDeckArt } from '../../lib/deckart';
 import { useForgePanes } from '../forge/useForgePanes';
 import { usePinnedSuggestions } from '../forge/usePinnedSuggestions';
 
@@ -122,7 +123,8 @@ export function DeckView({
     return new Map(rows.map((c) => [c.key, c]));
   }, [deckSig]);
   const cheap = cheapRaw ?? peekMemCheap(deckKeys);
-  const cardOf = (name: string) => withCheapest(byKey.get(norm(name)), cheap);
+  // This deck's own commander art (deck menu → CHANGE ART) shows on the hero and in the card grid; prices are untouched.
+  const cardOf = (name: string) => withDeckArt(withCheapest(byKey.get(norm(name)), cheap), deck);
   const [gc, setGc] = useState<Set<string> | null | undefined>(undefined);
   const checkedRef = useRef<number | string>('');
   useEffect(() => {
@@ -206,7 +208,7 @@ export function DeckView({
   const st = deckStats(deck.cards, cardOf, deck.commander);
   const hydrating = deck.cards.length > 0 && ((cardsRaw === undefined && byKey.size === 0) || (st.total > 0 && st.unknown >= st.total));
   const call = bracketOf(deck.cards.map((c) => ({ name: c.name, card: cardOf(c.name) })), gc ?? null);
-  const cmdr = deck.commander ? byKey.get(norm(deck.commander)) : undefined;
+  const cmdr = withDeckArt(deck.commander ? byKey.get(norm(deck.commander)) : undefined, deck);
   const partner = deck.partner ? byKey.get(norm(deck.partner)) : undefined;
   const ci = cmdr ? pairIdentity(cmdr.ci, partner?.ci) : [...new Set(deck.cards.flatMap((c) => byKey.get(norm(c.name))?.ci ?? []))];
   const cmdrSlug = deck.commander ? commanderSlug(deck.commander, deck.partner) : '';
@@ -306,7 +308,7 @@ export function DeckView({
   }
   const [placing, setPlacing] = useState<string | null>(null);
   const forgeCands = [...recInfo.values()].filter((c) => !never.has(norm(c.name))).concat(binderCandidates([], binder, ci, never));
-  const anyCard = (n: string) => byKey.get(norm(n)) ?? binderCard.get(norm(n)) ?? edhCards.get(norm(n));
+  const anyCard = (n: string) => withDeckArt(byKey.get(norm(n)) ?? binderCard.get(norm(n)) ?? edhCards.get(norm(n)), deck);
   const swapCtx = { deck: deck.cards, cardOf: anyCard, commander: deck.commander, partner: deck.partner, bracket: aim, aggression, taste: prof?.brain?.taste, focus: commanderThemes(cmdr, recs?.tags)[0], taken: takenOthers };
   const sugImg = (n: string) => binderCard.get(norm(n))?.img ?? edhCards.get(norm(n))?.img ?? byKey.get(norm(n))?.img;
   async function addCard(n: string) {
