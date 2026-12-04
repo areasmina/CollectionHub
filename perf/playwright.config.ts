@@ -12,7 +12,14 @@ export default defineConfig({
   expect: { timeout: 120_000 },
   workers: 1, // one at a time, so runs don't slow each other down
   reporter: [['list']],
-  use: { baseURL: 'http://localhost:4173', serviceWorkers: 'block', colorScheme: 'dark', launchOptions },
+  use: {
+    baseURL: 'http://localhost:4173',
+    serviceWorkers: 'block',
+    colorScheme: 'dark',
+    launchOptions,
+    // the new-user tour (Dec 2) would cover the page: switched off, as in the browser checks
+    storageState: { cookies: [], origins: [{ origin: 'http://localhost:4173', localStorage: [{ name: 'ch:tutorial', value: 'off' }] }] },
+  },
   projects: [
     { name: 'phone', use: { ...devices['Pixel 7'] } }, // with the CPU slowed 4x, roughly a mid-range Android phone
     { name: 'desktop', use: { viewport: { width: 1440, height: 900 } } },
