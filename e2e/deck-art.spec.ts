@@ -26,15 +26,17 @@ test.beforeEach(async ({ page }) => {
 });
 
 const tileImg = (page: Page) => page.locator('.dtile .dcard img').first();
+// The deck menu closes on any page scroll (DeckMenu). Playwright's click sometimes scrolls the tile into view (159px on
+// a phone) and that scroll event lands just after the menu has opened, closing it (seen 1 run in 3-4, on main too). So
+// open it, give a late scroll time to arrive, and open it again if it was closed.
 const openMenu = async (page: Page) => {
-  // Bring the tile into view first: the menu closes on scroll, and on a phone the click's own scroll-into-view could
-  // land just after the menu opened and close it again.
-  const tile = page.locator('.dtile .dcard').first();
-  await tile.scrollIntoViewIfNeeded();
-  await page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));
-  await tile.click({ button: 'right' });
   const menu = page.locator('.cardmenu.deckmenu');
-  await expect(menu).toBeVisible();
+  await expect(async () => {
+    if (!(await menu.isVisible())) await page.locator('.dtile .dcard').first().click({ button: 'right' });
+    await expect(menu).toBeVisible({ timeout: 1500 });
+    await page.waitForTimeout(400);
+    await expect(menu).toBeVisible({ timeout: 100 });
+  }).toPass({ timeout: 15_000 });
   return menu;
 };
 /** The deck as saved: its commander art pick (set and number), or null. */
