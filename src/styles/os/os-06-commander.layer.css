@@ -106,19 +106,12 @@ html main.dpage .dstrip .os-capsule-next .next-tips {
 /* ── Deck Compact & List row composition + JumpRail clearance (mobile) ── */
 html ul.zcompact > li.zrow .nm {
   font-family: var(--os-ui) !important;
-  font-size: 14px !important; /* phone rule: names never under 14px */
+  font-size: 13.5px !important;
   font-weight: 700 !important;
-  /* a long name takes a second line instead of being cut off (“Lotus Co…”) */
-  white-space: normal !important;
-  overflow-wrap: anywhere !important;
-  display: -webkit-box !important;
-  -webkit-line-clamp: 2 !important;
-  -webkit-box-orient: vertical !important;
+  white-space: nowrap !important;
   overflow: hidden !important;
+  text-overflow: ellipsis !important;
   min-width: 0 !important;
-}
-html ul.zcompact > li.zrow .info {
-  flex: 1 1 auto !important;
 }
 html ul.zcompact > li.zrow .info {
   align-items: center !important;
@@ -227,9 +220,6 @@ html main.dpage .vhero .vtile.f-over > summary {
   font: 800 10.5px/1 var(--os-mono) !important;
   letter-spacing: 0.1em !important;
   text-transform: uppercase !important;
-}
-@media (max-width: 700px) {
-  .os-vcard-active .dlight { min-height: 44px !important; } /* phone rule: 44px tap targets */
 }
 .os-vcard-active .dlight[aria-pressed='true'] {
   border-color: var(--os-owned) !important;

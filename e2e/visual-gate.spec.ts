@@ -21,7 +21,6 @@ test.describe('Real-Device Visual Gate', () => {
     await page.evaluate(() => localStorage.setItem('ch:tab', 'discover'));
     await page.reload();
     await expect(page.locator('.os-dhero')).toBeVisible();
-    // the commander rows arrive after the header (EDHREC list, mocked): wait for them before measuring
     await expect(page.locator('.cgrid.os-rows .ccard').first()).toBeVisible();
     await fits(page, ['.pillnav', '.os-dhero', '.cgrid.os-rows .ccard']);
     await page.screenshot({ path: `test-results/visual-gate/${tag}-01-discover.png` });

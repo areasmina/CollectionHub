@@ -29,9 +29,20 @@ test('Collection opens on the cards, with the tiles and charts a tap away on the
   expect((await card.boundingBox())!.y).toBeLessThan(page.viewportSize()!.height * 0.55);
   await page.screenshot({ path: `test-results/collection-cards-tab-${info.project.name}.png` });
 
-  // both buttons sit on the tab row, on one line with the tabs, at a full tap height
-  const mid = async (sel: string) => { const b = (await page.locator(sel).boundingBox())!; return b.y + b.height / 2; };
-  expect(Math.abs((await mid('.coll .ctab-acts .slip-btn.import')) - (await mid('.coll .ctab.on')))).toBeLessThanOrEqual(4);
+  // the buttons sit with the tabs at a full tap height: on one line on tablet / desktop; on a phone (Dec 4, Guillermo:
+  // one line cut ANALYTICS off and broke + DECK in two) on their own row right under the tabs, every label whole
+  const box = async (sel: string) => (await page.locator(sel).boundingBox())!;
+  const [imp, on] = [await box('.coll .ctab-acts .slip-btn.import'), await box('.coll .ctab.on')];
+  if (info.project.name === 'phone') {
+    expect(imp.y).toBeGreaterThanOrEqual(on.y + on.height);
+    expect(imp.y - (on.y + on.height)).toBeLessThanOrEqual(12);
+    // polled: the header's unfold animation can still be running on the first look
+    const cut = () => page.locator('.coll nav.ctabs').evaluate((nav) => [...nav.querySelectorAll('.ctab, .slip-btn')].filter((e) => {
+      const r = e.getBoundingClientRect(), n = nav.getBoundingClientRect();
+      return e.scrollWidth > e.clientWidth + 1 || r.height > 46 || r.left < n.left - 1 || r.right > n.right + 1;
+    }).map((e) => e.textContent));
+    await expect.poll(cut).toEqual([]);
+  } else expect(Math.abs(imp.y + imp.height / 2 - (on.y + on.height / 2))).toBeLessThanOrEqual(4);
   expect((await page.locator('.coll .ctab.on').boundingBox())!.height).toBeGreaterThanOrEqual(44);
   const pop = await openImport(page);
   await pop.getByRole('button', { name: 'Close dialog' }).click();

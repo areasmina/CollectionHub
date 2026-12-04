@@ -50,7 +50,8 @@ html .dgrid > .dtile .cfoot > span {
   font: 400 10.5px/1.3 var(--os-mono) !important; letter-spacing: 0.04em !important; color: var(--os-mute) !important;
 }
 html .dgrid > .dtile .cfoot .cstate { color: var(--os-paper) !important; font-weight: 700 !important; }
-html .dgrid > .dtile .cfoot .cstate.ready { color: var(--os-owned) !important; }
+/* ALL OWNED sits on the yellow tape: dark ink on it, as before Dec 2 (green on yellow was hard to read, Guillermo Dec 4) */
+html .dgrid > .dtile .cfoot .cstate.ready { color: var(--os-ink, #09090b) !important; }
 /* NOT LEGAL: the mockup's taped crimson alert ("!! NOT LEGAL") */
 html .dgrid > .dtile .dlegal {
   position: absolute !important; top: -10px !important; right: 6px !important; z-index: 8 !important; padding: 2px 6px !important;
@@ -127,10 +128,6 @@ html .dgrid > .dtile .cinfo .nm b {
   line-height: 1.15 !important;
   margin: 0 !important;
   padding: 0 !important;
-}
-/* Phone rule (audit phase 3): a card or deck name is never under 14px on a phone. */
-@media (max-width: 700px) {
-  html .dgrid > .dtile .cinfo .nm b { font-size: 14px !important; }
 }
 html .dgrid > .dtile .cinfo .cmatch {
   display: flex !important;
