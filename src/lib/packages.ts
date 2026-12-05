@@ -71,13 +71,13 @@ export function packagesReady(): Promise<void> {
   ready ??= (async () => {
     if (typeof localStorage === 'undefined' || movedAlready()) return;
     const legacy = readLegacyPackages();
-    if (legacy.length) {
-      await db.transaction('rw', db.packages, async () => {
-        const have = new Set((await db.packages.toCollection().primaryKeys()) as string[]);
-        const add = packagesToMove(legacy, have);
-        if (add.length) await db.packages.bulkAdd(add);
-      });
-    }
+    // Nothing saved the old way: nothing to move and nothing written (no flag either; checking again costs nothing).
+    if (!legacy.length) return;
+    await db.transaction('rw', db.packages, async () => {
+      const have = new Set((await db.packages.toCollection().primaryKeys()) as string[]);
+      const add = packagesToMove(legacy, have);
+      if (add.length) await db.packages.bulkAdd(add);
+    });
     // Only after the copy is safely in the database. The old key itself stays as it was (the backup).
     try {
       localStorage.setItem(MOVED_KEY, String(Date.now()));
