@@ -374,6 +374,9 @@ export function DeckView({
     const mv = Math.round(card.cmc ?? 0);
     return mv >= 7 ? 'Mana value 7+' : `Mana value ${mv}`;
   };
+  // custom categories (bulk bar SET CATEGORY) are groups of their own under ROLE, so their cards are drawn too
+  const ROLE_GROUPS = ['Commander', 'Ramp', 'Card Draw', 'Removal', 'Board Wipes', 'Synergy / Other', 'Lands'];
+  const customCats = [...new Set(deck.cards.map((c) => c.category).filter((x): x is string => !!x && !ROLE_GROUPS.includes(x)))].sort();
   const dynamicKeys =
     grouping === 'set' || grouping === 'ci'
       ? ['Commander', ...[...new Set(deck.cards.filter((c) => c.name !== deck.commander).map((c) => keyOf(c)))].sort()]
@@ -383,7 +386,7 @@ export function DeckView({
     (grouping === 'type'
       ? [...GROUPS]
       : grouping === 'role'
-        ? ['Commander', 'Ramp', 'Card Draw', 'Removal', 'Board Wipes', 'Synergy / Other', 'Lands']
+        ? ['Commander', 'Ramp', 'Card Draw', 'Removal', 'Board Wipes', ...customCats, 'Synergy / Other', 'Lands']
         : grouping === 'color'
           ? ['Commander', 'White', 'Blue', 'Black', 'Red', 'Green', 'Multicolor', 'Colorless', 'Lands']
           : grouping === 'rarity'

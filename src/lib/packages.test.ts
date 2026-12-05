@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { CardPackage } from './db';
-import { cleanPackages, mergePackages, packagesKey, packagesToMove } from './packages';
+import { cleanPackages, LEGACY_KEY, mergePackages, packagesKey, packagesToMove, readLegacyPackages } from './packages';
 import { fingerprint, parseBackupJson, type Snapshot } from './sync';
 import { keysFor, newCode, seal, unseal } from './synccode';
 import { mergeSync, type SyncData } from './syncmerge';
@@ -105,5 +105,28 @@ describe('packages in the synced snapshot', () => {
     expect(fingerprint({ ...s, packages: [pkg('a', 1)] })).not.toBe(fingerprint(s));
     expect(fingerprint({ ...s, packages: [pkg('a', 1), pkg('b', 2)] })).toBe(fingerprint({ ...s, packages: [pkg('b', 2), pkg('a', 1)] }));
     expect(packagesKey(undefined)).toBe('');
+  });
+});
+
+// Ported from the Dec 3 localStorage tests (#193): saving and deleting now go to the database and are checked in the
+// browser (e2e/forge-tools.spec.ts, e2e/packages-sync.spec.ts); reading the old storage safely is checked here.
+describe('reading packages saved the old way (localStorage)', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const withStorage = (v: string | null) => vi.stubGlobal('localStorage', { getItem: (k: string) => (k === LEGACY_KEY ? v : null), setItem: () => {} });
+  it('reads them newest first as saved, trimmed and de-duplicated by id', () => {
+    withStorage(JSON.stringify([pkg('b', 2), pkg('a', 1), pkg('b', 2)]));
+    expect(ids(readLegacyPackages())).toEqual(['b', 'a']);
+  });
+  it('nothing saved, broken or foreign data reads as no packages instead of crashing', () => {
+    withStorage(null);
+    expect(readLegacyPackages()).toEqual([]);
+    withStorage('{not json');
+    expect(readLegacyPackages()).toEqual([]);
+    withStorage('{"a":1}');
+    expect(readLegacyPackages()).toEqual([]);
+  });
+  it('storage that refuses to be read (blocked, private mode) does not throw', () => {
+    vi.stubGlobal('localStorage', { getItem: () => { throw new Error('SecurityError'); }, setItem: () => {} });
+    expect(readLegacyPackages()).toEqual([]);
   });
 });
