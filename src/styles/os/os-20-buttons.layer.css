@@ -25,10 +25,20 @@ html body .dtools.tbar.onebar .ob-scope > button:not(#ds) {
   html body .dtools.tbar.onebar .ob-scope > button:not(#ds) { padding-left: 2.5px !important; padding-right: 2.5px !important; }
 }
 
-/* TOOLS on the deck strip: 11.5px and 5px corners -> 11px and 4px */
-html body .dstrip .dacts > .u-btn.ghost:not(#ds) {
+/* TOOLS on the deck strip: 11.5px and 5px corners -> 11px and 4px (the same button at the top of ANALYSIS, Dec 5) */
+html body .dstrip .dacts > .u-btn.ghost:not(#ds),
+html body .forge-analysis .os-an-tools > .u-btn.ghost:not(#ds) {
   font-size: var(--ctl-fs-lg) !important;
   border-radius: var(--r-ctl) !important;
+}
+/* TOOLS at the top of the open ANALYSIS panel (tablet and desktop, Dec 5): in the panel's own box, on its left edge
+   with the ANALYSIS heading, one step of the spacing scale above it. Same button, same size as on the strip. */
+html body .forge-analysis .os-an-tools:not(#ds) {
+  display: flex !important;
+  margin: 0 0 var(--space-4) !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
 }
 
 /* The panels' fold buttons (− / +): Anton -> Space Mono */
