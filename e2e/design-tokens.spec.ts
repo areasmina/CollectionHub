@@ -87,7 +87,7 @@ test('commander, deck and Forge buttons: Space Mono labels, 4px corners, BEST FO
   await page.getByRole('button', { name: /FORGE/ }).first().click();
   await expect(page.locator('.forge-island-wrap')).toBeVisible();
   expect(await page.locator('.forgetop .fleave').evaluate((e) => getComputedStyle(e).borderTopLeftRadius)).toBe('4px');
-  const tools = page.locator('.dstrip .dacts > .u-btn.ghost').first();
+  const tools = page.locator(':is(.dstrip .dacts, .forge-analysis .os-an-tools) > .u-btn.ghost').first();
   if (await tools.isVisible()) {
     const t = await tools.evaluate((e) => { const s = getComputedStyle(e); return `${s.fontSize}|${s.borderTopLeftRadius}`; });
     expect(t).toBe('11px|4px');

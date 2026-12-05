@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { fits, mockWorld, seed } from './mock';
+import { deckTools, fits, mockWorld, seed } from './mock';
 
 /**
  * Drag cards between Tabletop piles (guided deckbuilder plan, phase 2; Guillermo, Nov 30). Mouse: drag. Touch: hold,
@@ -12,7 +12,7 @@ test.beforeEach(async ({ page }) => {
   await page.evaluate(() => localStorage.setItem('ch:tab', 'decks'));
   await page.reload();
   await page.locator('.dcard').first().click();
-  await page.locator('.forgemain > .dstrip').getByRole('button', { name: 'TOOLS' }).click();
+  await deckTools(page).click();
   await page.getByRole('dialog', { name: 'Deck tools' }).getByRole('button', { name: /^GUIDED BUILD/ }).click();
   await expect(page.getByTestId('guided-editing')).toBeVisible();
 });
@@ -97,7 +97,7 @@ test('touch: hold and drag moves a card; hold without moving opens MOVE TO; a mo
   await page.evaluate(() => localStorage.setItem('ch:tab', 'decks'));
   await page.reload();
   await page.locator('.dcard').first().click();
-  await page.locator('.forgemain > .dstrip').getByRole('button', { name: 'TOOLS' }).click();
+  await deckTools(page).click();
   await page.getByRole('dialog', { name: 'Deck tools' }).getByRole('button', { name: /^GUIDED BUILD/ }).click();
   // reopening the same saved deck with an unchanged list keeps the draft, moves included
   await expect(card(page, 'Removal', 'Sol Ring')).toContainText('MOVED');

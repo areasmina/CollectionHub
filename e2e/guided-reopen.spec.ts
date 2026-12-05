@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { fits, mockWorld, seed } from './mock';
+import { deckTools, fits, mockWorld, seed } from './mock';
 
 /**
  * Reopen Guided from a saved deck (guided deckbuilder plan, phase 4; Guillermo, Nov 30). A deck's START, or TOOLS ·
@@ -24,7 +24,7 @@ const decks = (page: Page) =>
 const total = (cards: { qty: number }[]) => cards.reduce((n, c) => n + c.qty, 0);
 
 const openFromTools = async (page: Page) => {
-  await page.locator('.forgemain > .dstrip').getByRole('button', { name: 'TOOLS' }).click();
+  await deckTools(page).click();
   await page.getByRole('dialog', { name: 'Deck tools' }).getByRole('button', { name: /^GUIDED BUILD/ }).click();
   await expect(page.getByTestId('guided-editing')).toContainText('Tatyova Lands');
 };

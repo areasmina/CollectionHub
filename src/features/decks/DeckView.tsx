@@ -480,7 +480,74 @@ export function DeckView({
   // The journey bar and NEXT tips show while a deck is being built: under 100 cards or not legal yet, or changed in the
   // Forge during this visit. A finished deck you are only looking at stays clean (Guillermo, Nov 28).
   const [editedHere, setEditedHere] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
   const showJourney = !hydrating && journeyOn({ total: st.total, legal: failedRules.length === 0 && !invalidPair, editedHere });
+  // TOOLS (Dec 5, Guillermo): on tablets and desktops it sits at the top of the open ANALYSIS panel, beside the numbers
+  // it acts on. Phones, and a folded ANALYSIS panel, keep it on the deck strip. One button, drawn in one place.
+  const toolsInPanel = !phone && anExpanded;
+  const toolsButton = (
+    <DeckToolsButton
+      open={toolsOpen}
+      onOpenChange={setToolsOpen}
+      tools={deckTools}
+      compact={compactHero}
+      onToggleHeader={toggleCompactHero}
+      forging
+      alertCount={shortHere.length}
+      headerBadge={<ShortAlert items={shortHere} inline currentDeck={deck.name} />}
+      summary={
+        <div className="os-tools-record-row" aria-label="Deck win and loss record">
+          <div className="os-tools-rec-info">
+            <span className="os-tools-rec-lbl">RECORD</span>
+            <span className="drec-val">{formatRecord(deck.wins, deck.losses) || '0W–0L'}</span>
+          </div>
+          <div className="os-tools-rec-acts">
+            <button
+              type="button"
+              className="drec-btn win"
+              title="Record win"
+              aria-label="Record win"
+              onClick={async () => {
+                haptic('select');
+                const undo = await recordDeckResult(deck, 'win');
+                setToast({ text: `Logged win for ${deck.name}`, undo });
+              }}
+            >
+              + WIN
+            </button>
+            <button
+              type="button"
+              className="drec-btn loss"
+              title="Record loss"
+              aria-label="Record loss"
+              onClick={async () => {
+                haptic('select');
+                const undo = await recordDeckResult(deck, 'loss');
+                setToast({ text: `Logged loss for ${deck.name}`, undo });
+              }}
+            >
+              + LOSS
+            </button>
+            {(deck.wins ?? 0) + (deck.losses ?? 0) > 0 && (
+              <button
+                type="button"
+                className="drec-btn reset"
+                title="Reset record"
+                aria-label="Reset win loss record"
+                onClick={async () => {
+                  haptic('undo');
+                  const undo = await recordDeckResult(deck, 'reset');
+                  setToast({ text: `Reset record for ${deck.name}`, undo });
+                }}
+              >
+                ↺
+              </button>
+            )}
+          </div>
+        </div>
+      }
+    />
+  );
 
   return (
     <>
@@ -578,67 +645,7 @@ export function DeckView({
           return (
             <section className="dstrip" aria-label="Deck status">
               {!compactStrip && statusLine}
-              <div className="dacts">
-                <DeckToolsButton
-                  tools={deckTools}
-                  compact={compactHero}
-                  onToggleHeader={toggleCompactHero}
-                  forging
-                  alertCount={shortHere.length}
-                  headerBadge={<ShortAlert items={shortHere} inline currentDeck={deck.name} />}
-                  summary={
-                    <div className="os-tools-record-row" aria-label="Deck win and loss record">
-                      <div className="os-tools-rec-info">
-                        <span className="os-tools-rec-lbl">RECORD</span>
-                        <span className="drec-val">{formatRecord(deck.wins, deck.losses) || '0W–0L'}</span>
-                      </div>
-                      <div className="os-tools-rec-acts">
-                        <button
-                          type="button"
-                          className="drec-btn win"
-                          title="Record win"
-                          aria-label="Record win"
-                          onClick={async () => {
-                            haptic('select');
-                            const undo = await recordDeckResult(deck, 'win');
-                            setToast({ text: `Logged win for ${deck.name}`, undo });
-                          }}
-                        >
-                          + WIN
-                        </button>
-                        <button
-                          type="button"
-                          className="drec-btn loss"
-                          title="Record loss"
-                          aria-label="Record loss"
-                          onClick={async () => {
-                            haptic('select');
-                            const undo = await recordDeckResult(deck, 'loss');
-                            setToast({ text: `Logged loss for ${deck.name}`, undo });
-                          }}
-                        >
-                          + LOSS
-                        </button>
-                        {(deck.wins ?? 0) + (deck.losses ?? 0) > 0 && (
-                          <button
-                            type="button"
-                            className="drec-btn reset"
-                            title="Reset record"
-                            aria-label="Reset win loss record"
-                            onClick={async () => {
-                              haptic('undo');
-                              const undo = await recordDeckResult(deck, 'reset');
-                              setToast({ text: `Reset record for ${deck.name}`, undo });
-                            }}
-                          >
-                            ↺
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  }
-                />
-              </div>
+              {!toolsInPanel && <div className="dacts">{toolsButton}</div>}
               {showJourney && (
                 <div className="os-capsule-next">
                   <NextTips
@@ -846,16 +853,19 @@ export function DeckView({
               read={read}
               cardOf={cardOf}
               meters={
-                <ForgeMeters
-                  st={st}
-                  range={(r) => (r === 'tutors' ? undefined : AGGRESSION[aggression][r])}
-                  expanded={anExpanded}
-                  onToggleExpand={toggleAn}
-                  names={deck.cards.map((c) => c.name)}
-                  isOwned={(n) => statusOf(n, s.mine) === 'owned'}
-                  activeMv={mvFilter}
-                  onPickMv={setMvFilter}
-                />
+                <>
+                  {toolsInPanel && <div className="dacts os-an-tools">{toolsButton}</div>}
+                  <ForgeMeters
+                    st={st}
+                    range={(r) => (r === 'tutors' ? undefined : AGGRESSION[aggression][r])}
+                    expanded={anExpanded}
+                    onToggleExpand={toggleAn}
+                    names={deck.cards.map((c) => c.name)}
+                    isOwned={(n) => statusOf(n, s.mine) === 'owned'}
+                    activeMv={mvFilter}
+                    onPickMv={setMvFilter}
+                  />
+                </>
               }
             />
           </div>

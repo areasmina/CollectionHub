@@ -207,3 +207,7 @@ export const toFace = async (page: Page, tab: string, sel: string) => {
     .toBe(true);
   await steady(page, sel);
 };
+
+/** A saved deck's TOOLS button (Dec 5): at the top of the open ANALYSIS panel on tablets and desktops, on the deck strip
+ *  on phones and when ANALYSIS is folded. There is only ever one; this finds it wherever it sits. */
+export const deckTools = (page: Page) => page.locator('.forgemain :is(.dstrip > .dacts, .forge-analysis .os-an-tools)').getByRole('button', { name: 'TOOLS', exact: true });

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { fits, mockWorld, seed } from './mock';
+import { deckTools, fits, mockWorld, seed } from './mock';
 
 /**
  * Your own targets per step (guided deckbuilder plan, phase 3; Guillermo, Nov 30). Each step's target can be raised or
@@ -16,7 +16,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 const openGuided = async (page: Page) => {
-  await page.locator('.forgemain > .dstrip').getByRole('button', { name: 'TOOLS' }).click();
+  await deckTools(page).click();
   await page.getByRole('dialog', { name: 'Deck tools' }).getByRole('button', { name: /^GUIDED BUILD/ }).click();
   await expect(page.getByTestId('guided-editing')).toContainText('Tatyova Lands');
 };

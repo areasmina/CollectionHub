@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { addSignet, mockWorld, seed, showStats } from './mock';
+import { addSignet, deckTools, mockWorld, seed, showStats } from './mock';
 
 test.beforeEach(async ({ page }) => {
   await mockWorld(page);
@@ -182,7 +182,7 @@ test.describe('Collection & Decks Workbench Features', () => {
     await expect(page.locator('.forgemain > .dstrip')).toBeVisible();
 
     // Nov 28: the deck's tools (BALANCE, HAND & ODDS, RULE ZERO, HISTORY, HEADER) sit behind one TOOLS button
-    await page.locator('.forgemain > .dstrip > .dacts').getByRole('button', { name: 'TOOLS' }).click();
+    await deckTools(page).click();
     const tools = page.getByRole('dialog', { name: 'Deck tools' });
     await expect(tools).toBeVisible();
     const header = tools.getByRole('button', { name: /^HEADER/ });
@@ -195,7 +195,7 @@ test.describe('Collection & Decks Workbench Features', () => {
     const navBox = (await page.locator('.pillnav.dock-top').boundingBox())!;
     const stripBox = (await page.locator('.forgemain > .dstrip').boundingBox())!;
     expect(stripBox.y).toBeGreaterThanOrEqual(navBox.y + navBox.height - 2);
-    const toolsBtn = (await page.locator('.forgemain > .dstrip > .dacts .u-btn').boundingBox())!;
+    const toolsBtn = (await deckTools(page).boundingBox())!;
     if (info.project.name === 'phone') expect(toolsBtn.height).toBeGreaterThanOrEqual(44);
   });
 });

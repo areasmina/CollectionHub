@@ -62,14 +62,15 @@ html main.dpage .vhero .vtiles .vnote .lbl {
 }
 
 /* the action strip: the mockup's zbtn (mono, 5px corners); FORGE in signal volt with the hard red edge */
-html main.dpage .dstrip .dacts .u-btn {
+html main.dpage .dstrip .dacts .u-btn,
+html main.dpage .forge-analysis .os-an-tools .u-btn {
   min-height: 44px !important; border-radius: 5px !important; border: 1px solid var(--os-line) !important;
   background: var(--os-chassis-2) !important; color: var(--os-paper) !important; box-shadow: none !important;
   font: 700 11.5px/1 var(--os-mono) !important; letter-spacing: 0.04em !important; text-transform: uppercase !important;
   display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 6px !important;
   padding: 0 14px !important; transform: none !important;
 }
-html main.dpage .dstrip .dacts .u-btn:hover { border-color: var(--os-paper) !important; }
+html main.dpage :is(.dstrip .dacts, .forge-analysis .os-an-tools) .u-btn:hover { border-color: var(--os-paper) !important; }
 html main.dpage .dstrip .dacts .u-btn.tobuy b::before { content: '· '; }
 html main.dpage .dstrip .dacts .u-btn.tobuy .u-sticker { margin-left: 4px; }
 html main.dpage .dstrip .dacts .u-btn.forge {

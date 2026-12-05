@@ -25,6 +25,8 @@ export function DeckToolsButton({
   summary,
   alertCount = 0,
   forging,
+  open: openProp,
+  onOpenChange,
 }: {
   tools: readonly DeckTool[];
   compact: boolean;
@@ -33,14 +35,19 @@ export function DeckToolsButton({
   summary?: ReactNode;
   alertCount?: number;
   forging?: boolean;
+  /** Optional: the page holds whether the sheet is open, so it stays open when the button moves (strip ⇄ ANALYSIS). */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }) {
-  const [open, setOpen] = useState(false);
+  const [openOwn, setOpenOwn] = useState(false);
+  const open = openProp ?? openOwn;
+  const setOpen = onOpenChange ?? setOpenOwn;
   useEffect(() => {
     if (!open) return;
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
     addEventListener('keydown', esc);
     return () => removeEventListener('keydown', esc);
-  }, [open]);
+  }, [open, setOpen]);
   const go = (t: DeckTool) => {
     haptic('open');
     setOpen(false);
