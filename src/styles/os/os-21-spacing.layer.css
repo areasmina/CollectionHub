@@ -96,3 +96,17 @@ html.forging body .vtile > .vpop:not(#ds) { padding-top: var(--space-3) !importa
 html.forging body .vpop :is(.vbracket-target-picker > .vsubhead, .vpop > .vfit-says):not(#ds) { margin-bottom: var(--space-2) !important; }
 html.forging body .vpop .vbracket-sec:not(#ds) { padding-top: var(--space-2) !important; }
 html.forging body .vpop ul.vreasons > li:not(#ds) { padding-top: var(--space-1) !important; padding-bottom: var(--space-1) !important; }
+
+/* ----- The One Bar's insides (Dec 5, shared by every screen: Discover, Collection, My Decks, a deck, the Forge) -----
+   FLT and DSP: 10 -> 8 at the sides and 6 -> 8 between the icon and the words, so both read on the scale. Neither
+   button grows: FLT gets 2px narrower, DSP keeps its width (two gaps), and the search field takes what they give back.
+   Phone Collection's bar had its parts 2 apart (every other screen 4): now the shared --bar-gap. The tight sides on
+   phones up to 380px (os-04-parts) stay, so nothing there gets wider. */
+@media (min-width: 381px) {
+  html body .dtools.tbar.onebar > :is(.ob-filter, .ob-display):not(#ds) {
+    padding-left: var(--space-2) !important;
+    padding-right: var(--space-2) !important;
+    gap: var(--space-2) !important;
+  }
+}
+html body main.coll.dpage .collbar > .dtools.tbar.onebar:not(#ds) { gap: var(--bar-gap) !important; }

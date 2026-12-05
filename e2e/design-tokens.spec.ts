@@ -211,3 +211,24 @@ test('Forge: the deck head, ANALYSIS panel, SUGGESTIONS and tile pop-ups sit on 
   expect(Object.keys(gaps).length).toBeGreaterThan(10);
   for (const [k, v] of Object.entries(gaps)) expect(SCALE, `${k} = ${v}px`).toContain(v);
 });
+
+// Dec 5: the One Bar's insides on the scale, the same on every screen. FLT and DSP 8 at the sides and 8 between icon
+// and words (were 10 and 6); the bar's parts 4 apart everywhere (phone Collection had 2). FLT never wider than 61px.
+// Phones up to 380px keep their tighter sides (not checked here: the test phone is 412px wide).
+for (const tab of ['discover', 'collection', 'decks'] as const) {
+  test(`${tab}: inside the One Bar, FLT and DSP and the gaps sit on the spacing scale`, async ({ page }) => {
+    await page.evaluate((t) => localStorage.setItem('ch:tab', t), tab);
+    await page.reload();
+    const bar = page.locator('main .onebar').first();
+    await expect(bar).toBeVisible();
+    const m = await bar.evaluate((e) => {
+      const st = (sel: string) => getComputedStyle(e.querySelector(sel)!);
+      const f = st('.ob-filter'), d = st('.ob-display');
+      return { parts: getComputedStyle(e).columnGap, fpad: [f.paddingLeft, f.paddingRight, f.columnGap], dpad: [d.paddingLeft, d.paddingRight, d.columnGap], fw: e.querySelector('.ob-filter')!.getBoundingClientRect().width };
+    });
+    expect(m.parts).toBe('4px');
+    expect(m.fpad).toEqual(['8px', '8px', '8px']);
+    expect(m.dpad).toEqual(['8px', '8px', '8px']);
+    expect(m.fw).toBeLessThanOrEqual(61);
+  });
+}
