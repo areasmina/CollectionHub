@@ -106,7 +106,9 @@ export function optimizeBasicLands(
   const newBasics: DeckCard[] = [];
   for (const col of colors) {
     const qty = alloc.get(col) ?? 0;
-    if (qty > 0) newBasics.push({ name: BASICS_BY_COLOR[col], qty });
+    // a basic already in the deck keeps its own details (foil, category, colour tag); only its count changes
+    const was = cards.find((c) => norm(c.name) === norm(BASICS_BY_COLOR[col]));
+    if (qty > 0) newBasics.push({ ...was, name: BASICS_BY_COLOR[col], qty });
   }
 
   const summary = newBasics.map((b) => `${b.qty}× ${b.name}`).join(' · ');
