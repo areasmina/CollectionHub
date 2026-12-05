@@ -1,7 +1,8 @@
 import { copyKey } from './copykey';
-import type { Deck, Entry, Profile } from './db';
+import type { CardPackage, Deck, Entry, Profile } from './db';
 import { mergeSnapshotLists, type DeckSnapshot } from './deckhistory';
 import { mergeDeckFolders, type SyncedDeckFolders } from '../features/decks/deckOrg';
+import { mergePackages } from './packages';
 
 /**
  * Card-by-card sync merge (Phase 5D). When this device and the cloud both changed since they last matched, the two
@@ -11,6 +12,7 @@ import { mergeDeckFolders, type SyncedDeckFolders } from '../features/decks/deck
  *  - removed on one side but changed on the other: the change wins (nothing is lost);
  *  - a deck edited on both sides: both versions stay, the cloud's named "(other device)";
  *  - binder settings: per setting, the side that changed it; lists are combined.
+ *  - card packages: a new one on either side is kept, a deletion is taken (lib/packages mergePackages).
  * Without a base (first link, MERGE BOTH) everything from both sides is kept: the same card on both sides keeps the
  * larger count, and identical decks are kept once.
  */
@@ -20,6 +22,8 @@ export interface SyncData {
   decks: Deck[];
   history?: Record<string, DeckSnapshot[]>;
   deckFolders?: Record<number, SyncedDeckFolders>;
+  /** Card packages (Dec 2026). Missing = a copy from an app version before packages synced: it removes none. */
+  packages?: CardPackage[];
 }
 export interface MergeReport {
   /** Card or deck changes taken from the other copy. */
@@ -194,12 +198,14 @@ export function mergeSync(base: SyncData | null, mine: SyncData, theirs: SyncDat
   const report: MergeReport = { taken: 0, doubled: 0 };
   const history = mergeHistory(mine.history, theirs.history);
   const deckFolders = mergeDeckFolders(mine.deckFolders, theirs.deckFolders);
+  const packages = mergePackages(base?.packages, mine.packages, theirs.packages);
   const data: SyncData = {
     profiles: mergeProfiles(base?.profiles ?? null, mine.profiles, theirs.profiles),
     entries: mergeEntries(base?.entries ?? null, mine.entries, theirs.entries, report),
     decks: mergeDecks(base?.decks ?? null, mine.decks, theirs.decks, report),
     ...(history ? { history } : {}),
     ...(deckFolders ? { deckFolders } : {}),
+    ...(packages ? { packages } : {}),
   };
   return { data, report };
 }

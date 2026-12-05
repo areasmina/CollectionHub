@@ -525,3 +525,13 @@ Status: **decided** · **rejected** · **parked**. Deck-building engine decision
   a swipe still scrolls. The order is per deck (per commander on the commander page, one for the Collection) and per
   grouping, kept on this device only (not synced, so the sync format is unchanged). RESET ORDER in DISPLAY.
 
+
+## 2026-12-05: Card packages sync between devices (Guillermo)
+- Card packages move from localStorage into the database (Dexie version 3 adds a `packages` table; nothing else in the
+  schema changes) and travel in the sync copy as a new `packages` list. The copy keeps `fmt: 1`: older app versions
+  ignore the list and keep working.
+- A copy without a `packages` list (an older app version, an older backup) never removes packages. With the copy both
+  devices last held, a deletion on either side is taken; without it, both sides' packages are kept.
+- Packages saved before move in once per device. The old localStorage copy (`ch:card_packages:v1`) is never written or
+  removed again: it is the backup. Removing it would be a separate, later decision.
+- Group order (`ch:grouporder:*`) still stays on each device (2026-12-04 choice unchanged).

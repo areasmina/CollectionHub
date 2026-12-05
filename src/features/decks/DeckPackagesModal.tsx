@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { createPackage, deletePackage, loadPackages, type CardPackage } from '../../lib/packages';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { db } from '../../lib/db';
+import { createPackage, deletePackage, newestFirst, packagesReady, type CardPackage } from '../../lib/packages';
 import { haptic } from '../../lib/haptics';
 import { Ransom } from '../shared/zine';
 
 /**
  * Reusable Card Packages modal:
  * Save a role (e.g. Ramp, Draw, Removal) or custom card list as a reusable package and drop it into any deck in 1 click.
+ * Packages are kept in the app's database and sync between devices with the binders and decks (lib/packages).
  */
 export function DeckPackagesModal({
   roleBuckets,
@@ -17,9 +20,14 @@ export function DeckPackagesModal({
   onApply: (pkg: CardPackage) => void;
   onClose: () => void;
 }) {
-  const [pkgs, setPkgs] = useState<CardPackage[]>(loadPackages);
+  // Live: a package made or deleted on another device shows up here as soon as sync brings it.
+  const pkgs = useLiveQuery(async () => newestFirst(await db.packages.toArray()), []);
   const [name, setName] = useState('');
   const [draftCards, setDraftCards] = useState('');
+
+  useEffect(() => {
+    void packagesReady().catch(() => {}); // moves packages saved before Dec 2026 (localStorage) in, once
+  }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -35,7 +43,7 @@ export function DeckPackagesModal({
       .filter(Boolean);
     if (!list.length) return;
     haptic('success');
-    setPkgs(createPackage(name || 'Custom Package', list));
+    void createPackage(name || 'Custom Package', list);
     setName('');
     setDraftCards('');
   };
@@ -62,7 +70,7 @@ export function DeckPackagesModal({
                     className="u-chip"
                     onClick={() => {
                       haptic('success');
-                      setPkgs(createPackage(`${b.label} (${b.cards.length})`, b.cards));
+                      void createPackage(`${b.label} (${b.cards.length})`, b.cards);
                     }}
                   >
                     + SAVE {b.label.toUpperCase()} ({b.cards.length})
@@ -81,8 +89,8 @@ export function DeckPackagesModal({
           </form>
 
           <div className="os-ds-field">
-            <span>SAVED PACKAGES ({pkgs.length})</span>
-            {pkgs.length === 0 ? (
+            <span>SAVED PACKAGES ({pkgs?.length ?? 0})</span>
+            {!pkgs ? null : pkgs.length === 0 ? (
               <p className="small" style={{ margin: 0, color: 'var(--os-mute)' }}>
                 No packages yet. Save a role from this deck above or create a custom one.
               </p>
@@ -97,7 +105,7 @@ export function DeckPackagesModal({
                       <button type="button" className="u-btn primary" onClick={() => (haptic('success'), onApply(p), onClose())}>
                         + ADD ALL
                       </button>
-                      <button type="button" className="u-btn ghost" onClick={() => (haptic('undo'), setPkgs(deletePackage(p.id)))} aria-label={`Delete ${p.name}`}>
+                      <button type="button" className="u-btn ghost" onClick={() => (haptic('undo'), void deletePackage(p.id))} aria-label={`Delete ${p.name}`}>
                         ✕
                       </button>
                     </span>
