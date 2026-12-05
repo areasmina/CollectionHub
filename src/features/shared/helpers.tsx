@@ -10,6 +10,7 @@ import { cad, finishUsd, toCad } from '../../lib/prices';
 import { warmMemCards } from '../../lib/scryfall';
 import { Ransom } from './zine';
 import { setDeckActive } from '../../lib/decks';
+import { moveViewToStacks } from '../../lib/viewDefault';
 
 const binderMemo = new Map<number, Card[]>();
 
@@ -66,7 +67,12 @@ export const priced = (c: Card | undefined, foil?: boolean) => (c && foil ? { ..
 /** Scryfall page for a card by exact name. */
 export const scryfallUrl = (name: string) => `https://scryfall.com/search?q=${encodeURIComponent(`!"${name.split(' // ')[0]}"`)}`;
 
-export const VIEW_KEY = 'ch:cardview';
+export { VIEW_KEY } from '../../lib/viewDefault';
+try {
+  moveViewToStacks(localStorage);
+} catch {
+  /* storage blocked: nothing saved to move */
+}
 
 /** onScroll for sideways chip rows: a light tick each time the row moves past another chip. */
 export function snapTick(e: React.UIEvent<HTMLElement>) {

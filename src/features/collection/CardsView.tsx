@@ -4,6 +4,8 @@ import { db, type Card, type Entry } from '../../lib/db';
 import { EmptyState, priced, priceSum } from '../shared/helpers';
 import { cad } from '../../lib/prices';
 import { cardTilt } from '../../lib/cardTilt';
+import { onStackClickCapture } from '../../lib/stackLift';
+import type { StackZoom } from '../../lib/stackLayout';
 import { PriceLink, Thumb } from '../shared/CardPreview';
 import { SearchBox } from '../shared/ToolBar';
 import { CardMoreButton, useMenuPress } from '../shared/CardItems';
@@ -18,6 +20,9 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { isCommander } from '../discover/Discover';
 import { removeEntry, setEntryQty } from '../../lib/binders';
 import { useListWindow, useRowWindow } from './rowWindow';
+import { groupOf, GROUPS } from '../../lib/deckstats';
+import { useGroupOrder, useStackLayout } from '../shared/groupDrag';
+import { GroupOrderRow } from '../shared/DeckBar';
 
 type MenuFn = (e: Entry, x: number, y: number) => void;
 const NO_DECKS: never[] = [];
@@ -39,10 +44,11 @@ function MenuLi({ e, onMenu, className, children, tint }: { e: Entry; onMenu?: M
 }
 
 /** A per-device preference kept in localStorage (falls back to memory). */
-function usePref<T extends string>(key: string, initial: T): [T, (v: T) => void] {
+function usePref<T extends string>(key: string, initial: T, allowed?: readonly T[]): [T, (v: T) => void] {
   const [v, setV] = useState<T>(() => {
     try {
-      return (localStorage.getItem(key) as T) || initial;
+      const got = localStorage.getItem(key) as T | null;
+      return got && (!allowed || allowed.includes(got)) ? got : initial;
     } catch {
       return initial;
     }
@@ -283,19 +289,65 @@ const Spacer = ({ h, grid }: { h: number; grid?: boolean }) => (
   <li data-spacer="" aria-hidden="true" style={{ ...(grid ? { gridColumn: '1 / -1' } : null), height: h, padding: 0, margin: 0, border: 0, background: 'none' }} />
 );
 
-function Items({ list, cards, view, onMenu, onPick, used, tints, freeOf }: { list: Entry[]; cards: Map<string, Card>; view: string; onMenu?: MenuFn; onPick?: (e: Entry) => void; used?: Map<string, string[]>; tints?: Map<string, string[]>; freeOf?: (name: string) => number }) {
+/** The Collection's type groups for STACKS (the same groups and names as a deck's, without Commander). */
+const typeOf = (e: Entry, cards: Map<string, Card>) => groupOf(cards.get(e.cardId)?.type);
+type GroupDrag = ReturnType<typeof useGroupOrder>;
+
+/** STACKS in the Collection (Guillermo, Dec 4: stacks everywhere): one column per card type, cards overlapped to their
+ *  name bars like a deck's stacks; a covered card parts the stack below it when pointed at or tapped
+ *  (src/lib/stackLift.ts). Columns share the whole width (useStackLayout) and can be dragged by their titles. */
+function Stacks({ list, cards, tile, zoom, groups }: { list: Entry[]; cards: Map<string, Card>; tile: (e: Entry) => TileProps; zoom: StackZoom; groups: GroupDrag }) {
+  const by = new Map<string, Entry[]>();
+  for (const e of list) {
+    const k = typeOf(e, cards);
+    if (!by.has(k)) by.set(k, []);
+    by.get(k)!.push(e);
+  }
+  const order = groups.order.filter((h) => by.has(h));
+  const fit = useStackLayout(order.length, zoom, true);
+  return (
+    <div className="cstacks" ref={fit.ref} style={fit.style} onClickCapture={onStackClickCapture}>
+      {order.map((h) => {
+        const cs = by.get(h)!;
+        const worth = priceSum(cs.map((e) => ({ card: priced(cards.get(e.cardId), e.foil), qty: e.qty })));
+        return (
+          <details key={h} className="cat" open {...groups.box(h)}>
+            <summary {...groups.title(h)}>
+              <span className="pm" aria-hidden="true" />
+              <span className="h">
+                {h} ({cs.reduce((n, e) => n + e.qty, 0)})
+              </span>
+              {worth > 0 && <span className="gval">≈{cad(worth)}</span>}
+              <span className="n">
+                {cs.length} {cs.length === 1 ? 'card' : 'cards'}
+              </span>
+            </summary>
+            <ul className="zgrid zstacks cgrid2" data-zoom={zoom}>
+              {cs.map((e) => (
+                <GridTile key={e.id} {...tile(e)} />
+              ))}
+            </ul>
+          </details>
+        );
+      })}
+    </div>
+  );
+}
+
+function Items({ list, cards, view, onMenu, onPick, used, tints, freeOf, zoom = 'm', groups }: { list: Entry[]; cards: Map<string, Card>; view: string; onMenu?: MenuFn; onPick?: (e: Entry) => void; used?: Map<string, string[]>; tints?: Map<string, string[]>; freeOf?: (name: string) => number; zoom?: StackZoom; groups?: GroupDrag }) {
   // a big binder draws only the cards near the screen (rowWindow.ts): rows of the grid, rows of the list; short lists are
   // drawn whole
   const grid = useRef<HTMLUListElement>(null);
   const rows = useRef<HTMLUListElement>(null);
   const win = useRowWindow(view === 'grid' ? list.length : 0, grid);
-  const keys = useMemo(() => (view === 'grid' ? [] : list.map((e) => e.id)), [list, view]);
+  const keys = useMemo(() => (view !== 'list' ? [] : list.map((e) => e.id)), [list, view]);
   const lwin = useListWindow(keys, rows);
   const tile = (e: Entry): TileProps => {
     const k = norm(e.name);
     const decks = used?.get(k);
     return { e, card: cards.get(e.cardId), onMenu, onPick, decks, tints: tints?.get(k), free: decks?.length ? freeOf?.(e.name) : undefined };
   };
+  if (view === 'stacks' && groups) return <Stacks list={list} cards={cards} tile={tile} zoom={zoom} groups={groups} />;
   if (view === 'grid')
     return (
       <ul className="zgrid cgrid2" ref={grid} onPointerMove={tiltMove} onPointerOut={tiltOut}>
@@ -329,9 +381,10 @@ function Items({ list, cards, view, onMenu, onPick, used, tints, freeOf }: { lis
 /** The binder's cards: list or grid, optionally grouped by Magic set. */
 /** `filter` is the page's FILTER button (first on the one bar); `sort` joins view, size and group in DISPLAY. */
 export type SortSpec = { value: string; options: readonly (readonly [string, string])[]; onChange: (v: string) => void };
-const VIEWS = [['grid', '▦ GRID'], ['list', '☰ LIST']] as const;
+const VIEWS = [['stacks', '▥ STACKS'], ['grid', '▦ GRID'], ['list', '☰ LIST']] as const;
+type CollView = (typeof VIEWS)[number][0];
 const SIZES = [['s', 'S'], ['m', 'M'], ['l', 'L']] as const;
-const GROUPS = [['off', 'NONE'], ['on', 'BY SET']] as const;
+const SET_GROUPS = [['off', 'NONE'], ['on', 'BY SET']] as const;
 export function CardsView({ entries, cards, profile, binderName, q = '', setQ, title, filter, sort, chips, empty }: { entries: Entry[]; cards: Map<string, Card>; profile?: number; binderName?: string; q?: string; setQ?: (v: string) => void; title?: ReactNode; filter?: ReactNode; sort?: SortSpec; chips?: ReactNode; empty?: ReactNode }) {
   const [disp, setDisp] = useState(false);
   const closeDisp = useCallback(() => setDisp(false), []);
@@ -360,8 +413,9 @@ export function CardsView({ entries, cards, profile, binderName, q = '', setQ, t
   }, [entries]);
   const owned = (name: string) => ownedCounts.get(norm(name)) ?? 0;
   const freeOf = useCallback((name: string) => Math.max(0, (ownedCounts.get(norm(name)) ?? 0) - (need.get(norm(name)) ?? 0)), [ownedCounts, need]);
-  // Always opens in grid; LIST switches for this visit only.
-  const [view, setView] = useState<'list' | 'grid'>('grid');
+  // Opens in STACKS (Guillermo, Dec 4: "stack view default everywhere"); what you pick is kept on this device. Before,
+  // the Collection always opened in GRID and LIST lasted one visit.
+  const [view, setView] = usePref<CollView>('ch:collview', 'stacks', VIEWS.map(([v]) => v));
   const [group, setGroup] = usePref<'on' | 'off'>('ch:collgroup', 'off');
   // ZOOM: card size in the grid (small fits more, large reads the card), remembered on this device
   const [zoom, setZoom] = usePref<'s' | 'm' | 'l'>('ch:collzoom', 'm');
@@ -369,6 +423,13 @@ export function CardsView({ entries, cards, profile, binderName, q = '', setQ, t
   const [limit, setLimit] = useState(100);
   const [open, setOpen] = useState<Set<string>>(new Set());
   const { sets, failed: setsFailed, retry: retrySets } = useSets(group === 'on');
+  // STACKS columns in your order (drag a column's title), one order for the whole Collection on this device
+  const typeKeys = useMemo(() => {
+    if (view !== 'stacks') return [];
+    const seen = new Set(entries.map((e) => typeOf(e, cards)));
+    return GROUPS.filter((g) => seen.has(g));
+  }, [entries, cards, view]);
+  const typeOrder = useGroupOrder('coll:type', typeKeys, true);
 
   const bySet = new Map<string, Entry[]>();
   for (const e of entries) {
@@ -407,15 +468,16 @@ export function CardsView({ entries, cards, profile, binderName, q = '', setQ, t
           label="Cards: filter, search and display"
           filter={filter}
           search={<SearchBox q={q} setQ={setQ ?? (() => {})} />}
-          display={<DisplayBtn now={view === 'grid' ? `GRID · ${zoom.toUpperCase()}` : 'LIST'} open={disp} onClick={() => setDisp(true)} changed={[sort && sort.value !== sort.options[0][0] ? `sorted ${sort.options.find(([v]) => v === sort.value)?.[1].toLowerCase()}` : '', group === 'on' ? 'grouped by set' : ''].filter(Boolean).join(', ')} />}
+          display={<DisplayBtn now={view === 'list' ? 'LIST' : `${view.toUpperCase()} · ${zoom.toUpperCase()}`} open={disp} onClick={() => setDisp(true)} changed={[sort && sort.value !== sort.options[0][0] ? `sorted ${sort.options.find(([v]) => v === sort.value)?.[1].toLowerCase()}` : '', group === 'on' ? 'grouped by set' : '', view === 'stacks' && typeOrder.custom ? 'groups in your order' : ''].filter(Boolean).join(', ')} />}
         />
       </div>
       {disp && (
         <Sheet title="DISPLAY" seed={47} label="Display" onClose={closeDisp} foot={<button type="button" className="u-btn primary" onClick={closeDisp}>DONE</button>}>
-          <Choice label="View" now={view === 'grid' ? 'GRID' : 'LIST'} value={view} options={VIEWS} onChange={setView} />
-          {view === 'grid' && <Choice label="Card size" now={zoom.toUpperCase()} value={zoom} options={SIZES} onChange={setZoom} />}
+          <Choice label="View" now={view.toUpperCase()} value={view} options={VIEWS} onChange={setView} />
+          {view !== 'list' && <Choice label="Card size" now={zoom.toUpperCase()} value={zoom} options={SIZES} onChange={setZoom} />}
           {sort && <Choice label="Sort" now={sort.options.find(([v]) => v === sort.value)?.[1]} value={sort.value} options={sort.options} onChange={sort.onChange} />}
-          <Choice label="Group" value={group} options={GROUPS} onChange={setGroup} />
+          <Choice label="Group" value={group} options={SET_GROUPS} onChange={setGroup} />
+          {view === 'stacks' && <GroupOrderRow custom={typeOrder.custom} reset={typeOrder.reset} />}
           {group === 'on' && (
             <label className="check">
               <input type="checkbox" checked={hideEmpty === 'on'} onChange={(e) => (haptic('select'), setHideEmpty(e.target.checked ? 'on' : 'off'))} /> Hide sets with no cards
@@ -476,7 +538,7 @@ export function CardsView({ entries, cards, profile, binderName, q = '', setQ, t
                     ×{n}
                   </span>
                 </summary>
-                {open.has(g.code) && (g.list.length ? <Items list={g.list} cards={cards} view={view} onMenu={onMenu} onPick={onPick} used={used} tints={tints} freeOf={freeOf} /> : <p className="count" style={{ padding: '0 14px 12px' }}>No cards from this set.</p>)}
+                {open.has(g.code) && (g.list.length ? <Items list={g.list} cards={cards} view={view} onMenu={onMenu} onPick={onPick} used={used} tints={tints} freeOf={freeOf} zoom={zoom} groups={typeOrder} /> : <p className="count" style={{ padding: '0 14px 12px' }}>No cards from this set.</p>)}
               </details>
             );
           })}
@@ -485,7 +547,7 @@ export function CardsView({ entries, cards, profile, binderName, q = '', setQ, t
         empty
       ) : (
         <>
-          <Items list={entries.slice(0, limit)} cards={cards} view={view} onMenu={onMenu} onPick={onPick} used={used} tints={tints} freeOf={freeOf} />
+          <Items list={entries.slice(0, limit)} cards={cards} view={view} onMenu={onMenu} onPick={onPick} used={used} tints={tints} freeOf={freeOf} zoom={zoom} groups={typeOrder} />
           {entries.length > limit && (
             <button className="btn secondary more" onClick={() => setLimit(limit + 200)}>
               SHOW MORE ({entries.length - limit} LEFT)

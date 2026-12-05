@@ -1,5 +1,6 @@
 import './Commander.css';
 import { onStackClickCapture } from '../../lib/stackLift';
+import { useGroupOrder, useStackLayout } from '../shared/groupDrag';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { allocate } from '../../lib/allocation';
@@ -346,7 +347,7 @@ export function CommanderView({ name, s, onBack: back, no }: { name: string; s: 
   const bigImg = cmdr?.img?.replace('/small/', '/normal/') ?? imgOf(page?.card?.id, 'normal');
   const label = name.split(' // ')[0];
 
-  const [view, setViewPref] = useStored<View>(VIEW_KEY, 'grid', ['grid', 'stacks', 'list', 'compact']);
+  const [view, setViewPref] = useStored<View>(VIEW_KEY, 'stacks', ['grid', 'stacks', 'list', 'compact']);
   const setView = (v: View) => {
     setViewPref(v);
     setMenuFor(null);
@@ -487,6 +488,11 @@ export function CommanderView({ name, s, onBack: back, no }: { name: string; s: 
       .map(([header, cs]) => ({ l: { header, cards: cs }, cs }));
   })();
 
+  // your order of the groups (drag a group's title), kept per commander and grouping on this device
+  const groupOrder = useGroupOrder(`cmdr:${norm(name)}:${grouping}`, groupedSections.map((g) => g.l.header), view === 'stacks');
+  const orderedGroups = groupOrder.order.map((h) => groupedSections.find((g) => g.l.header === h)!);
+  const stackFit = useStackLayout(orderedGroups.length, zoom, view === 'stacks');
+
   return (
     <main className="dpage">
       <CommanderHero
@@ -609,7 +615,7 @@ export function CommanderView({ name, s, onBack: back, no }: { name: string; s: 
                 />
               </div>
             )}
-            <div className={`lists${view === 'stacks' ? ' is-stacks' : ''}`} onClickCapture={view === 'stacks' ? onStackClickCapture : undefined} {...(forging ? drop : {})}>
+            <div className={`lists${view === 'stacks' ? ' is-stacks' : ''}`} ref={stackFit.ref} style={stackFit.style} onClickCapture={view === 'stacks' ? onStackClickCapture : undefined} {...(forging ? drop : {})}>
               <DeckBar
                 sheet={barSheet}
                 onSheet={setBarSheet}
@@ -628,6 +634,7 @@ export function CommanderView({ name, s, onBack: back, no }: { name: string; s: 
                 setZoom={setZoom}
                 sort={{ value: sort, options: CSORTS, set: (v) => (setSort(v as SortKey), setMenuFor(null)), usual: 'list' }}
                 group={{ value: grouping, options: CMDR_GROUPS, set: (v) => setGrouping(v as CmdrGrouping), usual: 'edhrec' }}
+                groupOrder={groupOrder}
                 show={{ value: show, options: SHOWS, set: (v) => (setShow(v as Show), setMenuFor(null)), usual: 'all' }}
                 only={{ value: only, options: ONLYS, set: (v) => (setOnly(v as Only), setMenuFor(null)), usual: 'all' }}
                 shown={shownCount}
@@ -722,15 +729,15 @@ export function CommanderView({ name, s, onBack: back, no }: { name: string; s: 
               {noBudget && !noBracket && <small className="bnote">No EDHREC decks in {GEARS.find(([v]) => v === budget)?.[1]} gear: showing every budget (2ND)</small>}
               {noBracket && <small className="bnote">No EDHREC decks at {BRACKETS.find(([v]) => v === bracket)?.[1].toLowerCase()} power: showing all brackets</small>}
               {(() => {
-                const groups = groupedSections;
+                const groups = orderedGroups;
                 return (
                   <>
                     <JumpRail headers={groups.map((g) => g.l.header)} />
                     {groups.map(({ l, cs }) => {
                       const ls = summarize(cs.map((c) => c.name), s.mine, s.other);
                       return (
-                        <details key={l.header} id={jumpId(l.header)} className="cat" open>
-                          <summary>
+                        <details key={l.header} id={jumpId(l.header)} className="cat" open {...groupOrder.box(l.header)}>
+                          <summary {...groupOrder.title(l.header)}>
                             <span className="pm" aria-hidden="true" />
                             <span className="h">
                               {l.header} ({cs.reduce((n, c) => n + (c.qty ?? 1), 0)})
