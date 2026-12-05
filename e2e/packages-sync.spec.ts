@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
-import { mockWorld, seed } from './mock';
+import { deckTools, mockWorld, seed } from './mock';
 // @ts-expect-error plain JS worker module
 import worker, { SyncBox } from '../worker/sync.js';
 
@@ -35,7 +35,7 @@ const dbPackages = (page: Page) =>
   );
 
 const openPackages = async (page: Page) => {
-  await page.locator('.forgemain > .dstrip').getByRole('button', { name: 'TOOLS' }).click();
+  await deckTools(page).click();
   await page.getByRole('dialog', { name: 'Deck tools' }).getByRole('button', { name: /^CARD PACKAGES/ }).click();
   const sheet = page.getByRole('dialog', { name: 'Card packages' });
   await expect(sheet).toBeVisible();

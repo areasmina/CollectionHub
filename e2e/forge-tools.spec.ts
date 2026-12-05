@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { mockWorld, seed } from './mock';
+import { deckTools, mockWorld, seed } from './mock';
 
 /**
  * The Forge tools added on Dec 3 (Quick-Add in the deck search, CONSIDERING / maybeboard, bulk select with custom
@@ -58,7 +58,7 @@ async function openDeck(page: Page, remove?: string) {
 const toast = (page: Page) => page.locator('.toast');
 const search = (page: Page) => page.locator('.dpage .lists .onebar').first().getByRole('searchbox', { name: 'Search this deck' });
 async function tool(page: Page, name: string) {
-  await page.locator('.forgemain > .dstrip').getByRole('button', { name: 'TOOLS' }).click();
+  await deckTools(page).click();
   const sheet = page.getByRole('dialog', { name: 'Deck tools' });
   await sheet.getByRole('button', { name: new RegExp(`^${name}`) }).click();
   await expect(sheet).toHaveCount(0);

@@ -54,6 +54,7 @@ test('Stacks: pointing at (mouse) or tapping (touch) a covered card parts the st
   }
   const a = await boxOf(page, 0);
   await expect.poll(async () => (await boxOf(page, 1)).imgTop - before.imgTop).toBeGreaterThan(a.h * 0.6);
-  // the whole first card is now readable: its bottom is clear of the next card
-  expect((await boxOf(page, 1)).imgTop).toBeGreaterThanOrEqual(a.imgTop + a.h);
+  // the whole first card is now readable: its bottom is clear of the next card, once the slide (a CSS transition) ends.
+  // Polled: the check above passes at 60% of the way, so a single read here could land mid-slide (Dec 5, CI on #195).
+  await expect.poll(async () => (await boxOf(page, 1)).imgTop).toBeGreaterThanOrEqual(a.imgTop + a.h);
 });
