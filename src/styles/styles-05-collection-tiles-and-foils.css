@@ -346,21 +346,6 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .twdots {
-    margin-left: auto;
-    display: flex;
-    gap: 5px;
-  }
-  .twdots i {
-    width: 7px;
-    height: 7px;
-    border: 1.5px solid var(--text);
-    transform: rotate(45deg);
-  }
-  .twdots i.on {
-    background: var(--hazard);
-    border-color: var(--hazard);
-  }
   .topwidget ul {
     flex: 1;
     list-style: none;
@@ -439,21 +424,6 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-  .twdots {
-    margin-left: auto;
-    display: flex;
-    gap: 5px;
-  }
-  .twdots i {
-    width: 7px;
-    height: 7px;
-    border: 1.5px solid var(--text);
-    transform: rotate(45deg);
-  }
-  .twdots i.on {
-    background: var(--hazard);
-    border-color: var(--hazard);
   }
   .topwidget ul {
     list-style: none;

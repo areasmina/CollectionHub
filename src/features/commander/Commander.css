@@ -254,13 +254,6 @@
   background: #ff1a2b;
 }
 
-/* 9. Card filter buttons above the bar (Item 8) */
-
-.tbar .fbody .cfilter .cfbtns {
-  position: relative !important;
-  z-index: 1300 !important;
-}
-
 /* 2. PIN & WITHOUT card selection */
 .tbar .fbody .cfilter {
   display: flex !important;

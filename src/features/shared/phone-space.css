@@ -37,12 +37,6 @@
     border-color: var(--mo-line) !important;
     border-radius: var(--mo-r-sm) !important;
   }
-  .dlist .decktagpills {
-    padding-top: var(--mo-s1) !important;
-    margin-top: 2px !important;
-    gap: var(--mo-s1) !important;
-    border-top-color: var(--mo-line) !important;
-  }
   .dlist [aria-label='Deck folders'] {
     margin: var(--mo-s1) 0 !important;
     padding: var(--mo-s1) !important;
@@ -51,7 +45,6 @@
     border-radius: var(--mo-r-sm) !important;
   }
   .dlist .decktoolbar .u-chip,
-  .dlist .decktagpills .tagpill,
   .dlist [aria-label='Deck folders'] button {
     min-width: 44px !important;
     min-height: 44px !important;

@@ -256,10 +256,5 @@
 .u-meter i.on {
   background: var(--u-green);
 }
-.u-dia {
-  font: 400 12px var(--u-mono);
-  letter-spacing: 1px;
-  color: var(--u-green);
-}
 
 /* ---------- 3. Dynamic Island Notch: Attached flush to top ceiling with gooey venom physics ---------- */

@@ -793,13 +793,6 @@
       font-size: 9.5px !important;
     }
   }
-  .os-tools-meta-rows {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-    margin-top: 6px;
-  }
   html .os-tools-record {
     display: flex;
     align-items: center;
@@ -1110,19 +1103,6 @@
     gap: 10px;
     flex-wrap: wrap;
     min-width: 0;
-  }
-  .os-tools-title-wrap .shortwrap {
-    margin: 0 !important;
-  }
-  .os-tools-title-wrap .shortwrap .shortbtn {
-    background: rgba(255, 214, 10, 0.14) !important;
-    border: 1.5px solid #ffd60a !important;
-    color: #ffe866 !important;
-    font: 700 11px/1 var(--os-mono) !important;
-    letter-spacing: 0.08em !important;
-    padding: 5px 9px !important;
-    border-radius: 4px !important;
-    box-shadow: 2px 2px 0 rgba(230, 0, 18, 0.85) !important;
   }
   .os-tools-record-row {
     display: flex;
@@ -1700,48 +1680,6 @@
     min-height: 30px !important;
     padding: 0 9px !important;
     font-size: 10.5px !important;
-  }
-
-  /* ── Inline Archidekt-Style View / Group / Sort Control Strip (Commander & Saved Decks) ── */
-  .os-arch-strip {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    margin: 6px 0 8px;
-  }
-  .os-arch-ctl {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 0 8px;
-    height: 30px;
-    background: #131318;
-    border: 1px solid var(--os-line);
-    border-radius: 4px;
-  }
-  .os-arch-ctl:focus-within {
-    border-color: var(--os-volt);
-  }
-  .os-arch-ctl > span {
-    font: 700 9.5px/1 var(--os-mono);
-    letter-spacing: 0.08em;
-    color: var(--os-mute);
-    white-space: nowrap;
-  }
-  .os-arch-ctl > select {
-    background: transparent;
-    border: 0;
-    color: var(--os-paper);
-    font: 700 10.5px/1 var(--os-mono);
-    letter-spacing: 0.04em;
-    cursor: pointer;
-    outline: none;
-    padding-right: 4px;
-  }
-  .os-arch-ctl > select option {
-    background: #14141a;
-    color: #f4f1ea;
   }
 
   /* ── Forge side panels on tablet and desktop (Dec 4, Guillermo: "tablet and desktop are big enough to have ANALYSIS
@@ -2755,9 +2693,6 @@
       font: 700 11px var(--u-mono, monospace);
       vertical-align: 2px;
     }
-    html.forging .fcube .fcube-dots i.on {
-      background: #fff824;
-    }
     html.forging .deckgrid.forge-split > .lists,
     html.forging .deckgrid.forge-split > .forge-analysis,
     html.forging .deckgrid.forge-split > .forge-buy {
@@ -3474,10 +3409,6 @@
   border-color: var(--u-yellow);
   color: var(--u-yellow);
 }
-.frow .whys .cown {
-  border-color: var(--u-green);
-  color: var(--u-green);
-}
 .frow .whys .cfit {
   border-style: dashed;
   color: var(--u-text);
@@ -3558,9 +3489,6 @@
   .fpanes button {
     min-height: 44px;
   }
-  .fpanes .fpanes-buy {
-    display: none;
-  }
   html.forging .fsugg .fgrab {
     position: absolute;
     top: 0;
@@ -3613,10 +3541,6 @@ html.forging .dtools.tbar,
 html.forging .dpanel,
 html.forging .fsugg {
   border-color: #36191c !important;
-}
-html.forging .lists.drop-over {
-  outline: 2px solid #ff4418 !important;
-  box-shadow: inset 0 0 28px rgba(255, 68, 24, 0.18) !important;
 }
 
 

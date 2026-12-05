@@ -162,23 +162,6 @@
 /* copy pips: inside the card, over the bottom of the art, on hover / selection */
 
 /* Card Collection on a phone held upright: the title wraps onto two lines, search gets a full row, tools a row below */
-@media (max-width: 600px) {
-  .collbar > .colltitle {
-    flex: 1 1 100%;
-    min-width: 0;
-  }
-  .collbar > .cardopts.tools1 {
-    flex-wrap: wrap;
-  }
-  .collbar > .cardopts.tools1 > .sbox {
-    flex: 1 1 100%;
-    border-bottom: 1px solid #3a3a3a;
-  }
-  .collbar > .cardopts.tools1 > .sbox input {
-    font-size: 16px; /* readable, and stops iOS zooming in */
-    min-height: 44px;
-  }
-  }
 /* the binder switch next to the binder's name */
 /* $$$ never wraps onto two lines */
 

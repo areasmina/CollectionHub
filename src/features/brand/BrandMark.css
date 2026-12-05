@@ -6,17 +6,6 @@
   align-items: center;
   gap: var(--mo-s2);
 }
-.brandmark .brandword {
-  display: inline-flex;
-  align-items: baseline;
-  font: 400 22px/1 var(--mo-display);
-  letter-spacing: 0.06em;
-  color: var(--mo-text);
-  text-transform: uppercase;
-}
-.brandmark .brandword .accent {
-  color: var(--mo-red);
-}
 .brandmark2 {
   display: block;
   flex-shrink: 0;
@@ -64,7 +53,6 @@
 }
 
 @media (max-width: 700px) {
-  .u-seg button,
   .ctabset .ctab {
     min-height: 44px;
   }

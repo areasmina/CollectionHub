@@ -201,9 +201,7 @@ html .dpage.dlist > .decktoolbar { padding-top: 4px !important; }
 html .u-btn,
 html .seg button,
 html .dstrip button,
-html .ob-seg button,
-html .forgetop button,
-html .dwarn {
+html .forgetop button {
   font-family: var(--os-mono) !important;
   letter-spacing: 0.06em !important;
 }
@@ -258,16 +256,13 @@ html .u-sheet .seg > button {
 
 /* ── Sticky Search Toolbars: dock flush near top edge without drop shadow or dark outer band ── */
 html .dtools.tbar,
-html .os-onebar-wrap,
-html .decktoolbar,
-html .ctools {
+html .decktoolbar {
   position: sticky !important;
   top: 6px !important;
   z-index: 25 !important;
   box-shadow: none !important;
 }
-html .decktoolbar,
-html .ctools {
+html .decktoolbar {
   background: transparent !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
