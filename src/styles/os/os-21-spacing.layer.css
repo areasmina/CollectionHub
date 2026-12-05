@@ -1,0 +1,98 @@
+/* Design-system pass step 6 (Dec 4): every gap on the spacing scale (--space-1..7: 4 8 12 16 24 32 48, plus 2).
+   One screen per section. Only gaps between parts move; no control, card or picture changes size. The Island, the
+   ransom letters and the mana pips keep their own fine spacing (they are drawn shapes, not layout). */
+
+/* ----- Discover ----- */
+/* the screen head: wordmark row 7 -> 8 under it, 6 -> 8 above the hero; kicker words 10 -> 8 apart */
+html body main.disc.dpage > .os-head:not(#ds) { margin-bottom: var(--space-2) !important; }
+html body main.disc.dpage > .os-head > .os-hd:not(#ds) { padding-bottom: var(--space-2) !important; }
+html body main.disc.dpage > .os-head > .os-kick:not(#ds) { gap: var(--space-2) !important; }
+/* the DISCOVER title block: 14/20 above and 10/16 below -> 16 above, 12 below on phones; 24 above, 16 below wider */
+html body main.disc.dpage .os-dhero > .os-dtw.titlewrap:not(#ds) {
+  padding-top: var(--space-4) !important;
+  padding-bottom: var(--space-3) !important;
+}
+@media (min-width: 701px) {
+  html body main.disc.dpage .os-dhero > .os-dtw.titlewrap:not(#ds) {
+    padding-top: var(--space-5) !important;
+    padding-bottom: var(--space-4) !important;
+  }
+}
+/* commander rows: picture to text 10 -> 12, the lines of text 3 -> 4 apart */
+html body main.disc.dpage li > button.ccard:not(#ds) { gap: var(--space-3) !important; }
+html body main.disc.dpage button.ccard > .cinfo:not(#ds) { gap: var(--space-1) !important; }
+
+/* ----- Collection ----- */
+/* the same screen head as Discover */
+html body main.coll.dpage > .os-head:not(#ds) { margin-bottom: var(--space-2) !important; }
+html body main.coll.dpage > .os-head > .os-hd:not(#ds) { padding-bottom: var(--space-2) !important; }
+html body main.coll.dpage > .os-head > .os-kick:not(#ds) { gap: var(--space-2) !important; }
+/* the BINDER title block: 14 above, 10 below -> 16 and 12; its rows 14 -> 16 apart */
+html body main.coll.dpage > .chead2.os-chero:not(#ds) { row-gap: var(--space-4) !important; }
+html body main.coll.dpage .chead2 > .os-ctw.titlewrap:not(#ds) {
+  padding-top: var(--space-4) !important;
+  padding-bottom: var(--space-3) !important;
+}
+/* the ▾ beside the title 6 -> 8; the binder chips under it 6 -> 8 below the title and apart; the binder menu 10 -> 8 */
+html body main.coll.dpage .os-ctw > .os-title-chev:not(#ds) { margin-left: var(--space-2) !important; }
+html body main.coll.dpage .os-ctw > .os-coll-binder-bar:not(#ds) { margin-top: var(--space-2) !important; gap: var(--space-2) !important; }
+html body main.coll.dpage .os-coll-binder-bar > .bindermenu:not(#ds) { margin-top: var(--space-2) !important; }
+/* tablet and desktop: the tabs and buttons 18 -> 16 from the title; the hint under the tabs 6 -> 8 */
+html body main.coll.dpage .os-ctw > .titleacts:not(#ds) { margin-left: var(--space-4) !important; }
+html body main.coll.dpage .titleacts > .ctab-hint:not(#ds) { margin-bottom: var(--space-2) !important; gap: var(--space-2) !important; }
+/* the bar: 14 -> 16 above the cards; on phones its parts 3 -> 4 apart (wider screens already use 8) */
+@media (max-width: 700px) {
+  html body main.coll.dpage .collbar:not(#ds) { gap: var(--space-1) !important; }
+}
+html body main.coll.dpage .collbar > .dtools.onebar:not(#ds) { margin-bottom: var(--space-4) !important; }
+
+/* ----- My Decks ----- */
+/* the same screen head as Discover and Collection */
+html body main.dlist.dpage > .os-head:not(#ds) { margin-bottom: var(--space-2) !important; }
+html body main.dlist.dpage > .os-head > .os-hd:not(#ds) { padding-bottom: var(--space-2) !important; }
+html body main.dlist.dpage > .os-head > .os-kick:not(#ds) { gap: var(--space-2) !important; }
+/* the MY DECKS title block like Collection's: 16 above, 12 below; ▾ 8 from the title; tabs 16 from it */
+html body main.dlist.dpage .decksbar > .os-ctw.titlewrap:not(#ds) {
+  padding-top: var(--space-4) !important;
+  padding-bottom: var(--space-3) !important;
+}
+html body main.dlist.dpage .os-ctw > .os-title-chev:not(#ds) { margin-left: var(--space-2) !important; }
+html body main.dlist.dpage .os-ctw > .titleacts:not(#ds) { margin-left: var(--space-4) !important; }
+/* deck tiles: only the gaps between the lines of text (name row 7 -> 8, the lines below 5 -> 4). The 3D stack and the
+   tile's own size do not change. */
+html body main.dlist.dpage .dcard > .cinfo > .cinfo-head:not(#ds) { gap: var(--space-2) !important; }
+html body main.dlist.dpage .dcard > .cinfo > .cinfo-more:not(#ds) { gap: var(--space-1) !important; }
+
+/* ----- Forge ----- */
+/* Only the gaps between the Forge's parts move. Buttons, chips, the card grid (and the room it gets) and the Island keep
+   their sizes. Side paddings go DOWN to the scale (14 -> 12) so text never gets less room; the deck tiles and the meter
+   bars just fill the room they already fill (1 to 4px more). */
+/* the deck head (picture, name, tiles): 14 -> 12 inside; on phones its rows 6 -> 8 apart, the name 6 -> 8 from the top */
+html.forging body main.dpage > section.vhero:not(#ds) { padding: var(--space-3) !important; }
+@media (max-width: 700px) {
+  html.forging body main.dpage > section.vhero:not(#ds) { row-gap: var(--space-2) !important; column-gap: var(--space-3) !important; }
+  html.forging body main.dpage > section.vhero > .vinfo > .vname:not(#ds) { padding-top: var(--space-2) !important; }
+}
+/* the ANALYSIS panel: 14 -> 12 at the sides (wider screens), 6 -> 8 top and bottom on phones; its sections 10 -> 12
+   apart; the advice line and the speed bar 6 -> 8 from what is above, the speed bar 10 -> 12 from what is below */
+@media (min-width: 701px) {
+  html.forging body .forge-split > .forge-analysis > section.fmeters:not(#ds) { padding-left: var(--space-3) !important; padding-right: var(--space-3) !important; }
+}
+@media (max-width: 700px) {
+  html.forging body .forge-split section.fmeters:not(#ds) { padding-top: var(--space-2) !important; padding-bottom: var(--space-2) !important; }
+}
+html.forging body section.fmeters > :is(.fcurve, .fm-pips-sec):not(#ds),
+html.forging body section.fmeters .fm-pips-sec > .fm-sec-title:not(#ds) { margin-top: var(--space-3) !important; }
+html.forging body section.fmeters .fm-pips-sec > .fm-pip-advice:not(#ds) { margin-top: var(--space-2) !important; }
+html.forging body section.fmeters > .fm-velocity-bar:not(#ds) { margin-top: var(--space-2) !important; margin-bottom: var(--space-3) !important; }
+/* SUGGESTIONS 14 -> 16 from the top on phones; the BUILD banner 10 -> 12 above the list. (The panel heads keep their
+   10 between title and switches: closing it would widen the SUGGESTIONS / UPGRADES switches.) */
+@media (max-width: 700px) {
+  html.forging body section.fsugg > .fsugg-header:not(#ds) { padding-top: var(--space-4) !important; }
+}
+html.forging body section.fsugg > .just-build-banner:not(#ds) { margin-bottom: var(--space-3) !important; }
+/* the pop-up under a deck tile: 10 -> 12 top and bottom; its headings and lines 6 -> 8 apart; reason rows 3 -> 4 */
+html.forging body .vtile > .vpop:not(#ds) { padding-top: var(--space-3) !important; padding-bottom: var(--space-3) !important; }
+html.forging body .vpop :is(.vbracket-target-picker > .vsubhead, .vpop > .vfit-says):not(#ds) { margin-bottom: var(--space-2) !important; }
+html.forging body .vpop .vbracket-sec:not(#ds) { padding-top: var(--space-2) !important; }
+html.forging body .vpop ul.vreasons > li:not(#ds) { padding-top: var(--space-1) !important; padding-bottom: var(--space-1) !important; }

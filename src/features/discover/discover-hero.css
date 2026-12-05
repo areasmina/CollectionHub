@@ -2,29 +2,8 @@
    unlayered as before, so nothing changes on screen. */
 /* Discover hero: balanced spacing. The header art is the flaming eye again (Dec 2, Guillermo); it keeps the size and
    place it had before the floating mana cards (styles-09 / styles-11 / ui-05), so no eye position overrides here. */
-@media (min-width: 701px) {
-  .discohero {
-    padding: 14px 18px 12px !important;
-    margin: 4px 0 10px !important;
-  }
-}
 
 @media (max-width: 700px) {
-  /* Discover hero: compact, well-composed on phone so commander cards lead above the fold */
-  .discohero {
-    padding: 6px 8px 8px !important;
-    margin: 4px 0 6px !important;
-  }
-  .discohero .ztitle {
-    gap: 4px !important;
-  }
-  .discohero .tanswer {
-    margin-top: 2px !important;
-  }
-  .discohero .tagline {
-    font-size: 11px !important;
-    margin-top: 2px !important;
-  }
 
   /* My Decks tabs + action row: sleek hairline bar instead of heavy stacked white blocks */
   .dlist .ctabs {

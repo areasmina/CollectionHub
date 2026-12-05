@@ -1,0 +1,81 @@
+/* Design-system pass step 4 (Dec 4): one button style on the deck page, the Forge and the commander page's Island.
+   Every control label is Space Mono 700 (--ctl-font, --ctl-weight) with the 0.04em track, 11px on 44px controls;
+   control corners are 4px (--r-ctl), bar corners 6px (--r-panel). The one filled primary is volt (FORGE, SAVE:
+   Guillermo, Dec 4); red is for the active tab, frames and warnings, so BEST FOR MY CARDS becomes an outline button.
+   Nothing gets bigger: only fonts, corners and fills change. `:not(#ds)` outranks the older !important rules
+   (forge.css's legacy block comes after this file in the legacy layer). */
+
+/* + BINDER / + ALL on the One Bar: Anton -> Space Mono like FLT and DSP beside it. Space Mono is wider than the
+   condensed Anton, so the label is the small control size (10.5px) with 4px sides: the button keeps its width and the
+   search field beside it does not shrink. Below 381px os-04's small-phone sizes still apply. */
+html body .dtools.tbar.onebar .ob-scope > button:not(#ds) {
+  font-family: var(--ctl-font) !important;
+  font-weight: var(--ctl-weight) !important;
+  letter-spacing: var(--ctl-track) !important;
+}
+@media (min-width: 381px) {
+  html body .dtools.tbar.onebar .ob-scope > button:not(#ds) {
+    font-size: var(--ctl-fs-sm) !important;
+    padding-left: var(--space-1) !important;
+    padding-right: var(--space-1) !important;
+  }
+}
+@media (min-width: 381px) and (max-width: 420px) {
+  /* phones up to 420px had 8px sides (one-bar.css); 2.5px keeps the old width here too */
+  html body .dtools.tbar.onebar .ob-scope > button:not(#ds) { padding-left: 2.5px !important; padding-right: 2.5px !important; }
+}
+
+/* TOOLS on the deck strip: 11.5px and 5px corners -> 11px and 4px */
+html body .dstrip .dacts > .u-btn.ghost:not(#ds) {
+  font-size: var(--ctl-fs-lg) !important;
+  border-radius: var(--r-ctl) !important;
+}
+
+/* The panels' fold buttons (− / +): Anton -> Space Mono */
+html body .fexp-btn:not(#ds) {
+  font-family: var(--ctl-font) !important;
+  font-weight: var(--ctl-weight) !important;
+}
+
+/* LEAVE in the Forge Island: 3px corners -> 4px */
+html body .forgetop .fleave:not(#ds) { border-radius: var(--r-ctl) !important; }
+
+/* BEST FOR MY CARDS in the commander Island: red fill -> outline (paper line, paper label) */
+html body .pillnav.pillnav.actions-island .cmdtop > .bestfit:not(#ds) { color: var(--btn-fg) !important; }
+html body .pillnav.pillnav.actions-island .cmdtop > .bestfit:not(#ds)::before {
+  background: transparent !important;
+  border: 1px solid var(--os-paper) !important;
+}
+html body .pillnav.pillnav.actions-island .cmdtop > .bestfit:not(#ds):hover::before {
+  filter: none !important;
+  background: var(--btn-bg) !important;
+}
+
+/* ===== Step 5 (Dec 4): the same buttons on Collection and My Decks ===== */
+/* The action row (BINDERS · + DECK · IMPORT, + GUIDED · + NEW DECK · IMPORT): every size reads 11px with the 0.04em
+   track (phones were 12.5px and 13px with wider tracking). Dark buttons wear the One Bar's FLT/DSP fill and line, so
+   one dark button looks the same everywhere (they were three different near-blacks, and BINDERS had none on phones).
+   IMPORT stays the volt primary. Heights and tap boxes do not change. */
+html body :is(.coll, .dlist) .ctab-acts .slip-btn:not(#ds) {
+  font-size: var(--ctl-fs-lg) !important;
+  letter-spacing: var(--ctl-track) !important;
+}
+html body :is(.coll, .dlist) .ctab-acts .slip-btn:not(.import):not(#ds) {
+  background: var(--btn-bg) !important;
+  border-color: var(--btn-line) !important;
+}
+/* The tabs beside them (CARDS · ANALYTICS, DECKS · STATS · CHECK LIST): same track; on tablet and desktop, where they
+   are boxed buttons, the off tabs take the same dark fill and line. Phones keep their flat tab strip. */
+html body :is(.coll, .dlist) .ctabset > .ctab:not(#ds) { letter-spacing: var(--ctl-track) !important; }
+@media (min-width: 701px) {
+  html body :is(.coll, .dlist) .ctabset > .ctab:not(.on):not(#ds) {
+    background: var(--btn-bg) !important;
+    border-color: var(--btn-line) !important;
+  }
+}
+
+/* ⟳ BACK on two-faced cards: the bold label and 4px corners of every other control */
+html body .flipbtn:not(#ds) {
+  font-weight: var(--ctl-weight) !important;
+  border-radius: var(--r-ctl) !important;
+}

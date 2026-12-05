@@ -93,8 +93,7 @@ html body :is(main.dpage .lists.is-stacks, .cstacks) > details.cat > summary .h 
   white-space: normal !important;
   overflow-wrap: anywhere !important;
 }
-html body :is(main.dpage .lists.is-stacks, .cstacks) > details.cat > summary .dots,
-html body :is(main.dpage .lists.is-stacks, .cstacks) > details.cat > summary .owncnt {
+html body :is(main.dpage .lists.is-stacks, .cstacks) > details.cat > summary .dots {
   display: none !important;
 }
 html body :is(main.dpage .lists.is-stacks, .cstacks) > details.cat > summary .gval,

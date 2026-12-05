@@ -14,8 +14,7 @@
 }
 
 /* Sort row (Discover) and tag row (Decks): one line that scrolls side to side. */
-.disc .sorts,
-.decktagpills {
+.disc .sorts {
   flex-wrap: nowrap;
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -23,8 +22,7 @@
   scrollbar-width: thin;
   padding-bottom: 6px;
 }
-.disc .sorts > *,
-.decktagpills > * {
+.disc .sorts > * {
   flex: 0 0 auto;
   scroll-snap-align: start;
 }

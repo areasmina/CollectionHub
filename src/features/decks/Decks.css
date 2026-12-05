@@ -93,54 +93,6 @@
   border-radius: 6px;
 }
 
-.decktagpills {
-  display: flex !important;
-  flex-wrap: nowrap !important;
-  align-items: center;
-  gap: 6px;
-  width: 100%;
-  min-width: 0;
-  overflow-x: auto !important;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-  padding-top: 6px !important;
-  margin-top: 2px !important;
-  border-top: 1px solid #22222a;
-}
-
-.decktagpills::-webkit-scrollbar {
-  display: none;
-}
-
-.decktagpills > * {
-  flex: 0 0 auto !important;
-  white-space: nowrap !important;
-}
-
-.decktagpills .tlabel {
-  font: 700 11px var(--u-mono);
-  color: var(--u-muted);
-  margin-right: 2px;
-}
-
-.decktagpills .tagpill {
-  padding: 3px 8px;
-  background: #1a1a22;
-  border: 1px solid #333344;
-  border-radius: 3px;
-  color: #cccccc;
-  font: 400 11px var(--u-mono);
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.decktagpills .tagpill.active,
-.decktagpills .tagpill:hover {
-  background: #e60012;
-  border-color: #e60012;
-  color: #ffffff;
-}
-
 /* Tag badges on deck cards */
 .dtags {
   display: flex;
@@ -168,34 +120,6 @@
 }
 
 /* Custom shade color picker in DeckMenu */
-.custom-color-label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 8px;
-  font: 700 11px var(--u-mono);
-  color: #aaaaaa;
-  cursor: pointer;
-}
-
-.custom-color-label input[type='color'] {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 28px;
-  height: 28px;
-  border: 1px solid #444455;
-  border-radius: 4px;
-  padding: 0;
-  cursor: pointer;
-  background: transparent;
-}
-.custom-color-label input[type='color']::-webkit-color-swatch-wrapper {
-  padding: 0;
-}
-.custom-color-label input[type='color']::-webkit-color-swatch {
-  border: none;
-  border-radius: 3px;
-}
 
 .cmenu-tags-row {
   display: flex;

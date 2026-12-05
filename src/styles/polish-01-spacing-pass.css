@@ -10,8 +10,7 @@
 
 /* ---------- 1. Headers: no empty band above the title ---------- */
 .dlist .decksbar,
-.coll .chead2,
-.discohero {
+.coll .chead2 {
   padding-top: var(--s3) !important;
   padding-bottom: var(--s3) !important;
 }
@@ -21,8 +20,7 @@
     padding-top: 8px !important;
   }
   .dlist .decksbar,
-  .coll .chead2,
-  .discohero {
+  .coll .chead2 {
     padding-top: var(--s1) !important;
     padding-bottom: var(--s2) !important;
   }
@@ -30,9 +28,6 @@
   .coll .chead2 .titlewrap {
     padding-top: 18px !important;
     padding-bottom: 16px !important;
-  }
-  .discohero .titlewrap {
-    padding-top: 14px !important;
   }
   /* Commander / deck page: the hero starts close to the top as well. */
   main.dpage .vhero {
@@ -163,21 +158,6 @@
   html.forging .fcube > button[aria-selected='true'] {
     background: #e60012;
     color: #fff;
-  }
-  html.forging .fcube .fcube-dots {
-    position: absolute;
-    left: 50%;
-    bottom: -9px;
-    display: flex;
-    gap: 5px;
-    transform: translateX(-50%);
-    pointer-events: none;
-  }
-  html.forging .fcube .fcube-dots i {
-    width: 6px;
-    height: 6px;
-    background: #3a3a3a;
-    transform: rotate(45deg);
   }
 
   /* the cube itself: three full-width faces side by side, snapping */
@@ -457,7 +437,6 @@
   ul.zcompact > li.zrow .acts .morebtn { width: 34px !important; min-width: 34px !important; height: 40px !important; min-height: 40px !important; padding: 0 !important; }
 }
 .fs-row.colours .mana-filter-btn { min-width: 48px; min-height: 48px; display: inline-grid; place-items: center; }
-.fs-row.colours .cless { font-size: 20px; line-height: 1; }
 .colours button[data-c='C'][aria-pressed='true'] { border-color: #cfcfcf !important; color: #cfcfcf !important; box-shadow: 0 0 14px rgba(207, 207, 207, 0.7), inset 0 0 6px rgba(207, 207, 207, 0.3) !important; }
 
 /* Say it once: when the bar has its own sort box (Discover, Collection), the ⋮ button doesn't repeat the sort name; the
@@ -595,7 +574,7 @@
   .backdrop.menuback { z-index: 1009 !important; background: rgba(0, 0, 0, 0.6) !important; }
   .cardmenu li > :is(button, a) { min-height: 44px !important; }
   /* nothing floats over an open sheet: the island steps away until it closes */
-  html.sheet-open .pillnav, html:has(.cardmenu) .pillnav, html:has(.fsheet2) .pillnav { translate: 0 140% !important; pointer-events: none !important; }
+  html:has(.cardmenu) .pillnav, html:has(.fsheet2) .pillnav { translate: 0 140% !important; pointer-events: none !important; }
   /* on the other edges sliding down would leave it on screen: there it fades out instead */
   html:is(.sheet-open, :has(.cardmenu), :has(.fsheet2)) .pillnav:not(.dock-bottom) { translate: none !important; opacity: 0 !important; visibility: hidden !important; }
 }
@@ -609,9 +588,9 @@
    thumb-sized tap area. Heights grow to 44px; nothing else about the look changes. Mouse screens keep compact controls. */
 @media (max-width: 699px) {
   /* bars and headers */
-  .u-btn, :is(.coll, .dlist) .slip-btn, .coll .list-tab, .dlist .dribbon .dfold, .dlight, .tagpill,
+  .u-btn, :is(.coll, .dlist) .slip-btn, .coll .list-tab, .dlist .dribbon .dfold, .dlight,
   .dlist .u-chip, .fsugg .u-chip.theme, .fcube > button, .dstrip .u-btn { min-height: 44px !important; }
-  .coll .list-tab, .tagpill, .dlight, .fsugg .u-chip.theme { display: inline-flex !important; align-items: center !important; }
+  .coll .list-tab, .dlight, .fsugg .u-chip.theme { display: inline-flex !important; align-items: center !important; }
   details.cat > summary { min-height: 44px !important; }
   /* header notes (salt, bracket): the tap area grows to 44px with padding that a negative margin takes back, so the header keeps its height */
   .vmeta details.scrap > summary { min-height: 44px !important; display: inline-flex !important; align-items: center !important; margin-block: -12px !important; }
@@ -621,8 +600,6 @@
   ul.zcompact > li.zrow .acts .swapbtn, ul.zcompact > li.zrow .acts .morebtn { width: 44px !important; min-width: 44px !important; height: 44px !important; min-height: 44px !important; }
   /* text-style buttons: the words stay small, the tap area is a full row high */
   .shortpop .shortitem-deck-tag button.decklink { min-height: 44px !important; display: inline-flex !important; align-items: center !important; margin-block: 0 !important; text-align: left !important; line-height: 1.25 !important; text-decoration: none !important; color: #f2f2f2 !important; }
-  /* the suggestions drawer's grab bar: the bar looks the same, the strip you can grab is 44px */
-  .tagpill { min-width: 44px !important; justify-content: center !important; }
   /* the jump rail stays a slim 30px strip on the edge; each letter's tap area reaches 14px further in, so it is 44px wide */
 }
 /* ── 44px TAP TARGETS inside pop-ups on phones (phase 3 leftover) ── the sweep of every pop-up: option pickers on the
@@ -760,7 +737,6 @@ html:has(.pillnav.dock-left:not(.collapsed)) .stage { padding-left: var(--island
   border-radius: 50% !important;
   padding: 0 !important;
 }
-.pillnav:is(.dock-left, .dock-right) .syncpill .sync-main { padding: 0 !important; }
 .pillnav:is(.dock-left, .dock-right) .syncpill span.sync-lbl:not(.sdot) { display: none !important; }
 .pillnav:is(.dock-left, .dock-right) .island-lip { height: 32px !important; }
 

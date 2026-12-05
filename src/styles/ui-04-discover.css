@@ -1,32 +1,4 @@
-/* ---------- 5. Discover: loud frame (title, eye, tagline) → one toolbar → flat commander grid ---------- */
-.discohero {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: center;
-  gap: var(--s2) var(--s5);
-  padding: var(--s5) 0 var(--s4);
-}
-.discohero .tagline {
-  margin: 0;
-  font: 400 13px/1.4 var(--u-mono);
-  color: var(--u-muted);
-  letter-spacing: 0.02em;
-}
 /* wide screens: the eye gets its own cell beside the title */
-@media (min-width: 1025px) {
-  .discohero {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-  .discohero > .eyedoodle {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    width: auto;
-    height: 168px;
-    margin: 0;
-  }
-}
 .disc .dfind {
   margin: 0 0 var(--s5);
 }

@@ -452,7 +452,6 @@
 
 /* Commander card: halftone dots 30% lighter; the hint tape and ⋯ corner sit on top of the dots */
 
-.cmdrbtn .cmdrhint,
 .cmdrbtn .cmdrmore {
   z-index: 4;
 }

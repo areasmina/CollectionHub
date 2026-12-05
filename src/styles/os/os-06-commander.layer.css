@@ -99,9 +99,6 @@ html main.dpage .dstrip .os-capsule-next {
   padding-top: 8px;
   width: 100%;
 }
-html main.dpage .dstrip .os-capsule-next .next-tips {
-  margin: 0 !important;
-}
 
 /* ── Deck Compact & List row composition + JumpRail clearance (mobile) ── */
 html ul.zcompact > li.zrow .nm {

@@ -296,7 +296,6 @@ ul.zgrid[data-zoom='s'] .ztile .tname {
   word-break: break-word !important;
 }
 
-ul.zgrid[data-zoom='s'] .ztile .misstape,
 ul.zgrid[data-zoom='s'] .ztile .bannedtape {
   font-size: 10px !important;
   padding: 1px 4px !important;

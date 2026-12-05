@@ -133,11 +133,6 @@ html .coll .setgrp[open] > :not(summary) { margin-top: 10px; }
   line-height: 1.15;
   flex: none;
 }
-.os-archive-sub {
-  display: inline-block;
-  margin-top: 6px;
-  color: var(--os-volt) !important;
-}
 html .os-head .bindermenu {
   position: relative;
   display: inline-flex;
@@ -230,15 +225,6 @@ html .coll .crow .cn span {
   align-items: center;
   gap: 6px;
   margin-top: 6px;
-}
-.os-coll-toggle {
-  min-width: 32px !important;
-  width: 32px !important;
-  height: 32px !important;
-  min-height: 32px !important;
-  padding: 0 !important;
-  display: grid !important;
-  place-items: center !important;
 }
 
 /* ── Phase 4: Collection Analytics interactive metric bar, vertical mana curve & scrubbable worth line ── */

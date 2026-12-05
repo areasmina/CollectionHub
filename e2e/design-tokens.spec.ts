@@ -64,3 +64,150 @@ for (const tab of ['discover', 'collection', 'decks'] as const) {
     if (wrap.w > 0) expect(wrap.line).toBe('rgba(0, 0, 0, 0)');
   });
 }
+
+// Step 4 (Dec 4): one button style on the commander page, the deck page and the Forge. Labels are Space Mono 700 (no
+// Anton), control corners 4px, and the one filled primary is volt: BEST FOR MY CARDS is an outline, not red.
+test('commander, deck and Forge buttons: Space Mono labels, 4px corners, BEST FOR MY CARDS is an outline', async ({ page }) => {
+  await page.evaluate(() => localStorage.setItem('ch:tab', 'discover'));
+  await page.reload();
+  await page.locator('.cgrid.os-rows .ccard').first().click();
+  const best = page.locator('.pillnav.actions-island .cmdtop > .bestfit');
+  await expect(best).toBeVisible();
+  const chip = await best.evaluate((e) => { const s = getComputedStyle(e, '::before'); return { bg: s.backgroundColor, bw: s.borderTopWidth, h: e.getBoundingClientRect().height }; });
+  expect(chip.bg).toBe('rgba(0, 0, 0, 0)');
+  expect(chip.bw).toBe('1px');
+  expect(chip.h).toBe(44); // the tap box did not change
+  const font = (sel: string) => page.locator(sel).first().evaluate((e) => { const s = getComputedStyle(e); return `${s.fontFamily}|${s.fontWeight}`; });
+  for (const sel of ['main nav ol > li > button', '.dtools.tbar.onebar .ob-scope > button']) {
+    const f = await font(sel);
+    expect(f, sel).toMatch(/Space Mono/);
+    expect(f, sel).not.toMatch(/Anton/);
+    expect(f.split('|')[1], sel).toBe('700');
+  }
+  await page.getByRole('button', { name: /FORGE/ }).first().click();
+  await expect(page.locator('.forge-island-wrap')).toBeVisible();
+  expect(await page.locator('.forgetop .fleave').evaluate((e) => getComputedStyle(e).borderTopLeftRadius)).toBe('4px');
+  const tools = page.locator('.dstrip .dacts > .u-btn.ghost').first();
+  if (await tools.isVisible()) {
+    const t = await tools.evaluate((e) => { const s = getComputedStyle(e); return `${s.fontSize}|${s.borderTopLeftRadius}`; });
+    expect(t).toBe('11px|4px');
+  }
+  const fold = page.locator('.fexp-btn').first();
+  if (await fold.count()) expect(await fold.evaluate((e) => getComputedStyle(e).fontFamily)).toMatch(/Space Mono/);
+});
+
+// Step 5 (Dec 4): the Collection and My Decks action rows use the same button: 11px Space Mono 700 with the 0.04em
+// track at every size, and every dark button has the One Bar's FLT fill and line (IMPORT stays volt).
+for (const [tab, head] of [['collection', '.chead2.os-chero'], ['decks', '.dlist .decksbar.os-chero']] as const) {
+  test(`${tab}: the action buttons share one style with the One Bar`, async ({ page }) => {
+    await page.evaluate((t) => localStorage.setItem('ch:tab', t), tab);
+    await page.reload();
+    await page.locator(head).first().click();
+    const acts = page.locator('.ctab-acts .slip-btn');
+    await expect(acts.first()).toBeVisible();
+    const flt = await page.locator('main .onebar .ob-filter').first().evaluate((e) => { const s = getComputedStyle(e); return `${s.backgroundColor}|${s.borderTopColor}`; });
+    for (const b of await acts.all()) {
+      const s = await b.evaluate((e) => { const c = getComputedStyle(e); return { cls: e.className, fs: c.fontSize, ls: c.letterSpacing, ff: c.fontFamily, fill: `${c.backgroundColor}|${c.borderTopColor}`, h: e.getBoundingClientRect().height }; });
+      expect(s.ff).toMatch(/Space Mono/);
+      expect(s.fs).toBe('11px');
+      expect(s.ls).toBe('0.44px');
+      expect(s.h).toBeGreaterThanOrEqual(44);
+      if (!/import/.test(s.cls)) expect(s.fill, s.cls).toBe(flt);
+    }
+  });
+}
+
+// Step 6 (Dec 4): every layout gap on the spacing scale, one screen at a time. Discover first.
+const SCALE = [0, 2, 4, 8, 12, 16, 24, 32, 48];
+test('Discover: the head, title block and commander rows sit on the spacing scale', async ({ page }) => {
+  await page.evaluate(() => localStorage.setItem('ch:tab', 'discover'));
+  await page.reload();
+  await expect(page.locator('main.disc li > button.ccard').first()).toBeVisible();
+  const gaps = await page.evaluate(() => {
+    const px = (sel: string, prop: string) => parseFloat(getComputedStyle(document.querySelector(sel)!).getPropertyValue(prop));
+    return {
+      headBelow: px('main.disc > .os-head', 'margin-bottom'),
+      wordmarkBelow: px('main.disc > .os-head > .os-hd', 'padding-bottom'),
+      kicker: px('main.disc > .os-head > .os-kick', 'column-gap'),
+      titleAbove: px('main.disc .os-dhero > .os-dtw', 'padding-top'),
+      titleBelow: px('main.disc .os-dhero > .os-dtw', 'padding-bottom'),
+      row: px('main.disc li > button.ccard', 'column-gap'),
+      rowText: px('main.disc button.ccard > .cinfo', 'row-gap'),
+    };
+  });
+  for (const [k, v] of Object.entries(gaps)) expect(SCALE, `${k} = ${v}px`).toContain(v);
+});
+
+test('Collection: the head, title block and bar sit on the spacing scale', async ({ page }) => {
+  await page.evaluate(() => localStorage.setItem('ch:tab', 'collection'));
+  await page.reload();
+  await page.locator('.chead2.os-chero').first().click();
+  await expect(page.locator('main.coll .collbar .onebar')).toBeVisible();
+  const gaps = await page.evaluate(() => {
+    const px = (sel: string, prop: string) => parseFloat(getComputedStyle(document.querySelector(sel)!).getPropertyValue(prop));
+    return {
+      headBelow: px('main.coll > .os-head', 'margin-bottom'),
+      wordmarkBelow: px('main.coll > .os-head > .os-hd', 'padding-bottom'),
+      kicker: px('main.coll > .os-head > .os-kick', 'column-gap'),
+      heroRows: px('main.coll > .chead2', 'row-gap'),
+      titleAbove: px('main.coll .chead2 > .os-ctw', 'padding-top'),
+      titleBelow: px('main.coll .chead2 > .os-ctw', 'padding-bottom'),
+      chev: px('main.coll .os-ctw > .os-title-chev', 'margin-left'),
+      barParts: px('main.coll .collbar', 'row-gap'),
+      barBelow: px('main.coll .collbar > .onebar', 'margin-bottom'),
+    };
+  });
+  for (const [k, v] of Object.entries(gaps)) expect(SCALE, `${k} = ${v}px`).toContain(v);
+});
+
+test('My Decks: the head, title block and deck tile text sit on the spacing scale', async ({ page }) => {
+  await page.evaluate(() => localStorage.setItem('ch:tab', 'decks'));
+  await page.reload();
+  await page.locator('.dlist .decksbar.os-chero').first().click();
+  await expect(page.locator('main.dlist .dcard').first()).toBeVisible();
+  const gaps = await page.evaluate(() => {
+    const px = (sel: string, prop: string) => parseFloat(getComputedStyle(document.querySelector(sel)!).getPropertyValue(prop));
+    return {
+      headBelow: px('main.dlist > .os-head', 'margin-bottom'),
+      wordmarkBelow: px('main.dlist > .os-head > .os-hd', 'padding-bottom'),
+      kicker: px('main.dlist > .os-head > .os-kick', 'column-gap'),
+      titleAbove: px('main.dlist .decksbar > .os-ctw', 'padding-top'),
+      titleBelow: px('main.dlist .decksbar > .os-ctw', 'padding-bottom'),
+      chev: px('main.dlist .os-ctw > .os-title-chev', 'margin-left'),
+      tileName: px('main.dlist .dcard > .cinfo > .cinfo-head', 'column-gap'),
+      tileLines: px('main.dlist .dcard > .cinfo > .cinfo-more', 'row-gap'),
+    };
+  });
+  for (const [k, v] of Object.entries(gaps)) expect(SCALE, `${k} = ${v}px`).toContain(v);
+});
+
+test('Forge: the deck head, ANALYSIS panel, SUGGESTIONS and tile pop-ups sit on the spacing scale', async ({ page }) => {
+  await page.evaluate(() => localStorage.setItem('ch:tab', 'discover'));
+  await page.reload();
+  await page.locator('.cgrid.os-rows .ccard').first().click();
+  await page.getByRole('button', { name: /FORGE/ }).first().click();
+  await expect(page.locator('.forge-island-wrap')).toBeVisible();
+  await expect(page.locator('html.forging main.dpage > section.vhero')).toBeVisible();
+  const gaps = await page.evaluate(() => {
+    const out: Record<string, number> = {};
+    const px = (name: string, sel: string, props: string[]) => {
+      const el = document.querySelector(sel);
+      if (!el) return;
+      const s = getComputedStyle(el);
+      for (const p of props) out[`${name} ${p}`] = parseFloat(s.getPropertyValue(p));
+    };
+    px('deck head', 'main.dpage > section.vhero', ['padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'row-gap']);
+    px('analysis', '.forge-split section.fmeters', ['padding-top', 'padding-left', 'padding-bottom']);
+    px('curve', 'section.fmeters > .fcurve', ['margin-top']);
+    px('colours', 'section.fmeters > .fm-pips-sec', ['margin-top']);
+    px('colour advice', 'section.fmeters .fm-pip-advice', ['margin-top']);
+    px('speed bar', 'section.fmeters > .fm-velocity-bar', ['margin-top', 'margin-bottom']);
+    px('build banner', 'section.fsugg > .just-build-banner', ['margin-bottom']);
+    px('tile pop-up', '.vtile > .vpop', ['padding-top', 'padding-bottom']);
+    px('fit line', '.vpop > .vfit-says', ['margin-bottom']);
+    px('reason row', '.vpop ul.vreasons > li', ['padding-top', 'padding-bottom']);
+    return out;
+  });
+  expect(Object.keys(gaps).length).toBeGreaterThan(10);
+  for (const [k, v] of Object.entries(gaps)) expect(SCALE, `${k} = ${v}px`).toContain(v);
+});
