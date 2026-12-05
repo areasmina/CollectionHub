@@ -310,15 +310,27 @@ test('CARD PACKAGES: save a list, add it to a deck (only the cards it lacks, wit
   await box.locator('li', { hasText: 'Blue tricks' }).getByRole('button', { name: '+ ADD ALL' }).click();
   await expect(toast(page)).toContainText('All cards in "Blue tricks" are already in this deck');
 
-  // a group of the deck with 2+ cards can be saved as a package; packages live in this browser only
+  // a group of the deck with 2+ cards can be saved as a package; packages live in the app's database (they sync, #192)
   await tool(page, 'CARD PACKAGES');
   const save = box.getByRole('button', { name: /^\+ SAVE / }).first();
   await expect(save).toBeVisible();
   await save.click();
   await expect(box).toContainText('SAVED PACKAGES (2)');
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('ch:card_packages:v1') ?? '[]').length)).toBe(2);
+  const stored = () =>
+    page.evaluate(
+      () =>
+        new Promise<number>((ok) => {
+          const q = indexedDB.open('collectionhub');
+          q.onsuccess = () => {
+            const c = q.result.transaction('packages').objectStore('packages').count();
+            c.onsuccess = () => ok(c.result);
+          };
+        }),
+    );
+  await expect.poll(stored).toBe(2);
   await box.getByRole('button', { name: 'Delete Blue tricks' }).click();
   await expect(box).toContainText('SAVED PACKAGES (1)');
+  await expect.poll(stored).toBe(1);
 });
 
 test('OPTIMIZE BASICS: re-splits the 40 basics by the deck’s pips (G 3 : U 4 → 17 Forests, 23 Islands); UNDO puts them back', async ({ page }) => {

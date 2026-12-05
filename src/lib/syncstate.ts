@@ -80,13 +80,14 @@ export async function quietly<T>(f: () => Promise<T>) {
     quiet--;
   }
 }
-const mark = () => {
+/** Marks this device as changed (to send at the next sync). Writes to the synced tables do it by themselves. */
+export const markChanged = () => {
   if (quiet) return;
   store.set(DIRTY, Date.now());
   changeSubs.forEach((f) => queueMicrotask(f));
 };
-for (const t of [db.entries, db.decks, db.profiles] as const) {
-  t.hook('creating', mark);
-  t.hook('updating', mark);
-  t.hook('deleting', mark);
+for (const t of [db.entries, db.decks, db.profiles, db.packages] as const) {
+  t.hook('creating', markChanged);
+  t.hook('updating', markChanged);
+  t.hook('deleting', markChanged);
 }

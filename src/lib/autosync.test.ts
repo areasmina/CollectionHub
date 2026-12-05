@@ -30,7 +30,7 @@ vi.mock('./sync', () => ({
 }));
 vi.mock('./db', () => {
   const t = { hook: () => {} };
-  return { db: { entries: t, decks: t, profiles: t } };
+  return { db: { entries: t, decks: t, profiles: t, packages: t } };
 });
 
 const { syncNow } = await import('./autosync');

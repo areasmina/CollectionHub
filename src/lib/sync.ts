@@ -1,11 +1,12 @@
 import { copyKey } from './copykey';
-import { db, type Deck, type Entry, type Profile } from './db';
+import { db, type CardPackage, type Deck, type Entry, type Profile } from './db';
 import { exportAllDeckSnapshots, importAllDeckSnapshots, type DeckSnapshot } from './deckhistory';
 import { exportAllDeckFolders, importAllDeckFolders, type SyncedDeckFolders } from '../features/decks/deckOrg';
+import { allPackages, cleanPackages, mergePackages, packagesKey } from './packages';
 import { resolveRows } from './scryfall';
 import { cleanCode, keysFor, newCode, seal, unseal, type Keys } from './synccode';
 import { mergeSync, type MergeReport, type SyncData } from './syncmerge';
-import { clearDirty, lastVersion, quietly, setLastVersion, setSyncCode, syncCode } from './syncstate';
+import { clearDirty, lastVersion, markChanged, quietly, setLastVersion, setSyncCode, syncCode } from './syncstate';
 
 /** Device sync with a sync code (no account): this device's binders and decks go up as one encrypted snapshot to the
  *  CollectionHub sync Worker (worker/sync.js). The Worker only sees a hash of the code and bytes it can't read. */
@@ -29,6 +30,9 @@ export interface Snapshot {
   decks: Deck[];
   history?: Record<string, DeckSnapshot[]>;
   deckFolders?: Record<number, SyncedDeckFolders>;
+  /** Card packages (Dec 2026). Always sent by this version, even empty; older versions leave it out and keep working
+   *  (they ignore it), and a copy without it never removes packages anywhere (lib/packages mergePackages). */
+  packages?: CardPackage[];
 }
 
 let cached: { code: string; keys: Keys } | null = null;
@@ -75,19 +79,7 @@ async function download(code?: string): Promise<{ v: number; snap: Snapshot } | 
 }
 
 async function snapshot(): Promise<Snapshot> {
-  const [profiles, entries, decks] = await Promise.all([db.profiles.toArray(), db.entries.toArray(), db.decks.toArray()]);
-  const history = exportAllDeckSnapshots(decks);
-  const deckFolders = exportAllDeckFolders(profiles, decks);
-  return {
-    app: 'collectionhub',
-    fmt: 1,
-    at: Date.now(),
-    profiles,
-    entries,
-    decks,
-    ...(Object.keys(history).length ? { history } : {}),
-    ...(Object.keys(deckFolders).length ? { deckFolders } : {}),
-  };
+  return { app: 'collectionhub', fmt: 1, at: Date.now(), ...(await local()) };
 }
 
 /** Why a sync would destroy data, or null when it's safe. Counts are card entries + decks. */
@@ -126,8 +118,8 @@ export async function push(opts: { base?: number; force?: boolean; code?: string
 const BASE = 'sync:base';
 /** Remembers the copy this device and the cloud both hold at version `v`. */
 export async function matched(v: number, d: SyncData) {
-  const { profiles, entries, decks, history, deckFolders } = d;
-  await db.edhrec.put({ path: BASE, data: { v, profiles, entries, decks, ...(history ? { history } : {}), ...(deckFolders ? { deckFolders } : {}) }, at: Date.now() });
+  const { profiles, entries, decks, history, deckFolders, packages } = d;
+  await db.edhrec.put({ path: BASE, data: { v, profiles, entries, decks, ...(history ? { history } : {}), ...(deckFolders ? { deckFolders } : {}), ...(packages ? { packages } : {}) }, at: Date.now() });
 }
 /** The shared copy, only when it belongs to version `v` (the one this device last matched). */
 export async function baseFor(v: number): Promise<SyncData | null> {
@@ -146,8 +138,8 @@ export interface Backup {
   cards: number;
   decks: number;
 }
-const local = async (): Promise<SyncData> => {
-  const [profiles, entries, decks] = await Promise.all([db.profiles.toArray(), db.entries.toArray(), db.decks.toArray()]);
+async function local(): Promise<SyncData> {
+  const [profiles, entries, decks, packages] = await Promise.all([db.profiles.toArray(), db.entries.toArray(), db.decks.toArray(), allPackages()]);
   const history = exportAllDeckSnapshots(decks);
   const deckFolders = exportAllDeckFolders(profiles, decks);
   return {
@@ -156,11 +148,12 @@ const local = async (): Promise<SyncData> => {
     decks,
     ...(Object.keys(history).length ? { history } : {}),
     ...(Object.keys(deckFolders).length ? { deckFolders } : {}),
+    packages,
   };
-};
+}
 async function keepBackup(why: string, d?: SyncData) {
   const data = d ?? (await local());
-  if (!data.entries.length && !data.decks.length) return; // an empty device has nothing to keep
+  if (!data.entries.length && !data.decks.length && !data.packages?.length) return; // an empty device has nothing to keep
   const at = Date.now();
   await db.edhrec.put({ path: `${BACKUP}${String(at).padStart(15, '0')}`, data: { ...data, why }, at });
   const old = (await listBackups()).slice(KEEP_BACKUPS);
@@ -178,11 +171,14 @@ export async function listBackups(): Promise<Backup[]> {
 }
 export const lastBackup = async () => (await listBackups())[0]?.at ?? null;
 async function replaceLocal(d: SyncData) {
-  await db.transaction('rw', db.profiles, db.entries, db.decks, async () => {
-    await Promise.all([db.profiles.clear(), db.entries.clear(), db.decks.clear()]);
+  // A copy without a packages list (from an older app version or an older backup) leaves this device's packages alone.
+  const packages = cleanPackages(d.packages);
+  await db.transaction('rw', [db.profiles, db.entries, db.decks, db.packages], async () => {
+    await Promise.all([db.profiles.clear(), db.entries.clear(), db.decks.clear(), ...(packages ? [db.packages.clear()] : [])]);
     await db.profiles.bulkAdd(d.profiles);
     await db.entries.bulkAdd(d.entries);
     await db.decks.bulkAdd(d.decks);
+    if (packages) await db.packages.bulkAdd(packages);
   });
   const savedDecks = await db.decks.toArray();
   importAllDeckSnapshots(savedDecks, d.history);
@@ -218,6 +214,7 @@ export function parseBackupJson(raw: string): Snapshot | null {
       decks: data.decks,
       ...(data.history ? { history: data.history } : {}),
       ...(data.deckFolders ? { deckFolders: data.deckFolders } : {}),
+      ...(Array.isArray(data.packages) ? { packages: cleanPackages(data.packages) } : {}),
     };
   } catch {
     return null;
@@ -251,23 +248,33 @@ export async function pull(code?: string) {
   if (risk) throw new Error(risk);
   if (!got) return { cards: 0, decks: 0 };
   const { snap, v } = got;
+  // Card packages are merged, not replaced: a package only on this device (one made before linking, say) stays, and
+  // goes up with the next save. Against the copy both last held, a package deleted on another device goes here too.
+  const base = await baseFor(lastVersion());
+  const packages = mergePackages(cleanPackages(base?.packages), here.packages, cleanPackages(snap.packages));
+  const extra = packagesKey(packages) !== packagesKey(cleanPackages(snap.packages));
   await keepBackup('pull', here);
-  await quietly(() => replaceLocal(snap));
+  await quietly(() => replaceLocal({ ...snap, ...(packages ? { packages } : {}) }));
   setLastVersion(v);
   await matched(v, snap);
   clearDirty(started);
+  if (extra) markChanged(); // this device holds packages the cloud lacks: send them
   // Card details (type, colours, image) come from Scryfall's cache on this device.
   await resolveRows(snap.entries.map((e) => ({ name: e.name, qty: 1, id: e.cardId })), () => {});
   return { cards: snap.entries.length, decks: snap.decks.length };
 }
 
-/** Card and deck fingerprints, the same for this device and the cloud when they hold the same binders and decks. */
+/** Card, deck and package fingerprints, the same for this device and the cloud when they hold the same binders, decks
+ *  and card packages. No packages (or a copy from before packages synced) adds nothing, so those compare as before. */
 const deckKey = (d: Deck) => `${d.profile}|${d.name}|${d.commander ?? ''}|${d.cards.map((c) => `${c.name}:${c.qty}:${c.foil ? 1 : 0}`).join(',')}`;
-export const fingerprint = (s: Pick<Snapshot, 'entries' | 'decks'>) =>
-  [...s.entries.map((e) => `${e.profile}|${copyKey(e)}|${e.qty}`)].sort().join('\n') + '\n--\n' + s.decks.map(deckKey).sort().join('\n');
+export const fingerprint = (s: Pick<Snapshot, 'entries' | 'decks' | 'packages'>) => {
+  const base = [...s.entries.map((e) => `${e.profile}|${copyKey(e)}|${e.qty}`)].sort().join('\n') + '\n--\n' + s.decks.map(deckKey).sort().join('\n');
+  const pk = packagesKey(s.packages);
+  return pk ? `${base}\n--packages--\n${pk}` : base;
+};
 export async function sameAsCloud() {
-  const [cloud, entries, decks] = await Promise.all([download(), db.entries.toArray(), db.decks.toArray()]);
-  const mine = { entries, decks };
+  const [cloud, entries, decks, packages] = await Promise.all([download(), db.entries.toArray(), db.decks.toArray(), allPackages()]);
+  const mine = { entries, decks, packages };
   const theirs = cloud?.snap ?? { entries: [], decks: [] };
   // the two hold the same: that copy is the base later merges compare against
   const same = fingerprint(theirs) === fingerprint(mine);

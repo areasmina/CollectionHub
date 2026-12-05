@@ -90,6 +90,14 @@ export interface Profile {
   };
   lists?: string[]; // user created custom lists inside this binder
 }
+/** A reusable card package (deck TOOLS → CARD PACKAGES): a named list of card names to drop into any deck.
+ *  Lived in localStorage until Dec 2026 (lib/packages moves it here once, so it syncs with the binders and decks). */
+export interface CardPackage {
+  id: string;
+  name: string;
+  cards: string[];
+  created: number;
+}
 export interface CachedPage {
   path: string;
   data: unknown;
@@ -112,10 +120,13 @@ class DB extends Dexie {
   decks!: Table<Deck, number>;
   profiles!: Table<Profile, number>;
   edhrec!: Table<CachedPage, string>;
+  packages!: Table<CardPackage, string>;
   constructor() {
     super('collectionhub');
     this.version(1).stores({ cards: 'id,key', entries: '++id,profile', decks: '++id,profile', profiles: 'id', edhrec: 'path' });
     this.version(2).stores({ cheap: 'key' });
+    // Dec 2026: card packages move here from localStorage (added only; nothing else changes).
+    this.version(3).stores({ packages: 'id' });
   }
 }
 
