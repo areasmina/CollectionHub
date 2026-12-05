@@ -61,6 +61,15 @@ html .dgrid > .dtile .dlegal {
 }
 html .dgrid > .dtile .dlegal i { font: inherit !important; font-style: normal !important; }
 html .dgrid > .dtile .dlegal > span[aria-hidden]::before { content: '!! '; }
+/* Narrow phones at SIZE S (Dec 5): a tile is about 92-116px wide there, the tape needs 93px, and its word is one
+   unbreakable block, so the ellipsis ate the whole word and the tape read "!! …". The tape stays the same size; on
+   those tiles it drops the "!! " and tightens its letters so NOT LEGAL fits whole, and the words are plain text so
+   anything narrower still cuts letters, never the whole word. */
+html .dgrid > .dtile .dlegal i:first-child { display: inline !important; }
+@media (max-width: 400px) {
+  html .dgrid[data-zoom='s'] > .dtile .dlegal { padding: 2px 5px !important; letter-spacing: 0.02em !important; }
+  html .dgrid[data-zoom='s'] > .dtile .dlegal > span[aria-hidden]::before { content: none; }
+}
 
 /* ── My Decks Option B+C Combo: matte container, glowing colour pill tag, clean Row 1 title + Row 2 %/bar, unclipped NOT LEGAL sticker ── */
 html .dgrid {
