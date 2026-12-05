@@ -62,3 +62,37 @@ html body main.dlist.dpage .os-ctw > .titleacts:not(#ds) { margin-left: var(--sp
    tile's own size do not change. */
 html body main.dlist.dpage .dcard > .cinfo > .cinfo-head:not(#ds) { gap: var(--space-2) !important; }
 html body main.dlist.dpage .dcard > .cinfo > .cinfo-more:not(#ds) { gap: var(--space-1) !important; }
+
+/* ----- Forge ----- */
+/* Only the gaps between the Forge's parts move. Buttons, chips, the card grid (and the room it gets) and the Island keep
+   their sizes. Side paddings go DOWN to the scale (14 -> 12) so text never gets less room; the deck tiles and the meter
+   bars just fill the room they already fill (1 to 4px more). */
+/* the deck head (picture, name, tiles): 14 -> 12 inside; on phones its rows 6 -> 8 apart, the name 6 -> 8 from the top */
+html.forging body main.dpage > section.vhero:not(#ds) { padding: var(--space-3) !important; }
+@media (max-width: 700px) {
+  html.forging body main.dpage > section.vhero:not(#ds) { row-gap: var(--space-2) !important; column-gap: var(--space-3) !important; }
+  html.forging body main.dpage > section.vhero > .vinfo > .vname:not(#ds) { padding-top: var(--space-2) !important; }
+}
+/* the ANALYSIS panel: 14 -> 12 at the sides (wider screens), 6 -> 8 top and bottom on phones; its sections 10 -> 12
+   apart; the advice line and the speed bar 6 -> 8 from what is above, the speed bar 10 -> 12 from what is below */
+@media (min-width: 701px) {
+  html.forging body .forge-split > .forge-analysis > section.fmeters:not(#ds) { padding-left: var(--space-3) !important; padding-right: var(--space-3) !important; }
+}
+@media (max-width: 700px) {
+  html.forging body .forge-split section.fmeters:not(#ds) { padding-top: var(--space-2) !important; padding-bottom: var(--space-2) !important; }
+}
+html.forging body section.fmeters > :is(.fcurve, .fm-pips-sec):not(#ds),
+html.forging body section.fmeters .fm-pips-sec > .fm-sec-title:not(#ds) { margin-top: var(--space-3) !important; }
+html.forging body section.fmeters .fm-pips-sec > .fm-pip-advice:not(#ds) { margin-top: var(--space-2) !important; }
+html.forging body section.fmeters > .fm-velocity-bar:not(#ds) { margin-top: var(--space-2) !important; margin-bottom: var(--space-3) !important; }
+/* SUGGESTIONS 14 -> 16 from the top on phones; the BUILD banner 10 -> 12 above the list. (The panel heads keep their
+   10 between title and switches: closing it would widen the SUGGESTIONS / UPGRADES switches.) */
+@media (max-width: 700px) {
+  html.forging body section.fsugg > .fsugg-header:not(#ds) { padding-top: var(--space-4) !important; }
+}
+html.forging body section.fsugg > .just-build-banner:not(#ds) { margin-bottom: var(--space-3) !important; }
+/* the pop-up under a deck tile: 10 -> 12 top and bottom; its headings and lines 6 -> 8 apart; reason rows 3 -> 4 */
+html.forging body .vtile > .vpop:not(#ds) { padding-top: var(--space-3) !important; padding-bottom: var(--space-3) !important; }
+html.forging body .vpop :is(.vbracket-target-picker > .vsubhead, .vpop > .vfit-says):not(#ds) { margin-bottom: var(--space-2) !important; }
+html.forging body .vpop .vbracket-sec:not(#ds) { padding-top: var(--space-2) !important; }
+html.forging body .vpop ul.vreasons > li:not(#ds) { padding-top: var(--space-1) !important; padding-bottom: var(--space-1) !important; }
