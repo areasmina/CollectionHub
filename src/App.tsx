@@ -41,6 +41,7 @@ import { UNASSIGNED_NAME, UNASSIGNED_PROFILE } from './lib/deckedit';
 import { savedProfile } from './lib/ownership';
 import { startKeepOnScreen } from './lib/onscreen';
 import { startAutoSync } from './lib/autosync';
+import { packagesReady } from './lib/packages';
 import { Tour } from './features/tour/Tour';
 startKeepOnScreen(); // pop-ups under buttons never run off the screen
 
@@ -55,6 +56,8 @@ idle(() => {
   import('./features/commander/CommanderView');
   import('./features/collection/CollectionView');
   import('./features/decks/Decks');
+  // Card packages saved before Dec 2026 move from localStorage into the database once (lib/packages), so they sync.
+  void packagesReady().catch(() => {});
   startAutoSync();
 });
 
