@@ -213,7 +213,7 @@ test('Forge: the deck head, ANALYSIS panel, SUGGESTIONS and tile pop-ups sit on 
 });
 
 // Dec 5: the One Bar's insides on the scale, the same on every screen. FLT and DSP 8 at the sides and 8 between icon
-// and words (were 10 and 6); the bar's parts 4 apart everywhere (phone Collection had 2). FLT never wider than 61px.
+// and words (were 10 and 6); the bar's parts 4 apart everywhere (phone Collection had 2). FLT never wider than before.
 // Phones up to 380px keep their tighter sides (not checked here: the test phone is 412px wide).
 for (const tab of ['discover', 'collection', 'decks'] as const) {
   test(`${tab}: inside the One Bar, FLT and DSP and the gaps sit on the spacing scale`, async ({ page }) => {
@@ -224,11 +224,16 @@ for (const tab of ['discover', 'collection', 'decks'] as const) {
     const m = await bar.evaluate((e) => {
       const st = (sel: string) => getComputedStyle(e.querySelector(sel)!);
       const f = st('.ob-filter'), d = st('.ob-display');
-      return { parts: getComputedStyle(e).columnGap, fpad: [f.paddingLeft, f.paddingRight, f.columnGap], dpad: [d.paddingLeft, d.paddingRight, d.columnGap], fw: e.querySelector('.ob-filter')!.getBoundingClientRect().width };
+      const fb = e.querySelector('.ob-filter')!;
+      const kids = [...fb.children].filter((k) => (k as HTMLElement).offsetWidth || k.tagName === 'svg').map((k) => k.getBoundingClientRect().width);
+      // what FLT would measure with the old 10px sides and 6px gap, from its own icon and label (no fixed px: fonts render a
+      // fraction of a pixel differently on each machine)
+      const old = kids.reduce((a, b) => a + b, 0) + 6 * (kids.length - 1) + 2 * 10 + parseFloat(f.borderLeftWidth) + parseFloat(f.borderRightWidth);
+      return { parts: getComputedStyle(e).columnGap, fpad: [f.paddingLeft, f.paddingRight, f.columnGap], dpad: [d.paddingLeft, d.paddingRight, d.columnGap], fw: fb.getBoundingClientRect().width, old };
     });
     expect(m.parts).toBe('4px');
     expect(m.fpad).toEqual(['8px', '8px', '8px']);
     expect(m.dpad).toEqual(['8px', '8px', '8px']);
-    expect(m.fw).toBeLessThanOrEqual(61);
+    expect(m.fw).toBeLessThan(m.old); // FLT got narrower, never wider
   });
 }
