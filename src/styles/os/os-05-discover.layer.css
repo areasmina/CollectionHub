@@ -36,34 +36,10 @@ html .os-dhero .os-deye > .eyedoodle {
 }
 
 /* ── TOP FIT dossier (mockup .box.zine-shadow with crop marks) ── */
-.os-topfit {
-  position: relative; display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; align-items: center;
-  width: 100%; margin: 4px 0 2px; padding: 10px; text-align: left; cursor: pointer;
-  background: var(--os-chassis); border: 1px solid var(--os-line); border-radius: 6px; color: var(--os-paper);
-  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.9), 4px 4px 0 rgba(230, 0, 18, 0.65);
-  font: inherit;
-}
-.os-topfit:hover { border-color: var(--os-paper); }
-.os-topfit:focus-visible { outline: 2px solid var(--os-volt); outline-offset: 3px; }
-.os-tf-card { position: relative; display: block; aspect-ratio: 63 / 88; }
-.os-tf-card img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 4px; }
 .os-crop { position: absolute; width: 10px; height: 10px; border: 0 solid var(--os-volt); pointer-events: none; }
 .os-crop.tl { left: -3px; top: -3px; border-width: 2px 0 0 2px; }
 .os-crop.br { right: -3px; bottom: -3px; border-width: 0 2px 2px 0; }
-.os-tf-info { display: grid; gap: 4px; min-width: 0; }
-.os-tf-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .os-money { color: #ffe14d !important; }
-.os-tf-name { display: block; font: 800 15px/1.15 var(--os-dossier); text-transform: uppercase; letter-spacing: 0.02em; }
-.os-tf-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.os-tf-meta .pips { display: inline-flex; gap: 3px; }
-.os-topfit .os-stamp {
-  display: inline-flex; padding: 3px 7px; background: var(--os-tape-detail), var(--os-volt); color: var(--os-ink);
-  font: 700 10px/1 var(--os-mono); letter-spacing: 0.04em; transform: rotate(-1.8deg); box-shadow: 2px 2px 0 var(--os-red);
-}
-@media (min-width: 701px) {
-  .os-topfit { grid-template-columns: 120px minmax(0, 1fr); gap: 18px; padding: 14px; }
-  .os-tf-name { font-size: 24px; }
-}
 @media (max-width: 700px) {
   html .cgrid.os-rows .ccard .cfoot {
     display: flex;
@@ -165,27 +141,6 @@ html .cgrid:not(.os-rows) .ccard .cinfo .cmatch {
 }
 
 /* ── Multi-card Discover spotlight row ── */
-.os-spotlight-row {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 12px;
-  margin: 4px 0 6px;
-}
-.os-spotlight-row > .os-topfit:only-child {
-  max-width: 560px;
-}
-.os-spotlight-card {
-  position: relative; display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; align-items: center;
-  width: 100%; margin: 4px 0 2px; padding: 10px; text-align: left; cursor: pointer;
-  background: var(--os-chassis); border: 1px solid var(--os-line); border-radius: 6px; color: var(--os-paper);
-  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.9);
-  font: inherit;
-}
-.os-spotlight-card:hover { border-color: var(--os-paper); }
-.os-spotlight-card:focus-visible { outline: 2px solid var(--os-volt); outline-offset: 3px; }
-@media (min-width: 701px) {
-  .os-spotlight-card { grid-template-columns: 120px minmax(0, 1fr); gap: 18px; padding: 14px; }
-}
 
 /* ── Discover Grid Card: Game-Select Hover (Yellow Crop Marks + Xerox Halftone + Red Edge) & Bottom-Right Meta ── */
 html .cgrid:not(.os-rows) .ccard {

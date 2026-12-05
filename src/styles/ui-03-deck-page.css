@@ -295,22 +295,6 @@ main.dpage {
   font-weight: 400;
 }
 /* Copies warning: one compact zine button, its breakdown one tap away */
-.shortin-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 38px;
-  padding: 0 var(--s3, 12px);
-  border: 1px solid var(--u-line2, #3d3d3d);
-  color: var(--u-text, #f2f2f2);
-  background: var(--u-carbon, #121212);
-  font: 400 13px var(--u-display, 'Anton', sans-serif);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  cursor: pointer;
-  box-shadow: 2px 2px 0 #000;
-  transition: transform 0.1s ease, border-color 0.1s ease, background 0.1s ease, color 0.1s ease;
-}
 .shortin-caret {
   font-size: 10px;
   opacity: 0.8;

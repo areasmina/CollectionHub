@@ -186,20 +186,12 @@
   border-color: #e60012 !important;
   color: #ffffff !important;
 }
-.tbar .fbody .pickgrid {
-  display: grid !important;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)) !important;
-  gap: 6px !important;
-  width: 100% !important;
-  margin-top: 2px !important;
-}
 .tbar .fbody .sbox.pick select {
   font-size: 11px !important;
   padding: 0 4px !important;
 }
 
 /* 3. Discover tagline: typewriter font on black electrical tape, integrated into main logo right after 330 decks */
-.discohero .tagline,
 .titlewrap > .tagline {
   display: inline-block !important;
   position: relative !important;
@@ -220,7 +212,6 @@
   vertical-align: middle !important;
 }
 @media (max-width: 680px) {
-  .discohero .tagline,
   .titlewrap > .tagline {
     display: block !important;
     margin: 10px 0 0 28px !important;

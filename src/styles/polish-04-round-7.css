@@ -351,7 +351,6 @@
 .yourcopies .yc-img img { width: 100%; height: 100%; object-fit: contain; display: block; border-radius: 4.5% / 3.2%; }
 .yourcopies .yc-tag { font-family: 'Space Mono', monospace; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .yourcopies .yc-tag b { color: var(--hazard); font-weight: 400; }
-.yourcopies .yc-more { align-self: center; font-family: 'Space Mono', monospace; color: var(--muted); padding: 0 var(--sp4); }
 
 /* this copy: what it is, then its controls */
 .yourcopies .yc-tools { padding-top: var(--sp3); }
